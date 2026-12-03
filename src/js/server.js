@@ -97,19 +97,27 @@ function decode_utf8(ar){
 }
 
 let waitinginterval=null;
+let missedreplies=0;
 function waitforreply(){
 	if(waitinginterval===null){
 		waitinginterval=setInterval(waitedtoolong,4000);
 	}
 }
 function gotreply(){
+	missedreplies=0;
 	if(waitinginterval!==null){
 		clearInterval(waitinginterval);
 		waitinginterval=null;
 	}
 }
 function waitedtoolong(){
-	alert("danger","Server unresponsive");
+	missedreplies++;
+	if(missedreplies<3){
+		alert("danger","Server unresponsive");
+	}
+	else{
+		server.dropconnection();
+	}
 }
 
 function invarianttime(){
@@ -181,6 +189,8 @@ var server = {
 	lastTimeUpdate: null,
 	anotherlogin: false,
 	loggedin: false,
+	pendinglogin: null, // last login command sent
+	sessionlogin: null, // login command that worked, sent again after a dropped connection
 	seekslist: [],
 	gameslist: [],
 	onlinePlayers: [],
@@ -303,42 +313,59 @@ var server = {
 			};
 			this.connection.onclose = function(e){
 				console.warn("Connection closed: code=" + e.code + " reason=" + (e.reason || "(none)") + " wasClean=" + e.wasClean);
-				gotreply(); // no reply can come on a closed socket; stop the "Server unresponsive" alert
-				server.loggedin=false;
-				resetToLoginState();
-				document.getElementById("onlineplayers").style.display = "none";
-				document.getElementById("onlineplayersbadge").innerHTML = "0";
-				document.getElementById("seekcount").innerHTML = "0";
-				document.getElementById("seekcountbot").innerHTML = "0";
-				document.getElementById("gamecount").innerHTML = "0";
-				gameData.is_scratch = true;
-				gameData.observing = false;
-				gameData.id = 0;
-				document.title = "Play Tak";
-				server.myname=null;
-				server.seekslist=[];
-				server.gameslist=[];
-				server.clearGamesList();
-				server.rendeerseekslist();
-				server.updateplayerinfo();
-				stopTime();
-				if(is2DBoard){
-					set2DTimerLive(false);
-				}
-				document.getElementById("removeSeek").removeAttribute("disabled");
-				document.getElementById("createSeek").removeAttribute("disabled");
-
-				if(localStorage.getItem('keeploggedin')==='true' && !server.anotherlogin){
-					alert("info","Connection lost. Trying to reconnect...");
-					server.startLoginTimer();
-				}
-				else{
-					alert("info","You're disconnected from server");
-				}
+				server.disconnected();
 			};
 		}
 	},
+	disconnected: function(){
+		gotreply(); // no reply can come on a closed socket; stop the "Server unresponsive" alert
+		server.loggedin=false;
+		resetToLoginState();
+		document.getElementById("onlineplayers").style.display = "none";
+		document.getElementById("onlineplayersbadge").innerHTML = "0";
+		document.getElementById("seekcount").innerHTML = "0";
+		document.getElementById("seekcountbot").innerHTML = "0";
+		document.getElementById("gamecount").innerHTML = "0";
+		gameData.is_scratch = true;
+		gameData.observing = false;
+		gameData.id = 0;
+		document.title = "Play Tak";
+		server.myname=null;
+		server.seekslist=[];
+		server.gameslist=[];
+		server.clearGamesList();
+		server.rendeerseekslist();
+		server.updateplayerinfo();
+		stopTime();
+		if(is2DBoard){
+			set2DTimerLive(false);
+		}
+		// the server drops our seek when we disconnect
+		server.newSeek=false;
+		document.getElementById("removeSeek").setAttribute("hidden", "true");
+		document.getElementById("removeSeek").removeAttribute("disabled");
+		document.getElementById("createSeek").removeAttribute("disabled");
+
+		if((server.sessionlogin || localStorage.getItem('keeploggedin')==='true') && !server.anotherlogin){
+			alert("info","Connection lost. Trying to reconnect...");
+			server.startLoginTimer();
+		}
+		else{
+			alert("info","You're disconnected from server");
+		}
+	},
+	// Give up on a connection that has stopped answering. Its handlers are removed first, so a late
+	// "logged in from another window" message on it can't stop the reconnect.
+	dropconnection: function(){
+		const dead=this.connection;
+		if(!dead){return;}
+		dead.onopen=dead.onerror=dead.onmessage=dead.onclose=null;
+		dead.close();
+		this.connection=null;
+		this.disconnected();
+	},
 	logout: function(){
+		this.sessionlogin=null;
 		localStorage.removeItem('keeploggedin');
 		localStorage.removeItem('usr');
 		localStorage.removeItem('token');
@@ -385,8 +412,14 @@ var server = {
 		server.send("Client TakWeb-22.04.12");
 		server.send("Protocol 4");
 	},
+	sendlogin: function(command){
+		this.pendinglogin=command;
+		this.sendClient();
+		this.send(command);
+	},
 	login: function(){
 		this.anotherlogin=false;
+		this.sessionlogin=null;
 		this.connect();
 		if(this.connection.readyState==0){
 			this.connection.onopen=function(){server.login();};
@@ -395,12 +428,12 @@ var server = {
 			const name = $('#login-username').val().replace(/\s/g,"");
 			const pass = $('#login-pwd').val();
 
-			server.sendClient();
-			this.send("Login " + name + " " + pass);
+			this.sendlogin("Login " + name + " " + pass);
 		}
 	},
 	guestlogin: function(){
 		this.anotherlogin=false;
+		this.sessionlogin=null;
 		this.connect();
 		if(this.connection.readyState==0){
 			this.connection.onopen=function(){server.guestlogin();};
@@ -417,8 +450,7 @@ var server = {
 				localStorage.setItem("guesttoken",token);
 			}
 			localStorage.setItem("guesttokendecay",now+3600*1000*4);
-			server.sendClient();
-			this.send("Login Guest "+token);
+			this.sendlogin("Login Guest "+token);
 		}
 	},
 	register: function(){
@@ -872,11 +904,13 @@ var server = {
 			server.stopLoginTimer();
 			clearInterval(this.timeoutvar);
 			this.timeoutvar = setInterval(this.keepalive, 10000);
-			if(localStorage.getItem("keeploggedin") === "true" && this.tries < 3){
+			if(this.sessionlogin){
+				this.sendlogin(this.sessionlogin);
+			}
+			else if(localStorage.getItem("keeploggedin") === "true" && this.tries < 3){
 				const uname = localStorage.getItem("usr");
 				const token = localStorage.getItem("token");
-				server.sendClient();
-				server.send("Login " + uname + " " + token);
+				this.sendlogin("Login " + uname + " " + token);
 				this.tries++;
 			}
 			else{
@@ -911,6 +945,7 @@ var server = {
 		}
 		//Authentication failure
 		else if(e.startsWith("Authentication failure")){
+			this.sessionlogin = null;
 			localStorage.removeItem("keeploggedin");
 			localStorage.removeItem("usr");
 			localStorage.removeItem("token");
@@ -928,6 +963,7 @@ var server = {
 		//Welcome kaka!
 		else if(e.startsWith("Welcome ")){
 			this.tries = 0;
+			this.sessionlogin = this.pendinglogin;
 			hideElement("loading");
 			setLoggedInState();
 			// Guest logging back in
@@ -1023,8 +1059,7 @@ var server = {
 		else if(e.startsWith("Seek new")){
 			// Seek new 1 {player} 5 900 20 A 0 21 1 0 0 0 0 {oppoenent}
 			const spl = e.split(" ");
-			let playerRating = await getPlayersRating(spl[3]);
-			this.seekslist.push({
+			const seek = {
 				id: +spl[2],
 				player: spl[3],
 				size: spl[4] + "x" + spl[4],
@@ -1042,9 +1077,15 @@ var server = {
 				opponent: spl[16],
 				bot: spl[17],
 				opening: openingNameFromCode(+(spl[18] || 0)),
-				player_rating: playerRating
-			});
+				player_rating: 0
+			};
+			// list the seek before loading the rating, so a "Seek remove" in the meantime finds it
+			this.seekslist.push(seek);
 			this.rendeerseekslist();
+			seek.player_rating = await getPlayersRating(seek.player);
+			if(seek.player_rating && this.seekslist.includes(seek)){
+				this.rendeerseekslist();
+			}
 		}
 		//remove seek
 		else if(e.startsWith("Seek remove")){
@@ -1147,6 +1188,8 @@ var server = {
 		if(!p2Rating){
 			p2Rating = "";
 		}
+		// the game may have ended while the ratings were loading
+		if(!this.gameslist.includes(game)){return;}
 		let gameType = "";
 		let gameTypeText = "";
 		if(!game.unrated && !game.tournament){
@@ -1266,8 +1309,8 @@ var server = {
 		const gameRow = document.getElementById("game-" + gameId);
 		if(gameRow){
 			gameRow.remove();
-			document.getElementById("gamecount").innerHTML = this.gameslist.length;
 		}
+		document.getElementById("gamecount").innerHTML = this.gameslist.length;
 	},
 	rendeerseekslist: async function(){
 		document.getElementById("seeklist").innerHTML = "";
