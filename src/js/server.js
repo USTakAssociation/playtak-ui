@@ -155,10 +155,11 @@ async function getPlayersRating(playerName){
 		}
 		const json = await response.json();
 		if(json.rating){
+			const rating = Math.floor(json.rating);
 			if(playerName === server.myname){
-				server.updatePlayerRatingInfo(json.rating);
+				server.updatePlayerRatingInfo(rating);
 			}
-			return json.rating;
+			return rating;
 		}
 		else{
 			return 0;

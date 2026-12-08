@@ -167,7 +167,7 @@ function renderVariableRules(){
 	if(gameData.triggerMove > 0 && gameData.timeAmount > 0){
 		document.getElementById("extra-time").style.display = 'block';
 		document.getElementById("extra-time-rule").style.display = 'block';
-		document.getElementById("extra-time-rule").innerHTML = `${gameData.triggerMove}/+${gameData.timeAmount/60}`;
+		document.getElementById("extra-time-rule").innerHTML = `${gameData.triggerMove}/+${gameData.timeAmount % 60 ? Math.round(gameData.timeAmount) + "s" : gameData.timeAmount / 60}`;
 	}
 }
 
@@ -909,7 +909,7 @@ function scalingIncrementLabel(increment){
 // increment. With increment scaling the increment is shown as n (the move
 // number it scales by): "10 + n", "5 + 2n".
 function formatTimeControl(timeSeconds, increment, incrementScales){
-	const mins = timeSeconds / 60;
+	const mins = Math.floor(timeSeconds / 60);
 	const inc = Number(increment);
 	if(inc > 0){
 		const incText = incrementScales ? scalingIncrementLabel(inc) : inc;
@@ -920,7 +920,12 @@ function formatTimeControl(timeSeconds, increment, incrementScales){
 // Extra ("byoyomi-style") time display, e.g. "+5 min @35" — 5 minutes added
 // once the game reaches move 35.
 function formatExtraTime(timeAmountMinutes, triggerMove){
-	return "+" + timeAmountMinutes + " min @" + triggerMove;
+	return "+" + extraTimeLabel(timeAmountMinutes * 60) + " @" + triggerMove;
+}
+// Whole minutes as "5 min"; anything not a whole minute (bots/other clients) as seconds, "10s".
+function extraTimeLabel(seconds){
+	const secs = Math.round(seconds);
+	return secs % 60 ? secs + "s" : (secs / 60) + " min";
 }
 
 function isWhitePieceToMove(){
