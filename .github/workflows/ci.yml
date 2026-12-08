@@ -1,0 +1,60 @@
+name: CI
+
+on:
+    pull_request:
+    push:
+        branches: [dev, main]
+
+# Playwright runs locally only: its screenshot references are recorded on macOS
+jobs:
+    test:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+              with:
+                  version: 11
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm test
+            - run: pnpm build
+
+    # Load-size check: the bytes each route downloads before it is ready, this branch against the one it
+    # merges into. Fails when either is more than 10% bigger. Timed runs are `pnpm perf` locally and perf-live.yml.
+    perf:
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+            - uses: pnpm/action-setup@v4
+              with:
+                  version: 11
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm build
+            - run: pnpm exec playwright install --with-deps chromium
+            - name: Build the base branch
+              run: |
+                  git worktree add ../base ${{ github.event.pull_request.base.sha }}
+                  cd ../base
+                  # before the Vite build the site was served straight from src/
+                  if [ -f vite.config.js ]; then
+                    pnpm install --frozen-lockfile && pnpm build
+                    echo "BASE_DIR=../base/dist" >> $GITHUB_ENV
+                  else
+                    echo "BASE_DIR=../base/src" >> $GITHUB_ENV
+                  fi
+            - run: pnpm perf --bytes --base $BASE_DIR --json perf.json
+            - uses: actions/upload-artifact@v4
+              if: always()
+              with:
+                  name: perf
+                  path: perf.json

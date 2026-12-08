@@ -3,10 +3,13 @@
 	"version": "1.4.0",
 	"description": "playtak web client",
 	"scripts": {
+		"dev": "vite",
+		"build": "vite build",
+		"preview": "vite preview",
 		"test": "vitest run",
 		"test:e2e": "playwright test",
-		"dev": "http-server ./src -p 3000 -o -c-1",
-		"lint": "eslint ./src --ext .js --ignore-pattern './src/js/thirdparty/**' --ignore-pattern './src/fonts/*'"
+		"lint": "eslint ./public/js ./src --ignore-pattern 'public/js/thirdparty/**'",
+		"perf": "node tests/perf/measure.js"
 	},
 	"repository": {
 		"type": "git",
@@ -26,10 +29,15 @@
 	"devDependencies": {
 		"@playwright/test": "^1.65.0",
 		"eslint": "10.14.0",
-		"http-server": "14.1.1",
+		"typescript": "^7.0.2",
+		"vite": "^8.4.1",
 		"vitest": "5.1.0"
 	},
 	"engines": {
 		"pnpm": ">=11.0.0"
-	}
+	},
+	"dependencies": {
+		"three": "0.187.0"
+	},
+	"type": "module"
 }

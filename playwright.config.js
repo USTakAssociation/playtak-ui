@@ -4,6 +4,7 @@ export default defineConfig({
 	testDir: './tests/e2e',
 	// .e2e.js so vitest's default *.test.js / *.spec.js pattern never picks these up
 	testMatch: '**/*.e2e.js',
+	// references are recorded on macOS: WebGL renders differently on other platforms
 	snapshotPathTemplate: '{testDir}/__screenshots__/{testFilePath}/{arg}{ext}',
 	fullyParallel: true,
 	reporter: [['list'], ['html', {open: 'never'}]],
@@ -24,7 +25,8 @@ export default defineConfig({
 		}
 	},
 	webServer: {
-		command: 'npx http-server ./src -p 3100 -c-1 -s',
+		// the e2e suite runs against the production build, so it checks what ships
+		command: 'pnpm build && pnpm preview --port 3100 --strictPort',
 		url: 'http://localhost:3100',
 		reuseExistingServer: !process.env.CI
 	}

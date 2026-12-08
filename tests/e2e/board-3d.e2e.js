@@ -1,9 +1,10 @@
 /**
  * Screenshot tests for the 3D board.
  *
- * Reference images were captured on three.js r110. They pin down how the board
- * looks so the three.js upgrade can be checked against them. Each case covers a
- * rendering path the upgrade touches: lighting with and without shadows, both
+ * Reference images were captured from the client as it stood before the
+ * modernization (three.js r187, commit 64cd88b). They pin down how the board
+ * looks so the new build and the ECS board can be checked against them. Each
+ * case covers a rendering path: lighting with and without shadows, both
  * piece texture layouts, the hand-built table, and the edge letters.
  *
  * Update references:  pnpm test:e2e --update-snapshots

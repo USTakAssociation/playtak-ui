@@ -5,10 +5,10 @@ import {fileURLToPath}from 'url';
 import path from 'path';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const jsDir = path.join(here, '..', '..', '..', 'src', 'js');
+const jsDir = path.join(here, '..', '..', '..', 'public', 'js');
 
-export *as THREE from '../../../src/js/thirdparty/three/three.module.js';
-import *as THREE from '../../../src/js/thirdparty/three/three.module.js';
+export *as THREE from 'three';
+import *as THREE from 'three';
 
 function slice(source, from, to){
 	const start = source.indexOf(from);

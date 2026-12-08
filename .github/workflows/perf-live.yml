@@ -1,0 +1,30 @@
+name: Load times on the live site
+
+# Measures playtak.com as players get it, to compare against the CI numbers.
+on:
+    schedule:
+        - cron: '0 6 * * 1'
+    workflow_dispatch:
+
+jobs:
+    perf:
+        runs-on: ubuntu-latest
+        strategy:
+            matrix:
+                url: [https://playtak.com/, https://beta.playtak.com/]
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+              with:
+                  version: 11
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm exec playwright install --with-deps chromium
+            - run: pnpm perf --url ${{ matrix.url }} --profiles slow-4g,slow-3g --json perf.json
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: perf-${{ strategy.job-index }}
+                  path: perf.json

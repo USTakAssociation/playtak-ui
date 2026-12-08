@@ -14,35 +14,20 @@ jobs:
     build:
         runs-on: ubuntu-latest
         
-        strategy:
-            matrix:
-                node-version: [14.x]
-
-        # Steps represent a sequence of tasks that will be executed as part of the job
         steps:
-            # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-            - uses: actions/checkout@v2
-            # Caches NPM and the node_modules folder for faster builds
-            - name: Cache node modules
-              uses: actions/cache@v4
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
               with:
-                  path: ~/.npm
-                  key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
-                  restore-keys: |
-                      ${{ runner.os }}-node-
-            - name: Node ${{ matrix.node-version }}
-              uses: actions/setup-node@v1
+                  version: 11
+            - uses: actions/setup-node@v4
               with:
-                  node-version: ${{ matrix.node-version }}
-            # - name: Lint code
-            #   run: npm run lint
-            # - name: Run Unit tests
-            #   run: npm run test
-            # - name: Build
-            #   run: npm run build
+                  node-version: 22
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm build
             - name: Prep Artifact
-              run : |
-                tar -czf artifact-beta.tar.gz ./src 
+              run: |
+                tar -czf artifact-beta.tar.gz -C dist .
             - name: Deploy
               env: 
                   PRIVATE_KEY: ${{ secrets.PRIVATE_KEY  }}
@@ -56,7 +41,7 @@ jobs:
                   cd
                   mkdir playtak-ui-beta-tmp
                   tar -xzf artifact-beta.tar.gz -C ./playtak-ui-beta-tmp
-                  sudo rsync -a playtak-ui-beta-tmp/src/ /var/www/beta
+                  sudo rsync -a playtak-ui-beta-tmp/ /var/www/beta
                   bash /gz-beta.sh
                   sudo chown -R ubuntu:ubuntu /var/www/beta
                   rm -rf playtak-ui-beta-tmp

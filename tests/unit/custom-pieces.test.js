@@ -14,7 +14,7 @@ import {makeGLB}from '../helpers/glb.js';
 
 const THREE = {...THREE_CORE, GLTFLoader, SkeletonUtils};
 const here = path.dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(path.join(here, '..', '..', 'src', 'js', 'custom-pieces.js'), 'utf8');
+const source = readFileSync(path.join(here, '..', '..', 'public', 'js', 'custom-pieces.js'), 'utf8');
 // custom-pieces.js is a plain script reading board.js's piece sizes as globals
 const {fitModel, customPieceSlot, parseCustomPieces, customPieceEnvLightLine} = new Function('THREE', `
 	const piece_size = 60, piece_height = 15, capstone_radius = 24, capstone_height = 66;
