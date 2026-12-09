@@ -127,6 +127,9 @@ export const useChatStore = defineStore('chat', {
 		challenge(player: string){
 			connection.challenge(player);
 		},
+		isMe(player: string){
+			return player === connection.myName();
+		},
 		toFront(id: string){
 			const at = this.order.indexOf(id);
 			if(at < 0){return;}

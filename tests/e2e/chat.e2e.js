@@ -188,6 +188,15 @@ test('a player\'s name opens a menu: private chat, challenge, past games', async
 	expect(await page.evaluate(() => window.opened)).toBe('https://www.playtak.com/games/search?player_white=alice&mirror=true');
 });
 
+test('your own name offers only your past games', async({page}) => {
+	reply('Shout <Guest1> hi', 'Shout <alice> hello');
+	await shown(page).locator('.chatname', {hasText: 'Guest1'}).click();
+	await expect(page.getByRole('menuitem')).toHaveText(['Past Games']);
+	await page.keyboard.press('Escape');
+	await shown(page).locator('.chatname', {hasText: 'alice'}).click();
+	await expect(page.getByRole('menuitem')).toHaveText(['Private chat', 'Challenge', 'Past Games']);
+});
+
 test('the shortcuts wrap the selection in formatting, and a pasted link over a selection makes a link', async({page}) => {
 	const box = page.locator('#chat-me');
 	const mod = process.platform === 'darwin' ? 'Meta' : 'Control';

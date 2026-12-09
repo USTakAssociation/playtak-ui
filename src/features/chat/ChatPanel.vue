@@ -26,15 +26,17 @@ function send(){
 }
 
 function openMenu(e: MouseEvent, name: string){
-	menu.value = {x: e.clientX, y: e.clientY, items: [
+	const pastGames = {label: 'Past Games', action: () => {
+		window.open(`https://www.playtak.com/games/search?player_white=${name.replace(/[^a-zA-Z0-9_]/g, '')}&mirror=true`);
+	}};
+	// nobody chats with or challenges themselves, but their past games are worth a look
+	menu.value = {x: e.clientX, y: e.clientY, items: chat.isMe(name) ? [pastGames] : [
 		{label: 'Private chat', action: () => {
 			chat.createRoom(`priv-${name}`);
 			chat.selectRoom(`priv-${name}`);
 		}},
 		{label: 'Challenge', action: () => chat.challenge(name)},
-		{label: 'Past Games', action: () => {
-			window.open(`https://www.playtak.com/games/search?player_white=${name.replace(/[^a-zA-Z0-9_]/g, '')}&mirror=true`);
-		}}
+		pastGames
 	]};
 }
 
