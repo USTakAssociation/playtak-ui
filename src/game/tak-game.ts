@@ -16,6 +16,8 @@ export interface GameOptions {
 	pieces?: number;
 	capstones?: number;
 	opening?: Opening;
+	// a game picked up part way, as from a TPS: the position (as position() writes it) and the ply it is at
+	start?: {position: string[]; ply: number};
 }
 
 export class IllegalMove extends Error {}
@@ -36,6 +38,8 @@ export class TakGame {
 	result: Result | null = null;
 	// one entry per ply played, so undo can step back
 	private history: Snapshot[] = [];
+	// plies before this game object took over, for a game started from a position
+	private readonly startPly: number;
 
 	constructor(options: GameOptions){
 		const {size} = options;
@@ -48,9 +52,25 @@ export class TakGame {
 		const caps = options.capstones !== undefined && options.capstones >= 0 ? options.capstones : DEFAULTS[size][1];
 		this.board = Array.from({length: size}, () => Array.from({length: size}, () => []));
 		this.reserves = {white: {flats, caps}, black: {flats, caps}};
+		this.startPly = options.start?.ply ?? 0;
+		if(options.start){
+			const {position} = options.start;
+			if(position.length !== size * size){throw new RangeError(`a ${size}x${size} position has ${size * size} squares, not ${position.length}`);}
+			position.forEach((square, i) => {
+				for(const l of square){
+					const piece = pieceOf(l);
+					this.board[Math.floor(i / size)][i % size].push(piece);
+					const reserve = this.reserves[piece.color];
+					if(piece.stone === 'cap'){reserve.caps--;}
+					else{reserve.flats--;}
+				}
+			});
+			// a position may already be over: the player who just moved made it
+			this.result = this.checkResult(other(this.toMove));
+		}
 	}
 
-	get ply(): number{return this.history.length;}
+	get ply(): number{return this.startPly + this.history.length;}
 	get toMove(): Color{return this.ply % 2 === 0 ? 'white' : 'black';}
 	// PTN of every ply played so far, written the way the old client writes it
 	get moves(): string[]{return this.history.map((s) => s.ptn);}
@@ -76,6 +96,36 @@ export class TakGame {
 		this.board = last.board;
 		this.reserves = last.reserves;
 		this.result = last.result;
+	}
+
+	// Whether play(move) would be accepted, without playing it.
+	isLegal(move: string): boolean{
+		try{
+			this.play(move);
+		}
+		catch(e){
+			if(e instanceof IllegalMove){return false;}
+			throw e;
+		}
+		this.undo();
+		return true;
+	}
+
+	// Whether the player to move may lift the stack on a square ("C3") to move it.
+	canPickUp(square: string): boolean{
+		if(this.result || this.ply < 2){return false;}
+		const [file, rank] = this.square(square);
+		const stack = this.board[file][rank];
+		return stack.length > 0 && stack[stack.length - 1].color === this.toMove;
+	}
+
+	// Whether the player to move has this kind of stone to place somewhere, whatever the square.
+	canPlace(stone: Stone): boolean{
+		if(this.result){return false;}
+		const opening = this.ply < 2;
+		if(opening && stone !== 'flat'){return false;}
+		const reserve = this.reserves[opening ? other(this.toMove) : this.toMove];
+		return stone === 'cap' ? reserve.caps > 0 : reserve.flats > 0;
 	}
 
 	// One string per square, bottom piece first: P/p flat, W/w wall, C/c cap, upper case white.
@@ -216,6 +266,11 @@ function name([file, rank]: [number, number]): string{return String.fromCharCode
 function letter(p: Piece): string{
 	const l = p.stone === 'wall' ? 'w' : p.stone === 'cap' ? 'c' : 'p';
 	return p.color === 'white' ? l.toUpperCase() : l;
+}
+function pieceOf(l: string): Piece{
+	const stone = ({p: 'flat', w: 'wall', c: 'cap'} as const)[l.toLowerCase() as 'p' | 'w' | 'c'];
+	if(!stone){throw new RangeError(`"${l}" is not a piece`);}
+	return {color: l === l.toUpperCase() ? 'white' : 'black', stone};
 }
 
 // Written as the old client's calculateMoveNotation does, including its one quirk:

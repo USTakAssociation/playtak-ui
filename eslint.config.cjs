@@ -18,6 +18,8 @@ module.exports = {
 			fixedcamera: 'readonly',
 			THREE: 'readonly',
 			TakProtocol: 'readonly',
+			TakGame: 'readonly',
+			IllegalMove: 'readonly',
 			makeStyleSelector: 'readonly',
 			diagonalWalls: 'writable',
 			pieceStyles: 'readonly',

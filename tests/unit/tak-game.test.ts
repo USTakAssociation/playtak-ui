@@ -74,3 +74,71 @@ describe('legal moves the real games may not cover', () => {
 		expect(play(4)).toBe('0-F');
 	});
 });
+
+describe('a game started from a position', () => {
+	// 3x3, white to move at ply 4: white flat a1, black flat b1 with a white wall on top, black cap... none on 3x3
+	const position = ['P', '', '', 'pW', '', '', '', '', 'p'];
+
+	it('takes over the pieces, the ply and the reserves', () => {
+		const g = new TakGame({size: 3, start: {position, ply: 4}});
+		expect(g.position()).toEqual(position);
+		expect([g.ply, g.toMove, g.result]).toEqual([4, 'white', null]);
+		// 10 flats each on 3x3: white has a flat and a wall out, black two flats
+		expect(g.reserves).toEqual({white: {flats: 8, caps: 0}, black: {flats: 8, caps: 0}});
+		g.play('P C1');
+		expect(g.moves).toEqual(['c1']);
+	});
+
+	it('cannot undo past where it started', () => {
+		const g = new TakGame({size: 3, start: {position, ply: 4}});
+		g.play('P C1');
+		g.undo();
+		expect(() => g.undo()).toThrow(IllegalMove);
+		expect(g.position()).toEqual(position);
+	});
+
+	it('knows a position that is already won', () => {
+		const road = ['P', 'P', 'P', 'p', 'p', '', '', '', ''];
+		expect(new TakGame({size: 3, start: {position: road, ply: 5}}).result).toBe('R-0');
+	});
+
+	it('keeps the opening rules for an early position', () => {
+		const g = new TakGame({size: 5, start: {position: Array(25).fill(''), ply: 0}});
+		expect(g.isLegal('P A1 W')).toBe(false);
+		expect(g.isLegal('P A1')).toBe(true);
+	});
+});
+
+describe('questions the board asks before a click', () => {
+	it('isLegal answers without playing', () => {
+		const g = game(OPENED);
+		expect(g.isLegal('P A1')).toBe(false);
+		expect(g.isLegal('P B2 C')).toBe(true);
+		expect(g.position()).toEqual(game(OPENED).position());
+		expect(g.ply).toBe(2);
+	});
+
+	it('canPickUp: only after the opening, only your own stack', () => {
+		expect(game(['P A1']).canPickUp('A1')).toBe(false);
+		// after the opening white owns e5 and black owns a1
+		const g = game(OPENED);
+		expect(g.canPickUp('E5')).toBe(true);
+		expect(g.canPickUp('A1')).toBe(false);
+		expect(g.canPickUp('C3')).toBe(false);
+	});
+
+	it('canPlace: walls and capstones only after the opening, and only while there are some left', () => {
+		expect(game([]).canPlace('wall')).toBe(false);
+		expect(game([]).canPlace('flat')).toBe(true);
+		const g = game([...OPENED, 'P B1 C', 'P D5']);
+		expect(g.canPlace('wall')).toBe(true);
+		expect(g.canPlace('cap')).toBe(false);
+	});
+
+	it('nothing is allowed once the game is over', () => {
+		// black's road along rank 1: a1 (placed by white), b1, c1
+		const g = game(['P A1', 'P C3', 'P B3', 'P B1', 'P C2', 'P C1'], 3);
+		expect(g.result).toBe('0-R');
+		expect([g.canPlace('flat'), g.canPickUp('B1'), g.isLegal('P B2')]).toEqual([false, false, false]);
+	});
+});

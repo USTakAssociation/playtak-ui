@@ -1489,8 +1489,8 @@ const animation = {
 const board = {
 	totcaps: 0,
 	tottiles: 0,
-	whitepiecesleft: 0,
-	blackpiecesleft: 0,
+	// the game shown, as a TakGame (see startGame)
+	game: null,
 	// string representation of contents of each square on the board
 	sq: [],
 	// visual objects representing the board
@@ -1498,7 +1498,7 @@ const board = {
 	// visual objects representing the pieces
 	piece_objects: [],
 	lastMovedSquareList: [],
-	move: {start: null,end: null,dir: 'U',squares: []},
+	move: {start: null,end: null,squares: []},
 	highlighted: null,
 	lastMoveHighlighted: null,
 	lastMoveHighlighterVisible: false,
@@ -1548,8 +1548,6 @@ const board = {
 		if(capstones>=0){
 			this.totcaps=capstones;
 		}
-		this.whitepiecesleft = this.tottiles + this.totcaps;
-		this.blackpiecesleft = this.tottiles + this.totcaps;
 		this.sq = [];
 		this.board_objects = [];
 		this.piece_objects = [];
@@ -1558,7 +1556,7 @@ const board = {
 		this.selected = null;
 		this.selectedStack = null;
 		this.selectedCompanion = null;
-		this.move = {start: null, end: null, dir: 'U', squares: []};
+		this.move = {start: null, end: null, squares: []};
 		//gameData.observing = typeof obs !== 'undefined' ? obs : false
 		this.board_history = [];
 		generateCamera();
@@ -1567,6 +1565,7 @@ const board = {
 		// we keep track of the complete board position before each move
 		// thus, the initial board position is an empty board of the proper size
 		this.pushInitialEmptyBoard(gameData.size);
+		this.startGame();
 
 		this.addtable();
 		this.addlight();
@@ -1988,30 +1987,82 @@ const board = {
 		this.save_board_pos();
 		incrementMoveCounter();
 	},
-	// We save an array that contains a description of the pieces in each cell.
-	// Each piece is either a:	p=flatstone, c=capstone, w=wall
-	// Uppercase is a whitepiece, Lowercase is a blackpiece
+	// The position after each ply, for undo and stepping through the game: per square, file by file,
+	// a list of pieces bottom first, p=flat, w=wall, c=capstone, upper case white.
 	save_board_pos: function(){
-		const bp = [];
-		//for all squares, convert stack info to board position info
-		for(let i=0;i<gameData.size;i++){
-			for(let j=0;j<gameData.size;j++){
-				const bp_sq = [];
-				const stk = this.sq[i][j];
-				for(let s=0;s<stk.length;s++){
-					const pc = stk[s];
-					let c = 'p';
-					if(pc.iscapstone){c = 'c';}
-					else if(pc.isstanding){c = 'w';}
-
-					if(pc.iswhitepiece){c = c.charAt(0).toUpperCase();}
-
-					bp_sq.push(c);
-				}
-				bp.push(bp_sq);
+		this.board_history.push(this.game.position().map((sq) => [...sq]));
+	},
+	// The rules: every move the board shows is played on this TakGame too, and clicks ask it first.
+	// start: {position, ply} to pick up from a position rather than an empty board.
+	startGame: function(start){
+		this.game = new TakGame({
+			size: Number(gameData.size),
+			komi: Number(gameData.komi) || 0,
+			pieces: this.tottiles,
+			capstones: this.totcaps,
+			opening: gameData.opening,
+			start
+		});
+	},
+	// the pieces on the 3D board, as TakGame.position() writes them
+	positionFromPieces: function(){
+		const position = [];
+		for(let i = 0;i < gameData.size;i++){
+			for(let j = 0;j < gameData.size;j++){
+				position.push(this.sq[i][j].map((pc) => {
+					const c = pc.iscapstone ? 'c' : pc.isstanding ? 'w' : 'p';
+					return pc.iswhitepiece ? c.toUpperCase() : c;
+				}).join(''));
 			}
 		}
-		this.board_history.push(bp);
+		return position;
+	},
+	// Plays a move the board has just shown, in the server's notation, and writes it down.
+	recordMove: function(move){
+		try{
+			this.game.play(move);
+			notate(this.game.moves.at(-1));
+		}
+		catch(e){
+			if(!(e instanceof IllegalMove)){throw e;}
+			// the server has the last word: follow the pieces rather than lock the player out
+			console.error('The rules disagree with the board about "' + move + '": ' + e.message);
+			this.startGame({position: this.positionFromPieces(), ply: this.game.ply + 1});
+			notate(toPTN(move));
+		}
+		storeNotation();
+	},
+	// The practice board ends its own games; online the server says when a game is over.
+	checkGameEnd: function(){
+		const result = this.game.result;
+		if(!result){return false;}
+		gameData.result = result;
+		const left = (color) => this.game.reserves[color].flats + this.game.reserves[color].caps;
+		if(result.includes('R')){gameOver();}
+		else if(this.game.position().every((sq) => sq)){gameOver("All spaces covered.");}
+		else{gameOver(left('white') === 0 ? "All white pieces used." : "All black pieces used.");}
+		return true;
+	},
+	// "P C3", "P C3 W" or "P C3 C" for a piece placed on a square
+	placeMove: function(sq, piece){
+		return "P " + this.squarename(sq.file, sq.rank) + (piece.iscapstone ? " C" : piece.isstanding ? " W" : "");
+	},
+	// Whether the next carried piece may drop on sq: the move so far, with every piece
+	// still carried dropped there too, must be legal. Pieces dropped back on the start
+	// square stay behind, which is only possible before the stack has left it.
+	canDrop: function(sq){
+		const start = this.move.start;
+		const path = this.move.squares.slice(1).filter((s) => s !== start);
+		if(sq === start){return path.length === 0;}
+		path.push(sq);
+		const drops = [];
+		path.forEach((s, i) => {
+			if(i > 0 && s === path[i - 1]){drops[drops.length - 1]++;}
+			else{drops.push(1);}
+		});
+		drops[drops.length - 1] += this.selectedStack.length - 1;
+		const name = (s) => this.squarename(s.file, s.rank);
+		return this.game.isLegal("M " + name(start) + " " + name(sq) + " " + drops.join(" "));
 	},
 	// called on show move and undo
 	apply_board_pos: function(moveNum){
@@ -2044,8 +2095,6 @@ const board = {
 					if(iswall){this.standup(pc);}
 
 					this.pushPieceOntoSquare(sq,pc);
-					if(iswhite){this.whitepiecesleft--;}
-					else{this.blackpiecesleft--;}
 				}
 			}
 		}
@@ -2080,9 +2129,8 @@ const board = {
 			return;
 		}
 		if(pick[0]=="board"){
-			const destinationstack = this.get_stack(pick[1]);
 			if(this.selected){
-				if(destinationstack.length==0){
+				if(this.game.isLegal(this.placeMove(pick[1], this.selected))){
 					// Defer placement until mouseup confirms it was a click, not a drag
 					pendingPlacement = { sq: pick[1], piece: this.selected, hideSelectionShadow: true };
 					this.selected = null;
@@ -2090,65 +2138,49 @@ const board = {
 			}
 			// Left click move stack
 			else if(this.selectedStack){
-				const tp = this.top_of_stack(pick[1]);
-				if(tp && (tp.iscapstone || (tp.isstanding && !this.selectedStack[this.selectedStack.length - 1].iscapstone))){
-					// Can't drop on capstone or standing stone (unless flattening with capstone)
-				}
-				else{
-					const prev = this.move.squares[this.move.squares.length - 1];
-					const rel = this.sqrel(prev,pick[1]);
-					let goodmove=false;
-					if(this.move.dir === 'U' && rel !== 'OUTSIDE'){
-						goodmove=true;
+				if(this.canDrop(pick[1])){
+					// Stop any playing animation to prevent race conditions when clicking rapidly
+					if(animation.playing){
+						animation.stop();
 					}
-					else if(this.move.dir === rel || rel === 'O'){
-						goodmove=true;
+					const obj = this.selectedStack.pop();
+					const isLastPiece = this.selectedStack.length === 0;
+					const isSameSquare = pick[1] === this.move.squares[this.move.squares.length - 1];
+					const isMoveCanceled = isLastPiece && pick[1] === this.move.start;
+					if(isLastPiece){
+						const wallToFlatten = this.top_of_stack(pick[1]);
+						const hasWallToFlatten = wallToFlatten && wallToFlatten.isstanding && !wallToFlatten.iscapstone && obj.iscapstone;
+						const objectsToAnimate = hasWallToFlatten ? [obj, wallToFlatten] : [obj];
+						animation.push(objectsToAnimate);
+						this.pushPieceOntoSquare(pick[1],obj);
+						const animType = isSameSquare ? 'move' : 'jump';
+						animation.push(objectsToAnimate, animType, isSameSquare ? 100 : 200);
+						// Only play sound if move was actually made, not canceled
+						animation.play(isMoveCanceled ? null : playMoveSound);
 					}
-					if(goodmove){
-						// Stop any playing animation to prevent race conditions when clicking rapidly
-						if(animation.playing){
-							animation.stop();
-						}
-						const obj = this.selectedStack.pop();
-						const isLastPiece = this.selectedStack.length === 0;
-						const isSameSquare = pick[1] === this.move.squares[this.move.squares.length - 1];
-						const isMoveCanceled = isLastPiece && pick[1] === this.move.start;
-						if(isLastPiece){
-							const wallToFlatten = this.top_of_stack(pick[1]);
-							const hasWallToFlatten = wallToFlatten && wallToFlatten.isstanding && !wallToFlatten.iscapstone && obj.iscapstone;
-							const objectsToAnimate = hasWallToFlatten ? [obj, wallToFlatten] : [obj];
-							animation.push(objectsToAnimate);
-							this.pushPieceOntoSquare(pick[1],obj);
-							const animType = isSameSquare ? 'move' : 'jump';
-							animation.push(objectsToAnimate, animType, isSameSquare ? 100 : 200);
-							// Only play sound if move was actually made, not canceled
-							animation.play(isMoveCanceled ? null : playMoveSound);
-						}
-						else{
-							const allPieces = [obj].concat(this.selectedStack);
-							animation.push(allPieces);
-							this.pushPieceOntoSquare(pick[1],obj);
-							this.move_stack_over(pick[1],this.selectedStack, false);
-							animation.push(allPieces, 'move', 100);
-							animation.play();
-						}
-						this.move.squares.push(pick[1]);
+					else{
+						const allPieces = [obj].concat(this.selectedStack);
+						animation.push(allPieces);
+						this.pushPieceOntoSquare(pick[1],obj);
+						this.move_stack_over(pick[1],this.selectedStack, false);
+						animation.push(allPieces, 'move', 100);
+						animation.play();
+					}
+					this.move.squares.push(pick[1]);
 
-						if(this.move.squares.length > 1 && this.move.dir === 'U'){this.setmovedir();}
-
-						if(this.selectedStack.length === 0){
-							this.move.end = pick[1];
-							this.selectedStack = null;
-							this.unhighlight_sq();
-							this.generateMove();
-						}
+					if(this.selectedStack.length === 0){
+						this.move.end = pick[1];
+						this.selectedStack = null;
+						this.unhighlight_sq();
+						this.generateMove();
 					}
 				}
 			}
 			else{
 				if(!gameData.is_game_end){
 					const stk = this.get_stack(pick[1]);
-					if(stk.length === 0){
+					const name = this.squarename(pick[1].file, pick[1].rank);
+					if(this.game.isLegal("P " + name)){
 						// Defer placement until mouseup confirms it was a click, not a drag
 						const isWhiteToMove = isWhitePieceToMove();
 						const pieceToPlace = this.getfromstack(false, isWhiteToMove);
@@ -2156,7 +2188,7 @@ const board = {
 							pendingPlacement = { sq: pick[1], piece: pieceToPlace, hideSelectionShadow: false };
 						}
 					}
-					else if(gameData.move_count >= 2 && this.is_top_mine(pick[1])){
+					else if(this.game.canPickUp(name)){
 						this.selectStack(stk);
 						this.move.start = pick[1];
 						this.move.squares.push(pick[1]);
@@ -2166,7 +2198,7 @@ const board = {
 		}
 		else if(pick[0]=="piece"){
 			if(this.selected){
-				if(this.selected === pick[1] && gameData.move_count>=2){
+				if(this.selected === pick[1] && this.game.canPlace('wall')){
 					this.rotate(pick[1], true);
 					justRotatedPiece = true;
 				}
@@ -2179,7 +2211,7 @@ const board = {
 			}
 			else{
 				if(!gameData.is_game_end){
-					if(gameData.move_count < 2){
+					if(this.game.ply < 2){
 						// First turn rule: select the swapped piece (opponent's color on your side)
 						// No capstones on first moves
 						if(!pick[1].iscapstone){
@@ -2212,47 +2244,20 @@ const board = {
 	},
 	mousemove: function(){
 		const pick=this.mousepick();
+		// highlight what a click there would do: the same questions leftclick asks
 		if(pick[0]=="board" && this.selectedStack){
-			const tp = this.top_of_stack(pick[1]);
-			if(tp && (tp.iscapstone || (tp.isstanding && !this.selectedStack[this.selectedStack.length - 1].iscapstone))){
-				this.unhighlight_sq();
-			}
-			else{
-				const prev = this.move.squares[this.move.squares.length - 1];
-				const rel = this.sqrel(prev,pick[1]);
-				let goodmove=false;
-				if(this.move.dir === 'U' && rel !== 'OUTSIDE'){
-					goodmove=true;
-				}
-				else if(this.move.dir === rel || rel === 'O'){
-					goodmove=true;
-				}
-				if(goodmove){
-					this.highlight_sq(pick[1]);
-				}
-				else{
-					this.unhighlight_sq();
-				}
-			}
+			if(this.canDrop(pick[1])){this.highlight_sq(pick[1]);}
+			else{this.unhighlight_sq();}
 		}
 		else if(pick[0]=="board" && this.selected){
-			const destinationstack = this.get_stack(pick[1]);
-			if(destinationstack.length==0){
-				this.highlight_sq(pick[1]);
-			}
-			else{
-				this.unhighlight_sq();
-			}
+			if(this.game.isLegal(this.placeMove(pick[1], this.selected))){this.highlight_sq(pick[1]);}
+			else{this.unhighlight_sq();}
 		}
 		else if(pick[0]=="board" && checkIfMyMove() && !gameData.is_game_end){
-			// Highlight empty squares or player-controlled squares when it's the player's turn
-			const stk = this.get_stack(pick[1]);
-			if(stk.length === 0 || this.is_top_mine(pick[1])){
-				this.highlight_sq(pick[1]);
-			}
-			else{
-				this.unhighlight_sq();
-			}
+			// a square to place on, or a stack of yours to lift
+			const name = this.squarename(pick[1].file, pick[1].rank);
+			if(this.game.isLegal("P " + name) || this.game.canPickUp(name)){this.highlight_sq(pick[1]);}
+			else{this.unhighlight_sq();}
 		}
 		else{
 			this.unhighlight_sq();
@@ -2284,40 +2289,19 @@ const board = {
 		this.pushPieceOntoSquare(sq, piece);
 		if(companion){
 			this.pushPieceOntoSquare(sq, companion);
-			this.blackpiecesleft--;
 			this.selectedCompanion = null;
 		}
 		animation.push(movers, 'jump', 300);
 		animation.play(playMoveSound);
 
-		let stone = 'Piece';
-		if(piece.iscapstone){stone = 'Cap';}
-		else if(piece.isstanding){stone = 'Wall';}
 		this.highlightLastMove_sq(sq, gameData.move_count);
 		this.lastMovedSquareList.push({file: sq.file, rank: sq.rank});
 
-		const sqname = this.squarename(sq.file, sq.rank);
-		let msg = "P " + sqname;
-		if(stone !== 'Piece'){msg += " " + stone.charAt(0);}
-		sendMove(msg);
-		this.notatePmove(sqname, stone === 'Piece' ? '' : stone.charAt(0));
-
-		if(piece.iswhitepiece){
-			this.whitepiecesleft--;
-		}
-		else{
-			this.blackpiecesleft--;
-		}
+		const move = this.placeMove(sq, piece);
+		sendMove(move);
+		this.recordMove(move);
 		if(gameData.is_scratch){
-			let over = this.checkroadwin();
-			if(!over){
-				over = this.checksquaresover();
-				const pcs = piece.iswhitepiece ? this.whitepiecesleft : this.blackpiecesleft;
-				if(!over && pcs <= 0){
-					this.findwhowon();
-					gameOver();
-				}
-			}
+			this.checkGameEnd();
 		}
 		// If no lifted companion was animated above (e.g. a fallback path), add the
 		// extra black flat now. The own-move flow normally handles it inline above.
@@ -2357,7 +2341,6 @@ const board = {
 		}
 		obj.isFirstTurnPiece = true;
 		this.pushPieceOntoSquare(sq, obj);
-		this.blackpiecesleft--;
 	},
 	// The second staged black flat (pieceNum tottiles-2) for the Double Black Stack
 	// opening — the companion that lifts/lowers/places together with the first flat.
@@ -2409,7 +2392,6 @@ const board = {
 			this.pushPieceOntoSquare(hlt,obj);
 			if(companion){
 				this.pushPieceOntoSquare(hlt, companion);
-				this.blackpiecesleft--;
 			}
 			// Still play sound if viewing earlier position (not loading history)
 			if(oldpos !== -1 && !skipAnimation){
@@ -2427,7 +2409,6 @@ const board = {
 			this.pushPieceOntoSquare(hlt,obj);
 			if(companion){
 				this.pushPieceOntoSquare(hlt, companion);
-				this.blackpiecesleft--;
 			}
 			animation.push(movers, 'jump', 300);
 			animation.play(playMoveSound);
@@ -2439,7 +2420,7 @@ const board = {
 		if(!companion){
 			this.addDoubleBlackStackFlatIfApplicable(hlt);
 		}
-		this.notatePmove(file + rank,caporwall);
+		this.recordMove("P " + file + rank + (caporwall ? " " + caporwall : ""));
 		this.incmovecnt();
 
 		if(oldpos !== -1){board.showmove(oldpos, true);}
@@ -2516,13 +2497,7 @@ const board = {
 			animation.push(objectsToAnimate, 'jump', 300);
 			animation.play(playMoveSound);
 		}
-		this.calculateMoveNotation(
-			f1.charCodeAt(0) - 'A'.charCodeAt(0),
-			Number(r1) - 1,
-			f2.charCodeAt(0) - 'A'.charCodeAt(0),
-			Number(r2) - 1,
-			nums
-		);
+		this.recordMove("M " + f1 + r1 + " " + f2 + r2 + " " + nums.join(" "));
 		this.incmovecnt();
 
 		if(oldpos !== -1){board.showmove(oldpos, true);}
@@ -2547,118 +2522,6 @@ const board = {
 		}
 		return [whitec,blackc];
 	},
-	findwhowon: function(){
-		let whitec = 0;
-		let blackc = gameData.komi/2;
-		for(let i = 0;i < gameData.size;i++){
-			for(let j = 0;j < gameData.size;j++){
-				const stk = this.sq[i][j];
-				if(stk.length === 0){continue;}
-				const top = stk[stk.length - 1];
-				if(top.isstanding || top.iscapstone){continue;}
-				if(top.iswhitepiece){whitec++;}
-				else{blackc++;}
-			}
-		}
-		if(whitec === blackc){gameData.result = "1/2-1/2";}
-		else if(whitec > blackc){gameData.result = "F-0";}
-		else{gameData.result = "0-F";}
-	},
-	checkroadwin: function(){
-		for(let i = 0;i < gameData.size;i++){
-			for(let j = 0;j < gameData.size;j++){
-				const cur_st = this.sq[i][j];
-				cur_st.graph = -1;
-				if(cur_st.length === 0){continue;}
-
-				const ctop = cur_st[cur_st.length - 1];
-				if(ctop.isstanding && !ctop.iscapstone){continue;}
-
-				cur_st.graph = (i + j * gameData.size).toString();
-
-				if(i - 1 >= 0){
-					const left_st = this.sq[i - 1][j];
-					if(left_st.length !== 0){
-						const ltop = left_st[left_st.length - 1];
-						if(!(ltop.isstanding && !ltop.iscapstone)){
-							if(ctop.iswhitepiece === ltop.iswhitepiece){
-								for(let r = 0;r < gameData.size;r++){
-									for(let c = 0;c < gameData.size;c++){
-										if(this.sq[r][c].graph === cur_st.graph){
-											this.sq[r][c].graph = left_st.graph;
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-				if(j - 1 >= 0){
-					const top_st = this.sq[i][j - 1];
-					if(top_st.length !== 0){
-						const ttop = top_st[top_st.length - 1];
-						if(!(ttop.isstanding && !ttop.iscapstone)){
-							if(ctop.iswhitepiece === ttop.iswhitepiece){
-								for(let r = 0;r < gameData.size;r++){
-									for(let c = 0;c < gameData.size;c++){
-										if(this.sq[r][c].graph === cur_st.graph){
-											this.sq[r][c].graph = top_st.graph;
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-		let whitewin = false;
-		let blackwin = false;
-		for(let tr = 0;tr < gameData.size;tr++){
-			const tsq = this.sq[tr][0];
-			const no = tsq.graph;
-			if(no === -1){continue;}
-			for(let br = 0;br < gameData.size;br++){
-				const brno = this.sq[br][gameData.size - 1].graph;
-				if(no === brno){
-					if(tsq[tsq.length - 1].iswhitepiece){whitewin = true;}
-					else{blackwin = true;}
-				}
-			}
-		}
-		for(let tr = 0;tr < gameData.size;tr++){
-			const tsq = this.sq[0][tr];
-			const no = tsq.graph;
-			if(no === -1){continue;}
-			for(let br = 0;br < gameData.size;br++){
-				const brno = this.sq[gameData.size - 1][br].graph;
-				if(no === brno){
-					if(tsq[tsq.length - 1].iswhitepiece){whitewin = true;}
-					else{blackwin = true;}
-				}
-			}
-		}
-		if(whitewin && blackwin){gameData.result = (gameData.move_count%2 == 0)?"R-0":"0-R";}
-		else if(whitewin){gameData.result = "R-0";}
-		else if(blackwin){gameData.result = "0-R";}
-
-		if(whitewin || blackwin){
-			gameOver();
-			return true;
-		}
-		return false;
-	},
-	checksquaresover: function(){
-		for(let i = 0;i < gameData.size;i++){
-			for(let j = 0;j < gameData.size;j++){
-				if(this.sq[i][j].length === 0){return false;}
-			}
-		}
-
-		this.findwhowon();
-		gameOver("All spaces covered.");
-		return true;
-	},
 	reverseboard: function(){
 		if(localStorage.getItem('auto_rotate')!=='false'){
 			this.boardside = (this.boardside === "white") ? "black" : "white";
@@ -2667,54 +2530,6 @@ const board = {
 			controls.target.z=-controls.target.z;
 			controls.target.x=-controls.target.x;
 		}
-	},
-	setmovedir: function(){
-		const s1 = this.move.start;
-		const s2 = this.move.squares[this.move.squares.length - 1];
-		if(s1.file === s2.file && s1.rank === s2.rank){return;}
-
-		if(s1.file === s2.file){
-			if(s2.rank > s1.rank){this.move.dir = 'N';}
-			else{this.move.dir = 'S';}
-		}
-		else{
-			if(s2.file > s1.file){this.move.dir = 'E';}
-			else{this.move.dir = 'W';}
-		}
-	},
-	notatePmove: function(sqname,pos){
-		if(pos === 'W'){pos = 'S';}
-		else if(pos === 'C'){pos = 'C';}
-		else{pos = '';}
-		// Double Black Stack: white's first ply is written "2a1"
-		const dbsPrefix = (gameData.opening === 'double black stack' && gameData.move_count === 0) ? '2' : '';
-		notate(dbsPrefix + pos + sqname.toLowerCase());
-		storeNotation();
-	},
-	//all params are nums
-	calculateMoveNotation: function(stf,str,endf,endr,nos){
-		let dir = '';
-		if(stf === endf){dir = (endr < str) ? '-' : '+';}
-		else{dir = (endf < stf) ? '<' : '>';}
-		let tot = 0;
-		let lst = '';
-		for(let i = 0;i < nos.length;i++){
-			tot += Number(nos[i]);
-			lst = lst + (nos[i] + '').trim();
-		}
-		if(tot === 1){
-			const s1 = this.get_board_obj(stf,str);
-			if(this.get_stack(s1).length === 0){
-				tot = '';
-				lst = '';
-			}
-			else if(tot === Number(lst)){lst = '';}
-		}
-		else if(tot === Number(lst)){lst = '';}
-		const move = tot + this.squarename(stf,str).toLowerCase()
-				+ dir + '' + lst;
-		notate(move);
-		storeNotation();
 	},
 	generateMove: function(){
 		const st = this.squarename(this.move.start.file,this.move.start.rank);
@@ -2734,25 +2549,17 @@ const board = {
 			}
 		}
 		if(st !== end){
-			let nos = "";
-			for(let i = 0;i < lst.length;i++){nos += lst[i] + " ";}
-			sendMove("M " + st + " " + end + " " + nos.trim());
-			this.calculateMoveNotation(
-				this.move.start.file,
-				this.move.start.rank,
-				this.move.end.file,
-				this.move.end.rank,
-				nos
-			);
+			const move = "M " + st + " " + end + " " + lst.join(" ");
+			sendMove(move);
+			this.recordMove(move);
 			if(gameData.is_scratch){
-				this.checkroadwin();
-				this.checksquaresover();
+				this.checkGameEnd();
 			}
 			this.incmovecnt();
 			this.highlightLastMove_sq(this.move.end, gameData.move_count - 1);
 			this.lastMovedSquareList.push({file: this.move.end.file, rank: this.move.end.rank});
 		}
-		this.move = { start: null, end: null, dir: 'U', squares: []};
+		this.move = { start: null, end: null, squares: []};
 	},
 	pushPieceOntoSquare: function(sq,pc){
 		const st = this.get_stack(sq);
@@ -2821,7 +2628,7 @@ const board = {
 	},
 	rightclick: function(){
 		settingscounter=(settingscounter+1)&15;
-		if(this.selected && gameData.move_count>=2){
+		if(this.selected && this.game.canPlace('wall')){
 			this.rotate(this.selected, true);
 		}
 		else if(this.selectedStack){
@@ -2832,7 +2639,7 @@ const board = {
 			if(pick[0]=="piece"){
 				// Right-click on unplayed piece - select it as standing
 				// Only works on your turn, after move 2, and not at game end
-				if(!gameData.is_game_end && gameData.move_count >= 2 && checkIfMyMove()){
+				if(!gameData.is_game_end && this.game.canPlace('wall') && checkIfMyMove()){
 					// After move 2, select your own color pieces
 					if(pick[1].iswhitepiece === isWhitePieceToMove() && !pick[1].iscapstone){
 						const pieceToSelect = this.getfromstack(false, pick[1].iswhitepiece);
@@ -2897,14 +2704,11 @@ const board = {
 			scene.remove(piece);
 		}
 
-		this.whitepiecesleft = this.tottiles + this.totcaps;
-		this.blackpiecesleft = this.tottiles + this.totcaps;
-
 		this.piece_objects = [];
 		this.highlighted = null;
 		this.selected = null;
 		this.selectedStack = null;
-		this.move = { start: null, end: null, dir: 'U', squares: []};
+		this.move = { start: null, end: null, squares: []};
 
 		for(let i = 0;i < gameData.size;i++){
 			for(let j = 0;j < gameData.size;j++){
@@ -2956,29 +2760,20 @@ const board = {
 		this.resetpieces();
 		this.apply_board_pos(gameData.move_count);
 		this.board_history.pop();
+		try{
+			this.game.undo();
+		}
+		catch(e){
+			if(!(e instanceof IllegalMove)){throw e;}
+			// the game was picked up from the pieces after a disagreement, and has no further history
+			this.startGame({position: this.positionFromPieces(), ply: gameData.move_count});
+		}
 		this.lastMovedSquareList.pop();
 		// Highlight the previous move if there is one
 		if(this.lastMovedSquareList.length > 0){
 			const coords = this.lastMovedSquareList.at(-1);
 			this.highlightLastMove_sq(this.get_board_obj(coords.file, coords.rank), gameData.move_count - 1);
 		}
-	},
-	sqrel: function(sq1,sq2){
-		const f1 = sq1.file;
-		const r1 = sq1.rank;
-		const f2 = sq2.file;
-		const r2 = sq2.rank;
-		if(f1 === f2 && r1 === r2){return 'O';}
-
-		if(f1 === f2){
-			if(r2 === r1 + 1){return 'N';}
-			else if(r1 === r2 + 1){return 'S';}
-		}
-		else if(r1 === r2){
-			if(f2 === f1 + 1){return 'E';}
-			else if(f1 === f2 + 1){return 'W';}
-		}
-		return 'OUTSIDE';
 	},
 	select: function(obj){
 		// Double Black Stack: lift the companion black flat together with the first flat.
@@ -3219,7 +3014,7 @@ const board = {
 				animation.push(allPieces, animType, isSameSquare ? 100 : 200);
 				animation.play();
 				this.selectedStack = null;
-				this.move = { start: null, end: null, dir: 'U', squares: []};
+				this.move = { start: null, end: null, squares: []};
 				this.unhighlight_sq();
 				return;
 			}
@@ -3284,13 +3079,6 @@ const board = {
 		const st = this.get_stack(sq);
 		if(st.length === 0){return null;}
 		return st[st.length - 1];
-	},
-	is_top_mine: function(sq){
-		const ts = this.top_of_stack(sq);
-		if(!ts){return true;}
-		if(ts.iswhitepiece && gameData.my_color === "white"){return true;}
-		if(!ts.iswhitepiece && gameData.my_color !== "white"){return true;}
-		return false;
 	},
 	move_stack_over: function(sq,stk,animate){
 		if(stk.length === 0){
@@ -3363,6 +3151,18 @@ const board = {
 		for(let ply = 0;ply < parsed.moves.length;ply++){
 			const move = parsed.moves[ply];
 			let match, dbsMatch;
+			const isDbsOpening = gameData.opening === 'double black stack' && gameData.move_count === 0 && /^2[a-h][1-8]$/.test(move);
+			if(isDbsOpening || matchPTNPlacement(move) !== null || matchPTNMovement(move) !== null){
+				// the rules have the last word: stop at the first move they refuse
+				try{
+					this.game.play(fromPTN(move));
+				}
+				catch(e){
+					if(!(e instanceof IllegalMove)){throw e;}
+					alert('warning', 'PTN stops at move ' + (ply + 1) + ' (' + move + '): ' + e.message);
+					break;
+				}
+			}
 			// Double Black Stack: White's opening ply is stored as "2a1" (a 2-flat
 			// black stack). That token matches neither notation pattern below, so
 			// without this branch the ply is dropped and every later move loads with
@@ -3501,6 +3301,7 @@ const board = {
 		let moveNumber = parsed.linenum;
 		this.clear();
 		this.create(parsed.size, defaultPiecesAndCaps[parsed.size][0], defaultPiecesAndCaps[parsed.size][0][1]);
+		this.startGame();
 		this.renderBoardFromTPS(parsed.grid);
 
 		playerToMove = parsed.player;
@@ -3518,10 +3319,8 @@ const board = {
 			alert('warning','Invalid TPS - move number must be positive integer');
 			return;
 		}
-		if(this.checkroadwin()){return;}
-		if(this.checksquaresover()){return;}
-
-		const assumedMoveCount = this.moveCountCalc(moveNumber,moveNumber,playerToMove);
+		// move 1 with white to play is ply 0
+		const assumedMoveCount = (moveNumber - 1) * 2 + (playerToMove === BLACK_PLAYER ? 1 : 0);
 
 		let infoMsg = "";
 		let playMsg = "";
@@ -3557,9 +3356,10 @@ const board = {
 			// the number of pieces that one player has on the board
 			const minMoves = this.moveCountCalc(p1Cnt,p2Cnt,playerToMove);
 			if(assumedMoveCount < minMoves){
-				initCounters(minMoves);
 				infoMsg = "Initializing move number to correpond with the number of pieces on the board.";
 			}
+			initCounters(Math.max(assumedMoveCount, minMoves));
+			gameData.my_color = gameData.move_count % 2 === 0 ? "white" : "black";
 			playMsg = "It is " + gameData.my_color + "'s turn to play.";
 		}
 
@@ -3568,23 +3368,16 @@ const board = {
 		document.getElementById("player-opp").className = (gameData.my_color === "white" ? "selectplayer" : "");
 		document.getElementById("player-me").className = (gameData.my_color === "black" ? "selectplayer" : "");
 
-		this.whitepiecesleft = this.tottiles + this.totcaps - p1Cnt;
-		this.blackpiecesleft = this.tottiles + this.totcaps - p2Cnt;
-		if(this.whitepiecesleft <= 0 && this.blackpiecesleft <= 0){
+		// the rules carry on from this position
+		this.startGame({position: this.positionFromPieces(), ply: gameData.move_count});
+		const left = (color) => this.game.reserves[color].flats + this.game.reserves[color].caps;
+		if(left('white') <= 0 && left('black') <= 0){
 			alert('danger','TPS nonsense - all pieces used up by both players');
 			gameData.is_game_end = true;
 			return;
 		}
-		if(this.whitepiecesleft <=0){
-			gameData.result = "F-0";
-			gameOver('All white pieces used.');
-			return;
-		}
-		if(this.blackpiecesleft <=0){
-			gameData.result = "0-F";
-			gameOver('All black pieces used.');
-			return;
-		}
+		// a road, a full board, or a player out of pieces
+		if(this.checkGameEnd()){return;}
 		notate("load");
 
 		this.showmove(gameData.move_shown);
@@ -3695,6 +3488,7 @@ const board = {
 				}
 			}
 		}
+		this.startGame({position: this.positionFromPieces(), ply: 0});
 		this.save_board_pos();
 	}
 };
