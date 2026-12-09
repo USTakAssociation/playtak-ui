@@ -186,6 +186,8 @@ var server = {
 	gameslist: [],
 	onlinePlayers: [],
 	changeseektime: 0,
+	// ids of seeks announced but not yet listed: the list waits for the player's rating
+	seeksAwaitingRating: new Set(),
 	newSeek: false,
 
 	// a place or spread event from TakProtocol.parse
@@ -319,6 +321,7 @@ var server = {
 				document.title = "Play Tak";
 				server.myname=null;
 				server.seekslist=[];
+				server.seeksAwaitingRating.clear();
 				server.gameslist=[];
 				server.clearGamesList();
 				server.rendeerseekslist();
@@ -962,7 +965,12 @@ var server = {
 		}
 		else if(ev.type === "seekAdded"){
 			const s = ev.seek;
+			this.seeksAwaitingRating.add(s.id);
 			let playerRating = await getPlayersRating(s.player);
+			// removed while the rating loaded
+			if(!this.seeksAwaitingRating.delete(s.id)){
+				return;
+			}
 			// the seek list renders these forms: "5x5", strings for the extra-time rule and the flags
 			this.seekslist.push({
 				id: s.id,
@@ -988,6 +996,7 @@ var server = {
 		}
 		else if(ev.type === "seekRemoved"){
 			const id = ev.id;
+			this.seeksAwaitingRating.delete(id);
 			const newseekslist = [];
 			for(let a = 0; a < this.seekslist.length; a++){
 				if(id != this.seekslist[a].id){
@@ -1088,6 +1097,10 @@ var server = {
 		let p2Rating = await getPlayersRating(p2);
 		if(!p2Rating){
 			p2Rating = "";
+		}
+		// removed while the ratings loaded
+		if(!this.gameslist.includes(game)){
+			return;
 		}
 		let gameType = "";
 		let gameTypeText = "";
