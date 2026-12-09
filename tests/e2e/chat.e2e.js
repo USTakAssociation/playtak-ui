@@ -1,0 +1,214 @@
+/**
+ * Chat as players use it: rooms and which one has unread messages, closing a
+ * room, sending to the right place, message formatting and your own name, the
+ * menu on a player's name, the formatting shortcuts and hiding the times.
+ * The fake server answers a guest login and records every line the client sends.
+ */
+
+import {test, expect}from '@playwright/test';
+
+let socket;
+let sent;
+let errors;
+
+test.use({timezoneId: 'UTC'});
+
+test.beforeEach(async({page}) => {
+	sent = [];
+	errors = [];
+	page.on('pageerror', (e) => errors.push(e.stack || e.message));
+	await page.clock.setFixedTime(new Date('2026-12-08T12:34:00Z'));
+	await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+	await page.routeWebSocket(/.*/, (ws) => {
+		socket = ws;
+		ws.onMessage((m) => {
+			const line = String(m).trim();
+			if(line !== 'PING'){sent.push(line);}
+			if(line.startsWith('Login Guest')){reply('Welcome Guest1!', 'Online 3');}
+		});
+	});
+	await page.goto('/');
+	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	await expect.poll(() => socket).toBeTruthy();
+	await page.evaluate(() => hideElement('landing'));
+	await page.evaluate(() => server.guestlogin());
+	await expect.poll(() => page.evaluate(() => server.myname)).toBe('Guest1');
+	sent.length = 0;
+});
+
+test.afterEach(() => {
+	expect(errors).toEqual([]);
+});
+
+function reply(...lines){
+	for(const line of lines){socket.send(Buffer.from(line));}
+}
+
+const rooms = (page) => page.locator('#roomslist .roomheader').evaluateAll((hs) => hs.map((h) =>
+	h.textContent.trim() + (h.classList.contains('selected') ? ' (selected)' : '') + (h.classList.contains('newmessages') ? ' (unread)' : '')));
+const room = (page, name) => page.locator('#roomslist .roomheader', {hasText: name});
+const shown = (page) => page.locator('#room_divs .roombody.selected');
+async function say(page, text){
+	await page.locator('#chat-me').fill(text);
+	await page.locator('#chat-me').press('Enter');
+}
+
+test('a message in another room marks it unread and lists it under the open room', async({page}) => {
+	reply('Joined room lobby');
+	await expect.poll(() => rooms(page)).toEqual(['lobby (selected)', 'Global']);
+	reply('Shout <alice> hello');
+	await expect.poll(() => rooms(page)).toEqual(['lobby (selected)', 'Global (unread)']);
+	await expect(room(page, 'Global').locator('.chat-bubble')).toHaveCount(1);
+
+	await room(page, 'Global').click();
+	await expect.poll(() => rooms(page)).toEqual(['Global (selected)', 'lobby']);
+	await expect(room(page, 'Global').locator('.chat-bubble')).toHaveCount(0);
+	await expect(shown(page)).toContainText('alice: hello');
+});
+
+test('a private message from someone new opens their room without switching to it', async({page}) => {
+	reply('Tell <carol> psst');
+	await expect.poll(() => rooms(page)).toEqual(['Global (selected)', 'carol (unread)']);
+	await room(page, 'carol').click();
+	await expect(shown(page)).toContainText('carol: psst');
+});
+
+test('each room sends to its own place, and the box empties after sending', async({page}) => {
+	await say(page, 'hi all');
+	reply('Joined room lobby');
+	await expect(room(page, 'lobby')).toBeVisible();
+	await say(page, 'hi lobby');
+	reply('Tell <carol> psst');
+	await room(page, 'carol').click();
+	await say(page, 'hi carol');
+	reply('Is Mod');
+	await room(page, 'Moderate Tak').click();
+	await say(page, 'kick x');
+	await expect.poll(() => sent).toEqual(['Shout hi all', 'ShoutRoom lobby hi lobby', 'Tell carol hi carol', 'kick x']);
+	await expect(page.locator('#chat-me')).toHaveValue('');
+});
+
+test('your own words come back as the server echoes them', async({page}) => {
+	reply('Told <carol> on my way');
+	await room(page, 'carol').click();
+	await expect(shown(page)).toContainText('Guest1: on my way');
+	reply('sudoReply done');
+	await room(page, 'Moderate Tak').count().then((n) => expect(n).toBe(0));
+	reply('Is Mod', 'sudoReply done');
+	await room(page, 'Moderate Tak').click();
+	await expect(shown(page)).toContainText('>: done');
+});
+
+test('closing a room leaves it, and closing the open one goes back to Global', async({page}) => {
+	reply('Joined room lobby', 'Tell <carol> psst');
+	// a room with news is listed right under the open one
+	await expect.poll(() => rooms(page)).toEqual(['lobby (selected)', 'carol (unread)', 'Global']);
+	await room(page, 'lobby').locator('.chatclose').click();
+	await expect.poll(() => rooms(page)).toEqual(['Global (selected)', 'carol (unread)']);
+	expect(sent).toEqual(['LeaveRoom lobby']);
+	await room(page, 'carol').locator('.chatclose').click();
+	await expect.poll(() => rooms(page)).toEqual(['Global (selected)']);
+	expect(sent).toEqual(['LeaveRoom lobby']);
+	await expect(room(page, 'Global').locator('.chatclose')).toHaveCount(0);
+});
+
+test('a game room is named after its players', async({page}) => {
+	reply('Joined room alice-bob');
+	await expect.poll(() => rooms(page)).toEqual(['alice vs bob (selected)', 'Global']);
+});
+
+test('messages are formatted, and your name stands out unless it is part of a link', async({page}) => {
+	reply(
+		'Shout <alice> **bold** *it* __under__ ~~gone~~ `x<y` [site](https://a.example/b) https://c.example <b>raw</b>',
+		'Shout <alice> hey Guest1!',
+		'Shout <alice> see https://x.example/Guest1'
+	);
+	await expect(shown(page)).toContainText('see');
+	const html = await shown(page).evaluate((b) => b.innerHTML);
+	for(const part of ['<strong>bold</strong>', '<em>it</em>', '<u>under</u>', '<del>gone</del>', '<code>x&lt;y</code>',
+		'<a href="https://a.example/b" target="_blank" rel="noopener">site</a>',
+		'<a href="https://c.example" target="_blank" rel="noopener">https://c.example</a>', '&lt;b&gt;raw&lt;/b&gt;',
+		'hey <span class="chatmyname">Guest1</span>!']){
+		expect(html).toContain(part);
+	}
+	expect(await shown(page).locator('.chatmyname').count()).toBe(1);
+});
+
+test('the times go and come back with the setting, the new ones too', async({page}) => {
+	reply('Shout <alice> one');
+	await expect(shown(page).locator('.chattime')).toHaveText(['12:34']);
+	await page.evaluate(() => {
+		document.getElementById('hide-chat-time').checked = true;
+		chathandler.hideChatTime();
+	});
+	await expect(shown(page).locator('.chattime')).toBeHidden();
+	await page.clock.setFixedTime(new Date('2026-12-08T12:35:00Z'));
+	reply('Shout <alice> two');
+	await expect(shown(page)).toContainText('two');
+	await expect(shown(page).locator('.chattime')).toHaveCount(2);
+	await expect(shown(page).locator('.chattime').nth(1)).toBeHidden();
+	await page.evaluate(() => {
+		document.getElementById('hide-chat-time').checked = false;
+		chathandler.hideChatTime();
+	});
+	await expect(shown(page).locator('.chattime')).toHaveText(['12:34', '12:35']);
+	expect(await page.evaluate(() => localStorage.getItem('hide-chat-time'))).toBe('false');
+});
+
+test('a player\'s name opens a menu: private chat, challenge, past games', async({page}) => {
+	reply('Shout <alice> hello');
+	const name = shown(page).locator('.chatname', {hasText: 'alice'});
+
+	await name.click();
+	await page.getByText('Private chat', {exact: true}).click();
+	await expect.poll(() => rooms(page)).toEqual(['alice (selected)', 'Global']);
+	// the menu closes once a choice is made (today's stays open over the chat: fixed in the Vue version)
+	await expect(page.getByText('Private chat', {exact: true})).toBeHidden();
+
+	await room(page, 'Global').click();
+	await name.click();
+	await page.getByText('Challenge', {exact: true}).click();
+	await expect(page.getByText('Challenge', {exact: true})).toBeHidden();
+	await expect(page.locator('#creategamemodal')).toBeVisible();
+	await expect(page.locator('#opname')).toHaveValue('alice');
+	// Bootstrap ignores a hide while the dialog is still opening, so ask until it goes
+	await expect.poll(async() => {
+		await page.evaluate(() => $('#creategamemodal').modal('hide'));
+		return page.locator('#creategamemodal').isHidden();
+	}).toBe(true);
+
+	// the address the tab opens at, without going to the network
+	await page.evaluate(() => {
+		window.open = (url) => {
+			window.opened = url;
+		};
+	});
+	await name.click();
+	await page.getByText('Past Games', {exact: true}).click();
+	expect(await page.evaluate(() => window.opened)).toBe('https://www.playtak.com/games/search?player_white=alice&mirror=true');
+});
+
+test('the shortcuts wrap the selection in formatting, and a pasted link over a selection makes a link', async({page}) => {
+	const box = page.locator('#chat-me');
+	const mod = process.platform === 'darwin' ? 'Meta' : 'Control';
+	await box.fill('make it bold');
+	await box.evaluate((el) => el.setSelectionRange(8, 12));
+	await box.press(`${mod}+b`);
+	await expect(box).toHaveValue('make it **bold**');
+	await box.press('End');
+	await box.press(`${mod}+e`);
+	await expect(box).toHaveValue('make it **bold**``');
+	await box.fill('strike');
+	await box.evaluate((el) => el.select());
+	await box.press(`${mod}+Shift+x`);
+	await expect(box).toHaveValue('~~strike~~');
+
+	await box.fill('this site');
+	await box.evaluate((el) => el.setSelectionRange(5, 9));
+	await box.evaluate((el) => {
+		const data = new DataTransfer();
+		data.setData('text', 'https://playtak.com');
+		el.dispatchEvent(new ClipboardEvent('paste', {clipboardData: data, bubbles: true, cancelable: true}));
+	});
+	await expect(box).toHaveValue('this [site](https://playtak.com)');
+});

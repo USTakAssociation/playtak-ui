@@ -43,7 +43,6 @@
 		<link rel="apple-touch-icon" href="apple-touch-icon.png">
 
 		<link rel="stylesheet" href="css/thirdparty/bootstrap.min.css" />
-		<link rel="stylesheet" href="css/thirdparty/jquery.contextMenu.min.css" />
 		<link rel="stylesheet" href="css/landing.css">
 		<!-- after landing.css: some of its variables share names, and these win -->
 		<link rel="stylesheet" href="/src/shared/styles/tokens.css" />
@@ -522,39 +521,8 @@
 					</g>
 				</svg>
 			</div>
-			<div id="cmenu" class="flex flex-column">
-				<div>
-					<a class="btn btn-pill btn-primary btn-slim margin-bottom--8 flex flex-align-center flex-center" href="https://discord.gg/2xEt42X" target="_blank" rel="noopener noreferrer">
-						<!-- Apache Icon https://www.svgrepo.com/svg/504277/discord -->
-						<svg class="margin-right--8" viewBox="0 0 192 192" fill="none">
-							<g fill="none" stroke="white">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="12" d="m68 138-8 16c-10.19-4.246-20.742-8.492-31.96-15.8-3.912-2.549-6.284-6.88-6.378-11.548-.488-23.964 5.134-48.056 19.369-73.528 1.863-3.334 4.967-5.778 8.567-7.056C58.186 43.02 64.016 40.664 74 39l6 11s6-2 16-2 16 2 16 2l6-11c9.984 1.664 15.814 4.02 24.402 7.068 3.6 1.278 6.704 3.722 8.567 7.056 14.235 25.472 19.857 49.564 19.37 73.528-.095 4.668-2.467 8.999-6.379 11.548-11.218 7.308-21.769 11.554-31.96 15.8l-8-16m-68-8s20 10 40 10 40-10 40-10"/>
-								<ellipse cx="71" cy="101" rx="13" ry="15" fill="white" />
-								<ellipse cx="121" cy="101" rx="13" ry="15" fill="white" />
-							</g>
-						</svg>
-						Find Players
-					</a>
-				</div>
-				<div id="roomslist"></div>
-				<div id="room_divs"></div>
-				<div id="chatwrite">
-					<form role="form" onsubmit="return chathandler.send()" autocomplete="off">
-						<input type="text" class="form-control" id="chat-me" />
-						<div>
-							<button id="send-button" type="submit" class="btn btn-pill btn-secondary btn-slim fullw margin-top--8  flex flex-align-center flex-center">
-								<!-- PD Icon https://www.svgrepo.com/svg/502827/send-2 -->
-								<svg class="navicon-20 margin-right--8 fill-primary" viewBox="0 0 24 24" fill="none">
-									<g fill="none" stroke="var(--primary-fill-color)">
-										<path d="M20 4L3 9.31372L10.5 13.5M20 4L14.5 21L10.5 13.5M20 4L10.5 13.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-									</g>
-								</svg>
-								Send
-							</button>
-						</div>
-					</form>
-				</div>
-			</div>
+			<!-- chat: src/features/chat/ChatPanel.vue -->
+			<div id="cmenu" class="flex flex-column"></div>
 		</div>
 
 		<div id="settings-drawer" hidden="true">
@@ -2669,11 +2637,7 @@
 		<script defer src="js/thirdparty/linkify.min.js"></script>
 		<script defer src="js/thirdparty/linkify-string.min.js"></script>
 		<script defer src="js/thirdparty/bootstrap.bundle.min.js"></script>
-		<script defer src="js/thirdparty/jquery.contextMenu.min.js"></script>
 
-		<script defer src="js/inline-markdown.js"></script>
-		<script defer src="js/chat.js"></script>
-		<script defer src="js/chat-hotkeys.js"></script>
 		<script defer src="js/server.js"></script>
 		<script defer src="js/style_selector.js"></script>
 		<script defer src="js/game-interface.js"></script>

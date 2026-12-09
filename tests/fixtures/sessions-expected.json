@@ -44,12 +44,11 @@
 			},
 			{
 				"line": "Shout <uitest1> hello everyone",
-				"#room_divs": "<div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div>"
+				"chat": "{\"rooms\":[{\"name\":\"Global\",\"selected\":true,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]}]}"
 			},
 			{
 				"line": "Tell <uitest2> hi alice, game?",
-				"#roomslist": "<div class=\"roomheader flex flex-space-between flex-align-center selected\"><b>Global</b></div><div class=\"roomheader flex flex-space-between flex-align-center newmessages\"><b>uitest2</b><button class=\"chatclose\"><svg class=\"navicon-20\" viewBox=\"0 0 24 24\" fill=\"none\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z\"></path></svg></button><div class=\"chat-bubble\"></div></div>",
-				"#room_divs": "<div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest2:</span> hi alice, game?<br></div>"
+				"chat": "{\"rooms\":[{\"name\":\"Global\",\"selected\":true,\"unread\":false,\"closable\":false},{\"name\":\"uitest2\",\"selected\":false,\"unread\":true,\"closable\":true}],\"bodies\":[{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\"]}]}"
 			},
 			{
 				"line": "Seek new 1 uitest2 6 900 20 0 A 0 30 1 0 0 0 0 0 0 0",
@@ -89,8 +88,7 @@
 				"title": "\"Tak: uitest1 vs uitest2\"",
 				"names": "[\"uitest1\",\"uitest2\"]",
 				"draw": "\"offer-draw\"",
-				"#roomslist": "<div class=\"roomheader flex flex-space-between flex-align-center selected\"><b>uitest2</b><button class=\"chatclose\"><svg class=\"navicon-20\" viewBox=\"0 0 24 24\" fill=\"none\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z\"></path></svg></button></div><div class=\"roomheader flex flex-space-between flex-align-center\"><b>Global</b></div>",
-				"#room_divs": "<div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest2:</span> hi alice, game?<br><hr class=\"chat-game-separator\"></div>"
+				"chat": "{\"rooms\":[{\"name\":\"uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\"]}]}"
 			},
 			{
 				"line": "Game#856832 P A1",
@@ -191,7 +189,7 @@
 				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n\"",
 				"alert": "\"The last move has been undone\"",
-				"#room_divs": "<div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest2:</span> hi alice, game?<br><hr class=\"chat-game-separator\"><div class=\"chat-move-marker\">Undo 4.</div></div>"
+				"chat": "{\"rooms\":[{\"name\":\"uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\"]}]}"
 			},
 			{
 				"line": "Game#856832 M C3 C2 1",
@@ -258,7 +256,7 @@
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"0-1\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n4. c3- a5\\r\\n5. b3+ e4-\\r\\n0-1\\r\\n\"",
 				"title": "\"Play Tak\"",
 				"alert": "\"Game over! 0-1\"",
-				"#room_divs": "<div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest2:</span> hi alice, game?<br><hr class=\"chat-game-separator\"><div class=\"chat-move-marker\">Undo 4.</div><div class=\"chat-move-marker\">5... e4-</div><div class=\"chat-move-marker\">0-1</div></div>",
+				"chat": "{\"rooms\":[{\"name\":\"uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\",\"move 5... e4-\",\"move 0-1\"]}]}",
 				"#gameoveralert-text": "Game over <span class=\"bold\">0-1</span><br>Your opponent wins by resignation or time"
 			},
 			{
@@ -300,7 +298,7 @@
 				"notation": "\"[Size \\\"5\\\"][Komi \\\"2\\\"][Flats \\\"21\\\"][Caps \\\"1\\\"][Player1 \\\"uitest2\\\"][Player2 \\\"uitest1\\\"]\"",
 				"title": "\"Tak: uitest2 vs uitest1\"",
 				"names": "[\"uitest2\",\"uitest1\"]",
-				"#room_divs": "<div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest2:</span> hi alice, game?<br><hr class=\"chat-game-separator\"><div class=\"chat-move-marker\">Undo 4.</div><div class=\"chat-move-marker\">5... e4-</div><div class=\"chat-move-marker\">0-1</div><hr class=\"chat-game-separator\"></div>"
+				"chat": "{\"rooms\":[{\"name\":\"uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\",\"move 5... e4-\",\"move 0-1\",\"----\"]}]}"
 			},
 			{
 				"line": "Game#856833 Timems 610000 600000"
@@ -365,7 +363,7 @@
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest2\\\"]\\r\\n[Player2 \\\"uitest1\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"1-0\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3\\r\\n1-0\\r\\n\"",
 				"title": "\"Play Tak\"",
 				"alert": "\"Game over! 1-0\"",
-				"#room_divs": "<div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest2:</span> hi alice, game?<br><hr class=\"chat-game-separator\"><div class=\"chat-move-marker\">Undo 4.</div><div class=\"chat-move-marker\">5... e4-</div><div class=\"chat-move-marker\">0-1</div><hr class=\"chat-game-separator\"><div class=\"chat-move-marker\">2. c3</div><div class=\"chat-move-marker\">1-0</div></div>",
+				"chat": "{\"rooms\":[{\"name\":\"uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\",\"move 5... e4-\",\"move 0-1\",\"----\",\"move 2. c3\",\"move 1-0\"]}]}",
 				"#gameoveralert-text": "Game over <span class=\"bold\">1-0</span><br>Your opponent wins by resignation or time"
 			},
 			{
@@ -460,6 +458,45 @@
 			],
 			"undo": "request-undo",
 			"draw": "offer-draw",
+			"chat": {
+				"rooms": [
+					{
+						"name": "uitest2",
+						"selected": true,
+						"unread": false,
+						"closable": true
+					},
+					{
+						"name": "Global",
+						"selected": false,
+						"unread": false,
+						"closable": false
+					}
+				],
+				"bodies": [
+					{
+						"selected": false,
+						"lines": [
+							"time 12:00",
+							"uitest1: hello everyone"
+						]
+					},
+					{
+						"selected": true,
+						"lines": [
+							"time 12:00",
+							"uitest2: hi alice, game?",
+							"----",
+							"move Undo 4.",
+							"move 5... e4-",
+							"move 0-1",
+							"----",
+							"move 2. c3",
+							"move 1-0"
+						]
+					}
+				]
+			},
 			"html": {
 				"seeklist": "<tr><td colspan=\"9\">No Player Games Currently Available</td></tr>",
 				"seeklistbot": "<tr><td colspan=\"9\">No Bot Games Currently Available</td></tr>",
@@ -467,8 +504,6 @@
 				"gamecount": "0",
 				"seekcount": "0",
 				"online-list": "<tr><td><a href=\"ratings.html#Guest1\" target=\"_blank\" data-toggle=\"tooltip\" title=\"\" data-original-title=\"Click to see Guest1's rating\">Guest1</a></td><td></td><button class=\"btn btn-transparent\" data-toggle=\"tooltip\" title=\"\" onclick=\"server.challengePlayer('Guest1')\" data-original-title=\"Challenge Guest1\"><svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g fill=\"none\" stroke=\"var(--primary-stroke-color)\" stroke-width=\"2\"><path d=\"m13 19 6-6\"></path><path d=\"M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5\"></path><path d=\"m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586\"></path><path d=\"m16 16 4 4\"></path><path d=\"m19 21 2-2\"></path><path d=\"m5 14 4 4\"></path><path d=\"m5 21-2-2\"></path><path d=\"M7.5 16.5 4 20\"></path></g></svg></button><button class=\"btn btn-transparent\" data-toggle=\"tooltip\" title=\"\" onclick=\"server.messagePlayer('Guest1')\" data-original-title=\"Message Guest1\"><svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M9 11H15M12 8V14M21 20L17.6757 18.3378C17.4237 18.2118 17.2977 18.1488 17.1656 18.1044C17.0484 18.065 16.9277 18.0365 16.8052 18.0193C16.6672 18 16.5263 18 16.2446 18H6.2C5.07989 18 4.51984 18 4.09202 17.782C3.71569 17.5903 3.40973 17.2843 3.21799 16.908C3 16.4802 3 15.9201 3 14.8V7.2C3 6.07989 3 5.51984 3.21799 5.09202C3.40973 4.71569 3.71569 4.40973 4.09202 4.21799C4.51984 4 5.0799 4 6.2 4H17.8C18.9201 4 19.4802 4 19.908 4.21799C20.2843 4.40973 20.5903 4.71569 20.782 5.09202C21 5.51984 21 6.0799 21 7.2V20Z\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" stroke=\"var(--primary-stroke-color)\"></path></svg></button></tr><tr><td><a href=\"ratings.html#uitest2\" target=\"_blank\" data-toggle=\"tooltip\" title=\"\" data-original-title=\"Click to see uitest2's rating\">uitest2</a></td><td></td><button class=\"btn btn-transparent\" data-toggle=\"tooltip\" title=\"\" onclick=\"server.challengePlayer('uitest2')\" data-original-title=\"Challenge uitest2\"><svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g fill=\"none\" stroke=\"var(--primary-stroke-color)\" stroke-width=\"2\"><path d=\"m13 19 6-6\"></path><path d=\"M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5\"></path><path d=\"m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586\"></path><path d=\"m16 16 4 4\"></path><path d=\"m19 21 2-2\"></path><path d=\"m5 14 4 4\"></path><path d=\"m5 21-2-2\"></path><path d=\"M7.5 16.5 4 20\"></path></g></svg></button><button class=\"btn btn-transparent\" data-toggle=\"tooltip\" title=\"\" onclick=\"server.messagePlayer('uitest2')\" data-original-title=\"Message uitest2\"><svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M9 11H15M12 8V14M21 20L17.6757 18.3378C17.4237 18.2118 17.2977 18.1488 17.1656 18.1044C17.0484 18.065 16.9277 18.0365 16.8052 18.0193C16.6672 18 16.5263 18 16.2446 18H6.2C5.07989 18 4.51984 18 4.09202 17.782C3.71569 17.5903 3.40973 17.2843 3.21799 16.908C3 16.4802 3 15.9201 3 14.8V7.2C3 6.07989 3 5.51984 3.21799 5.09202C3.40973 4.71569 3.71569 4.40973 4.09202 4.21799C4.51984 4 5.0799 4 6.2 4H17.8C18.9201 4 19.4802 4 19.908 4.21799C20.2843 4.40973 20.5903 4.71569 20.782 5.09202C21 5.51984 21 6.0799 21 7.2V20Z\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" stroke=\"var(--primary-stroke-color)\"></path></svg></button></tr>",
-				"roomslist": "<div class=\"roomheader flex flex-space-between flex-align-center selected\"><b>uitest2</b><button class=\"chatclose\"><svg class=\"navicon-20\" viewBox=\"0 0 24 24\" fill=\"none\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z\"></path></svg></button></div><div class=\"roomheader flex flex-space-between flex-align-center\"><b>Global</b></div>",
-				"room_divs": "<div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest2:</span> hi alice, game?<br><hr class=\"chat-game-separator\"><div class=\"chat-move-marker\">Undo 4.</div><div class=\"chat-move-marker\">5... e4-</div><div class=\"chat-move-marker\">0-1</div><hr class=\"chat-game-separator\"><div class=\"chat-move-marker\">2. c3</div><div class=\"chat-move-marker\">1-0</div></div>",
 				"gameoveralert-text": "Game over <span class=\"bold\">1-0</span><br>Your opponent wins by resignation or time"
 			},
 			"sent": [],
@@ -513,12 +548,11 @@
 			},
 			{
 				"line": "Shout <uitest1> hello everyone",
-				"#room_divs": "<div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div>"
+				"chat": "{\"rooms\":[{\"name\":\"Global\",\"selected\":true,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]}]}"
 			},
 			{
 				"line": "Told <uitest1> hi alice, game?",
-				"#roomslist": "<div class=\"roomheader flex flex-space-between flex-align-center selected\"><b>Global</b></div><div class=\"roomheader flex flex-space-between flex-align-center newmessages\"><b>uitest1</b><button class=\"chatclose\"><svg class=\"navicon-20\" viewBox=\"0 0 24 24\" fill=\"none\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z\"></path></svg></button><div class=\"chat-bubble\"></div></div>",
-				"#room_divs": "<div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest2:</span> hi alice, game?<br></div>"
+				"chat": "{\"rooms\":[{\"name\":\"Global\",\"selected\":true,\"unread\":false,\"closable\":false},{\"name\":\"uitest1\",\"selected\":false,\"unread\":true,\"closable\":true}],\"bodies\":[{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\"]}]}"
 			},
 			{
 				"line": "Seek new 1 uitest2 6 900 20 0 A 0 30 1 0 0 0 0 0 0 0",
@@ -558,8 +592,7 @@
 				"title": "\"Tak: uitest1 vs uitest2\"",
 				"names": "[\"uitest1\",\"uitest2\"]",
 				"draw": "\"offer-draw\"",
-				"#roomslist": "<div class=\"roomheader flex flex-space-between flex-align-center selected\"><b>uitest1</b><button class=\"chatclose\"><svg class=\"navicon-20\" viewBox=\"0 0 24 24\" fill=\"none\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z\"></path></svg></button></div><div class=\"roomheader flex flex-space-between flex-align-center\"><b>Global</b></div>",
-				"#room_divs": "<div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest2:</span> hi alice, game?<br><hr class=\"chat-game-separator\"></div>"
+				"chat": "{\"rooms\":[{\"name\":\"uitest1\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\"]}]}"
 			},
 			{
 				"line": "Game#856832 Timems 610000 600000"
@@ -660,7 +693,7 @@
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n\"",
 				"alert": "\"The last move has been undone\"",
 				"undo": "\"request-undo\"",
-				"#room_divs": "<div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest2:</span> hi alice, game?<br><hr class=\"chat-game-separator\"><div class=\"chat-move-marker\">Undo 4.</div></div>"
+				"chat": "{\"rooms\":[{\"name\":\"uitest1\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\"]}]}"
 			},
 			{
 				"line": "OK"
@@ -737,7 +770,7 @@
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"0-1\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n4. c3- a5\\r\\n5. b3+ e4-\\r\\n0-1\\r\\n\"",
 				"title": "\"Play Tak\"",
 				"alert": "\"Game over! 0-1\"",
-				"#room_divs": "<div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest2:</span> hi alice, game?<br><hr class=\"chat-game-separator\"><div class=\"chat-move-marker\">Undo 4.</div><div class=\"chat-move-marker\">5... e4-</div><div class=\"chat-move-marker\">0-1</div></div>",
+				"chat": "{\"rooms\":[{\"name\":\"uitest1\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\",\"move 5... e4-\",\"move 0-1\"]}]}",
 				"#gameoveralert-text": "Game over <span class=\"bold\">0-1</span><br>You win by resignation or time"
 			},
 			{
@@ -772,7 +805,7 @@
 				"notation": "\"[Size \\\"5\\\"][Komi \\\"2\\\"][Flats \\\"21\\\"][Caps \\\"1\\\"][Player1 \\\"uitest2\\\"][Player2 \\\"uitest1\\\"]\"",
 				"title": "\"Tak: uitest2 vs uitest1\"",
 				"names": "[\"uitest2\",\"uitest1\"]",
-				"#room_divs": "<div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest2:</span> hi alice, game?<br><hr class=\"chat-game-separator\"><div class=\"chat-move-marker\">Undo 4.</div><div class=\"chat-move-marker\">5... e4-</div><div class=\"chat-move-marker\">0-1</div><hr class=\"chat-game-separator\"></div>"
+				"chat": "{\"rooms\":[{\"name\":\"uitest1\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\",\"move 5... e4-\",\"move 0-1\",\"----\"]}]}"
 			},
 			{
 				"line": "OK"
@@ -899,6 +932,43 @@
 			],
 			"undo": "request-undo",
 			"draw": "offer-draw",
+			"chat": {
+				"rooms": [
+					{
+						"name": "uitest1",
+						"selected": true,
+						"unread": false,
+						"closable": true
+					},
+					{
+						"name": "Global",
+						"selected": false,
+						"unread": false,
+						"closable": false
+					}
+				],
+				"bodies": [
+					{
+						"selected": false,
+						"lines": [
+							"time 12:00",
+							"uitest1: hello everyone"
+						]
+					},
+					{
+						"selected": true,
+						"lines": [
+							"time 12:00",
+							"uitest2: hi alice, game?",
+							"----",
+							"move Undo 4.",
+							"move 5... e4-",
+							"move 0-1",
+							"----"
+						]
+					}
+				]
+			},
 			"html": {
 				"seeklist": "<tr><td colspan=\"9\">No Player Games Currently Available</td></tr>",
 				"seeklistbot": "<tr><td colspan=\"9\">No Bot Games Currently Available</td></tr>",
@@ -906,8 +976,6 @@
 				"gamecount": "1",
 				"seekcount": "0",
 				"online-list": "<tr><td><a href=\"ratings.html#Guest1\" target=\"_blank\" data-toggle=\"tooltip\" title=\"\" data-original-title=\"Click to see Guest1's rating\">Guest1</a></td><td></td><button class=\"btn btn-transparent\" data-toggle=\"tooltip\" title=\"\" onclick=\"server.challengePlayer('Guest1')\" data-original-title=\"Challenge Guest1\"><svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g fill=\"none\" stroke=\"var(--primary-stroke-color)\" stroke-width=\"2\"><path d=\"m13 19 6-6\"></path><path d=\"M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5\"></path><path d=\"m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586\"></path><path d=\"m16 16 4 4\"></path><path d=\"m19 21 2-2\"></path><path d=\"m5 14 4 4\"></path><path d=\"m5 21-2-2\"></path><path d=\"M7.5 16.5 4 20\"></path></g></svg></button><button class=\"btn btn-transparent\" data-toggle=\"tooltip\" title=\"\" onclick=\"server.messagePlayer('Guest1')\" data-original-title=\"Message Guest1\"><svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M9 11H15M12 8V14M21 20L17.6757 18.3378C17.4237 18.2118 17.2977 18.1488 17.1656 18.1044C17.0484 18.065 16.9277 18.0365 16.8052 18.0193C16.6672 18 16.5263 18 16.2446 18H6.2C5.07989 18 4.51984 18 4.09202 17.782C3.71569 17.5903 3.40973 17.2843 3.21799 16.908C3 16.4802 3 15.9201 3 14.8V7.2C3 6.07989 3 5.51984 3.21799 5.09202C3.40973 4.71569 3.71569 4.40973 4.09202 4.21799C4.51984 4 5.0799 4 6.2 4H17.8C18.9201 4 19.4802 4 19.908 4.21799C20.2843 4.40973 20.5903 4.71569 20.782 5.09202C21 5.51984 21 6.0799 21 7.2V20Z\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" stroke=\"var(--primary-stroke-color)\"></path></svg></button></tr><tr><td><a href=\"ratings.html#uitest1\" target=\"_blank\" data-toggle=\"tooltip\" title=\"\" data-original-title=\"Click to see uitest1's rating\">uitest1</a></td><td></td><button class=\"btn btn-transparent\" data-toggle=\"tooltip\" title=\"\" onclick=\"server.challengePlayer('uitest1')\" data-original-title=\"Challenge uitest1\"><svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g fill=\"none\" stroke=\"var(--primary-stroke-color)\" stroke-width=\"2\"><path d=\"m13 19 6-6\"></path><path d=\"M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5\"></path><path d=\"m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586\"></path><path d=\"m16 16 4 4\"></path><path d=\"m19 21 2-2\"></path><path d=\"m5 14 4 4\"></path><path d=\"m5 21-2-2\"></path><path d=\"M7.5 16.5 4 20\"></path></g></svg></button><button class=\"btn btn-transparent\" data-toggle=\"tooltip\" title=\"\" onclick=\"server.messagePlayer('uitest1')\" data-original-title=\"Message uitest1\"><svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M9 11H15M12 8V14M21 20L17.6757 18.3378C17.4237 18.2118 17.2977 18.1488 17.1656 18.1044C17.0484 18.065 16.9277 18.0365 16.8052 18.0193C16.6672 18 16.5263 18 16.2446 18H6.2C5.07989 18 4.51984 18 4.09202 17.782C3.71569 17.5903 3.40973 17.2843 3.21799 16.908C3 16.4802 3 15.9201 3 14.8V7.2C3 6.07989 3 5.51984 3.21799 5.09202C3.40973 4.71569 3.71569 4.40973 4.09202 4.21799C4.51984 4 5.0799 4 6.2 4H17.8C18.9201 4 19.4802 4 19.908 4.21799C20.2843 4.40973 20.5903 4.71569 20.782 5.09202C21 5.51984 21 6.0799 21 7.2V20Z\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" stroke=\"var(--primary-stroke-color)\"></path></svg></button></tr>",
-				"roomslist": "<div class=\"roomheader flex flex-space-between flex-align-center selected\"><b>uitest1</b><button class=\"chatclose\"><svg class=\"navicon-20\" viewBox=\"0 0 24 24\" fill=\"none\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z\"></path></svg></button></div><div class=\"roomheader flex flex-space-between flex-align-center\"><b>Global</b></div>",
-				"room_divs": "<div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest2:</span> hi alice, game?<br><hr class=\"chat-game-separator\"><div class=\"chat-move-marker\">Undo 4.</div><div class=\"chat-move-marker\">5... e4-</div><div class=\"chat-move-marker\">0-1</div><hr class=\"chat-game-separator\"></div>",
 				"gameoveralert-text": "Game over <span class=\"bold\">0-1</span><br>You win by resignation or time"
 			},
 			"sent": [],
@@ -944,7 +1012,7 @@
 			},
 			{
 				"line": "Shout <uitest1> hello everyone",
-				"#room_divs": "<div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div>"
+				"chat": "{\"rooms\":[{\"name\":\"Global\",\"selected\":true,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]}]}"
 			},
 			{
 				"line": "Seek new 1 uitest2 6 900 20 0 A 0 30 1 0 0 0 0 0 0 0",
@@ -990,12 +1058,11 @@
 			},
 			{
 				"line": "Joined room uitest1-uitest2",
-				"#roomslist": "<div class=\"roomheader flex flex-space-between flex-align-center selected\"><div><b>uitest1</b> vs <b>uitest2</b></div><button class=\"chatclose\"><svg class=\"navicon-20\" viewBox=\"0 0 24 24\" fill=\"none\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z\"></path></svg></button></div><div class=\"roomheader flex flex-space-between flex-align-center\"><b>Global</b></div>",
-				"#room_divs": "<div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody selected\"></div>"
+				"chat": "{\"rooms\":[{\"name\":\"uitest1 vs uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[]}]}"
 			},
 			{
 				"line": "ShoutRoom uitest1-uitest2 <Guest1> good luck both",
-				"#room_divs": "<div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">Guest1:</span> good luck both<br></div>"
+				"chat": "{\"rooms\":[{\"name\":\"uitest1 vs uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"Guest1: good luck both\"]}]}"
 			},
 			{
 				"line": "Game#856832 Timems 610000 600000"
@@ -1081,7 +1148,7 @@
 				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n\"",
 				"alert": "\"The last move has been undone\"",
-				"#room_divs": "<div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">Guest1:</span> good luck both<br><div class=\"chat-move-marker\">Undo 4.</div></div>"
+				"chat": "{\"rooms\":[{\"name\":\"uitest1 vs uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"Guest1: good luck both\",\"move Undo 4.\"]}]}"
 			},
 			{
 				"line": "Game#856832 Timems 638364 627981"
@@ -1133,7 +1200,7 @@
 			{
 				"line": "ShoutRoom uitest1-uitest2 <Guest1> nice spread",
 				"gameData": "{\"id\":856832,\"opponent\":\"\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":1,\"is_scratch\":false,\"observing\":true,\"move_count\":10,\"move_start\":0,\"move_shown\":10,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"room-uitest1-uitest2\",\"lastMoveLabel\":\"5... e4-\",\"lastShownMoveLabel\":\"5... e4-\"}",
-				"#room_divs": "<div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">Guest1:</span> good luck both<br><div class=\"chat-move-marker\">Undo 4.</div><div class=\"chat-move-marker\">5... e4-</div><span class=\"chatname context-player\">Guest1:</span> nice spread<br></div>"
+				"chat": "{\"rooms\":[{\"name\":\"uitest1 vs uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"Guest1: good luck both\",\"move Undo 4.\",\"move 5... e4-\",\"Guest1: nice spread\"]}]}"
 			},
 			{
 				"line": "Game#856832 Over 0-1",
@@ -1141,7 +1208,7 @@
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"0-1\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n4. c3- a5\\r\\n5. b3+ e4-\\r\\n0-1\\r\\n\"",
 				"title": "\"Play Tak\"",
 				"alert": "\"Game over! 0-1\"",
-				"#room_divs": "<div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">Guest1:</span> good luck both<br><div class=\"chat-move-marker\">Undo 4.</div><div class=\"chat-move-marker\">5... e4-</div><span class=\"chatname context-player\">Guest1:</span> nice spread<br><div class=\"chat-move-marker\">0-1</div></div>",
+				"chat": "{\"rooms\":[{\"name\":\"uitest1 vs uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"Guest1: good luck both\",\"move Undo 4.\",\"move 5... e4-\",\"Guest1: nice spread\",\"move 0-1\"]}]}",
 				"#gameoveralert-text": "Game over <span class=\"bold\">0-1</span><br>Black wins by resignation or time"
 			},
 			{
@@ -1280,6 +1347,42 @@
 			],
 			"undo": "request-undo",
 			"draw": "offer-draw",
+			"chat": {
+				"rooms": [
+					{
+						"name": "uitest1 vs uitest2",
+						"selected": true,
+						"unread": false,
+						"closable": true
+					},
+					{
+						"name": "Global",
+						"selected": false,
+						"unread": false,
+						"closable": false
+					}
+				],
+				"bodies": [
+					{
+						"selected": false,
+						"lines": [
+							"time 12:00",
+							"uitest1: hello everyone"
+						]
+					},
+					{
+						"selected": true,
+						"lines": [
+							"time 12:00",
+							"Guest1: good luck both",
+							"move Undo 4.",
+							"move 5... e4-",
+							"Guest1: nice spread",
+							"move 0-1"
+						]
+					}
+				]
+			},
 			"html": {
 				"seeklist": "<tr><td colspan=\"9\">No Player Games Currently Available</td></tr>",
 				"seeklistbot": "<tr><td colspan=\"9\">No Bot Games Currently Available</td></tr>",
@@ -1287,8 +1390,6 @@
 				"gamecount": "0",
 				"seekcount": "0",
 				"online-list": "<tr><td><a href=\"ratings.html#uitest1\" target=\"_blank\" data-toggle=\"tooltip\" title=\"\" data-original-title=\"Click to see uitest1's rating\">uitest1</a></td><td></td><button class=\"btn btn-transparent\" data-toggle=\"tooltip\" title=\"\" onclick=\"server.challengePlayer('uitest1')\" data-original-title=\"Challenge uitest1\"><svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g fill=\"none\" stroke=\"var(--primary-stroke-color)\" stroke-width=\"2\"><path d=\"m13 19 6-6\"></path><path d=\"M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5\"></path><path d=\"m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586\"></path><path d=\"m16 16 4 4\"></path><path d=\"m19 21 2-2\"></path><path d=\"m5 14 4 4\"></path><path d=\"m5 21-2-2\"></path><path d=\"M7.5 16.5 4 20\"></path></g></svg></button><button class=\"btn btn-transparent\" data-toggle=\"tooltip\" title=\"\" onclick=\"server.messagePlayer('uitest1')\" data-original-title=\"Message uitest1\"><svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M9 11H15M12 8V14M21 20L17.6757 18.3378C17.4237 18.2118 17.2977 18.1488 17.1656 18.1044C17.0484 18.065 16.9277 18.0365 16.8052 18.0193C16.6672 18 16.5263 18 16.2446 18H6.2C5.07989 18 4.51984 18 4.09202 17.782C3.71569 17.5903 3.40973 17.2843 3.21799 16.908C3 16.4802 3 15.9201 3 14.8V7.2C3 6.07989 3 5.51984 3.21799 5.09202C3.40973 4.71569 3.71569 4.40973 4.09202 4.21799C4.51984 4 5.0799 4 6.2 4H17.8C18.9201 4 19.4802 4 19.908 4.21799C20.2843 4.40973 20.5903 4.71569 20.782 5.09202C21 5.51984 21 6.0799 21 7.2V20Z\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" stroke=\"var(--primary-stroke-color)\"></path></svg></button></tr><tr><td><a href=\"ratings.html#uitest2\" target=\"_blank\" data-toggle=\"tooltip\" title=\"\" data-original-title=\"Click to see uitest2's rating\">uitest2</a></td><td></td><button class=\"btn btn-transparent\" data-toggle=\"tooltip\" title=\"\" onclick=\"server.challengePlayer('uitest2')\" data-original-title=\"Challenge uitest2\"><svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g fill=\"none\" stroke=\"var(--primary-stroke-color)\" stroke-width=\"2\"><path d=\"m13 19 6-6\"></path><path d=\"M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5\"></path><path d=\"m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586\"></path><path d=\"m16 16 4 4\"></path><path d=\"m19 21 2-2\"></path><path d=\"m5 14 4 4\"></path><path d=\"m5 21-2-2\"></path><path d=\"M7.5 16.5 4 20\"></path></g></svg></button><button class=\"btn btn-transparent\" data-toggle=\"tooltip\" title=\"\" onclick=\"server.messagePlayer('uitest2')\" data-original-title=\"Message uitest2\"><svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M9 11H15M12 8V14M21 20L17.6757 18.3378C17.4237 18.2118 17.2977 18.1488 17.1656 18.1044C17.0484 18.065 16.9277 18.0365 16.8052 18.0193C16.6672 18 16.5263 18 16.2446 18H6.2C5.07989 18 4.51984 18 4.09202 17.782C3.71569 17.5903 3.40973 17.2843 3.21799 16.908C3 16.4802 3 15.9201 3 14.8V7.2C3 6.07989 3 5.51984 3.21799 5.09202C3.40973 4.71569 3.71569 4.40973 4.09202 4.21799C4.51984 4 5.0799 4 6.2 4H17.8C18.9201 4 19.4802 4 19.908 4.21799C20.2843 4.40973 20.5903 4.71569 20.782 5.09202C21 5.51984 21 6.0799 21 7.2V20Z\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" stroke=\"var(--primary-stroke-color)\"></path></svg></button></tr>",
-				"roomslist": "<div class=\"roomheader flex flex-space-between flex-align-center selected\"><div><b>uitest1</b> vs <b>uitest2</b></div><button class=\"chatclose\"><svg class=\"navicon-20\" viewBox=\"0 0 24 24\" fill=\"none\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z\"></path></svg></button></div><div class=\"roomheader flex flex-space-between flex-align-center\"><b>Global</b></div>",
-				"room_divs": "<div class=\"roombody\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">uitest1:</span> hello everyone<br></div><div class=\"roombody selected\"><div class=\"chattime\">12:00</div><span class=\"chatname context-player\">Guest1:</span> good luck both<br><div class=\"chat-move-marker\">Undo 4.</div><div class=\"chat-move-marker\">5... e4-</div><span class=\"chatname context-player\">Guest1:</span> nice spread<br><div class=\"chat-move-marker\">0-1</div></div>",
 				"gameoveralert-text": "Game over <span class=\"bold\">0-1</span><br>Black wins by resignation or time"
 			},
 			"sent": [],
@@ -1384,6 +1485,22 @@
 				"You",
 				"You"
 			],
+			"chat": {
+				"rooms": [
+					{
+						"name": "Global",
+						"selected": true,
+						"unread": false,
+						"closable": false
+					}
+				],
+				"bodies": [
+					{
+						"selected": true,
+						"lines": []
+					}
+				]
+			},
 			"html": {
 				"seeklist": "",
 				"seeklistbot": "",
@@ -1391,8 +1508,6 @@
 				"gamecount": "0",
 				"seekcount": "0",
 				"online-list": "",
-				"roomslist": "<div class=\"roomheader flex flex-space-between flex-align-center selected\"><b>Global</b></div>",
-				"room_divs": "<div class=\"roombody selected\"></div>",
 				"gameoveralert-text": ""
 			},
 			"sent": [],
@@ -1426,8 +1541,7 @@
 				"title": "\"Tak: uitest2 vs uitest1\"",
 				"names": "[\"uitest2\",\"uitest1\"]",
 				"draw": "\"offer-draw\"",
-				"#roomslist": "<div class=\"roomheader flex flex-space-between flex-align-center selected\"><b>uitest1</b><button class=\"chatclose\"><svg class=\"navicon-20\" viewBox=\"0 0 24 24\" fill=\"none\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z\"></path></svg></button></div><div class=\"roomheader flex flex-space-between flex-align-center\"><b>Global</b></div>",
-				"#room_divs": "<div class=\"roombody\"></div><div class=\"roombody selected\"></div>"
+				"chat": "{\"rooms\":[{\"name\":\"uitest1\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[]},{\"selected\":true,\"lines\":[]}]}"
 			},
 			{
 				"line": "Game#856833 P A1",
@@ -1484,7 +1598,7 @@
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest2\\\"]\\r\\n[Player2 \\\"uitest1\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"1-0\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3\\r\\n1-0\\r\\n\"",
 				"title": "\"Play Tak\"",
 				"alert": "\"Game over! 1-0\"",
-				"#room_divs": "<div class=\"roombody\"></div><div class=\"roombody selected\"><div class=\"chattime\">12:00</div><div class=\"chat-move-marker\">2. c3</div><div class=\"chat-move-marker\">1-0</div></div>",
+				"chat": "{\"rooms\":[{\"name\":\"uitest1\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[]},{\"selected\":true,\"lines\":[\"time 12:00\",\"move 2. c3\",\"move 1-0\"]}]}",
 				"#gameoveralert-text": "Game over <span class=\"bold\">1-0</span><br>You win by resignation or time"
 			},
 			{
@@ -1576,6 +1690,36 @@
 			],
 			"undo": "request-undo",
 			"draw": "offer-draw",
+			"chat": {
+				"rooms": [
+					{
+						"name": "uitest1",
+						"selected": true,
+						"unread": false,
+						"closable": true
+					},
+					{
+						"name": "Global",
+						"selected": false,
+						"unread": false,
+						"closable": false
+					}
+				],
+				"bodies": [
+					{
+						"selected": false,
+						"lines": []
+					},
+					{
+						"selected": true,
+						"lines": [
+							"time 12:00",
+							"move 2. c3",
+							"move 1-0"
+						]
+					}
+				]
+			},
 			"html": {
 				"seeklist": "",
 				"seeklistbot": "",
@@ -1583,8 +1727,6 @@
 				"gamecount": "0",
 				"seekcount": "0",
 				"online-list": "<tr><td><a href=\"ratings.html#Guest1\" target=\"_blank\" data-toggle=\"tooltip\" title=\"\" data-original-title=\"Click to see Guest1's rating\">Guest1</a></td><td></td><button class=\"btn btn-transparent\" data-toggle=\"tooltip\" title=\"\" onclick=\"server.challengePlayer('Guest1')\" data-original-title=\"Challenge Guest1\"><svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g fill=\"none\" stroke=\"var(--primary-stroke-color)\" stroke-width=\"2\"><path d=\"m13 19 6-6\"></path><path d=\"M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5\"></path><path d=\"m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586\"></path><path d=\"m16 16 4 4\"></path><path d=\"m19 21 2-2\"></path><path d=\"m5 14 4 4\"></path><path d=\"m5 21-2-2\"></path><path d=\"M7.5 16.5 4 20\"></path></g></svg></button><button class=\"btn btn-transparent\" data-toggle=\"tooltip\" title=\"\" onclick=\"server.messagePlayer('Guest1')\" data-original-title=\"Message Guest1\"><svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M9 11H15M12 8V14M21 20L17.6757 18.3378C17.4237 18.2118 17.2977 18.1488 17.1656 18.1044C17.0484 18.065 16.9277 18.0365 16.8052 18.0193C16.6672 18 16.5263 18 16.2446 18H6.2C5.07989 18 4.51984 18 4.09202 17.782C3.71569 17.5903 3.40973 17.2843 3.21799 16.908C3 16.4802 3 15.9201 3 14.8V7.2C3 6.07989 3 5.51984 3.21799 5.09202C3.40973 4.71569 3.71569 4.40973 4.09202 4.21799C4.51984 4 5.0799 4 6.2 4H17.8C18.9201 4 19.4802 4 19.908 4.21799C20.2843 4.40973 20.5903 4.71569 20.782 5.09202C21 5.51984 21 6.0799 21 7.2V20Z\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" stroke=\"var(--primary-stroke-color)\"></path></svg></button></tr><tr><td><a href=\"ratings.html#uitest1\" target=\"_blank\" data-toggle=\"tooltip\" title=\"\" data-original-title=\"Click to see uitest1's rating\">uitest1</a></td><td></td><button class=\"btn btn-transparent\" data-toggle=\"tooltip\" title=\"\" onclick=\"server.challengePlayer('uitest1')\" data-original-title=\"Challenge uitest1\"><svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g fill=\"none\" stroke=\"var(--primary-stroke-color)\" stroke-width=\"2\"><path d=\"m13 19 6-6\"></path><path d=\"M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5\"></path><path d=\"m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586\"></path><path d=\"m16 16 4 4\"></path><path d=\"m19 21 2-2\"></path><path d=\"m5 14 4 4\"></path><path d=\"m5 21-2-2\"></path><path d=\"M7.5 16.5 4 20\"></path></g></svg></button><button class=\"btn btn-transparent\" data-toggle=\"tooltip\" title=\"\" onclick=\"server.messagePlayer('uitest1')\" data-original-title=\"Message uitest1\"><svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M9 11H15M12 8V14M21 20L17.6757 18.3378C17.4237 18.2118 17.2977 18.1488 17.1656 18.1044C17.0484 18.065 16.9277 18.0365 16.8052 18.0193C16.6672 18 16.5263 18 16.2446 18H6.2C5.07989 18 4.51984 18 4.09202 17.782C3.71569 17.5903 3.40973 17.2843 3.21799 16.908C3 16.4802 3 15.9201 3 14.8V7.2C3 6.07989 3 5.51984 3.21799 5.09202C3.40973 4.71569 3.71569 4.40973 4.09202 4.21799C4.51984 4 5.0799 4 6.2 4H17.8C18.9201 4 19.4802 4 19.908 4.21799C20.2843 4.40973 20.5903 4.71569 20.782 5.09202C21 5.51984 21 6.0799 21 7.2V20Z\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" stroke=\"var(--primary-stroke-color)\"></path></svg></button></tr>",
-				"roomslist": "<div class=\"roomheader flex flex-space-between flex-align-center selected\"><b>uitest1</b><button class=\"chatclose\"><svg class=\"navicon-20\" viewBox=\"0 0 24 24\" fill=\"none\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z\"></path></svg></button></div><div class=\"roomheader flex flex-space-between flex-align-center\"><b>Global</b></div>",
-				"room_divs": "<div class=\"roombody\"></div><div class=\"roombody selected\"><div class=\"chattime\">12:00</div><div class=\"chat-move-marker\">2. c3</div><div class=\"chat-move-marker\">1-0</div></div>",
 				"gameoveralert-text": "Game over <span class=\"bold\">1-0</span><br>You win by resignation or time"
 			},
 			"sent": [],

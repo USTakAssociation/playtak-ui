@@ -25,8 +25,33 @@ const SNAPSHOT = `(() => {
 		names: [$('.player1-name:first').text(), $('.player2-name:first').text()],
 		undo: $('#undo').attr('class'),
 		draw: $('#draw').attr('class'),
-		html: Object.fromEntries(['seeklist', 'seeklistbot', 'gamelist', 'gamecount', 'seekcount', 'online-list', 'roomslist', 'room_divs', 'gameoveralert-text'].map((id) => [id, html(id)]))
+		chat: chat(),
+		html: Object.fromEntries(['seeklist', 'seeklistbot', 'gamelist', 'gamecount', 'seekcount', 'online-list', 'gameoveralert-text'].map((id) => [id, html(id)]))
 	};
+	// chat as it reads, not its markup: the rooms in order, then each room's lines,
+	// a message being its name and its rendered text
+	function chat(){
+		const rooms = [...document.querySelectorAll('#roomslist .roomheader')].map((h) => ({
+			name: h.textContent.trim(),
+			selected: h.classList.contains('selected'),
+			unread: h.classList.contains('newmessages'),
+			closable: Boolean(h.querySelector('.chatclose'))
+		}));
+		const bodies = [...document.querySelectorAll('#room_divs .roombody')].map((b) => {
+			const lines = [];
+			for(const node of b.childNodes){
+				const cls = node.classList;
+				if(node.nodeType === Node.COMMENT_NODE || node.nodeName === 'BR'){continue;}
+				if(cls?.contains('chattime')){lines.push('time ' + node.textContent + (node.hidden ? ' (hidden)' : ''));}
+				else if(cls?.contains('chat-move-marker')){lines.push('move ' + node.textContent);}
+				else if(cls?.contains('chat-game-separator')){lines.push('----');}
+				else if(cls?.contains('chatname')){lines.push(node.textContent);}
+				else{lines[lines.length - 1] += node.nodeType === Node.TEXT_NODE ? node.textContent : cls?.contains('chattext') ? node.innerHTML : node.outerHTML;}
+			}
+			return {selected: b.classList.contains('selected'), lines: lines.map((l) => l.replace(/\\s+/g, ' ').trim())};
+		});
+		return {rooms, bodies};
+	}
 })()`;
 
 /**

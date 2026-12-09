@@ -44,7 +44,7 @@ for(const theme of ['light', 'dark']){
 			await expect(page.locator('#cmenu')).toHaveScreenshot(`chat-${theme}.png`);
 
 			await page.locator('#room_divs .context-player').first().click();
-			await expect(page.locator('.context-menu-list').first()).toHaveScreenshot(`chat-menu-${theme}.png`);
+			await expect(page.getByRole('menu')).toHaveScreenshot(`chat-menu-${theme}.png`);
 		});
 
 		for(const dialog of ['creategamemodal', 'help-modal']){

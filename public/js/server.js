@@ -630,7 +630,7 @@ var server = {
 			}
 
 			const opponentname = ev.myColor === "white" ? p2 : p1;
-			chathandler.createRoom("priv-" + opponentname, "<b>" + opponentname + "</b>");
+			chathandler.createRoom("priv-" + opponentname);
 			chathandler.selectRoom("priv-" + opponentname);
 			gameData.chatRoom = "priv-" + opponentname;
 			chathandler.insertGameSeparator(gameData.chatRoom, gameData.id);
@@ -961,7 +961,7 @@ var server = {
 			// nothing shows these
 		}
 		else if(ev.type === "sudoReply"){
-			chathandler.received("admin", "admin", "&gt;", ev.text);
+			chathandler.received("admin", "admin", ">", ev.text);
 		}
 		else if(ev.type === "seekAdded"){
 			const s = ev.seek;
@@ -1050,19 +1050,12 @@ var server = {
 			showElement("landing-login");
 		}
 		else if(ev.type === "joinedRoom"){
-			const roomname = ev.room;
-			const players = roomname.split("-");
-			const id = "room-" + roomname;
-			if(players.length == 2){
-				chathandler.createRoom(id, "<div><b>" + players[0] + "</b> vs <b>" + players[1] + "</b></div>");
-			}
-			else{
-				chathandler.createRoom(id, roomname);
-			}
+			const id = "room-" + ev.room;
+			chathandler.createRoom(id);
 			chathandler.selectRoom(id);
 		}
 		else if(ev.type === "isMod"){
-			chathandler.createRoom("admin-admin", "<b>Moderate Tak</b>");
+			chathandler.createRoom("admin-admin");
 		}
 		else{
 			console.error("Unknown message from server: " + e);
@@ -1511,7 +1504,7 @@ var server = {
 		// force shwo the chat panel
 		adjustsidemenu(null, "show");
 		const id="priv-" + player;
-		chathandler.createRoom(id,"<b>" + player + "</b>");
+		chathandler.createRoom(id);
 		chathandler.selectRoom(id);
 	},
 	chat: function(type,name,msg){
