@@ -85,9 +85,23 @@ async function measure(browser, url, route, profile){
 	}
 	// the game server is not part of what we measure
 	await page.routeWebSocket(/.*/, () => {});
+	// textures can still be on their way after the load event, so track them until they have all arrived.
+	// Not networkidle: on some connections the page always has a request in flight, so it never fires.
+	const images = {seen: 0, pending: 0, changed: Date.now()};
+	const isImage = (req) => BOARD_IMAGES.test(req.url());
+	page.on('request', (req) => {if(isImage(req)){images.seen++; images.pending++; images.changed = Date.now();}});
+	const done = (req) => {if(isImage(req)){images.pending--; images.changed = Date.now();}};
+	page.on('requestfinished', done);
+	page.on('requestfailed', done);
 	await page.goto(url, {waitUntil: route === 'landing' ? 'domcontentloaded' : 'load', timeout: 600_000});
-	// textures can still be on their way after the load event, so wait until they have all arrived
-	if(route === 'board'){await page.waitForLoadState('networkidle', {timeout: 600_000});}
+	if(route === 'board'){
+		const deadline = Date.now() + 600_000;
+		// settled: every board image has arrived and no new one has been asked for in 2 s
+		while(!(images.seen && !images.pending && Date.now() - images.changed > 2000)){
+			if(Date.now() > deadline){throw new Error(`board on ${profile}: images still loading after 10 minutes at ${url}`);}
+			await page.waitForTimeout(250);
+		}
+	}
 	const result = await page.evaluate(([route, pattern]) => {
 		const nav = performance.getEntriesByType('navigation')[0];
 		const resources = performance.getEntriesByType('resource');
