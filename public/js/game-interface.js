@@ -32,6 +32,7 @@ let gameData = {
 	move_shown: 0, // which move are we showing (we can show previous moves
 	result: '',
 	is_game_end: false, // the game has ended and play cannot continue
+	awaiting_reconnect: false, // the connection dropped mid-game: locked until the server has the game again
 	chatRoom: null, // chat room ID associated with this game
 	lastMoveLabel: null, // current move label for chat
 	lastShownMoveLabel: null // last move label displayed in chat
@@ -83,6 +84,7 @@ function resetGameDataToDefault(){
 		move_shown: 0,
 		result: '',
 		is_game_end: false,
+		awaiting_reconnect: false,
 		chatRoom: null,
 		lastMoveLabel: null,
 		lastShownMoveLabel: null
@@ -880,7 +882,7 @@ function undoMove(){
 
 function checkIfMyMove(){
 	if(gameData.is_scratch){return true;}
-	if(gameData.observing){return false;}
+	if(gameData.observing || gameData.awaiting_reconnect){return false;}
 	const toMove = (gameData.move_count % 2 === 0) ? "white" : "black";
 	return toMove === gameData.my_color;
 }

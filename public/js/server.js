@@ -312,9 +312,16 @@ var server = {
 				document.getElementById("seekcount").innerHTML = "0";
 				document.getElementById("seekcountbot").innerHTML = "0";
 				document.getElementById("gamecount").innerHTML = "0";
-				gameData.is_scratch = true;
-				gameData.observing = false;
-				gameData.id = 0;
+				if(gameData.id && !gameData.is_scratch && !gameData.is_game_end){
+					// keep the game on screen but locked until the server has it again (see Welcome)
+					gameData.awaiting_reconnect = true;
+					if(is2DBoard){setDisable2DBoard(true);}
+				}
+				else{
+					gameData.is_scratch = true;
+					gameData.observing = false;
+					gameData.id = 0;
+				}
 				document.title = "Play Tak";
 				server.myname=null;
 				server.seekslist=[];
@@ -496,6 +503,14 @@ var server = {
 				this.send('ResetPassword '+name+' '+token+' '+npwd);
 			}
 		}
+	},
+	endAwaitedGame: function(message){
+		gameData.awaiting_reconnect = false;
+		gameData.is_scratch = true;
+		gameData.observing = false;
+		gameData.id = 0;
+		if(is2DBoard){setDisable2DBoard(false);}
+		alert("info", message);
 	},
 	keepalive: function(){
 		if(server.connection && server.connection.readyState === 1){//open connection
@@ -949,6 +964,10 @@ var server = {
 			alert("success", "You're logged in, " + this.myname + "!");
 			document.title = "Play Tak";
 			server.loggedin = true;
+			// your own game is replayed by the server on login; a watched one has to be asked for
+			if(gameData.awaiting_reconnect && gameData.observing){
+				this.send("Observe " + gameData.id);
+			}
 			this.updatePlayerRatingInfo(await getPlayersRating(this.myname));
 			const rem = $("#keeploggedin").is(":checked");
 			if(rem === true && !this.myname.startsWith("Guest")){
@@ -1073,6 +1092,15 @@ var server = {
 		}
 		//Online count
 		else if(e.startsWith("Online ")){
+			// the servers replay a returning player's game before the Online count, so it is gone
+			// shortcut: on Java an Online broadcast could slip in between Welcome and the replay; check the game id with the server if that shows up
+			if(server.loggedin && gameData.awaiting_reconnect && !gameData.observing){
+				server.endAwaitedGame("Your game ended while you were disconnected");
+			}
+		}
+		// the Observe sent after a reconnect found no such game
+		else if(e === "NOK" && gameData.awaiting_reconnect && gameData.observing){
+			server.endAwaitedGame("The game you were watching has ended");
 		}
 		else if(e.startsWith("OnlinePlayers ")){
 			const msgArray = e.split("OnlinePlayers ");
