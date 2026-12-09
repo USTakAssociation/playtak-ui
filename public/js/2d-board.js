@@ -79,7 +79,7 @@ async function messageHandler(event){
 		case "INSERT_PLY":
 			// send move to server;
 			if(!gameData.is_scratch && !gameData.observing && checkIfMyMove()){
-				server.send("Game#" + gameData.id + " " + fromPTN(value));
+				server.send(TakProtocol.commands.move(gameData.id, fromPTN(value)));
 				setDisable2DBoard(true);
 			}
 			// Double Black Stack: white's first ply is written "2a1". PTN Ninja

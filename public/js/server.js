@@ -188,16 +188,15 @@ var server = {
 	changeseektime: 0,
 	newSeek: false,
 
-	processGameMove: function(moveData){
-		const e = moveData.message;
-		const spl = moveData.spl;
-		if(moveData.type === 'P'){
-			// file,rank,caporwall
+	// a place or spread event from TakProtocol.parse
+	processGameMove: function(move){
+		if(move.type === 'place'){
 			if(is2DBoard){
 				// Double Black Stack: white's first ply is written "2a1"
 				const dbsPrefix = (gameData.opening === 'double black stack' && gameData.move_count === 0) ? '2' : '';
-				appendPly(`${dbsPrefix}${spl[3] ? spl[3] === 'W' ? 'S': spl[3] : ''}${spl[2]}`);
-				notate(`${dbsPrefix}${spl[3] ? spl[3] === 'W' ? 'S': spl[3] : ''}${spl[2].toLowerCase()}`);
+				const stone = {wall: 'S', cap: 'C', flat: ''}[move.stone];
+				appendPly(`${dbsPrefix}${stone}${move.square}`);
+				notate(`${dbsPrefix}${stone}${move.square.toLowerCase()}`);
 				incrementMoveCounter();
 				storeNotation();
 				if(!loadingGameHistory){
@@ -216,15 +215,14 @@ var server = {
 				}
 			}
 			else{
-				board.serverPmove(spl[2].charAt(0), Number(spl[2].charAt(1)), spl[3], loadingGameHistory);
+				board.serverPmove(move.square.charAt(0), Number(move.square.charAt(1)), {wall: 'W', cap: 'C'}[move.stone], loadingGameHistory);
 			}
 		}
-		else if(moveData.type === 'M'){
+		else if(move.type === 'spread'){
 			if(is2DBoard){
-				// split after game#{game id}
-				const psn = e.split("M")[1];
-				appendPly(toPTN('M' + psn));
-				notate(toPTN('M' + psn));
+				const ptn = toPTN(`M ${move.from} ${move.to} ${move.drops.join(" ")}`);
+				appendPly(ptn);
+				notate(ptn);
 				incrementMoveCounter();
 				storeNotation();
 				if(!loadingGameHistory){
@@ -243,16 +241,12 @@ var server = {
 				}
 			}
 			else{
-				const nums = [];
-				for(let i = 4; i < spl.length; i++){
-					nums.push(Number(spl[i]));
-				}
 				board.serverMmove(
-					spl[2].charAt(0),
-					Number(spl[2].charAt(1)),
-					spl[3].charAt(0),
-					Number(spl[3].charAt(1)),
-					nums,
+					move.from.charAt(0),
+					Number(move.from.charAt(1)),
+					move.to.charAt(0),
+					Number(move.to.charAt(1)),
+					move.drops,
 					loadingGameHistory
 				);
 			}
@@ -390,8 +384,8 @@ var server = {
 		}
 	},
 	sendClient: function(){
-		server.send("Client TakWeb-22.04.12");
-		server.send("Protocol 4");
+		server.send(TakProtocol.commands.client("TakWeb-22.04.12"));
+		server.send(TakProtocol.commands.protocol(4));
 	},
 	login: function(){
 		this.anotherlogin=false;
@@ -404,7 +398,7 @@ var server = {
 			const pass = $('#login-pwd').val();
 
 			server.sendClient();
-			this.send("Login " + name + " " + pass);
+			this.send(TakProtocol.commands.login(name, pass));
 		}
 	},
 	guestlogin: function(){
@@ -426,7 +420,7 @@ var server = {
 			}
 			localStorage.setItem("guesttokendecay",now+3600*1000*4);
 			server.sendClient();
-			this.send("Login Guest "+token);
+			this.send(TakProtocol.commands.guestLogin(token));
 		}
 	},
 	register: function(){
@@ -449,7 +443,7 @@ var server = {
 				return;
 			}
 
-			this.send("Register " + name + " " + email);
+			this.send(TakProtocol.commands.register(name, email));
 		}
 	},
 	changepassword: function(){
@@ -467,7 +461,7 @@ var server = {
 				alert("danger","Passwords don't match");
 			}
 			else{
-				this.send("ChangePassword "+curpass+" "+newpass);
+				this.send(TakProtocol.commands.changePassword(curpass, newpass));
 			}
 		}
 	},
@@ -482,7 +476,7 @@ var server = {
 			showElement('loading');
 			const name = $('#resettoken-username').val();
 			const email = $('#resettoken-email').val();
-			this.send('SendResetToken '+name+' '+email);
+			this.send(TakProtocol.commands.sendResetToken(name, email));
 		}
 	},
 	resetpwd: function(){
@@ -500,7 +494,7 @@ var server = {
 				alert("danger","Passwords don't match");
 			}
 			else{
-				this.send('ResetPassword '+name+' '+token+' '+npwd);
+				this.send(TakProtocol.commands.resetPassword(name, token, npwd));
 			}
 		}
 	},
@@ -514,15 +508,20 @@ var server = {
 	},
 	keepalive: function(){
 		if(server.connection && server.connection.readyState === 1){//open connection
-			server.send("PING");
+			server.send(TakProtocol.commands.ping());
 		}
 	},
 	msg: async function(e){
 		e = e.replace(/[\n\r]+$/,"");
-		if(e.startsWith("OK") || e.startsWith("Welcome!")){
+		const ev = TakProtocol.parse(e);
+		// moves, clocks and results of a game other than the one on the board
+		if("gameId" in ev && ev.gameId !== gameData.id){
+			return;
+		}
+		if(ev.type === "ok"){
 			// welcome or ok message from the server nothing to do here
 		}
-		else if(e.startsWith("Game Start")){
+		else if(ev.type === "gameStart"){
 			resetGameDataToDefault();
 			clearStoredNotation();
 			clearNotationMenu();
@@ -533,28 +532,27 @@ var server = {
 			document.getElementById("rematch").style.display = "none";
 			document.getElementById("removeSeek").setAttribute("hidden", "true");
 			$('#joingame-modal').modal('hide');
-			//Game Start ID size player_white vs player_black your color time
-			const spl = e.split(" ");
-			const p1 = spl[3];
-			const p2 = spl[5];
+			const g = ev.game;
+			const p1 = g.white;
+			const p2 = g.black;
 			const opponent = (p1 === this.myname) ? p2 : p1;
-			gameData.id = +spl[2];
+			gameData.id = g.id;
 			gameData.opponent = opponent;
-			gameData.my_color = spl[6];
-			gameData.size = +spl[7];
-			gameData.time = +spl[8];
-			gameData.increment = +spl[9];
-			gameData.incrementScales = +(spl[10] || 0) === 1;
-			gameData.komi = +spl[11];
-			gameData.pieces = +spl[12];
-			gameData.capstones = +spl[13];
-			gameData.unrated = +spl[14];
-			gameData.tournament = +spl[15];
-			gameData.triggerMove = +spl[16];
-			gameData.timeAmount = +spl[17];
-			gameData.bot = +spl[18];
-			// protocol 4 appends the opening code after the bot flag
-			gameData.opening = openingNameFromCode(+(spl[19] || 0));
+			gameData.my_color = ev.myColor;
+			gameData.size = g.size;
+			gameData.time = g.time;
+			gameData.increment = g.increment;
+			gameData.incrementScales = g.incrementScales;
+			gameData.komi = g.komi;
+			gameData.pieces = g.pieces;
+			gameData.capstones = g.capstones;
+			// 0 or 1: rematch sends them back as they are
+			gameData.unrated = +g.unrated;
+			gameData.tournament = +g.tournament;
+			gameData.triggerMove = g.triggerMove;
+			gameData.timeAmount = g.timeAmount;
+			gameData.bot = +ev.bot;
+			gameData.opening = g.opening;
 			gameData.is_scratch = false;
 			gameData.observing = false;
 			// with the names: switching board rebuilds the game from this, and before the first move it is all there is
@@ -578,7 +576,7 @@ var server = {
 			$("#player-me").removeClass("selectplayer");
 			$("#player-opp").removeClass("selectplayer");
 
-			if(spl[6] === "white"){
+			if(ev.myColor === "white"){
 				//I am white
 				$("#player-me-name").addClass("player1-name");
 				$("#player-opp-name").addClass("player2-name");
@@ -628,15 +626,7 @@ var server = {
 				});
 			}
 
-			let opponentname;
-			if(spl[6] === "white"){
-				//I am white
-				opponentname = p2;
-			}
-			else{
-				//I am black
-				opponentname = p1;
-			}
+			const opponentname = ev.myColor === "white" ? p2 : p1;
 			chathandler.createRoom("priv-" + opponentname, "<b>" + opponentname + "</b>");
 			chathandler.selectRoom("priv-" + opponentname);
 			gameData.chatRoom = "priv-" + opponentname;
@@ -648,31 +638,28 @@ var server = {
 			document.getElementById("createSeek").setAttribute("disabled", "disabled");
 			document.getElementById("removeSeek").setAttribute("disabled", "disabled");
 		}
-		else if(e.startsWith("Observe ")){
+		else if(ev.type === "observe"){
 			resetGameDataToDefault();
 			clearStoredNotation();
 			clearNotationMenu();
-			//Observe GameId player1 player2 5 300 10 0 21 1 0 0 0 0
-			const spl = e.split(" ");
-
-			const p1 = spl[2];
-			const p2 = spl[3];
-			gameData.id = +spl[1];
+			const g = ev.game;
+			const p1 = g.white;
+			const p2 = g.black;
+			gameData.id = g.id;
 			gameData.opponent = "";
 			gameData.my_color = "white";
-			gameData.size = +spl[4];
-			gameData.time = +spl[5];
-			gameData.increment = +spl[6];
-			gameData.incrementScales = +(spl[7] || 0) === 1;
-			gameData.komi = +spl[8];
-			gameData.pieces = +spl[9];
-			gameData.capstones = +spl[10];
-			gameData.unrated = +spl[11];
-			gameData.tournament = +spl[12];
-			gameData.triggerMove = +spl[13];
-			gameData.timeAmount = +spl[14];
-			// protocol 4 appends the opening code after timeAmount
-			gameData.opening = openingNameFromCode(+(spl[15] || 0));
+			gameData.size = g.size;
+			gameData.time = g.time;
+			gameData.increment = g.increment;
+			gameData.incrementScales = g.incrementScales;
+			gameData.komi = g.komi;
+			gameData.pieces = g.pieces;
+			gameData.capstones = g.capstones;
+			gameData.unrated = +g.unrated;
+			gameData.tournament = +g.tournament;
+			gameData.triggerMove = g.triggerMove;
+			gameData.timeAmount = g.timeAmount;
+			gameData.opening = g.opening;
 			gameData.bot = 1;
 			gameData.observing = true;
 			gameData.is_scratch = false;
@@ -688,7 +675,7 @@ var server = {
 			$(".player2-name:first").html(p2);
 			document.title = "Tak: " + p1 + " vs " + p2;
 			document.getElementById('rematch').style.display = "none";
-			const time = +spl[5];
+			const time = g.time;
 			settimers(time * 1000, time * 1000);
 
 			// Forward player names + initial clock values to the PTN Ninja iframe.
@@ -702,190 +689,144 @@ var server = {
 				});
 			}
 		}
-		else if(e.startsWith("GameList Add ")){
-			//GameList Add Game#1 player1 vs player2, 4x4, 180, 15, 0 half-moves played, player1 to move
-			const spl = e.split(" ");
+		else if(ev.type === "gameListAdd"){
+			const g = ev.game;
 			const game = {
-				id: +spl[2],
-				time: +spl[6],
-				increment: +spl[7],
-				incrementScales: +(spl[8] || 0) === 1,
-				player1: spl[3],
-				player2: spl[4],
-				size: +spl[5],
-				komi: +spl[9],
-				pieces: +spl[10],
-				capstones: +spl[11],
-				unrated: spl[12] == 1,
-				tournament: spl[13] == 1,
-				triggerMove: spl[14],
-				timeAmount: parseInt(spl[15]) / 60,
-				// protocol 4 appends the opening code after timeAmount
-				opening: openingNameFromCode(+(spl[16] || 0))
+				id: g.id,
+				time: g.time,
+				increment: g.increment,
+				incrementScales: g.incrementScales,
+				player1: g.white,
+				player2: g.black,
+				size: g.size,
+				komi: g.komi,
+				pieces: g.pieces,
+				capstones: g.capstones,
+				unrated: g.unrated,
+				tournament: g.tournament,
+				triggerMove: String(g.triggerMove),
+				// minutes
+				timeAmount: g.timeAmount / 60,
+				opening: g.opening
 			};
 			this.gameslist.push(game);
 			this.addGameToWatchList(game);
 		}
-		else if(e.startsWith("GameList Remove ")){
-			//GameList Remove Game#1 player1 vs player2, 4x4, 180, 0 half-moves played, player1 to move
-			const spl = e.split(" ");
-			const id = +spl[2];
+		else if(ev.type === "gameListRemove"){
+			const id = ev.id;
 			const index = this.gameslist.findIndex(game => game.id === id);
 			if(index !== -1){
 				this.gameslist.splice(index, 1);
 			}
 			this.removeGameFromWatchList(id);
 		}
-		else if(e.startsWith("Game#")){
-			const spl = e.split(" ");
-			const gameId = Number(e.split("Game#")[1].split(" ")[0]);
-			//Game#1 ...
-			if(gameId === gameData.id){
-				//Game#1 P A4 (C|W)
-				if(spl[1] === "P"){
-					if(isSwitchingBoardMode){
-						pendingServerMoves.push({type: 'P', message: e, spl: spl});
-					}
-					else{
-						this.processGameMove({type: 'P', message: e, spl: spl});
-					}
-				}
-				//Game#1 M A2 A5 2 1
-				else if(spl[1] === "M"){
-					if(isSwitchingBoardMode){
-						pendingServerMoves.push({type: 'M', message: e, spl: spl});
-					}
-					else{
-						this.processGameMove({type: 'M', message: e, spl: spl});
-					}
-				}
-				//Game#1 Time 170 200
-				else if(spl[1] === "Time"){
-					loadingGameHistory = false;
-					const wt = Math.max(+spl[2] || 0, 0) * 1000;
-					const bt = Math.max(+spl[3] || 0, 0) * 1000;
-					lastWt = wt;
-					lastBt = bt;
-
-					lastTimeUpdate = invarianttime();
-					startTime(true);
-					forward2DGameTime(wt, bt);
-				}
-				//Game#1 Timems 170000 200000
-				else if(spl[1] === "Timems"){
-					loadingGameHistory = false;
-					const wt = Math.max(+spl[2] || 0, 0);
-					const bt = Math.max(+spl[3] || 0, 0);
-					lastWt = wt;
-					lastBt = bt;
-
-					lastTimeUpdate = invarianttime();
-					startTime(true);
-					forward2DGameTime(wt, bt);
-				}
-				//Game#1 RequestUndo
-				else if(spl[1] === "RequestUndo"){
-					alert("info", "Your opponent requests to undo the last move");
-					$("#undo").toggleClass("opp-requested-undo request-undo");
-				}
-				//Game#1 RemoveUndo
-				else if(spl[1] === "RemoveUndo"){
-					alert("info", "Your opponent removes undo request");
-					$("#undo").toggleClass("opp-requested-undo request-undo");
-				}
-				//Game#1 Undo
-				else if(spl[1] === "Undo"){
-					undoMove();
-					alert("info", "The last move has been undone");
-					$("#undo").removeClass("i-requested-undo").removeClass("opp-requested-undo").addClass("request-undo");
-				}
-				//Game#1 OfferDraw
-				else if(spl[1] === "OfferDraw"){
-					$("#draw").toggleClass("opp-offered-draw offer-draw");
-					alert("info", "Draw is offered by your opponent");
-				}
-				//Game#1 RemoveDraw
-				else if(spl[1] === "RemoveDraw"){
-					$("#draw").removeClass("i-offered-draw").removeClass("opp-offered-draw").addClass("offer-draw");
-					alert("info", "Draw offer is taken back by your opponent");
-				}
-				//Game#1 GivenTime <toColor> <ms>
-				else if(spl[1] === "GivenTime"){
-					const toColor = spl[2];
-					const seconds = Math.round((+spl[3] || 0) / 1000);
-					const youReceived = toColor === gameData.my_color;
-					if(youReceived){
-						alert("info", "Your opponent gave you " + seconds + " seconds");
-					}
-					else{
-						alert("info", "You gave your opponent " + seconds + " seconds");
-					}
-				}
-				//Game#1 Over result
-				else if(spl[1] === "Over"){
-					gameData.result = spl[2];
-					if(!gameData.is_scratch && gameData.chatRoom){
-						chathandler.insertTimeMarker(gameData.chatRoom);
-						if(gameData.lastMoveLabel !== gameData.lastShownMoveLabel && gameData.lastMoveLabel){
-							chathandler.insertMoveMarker(gameData.chatRoom, gameData.lastMoveLabel);
-							gameData.lastShownMoveLabel = gameData.lastMoveLabel;
-						}
-						chathandler.insertMoveMarker(gameData.chatRoom, gameData.result);
-					}
-					stopTime();
-					if(is2DBoard){
-						set2DTimerLive(false);
-					}
-					document.title = "Play Tak";
-					if(!is2DBoard || !gameData.is_game_end){
-						// Wait for animation to complete before showing game-over dialog
-						animation.whenComplete(function(){
-							handleGameOverState();
-							gameOver();
-							$("#draw").removeClass("i-offered-draw").removeClass("opp-offered-draw");
-						});
-					}
-					server.newSeek = false;
-					document.getElementById('createSeek').removeAttribute("disabled");
-					document.getElementById("removeSeek").setAttribute("hidden", "true");
-				}
-				//Game#1 Abandoned
-				else if(spl[1] === "Abandoned."){
-					//Game#1 Abandoned. name quit
-					document.title = "Play Tak";
-
-					if(gameData.my_color === "white"){
-						gameData.result = "1-0";
-					}
-					else{
-						gameData.result = "0-1";
-					}
-
-					const msg = "Game abandoned by " + spl[2] + "." + (gameData.observing ? "" : " You win!");
-
-					if(!gameData.is_scratch && gameData.chatRoom){
-						if(gameData.lastMoveLabel !== gameData.lastShownMoveLabel && gameData.lastMoveLabel){
-							chathandler.insertMoveMarker(gameData.chatRoom, gameData.lastMoveLabel);
-							gameData.lastShownMoveLabel = gameData.lastMoveLabel;
-						}
-						chathandler.insertMoveMarker(gameData.chatRoom, gameData.result);
-						chathandler.insertTimeMarker(gameData.chatRoom);
-					}
-					stopTime();
-					if(is2DBoard){
-						set2DTimerLive(false);
-					}
-
-					// Wait for animation to complete before showing game-over dialog
-					animation.whenComplete(function(){
-						$("#gameoveralert-text").html(msg);
-						$("#gameoveralert").modal("show");
-						gameOver();
-					});
-				}
+		else if(ev.type === "place" || ev.type === "spread"){
+			if(isSwitchingBoardMode){
+				pendingServerMoves.push(ev);
+			}
+			else{
+				this.processGameMove(ev);
 			}
 		}
-		else if(e.startsWith("Login or Register")){
+		else if(ev.type === "clock"){
+			loadingGameHistory = false;
+			lastWt = ev.white;
+			lastBt = ev.black;
+
+			lastTimeUpdate = invarianttime();
+			startTime(true);
+			forward2DGameTime(ev.white, ev.black);
+		}
+		else if(ev.type === "undoRequested"){
+			alert("info", "Your opponent requests to undo the last move");
+			$("#undo").toggleClass("opp-requested-undo request-undo");
+		}
+		else if(ev.type === "undoRemoved"){
+			alert("info", "Your opponent removes undo request");
+			$("#undo").toggleClass("opp-requested-undo request-undo");
+		}
+		else if(ev.type === "undone"){
+			undoMove();
+			alert("info", "The last move has been undone");
+			$("#undo").removeClass("i-requested-undo").removeClass("opp-requested-undo").addClass("request-undo");
+		}
+		else if(ev.type === "drawOffered"){
+			$("#draw").toggleClass("opp-offered-draw offer-draw");
+			alert("info", "Draw is offered by your opponent");
+		}
+		else if(ev.type === "drawRemoved"){
+			$("#draw").removeClass("i-offered-draw").removeClass("opp-offered-draw").addClass("offer-draw");
+			alert("info", "Draw offer is taken back by your opponent");
+		}
+		else if(ev.type === "timeGiven"){
+			const seconds = Math.round(ev.ms / 1000);
+			if(ev.to === gameData.my_color){
+				alert("info", "Your opponent gave you " + seconds + " seconds");
+			}
+			else{
+				alert("info", "You gave your opponent " + seconds + " seconds");
+			}
+		}
+		else if(ev.type === "gameOver"){
+			gameData.result = ev.result;
+			if(!gameData.is_scratch && gameData.chatRoom){
+				chathandler.insertTimeMarker(gameData.chatRoom);
+				if(gameData.lastMoveLabel !== gameData.lastShownMoveLabel && gameData.lastMoveLabel){
+					chathandler.insertMoveMarker(gameData.chatRoom, gameData.lastMoveLabel);
+					gameData.lastShownMoveLabel = gameData.lastMoveLabel;
+				}
+				chathandler.insertMoveMarker(gameData.chatRoom, gameData.result);
+			}
+			stopTime();
+			if(is2DBoard){
+				set2DTimerLive(false);
+			}
+			document.title = "Play Tak";
+			if(!is2DBoard || !gameData.is_game_end){
+				// Wait for animation to complete before showing game-over dialog
+				animation.whenComplete(function(){
+					handleGameOverState();
+					gameOver();
+					$("#draw").removeClass("i-offered-draw").removeClass("opp-offered-draw");
+				});
+			}
+			server.newSeek = false;
+			document.getElementById('createSeek').removeAttribute("disabled");
+			document.getElementById("removeSeek").setAttribute("hidden", "true");
+		}
+		else if(ev.type === "abandoned"){
+			document.title = "Play Tak";
+
+			if(gameData.my_color === "white"){
+				gameData.result = "1-0";
+			}
+			else{
+				gameData.result = "0-1";
+			}
+
+			const msg = "Game abandoned by " + ev.player + "." + (gameData.observing ? "" : " You win!");
+
+			if(!gameData.is_scratch && gameData.chatRoom){
+				if(gameData.lastMoveLabel !== gameData.lastShownMoveLabel && gameData.lastMoveLabel){
+					chathandler.insertMoveMarker(gameData.chatRoom, gameData.lastMoveLabel);
+					gameData.lastShownMoveLabel = gameData.lastMoveLabel;
+				}
+				chathandler.insertMoveMarker(gameData.chatRoom, gameData.result);
+				chathandler.insertTimeMarker(gameData.chatRoom);
+			}
+			stopTime();
+			if(is2DBoard){
+				set2DTimerLive(false);
+			}
+
+			// Wait for animation to complete before showing game-over dialog
+			animation.whenComplete(function(){
+				$("#gameoveralert-text").html(msg);
+				$("#gameoveralert").modal("show");
+				gameOver();
+			});
+		}
+		else if(ev.type === "loginPrompt"){
 			server.stopLoginTimer();
 			clearInterval(this.timeoutvar);
 			this.timeoutvar = setInterval(this.keepalive, 10000);
@@ -893,7 +834,7 @@ var server = {
 				const uname = localStorage.getItem("usr");
 				const token = localStorage.getItem("token");
 				server.sendClient();
-				server.send("Login " + uname + " " + token);
+				server.send(TakProtocol.commands.login(uname, token));
 				this.tries++;
 			}
 			else{
@@ -905,7 +846,7 @@ var server = {
 			}
 		}
 		//Registered ...
-		else if(e.startsWith("Registered")){
+		else if(ev.type === "registered"){
 			alert("success", "You're registered! Check mail for password");
 			hideElement("loading");
 			hideElement("sign-up");
@@ -913,37 +854,37 @@ var server = {
 			showElement("landing-login");
 		}
 		// Registration Error
-		else if(e.startsWith("Registration Error: ")){
-			console.error("Registration Error: ", e);
-			alert("danger", e);
+		else if(ev.type === "registrationError"){
+			console.error("Registration Error: ", ev.text);
+			alert("danger", ev.text);
 			hideElement("loading");
 			hideElement("hero-actions");
 			showElement("sign-up");
 		}
-		else if(e.startsWith("Reset Token Error:")){
-			alert("danger", e);
+		else if(ev.type === "resetTokenError"){
+			alert("danger", ev.text);
 			hideElement("loading");
 			hideElement("hero-actions");
 			showElement("send-token");
 		}
 		//Authentication failure
-		else if(e.startsWith("Authentication failure")){
+		else if(ev.type === "authenticationFailure"){
 			localStorage.removeItem("keeploggedin");
 			localStorage.removeItem("usr");
 			localStorage.removeItem("token");
 			showElement("login-error");
 			alert("danger", "Authentication failure");
 		}
-		else if(e.startsWith("Wrong password")){
+		else if(ev.type === "wrongPassword"){
 			showElement("login-error");
 		}
 		//You're already logged in
-		else if(e.startsWith("You're already logged in")){
+		else if(ev.type === "alreadyLoggedIn"){
 			alert("warning", "You're already logged in from another window");
 			this.connection.close();
 		}
 		//Welcome kaka!
-		else if(e.startsWith("Welcome ")){
+		else if(ev.type === "welcome"){
 			this.tries = 0;
 			hideElement("loading");
 			setLoggedInState();
@@ -959,14 +900,14 @@ var server = {
 				hideElement("landing");
 			}
 
-			this.myname = e.split("Welcome ")[1].split("!")[0];
+			this.myname = ev.name;
 			server.updateplayerinfo();
 			alert("success", "You're logged in, " + this.myname + "!");
 			document.title = "Play Tak";
 			server.loggedin = true;
 			// your own game is replayed by the server on login; a watched one has to be asked for
 			if(gameData.awaiting_reconnect && gameData.observing){
-				this.send("Observe " + gameData.id);
+				this.send(TakProtocol.commands.observe(gameData.id));
 			}
 			this.updatePlayerRatingInfo(await getPlayersRating(this.myname));
 			const rem = $("#keeploggedin").is(":checked");
@@ -981,97 +922,72 @@ var server = {
 			hideElement("login-error");
 			localStorage.setItem("isLoggedIn", true);
 		}
-		else if(e.startsWith("Password changed")){
+		else if(ev.type === "passwordChanged"){
 			$("#settings-modal").modal("hide");
 			alert("success", "Password changed!");
 		}
-		else if(e.startsWith("Message")){
-			const msg = e.split("Message ");
-
-			if(e.includes("You've logged in from another window. Disconnecting")){
+		else if(ev.type === "message"){
+			if(ev.text.includes("You've logged in from another window. Disconnecting")){
 				server.anotherlogin = true;
 			}
 
-			if(e === 'Message Your game is resumed'){
+			if(ev.text === 'Your game is resumed'){
 				if(is2DBoard && checkIfMyMove()){
 					setDisable2DBoard(false);
 				}
 			}
 
-			alert("info", "Server says: " + msg[1]);
+			alert("info", "Server says: " + ev.text);
 		}
-		else if(e.startsWith("Error")){
-			const msg = e.split("Error:")[1];
-			alert("danger", "Server says: " + msg);
+		else if(ev.type === "error"){
+			alert("danger", "Server says: " + ev.text);
 		}
-		//Shout <name> msg
-		else if(e.startsWith("Shout ")){
-			const regex = /Shout <([^\s]*)> (.*)/g;
-			const match = regex.exec(e);
-			chathandler.received("global", "", match[1], match[2]);
+		else if(ev.type === "shout"){
+			chathandler.received("global", "", ev.player, ev.text);
 		}
-		//ShoutRoom name <name> msg
-		else if(e.startsWith("ShoutRoom")){
-			const regex = /ShoutRoom ([^\s]*) <([^\s]*)> (.*)/g;
-			const match = regex.exec(e);
-
-			chathandler.received("room", match[1], match[2], match[3]);
+		else if(ev.type === "shoutRoom"){
+			chathandler.received("room", ev.room, ev.player, ev.text);
 		}
-		//Tell <name> msg
-		else if(e.startsWith("Tell")){
-			const regex = /Tell <([^\s]*)> (.*)/g;
-			const match = regex.exec(e);
-
-			chathandler.received("priv", match[1], match[1], match[2]);
+		else if(ev.type === "tell"){
+			chathandler.received("priv", ev.player, ev.player, ev.text);
 		}
-		//Told <name> msg
-		else if(e.startsWith("Told")){
-			const regex = /Told <([^\s]*)> (.*)/g;
-			const match = regex.exec(e);
-
-			chathandler.received("priv", match[1], this.myname, match[2]);
+		else if(ev.type === "told"){
+			chathandler.received("priv", ev.player, this.myname, ev.text);
 		}
-		else if(e.startsWith("CmdReply")){
-			let msg = e.split("CmdReply ")[1];
-			msg = '<span class="cmdreply">' + msg + "</span>";
+		else if(ev.type === "cmdReply"){
+			// nothing shows these
 		}
-		else if(e.startsWith("sudoReply")){
-			const msg = e.split("sudoReply ")[1];
-
-			chathandler.received("admin", "admin", "&gt;", msg);
+		else if(ev.type === "sudoReply"){
+			chathandler.received("admin", "admin", "&gt;", ev.text);
 		}
-		//new seek
-		else if(e.startsWith("Seek new")){
-			// Seek new 1 {player} 5 900 20 A 0 21 1 0 0 0 0 {oppoenent}
-			const spl = e.split(" ");
-			let playerRating = await getPlayersRating(spl[3]);
+		else if(ev.type === "seekAdded"){
+			const s = ev.seek;
+			let playerRating = await getPlayersRating(s.player);
+			// the seek list renders these forms: "5x5", strings for the extra-time rule and the flags
 			this.seekslist.push({
-				id: +spl[2],
-				player: spl[3],
-				size: spl[4] + "x" + spl[4],
-				time: Number(spl[5]),
-				increment: Number(spl[6]),
-				increment_scales: +(spl[7] || 0) === 1,
-				color: spl[8],
-				komi: +spl[9],
-				pieces: +spl[10],
-				capstones: +spl[11],
-				unrated: spl[12] == 1,
-				tournament: spl[13] == 1,
-				trigger_move: spl[14],
-				time_amount: (parseInt(spl[15]) / 60).toString(),
-				opponent: spl[16],
-				bot: spl[17],
-				opening: openingNameFromCode(+(spl[18] || 0)),
+				id: s.id,
+				player: s.player,
+				size: s.size + "x" + s.size,
+				time: s.time,
+				increment: s.increment,
+				increment_scales: s.incrementScales,
+				color: s.color,
+				komi: s.komi,
+				pieces: s.pieces,
+				capstones: s.capstones,
+				unrated: s.unrated,
+				tournament: s.tournament,
+				trigger_move: String(s.triggerMove),
+				time_amount: (s.timeAmount / 60).toString(),
+				opponent: s.opponent ?? "0",
+				bot: s.bot ? "1" : "0",
+				opening: s.opening,
 				player_rating: playerRating
 			});
 			this.rendeerseekslist();
 		}
-		//remove seek
-		else if(e.startsWith("Seek remove")){
-			//Seek remove 1 chaitu 5 15
-			const spl = e.split(" ");
-			const id = +spl[2];
+		else if(ev.type === "seekRemoved"){
+			const id = ev.id;
 			const newseekslist = [];
 			for(let a = 0; a < this.seekslist.length; a++){
 				if(id != this.seekslist[a].id){
@@ -1082,16 +998,14 @@ var server = {
 			this.rendeerseekslist();
 		}
 		// accept rematch
-		else if(e.startsWith("Accept Rematch")){
-			const spl = e.split(" ");
-			const gameId = +spl[2];
-			this.acceptseek(gameId);
+		else if(ev.type === "acceptRematch"){
+			this.acceptseek(ev.seekId);
 		}
-		else if(e.startsWith("Rematch")){
+		else if(ev.type === "rematchCreated"){
 			alert("info", "Rematch seek created!");
 		}
 		//Online count
-		else if(e.startsWith("Online ")){
+		else if(ev.type === "online"){
 			// the servers replay a returning player's game before the Online count, so it is gone
 			// shortcut: on Java an Online broadcast could slip in between Welcome and the replay; check the game id with the server if that shows up
 			if(server.loggedin && gameData.awaiting_reconnect && !gameData.observing){
@@ -1099,37 +1013,35 @@ var server = {
 			}
 		}
 		// the Observe sent after a reconnect found no such game
-		else if(e === "NOK" && gameData.awaiting_reconnect && gameData.observing){
+		else if(ev.type === "nok" && gameData.awaiting_reconnect && gameData.observing){
 			server.endAwaitedGame("The game you were watching has ended");
 		}
-		else if(e.startsWith("OnlinePlayers ")){
-			const msgArray = e.split("OnlinePlayers ");
-			this.onlinePlayers = JSON.parse(msgArray[1]);
+		else if(ev.type === "onlinePlayers"){
+			this.onlinePlayers = ev.players;
 			document.getElementById("onlineplayers").style.display = "block";
 			document.getElementById("onlineplayersbadge").innerHTML = this.onlinePlayers.length;
 			this.renderOnlinePlayers();
 		}
 		//Reset token sent
-		else if(e.startsWith("Reset token sent")){
+		else if(ev.type === "resetTokenSent"){
 			hideElement("loading");
 			showElement("forgot-password");
 			hideElement("send-token");
 			showElement("reset-password");
 		}
 		//Wrong token
-		else if(e.startsWith("Wrong token")){
+		else if(ev.type === "wrongToken"){
 			alert("danger", "Wrong token. Try again");
 		}
 		//Password is changed
-		else if(e.startsWith("Password is changed")){
+		else if(ev.type === "passwordReset"){
 			alert("danger", "Password changed. Login with your new password.");
 			hideElement("reset-password");
 			hideElement("forgot-password");
 			showElement("landing-login");
 		}
-		else if(e.startsWith("Joined room ")){
-			const spl = e.split(" ");
-			const roomname = spl[2];
+		else if(ev.type === "joinedRoom"){
+			const roomname = ev.room;
 			const players = roomname.split("-");
 			const id = "room-" + roomname;
 			if(players.length == 2){
@@ -1140,7 +1052,7 @@ var server = {
 			}
 			chathandler.selectRoom(id);
 		}
-		else if(e.startsWith("Is Mod")){
+		else if(ev.type === "isMod"){
 			chathandler.createRoom("admin-admin", "<b>Moderate Tak</b>");
 		}
 		else{
@@ -1590,14 +1502,14 @@ var server = {
 		chathandler.selectRoom(id);
 	},
 	chat: function(type,name,msg){
-		if(type === 'global'){this.send('Shout '+msg);}
-		else if(type == 'room'){this.send('ShoutRoom ' + name + ' ' + msg);}
-		else if(type === 'priv'){this.send('Tell ' + name + ' ' + msg);}
+		if(type === 'global'){this.send(TakProtocol.commands.shout(msg));}
+		else if(type == 'room'){this.send(TakProtocol.commands.shoutRoom(name, msg));}
+		else if(type === 'priv'){this.send(TakProtocol.commands.tell(name, msg));}
 		else if(type === 'admin'){this.send(msg);}
 		else{console.log('undefined chat type');}
 	},
 	leaveroom: function(room){
-		this.send('LeaveRoom ' + room);
+		this.send(TakProtocol.commands.leaveRoom(room));
 	},
 	send: function(e){
 		if(this.connection && this.connection.readyState === 1){
@@ -1636,21 +1548,30 @@ var server = {
 		};
 		// save the current game seetings to local storage
 		localStorage.setItem("current-game-settings", JSON.stringify(game));
-		const opponent = document.getElementById("opname").value.replace(/[^A-Za-z0-9_]/g,"");
-		const unrated = (game.type==2?1:0);
-		const tournament = (game.type==1?1:0);
 		const incParsed = parseIncrementValue(game.increment);
-		const opening = openingCodeFromName(game.opening);
-		// protocol 4 seek: opening code (0 = swap, 1 = double black stack) goes before the opponent.
-		const seekCMD =`Seek ${game.size} ${game.time} ${incParsed.increment} ${incParsed.increment_scales ? 1 : 0} ${game.color} ${game.komi} ${game.pieces} ${game.capstones} ${unrated} ${tournament} ${game.trigger_move || 0} ${game.time_amount || 0} ${opening} ${opponent}`;
-		this.send(seekCMD);
+		this.send(TakProtocol.commands.seek({
+			size: Number(game.size),
+			time: Number(game.time),
+			increment: Number(incParsed.increment),
+			incrementScales: incParsed.increment_scales,
+			color: game.color,
+			komi: Number(game.komi),
+			pieces: Number(game.pieces),
+			capstones: Number(game.capstones),
+			unrated: game.type == 2,
+			tournament: game.type == 1,
+			triggerMove: Number(game.trigger_move) || 0,
+			timeAmount: Number(game.time_amount) || 0,
+			opening: game.opening,
+			opponent: document.getElementById("opname").value.replace(/[^A-Za-z0-9_]/g,"")
+		}));
 		$('#creategamemodal').modal('hide');
 		server.newSeek = true;
 		document.getElementById('createSeek').setAttribute("disabled", "disabled");
 		document.getElementById("removeSeek").removeAttribute("hidden");
 	},
 	removeseek: function(){
-		this.send("Seek 0 0 0 A 0 0 0 0 0 ");
+		this.send(TakProtocol.commands.removeSeek());
 		$('#creategamemodal').modal('hide');
 		document.getElementById('createSeek').removeAttribute("disabled");
 		document.getElementById("rematch").removeAttribute("disabled");
@@ -1664,31 +1585,31 @@ var server = {
 
 		if($('#draw').hasClass("offer-draw")){//offer
 			$('#draw').toggleClass('i-offered-draw offer-draw');
-			this.send("Game#" + gameData.id + " OfferDraw");
+			this.send(TakProtocol.commands.offerDraw(gameData.id));
 		}
 		else if($('#draw').hasClass("i-offered-draw")){//remove offer
 			$('#draw').toggleClass('i-offered-draw offer-draw');
-			this.send("Game#" + gameData.id + " RemoveDraw");
+			this.send(TakProtocol.commands.removeDraw(gameData.id));
 		}
 		else{//accept the offer
 			$('#draw').removeClass('i-offered-draw').removeClass('opp-offered-draw').addClass('offer-draw');
-			this.send("Game#" + gameData.id + " OfferDraw");
+			this.send(TakProtocol.commands.offerDraw(gameData.id));
 		}
 	},
 	undo: function(){
 		if(gameData.observing){return;}
 
 		if($('#undo').hasClass('request-undo')){//request undo
-			this.send("Game#" + gameData.id + " RequestUndo");
+			this.send(TakProtocol.commands.requestUndo(gameData.id));
 			$('#undo').toggleClass('request-undo i-requested-undo');
 			alert('info','Undo request sent');
 		}
 		else if($('#undo').hasClass('opp-requested-undo')){//accept request
-			this.send("Game#" + gameData.id + " RequestUndo");
+			this.send(TakProtocol.commands.requestUndo(gameData.id));
 			$('#undo').toggleClass('request-undo opp-requested-undo');
 		}
 		else if($('#undo').hasClass('i-requested-undo')){//remove request
-			this.send("Game#" + gameData.id + " RemoveUndo");
+			this.send(TakProtocol.commands.removeUndo(gameData.id));
 			$('#undo').toggleClass('request-undo i-requested-undo');
 			alert('info','Undo request removed');
 		}
@@ -1697,19 +1618,19 @@ var server = {
 		if(gameData.is_scratch){return;}
 		else if(gameData.observing){return;}
 
-		this.send("Game#" + gameData.id + " Resign");
+		this.send(TakProtocol.commands.resign(gameData.id));
 	},
 	giveTime: function(){
 		if(gameData.is_scratch){return;}
 		else if(gameData.observing){return;}
 
-		this.send("Game#" + gameData.id + " GiveTime");
+		this.send(TakProtocol.commands.giveTime(gameData.id));
 	},
 	acceptseek: function(e, skipDebounce){
 		if(!skipDebounce && this.changeseektime+800>Date.now()){
 			return;
 		}
-		this.send("Accept " + e);
+		this.send(TakProtocol.commands.accept(e));
 		$('#joingame-modal').modal('hide');
 		$('#game-over-modal').modal('hide');
 		document.getElementById('createSeek').removeAttribute("disabled");
@@ -1720,7 +1641,7 @@ var server = {
 		document.getElementById("removeSeek").setAttribute("hidden", "true");
 	},
 	unobserve: function(){
-		if(gameData.id !== 0 && gameData.id !== null){this.send("Unobserve " + gameData.id);}
+		if(gameData.id !== 0 && gameData.id !== null){this.send(TakProtocol.commands.unobserve(gameData.id));}
 	},
 	observegame: function(game){
 		document.getElementById("open-game-over").style.display = "none";
@@ -1735,10 +1656,10 @@ var server = {
 			return;
 		}
 		this.unobserve();
-		this.send("Observe " + game.id);
+		this.send(TakProtocol.commands.observe(game.id));
 		const players=[game.player1,game.player2];
 		players.sort();
-		this.send("JoinRoom " + players.join("-"));
+		this.send(TakProtocol.commands.joinRoom(players.join("-")));
 	},
 	rematch: function(){
 		// send a request to the server to start a rematch
@@ -1753,8 +1674,22 @@ var server = {
 				return;
 			}
 			// swap the player color for the new seek
-			const newColor = game.my_color === "black" ? "W" : "B";
-			this.send(`Rematch ${game.id} ${game.size} ${game.time} ${game.increment} ${game.incrementScales ? 1 : 0} ${newColor} ${game.komi} ${game.pieces} ${game.capstones} ${game.unrated} ${game.tournament} ${game.triggerMove} ${game.timeAmount} ${openingCodeFromName(game.opening)} ${game.opponent}`);
+			this.send(TakProtocol.commands.rematch(game.id, {
+				size: game.size,
+				time: game.time,
+				increment: game.increment,
+				incrementScales: game.incrementScales,
+				color: game.my_color === "black" ? "W" : "B",
+				komi: game.komi,
+				pieces: game.pieces,
+				capstones: game.capstones,
+				unrated: !!game.unrated,
+				tournament: !!game.tournament,
+				triggerMove: game.triggerMove,
+				timeAmount: game.timeAmount,
+				opening: game.opening,
+				opponent: game.opponent
+			}));
 			document.getElementById("rematch").setAttribute("disabled", "disabled");
 			document.getElementById('createSeek').setAttribute("disabled", "disabled");
 			document.getElementById("removeSeek").setAttribute("hidden", "true");

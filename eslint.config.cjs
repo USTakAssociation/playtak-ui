@@ -17,6 +17,7 @@ module.exports = {
 			generateCamera: 'readonly',
 			fixedcamera: 'readonly',
 			THREE: 'readonly',
+			TakProtocol: 'readonly',
 			makeStyleSelector: 'readonly',
 			diagonalWalls: 'writable',
 			pieceStyles: 'readonly',

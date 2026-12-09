@@ -105,7 +105,7 @@ function playScratch(){
 	clearNotationMenu();
 	document.getElementById("open-game-over").style.display = "none";
 	if(gameData.observing){
-		server.send("Unobserve " + gameData.id);
+		server.send(TakProtocol.commands.unobserve(gameData.id));
 		gameData.observing = false;
 	}
 	if(gameData.is_scratch){
@@ -887,17 +887,6 @@ function checkIfMyMove(){
 	return toMove === gameData.my_color;
 }
 
-// Opening variants. The array index is the compact code used on the space-delimited
-// Seek wire protocol; the string is the canonical PTN Ninja "Opening" tag value.
-const OPENING_NAMES = ['swap', 'double black stack'];
-function openingNameFromCode(code){
-	return OPENING_NAMES[code] || 'swap';
-}
-function openingCodeFromName(name){
-	const i = OPENING_NAMES.indexOf(name);
-	return i < 0 ? 0 : i;
-}
-
 // A scaling increment written the way the create-game dropdown labels it and
 // the seek/watch tables render it: "n" for 1, "2n" for 2. Shared so the rules
 // row beneath the players can't drift from those.
@@ -942,7 +931,7 @@ function isWhitePieceToMove(){
 
 function sendMove(move){
 	if(gameData.is_scratch){return;}
-	server.send("Game#" + gameData.id + " " + move);
+	server.send(TakProtocol.commands.move(gameData.id, move));
 }
 
 function getLeftPadding(){

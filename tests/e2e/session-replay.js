@@ -1,0 +1,91 @@
+/**
+ * Plays a recorded server session (tests/fixtures/sessions.json) into a client
+ * and reads back what it made of it: game state, lists, chat, the board and the
+ * lines it sent. Used by sessions.e2e.js and by tests/fixtures/snapshot-sessions.ts,
+ * which records the expected results from an older build.
+ */
+
+// state that depends on the clock or on random tokens, not on the session
+const SNAPSHOT = `(() => {
+	const game = {...gameData};
+	delete game.awaiting_reconnect;
+	const html = (id) => document.getElementById(id)?.innerHTML ?? null;
+	return {
+		gameData: game,
+		myname: server.myname,
+		loggedin: server.loggedin,
+		seeks: server.seekslist,
+		games: server.gameslist,
+		online: server.onlinePlayers,
+		plies: board.board_history.length,
+		position: board.board_history.at(-1) ?? null,
+		notation: localStorage.getItem('currentGame'),
+		title: document.title,
+		alert: document.getElementById('alert-text')?.textContent ?? null,
+		names: [$('.player1-name:first').text(), $('.player2-name:first').text()],
+		undo: $('#undo').attr('class'),
+		draw: $('#draw').attr('class'),
+		html: Object.fromEntries(['seeklist', 'seeklistbot', 'gamelist', 'gamecount', 'seekcount', 'online-list', 'roomslist', 'room_divs', 'gameoveralert-text'].map((id) => [id, html(id)]))
+	};
+})()`;
+
+/**
+ * @param {import('@playwright/test').Page} page
+ * @param {string} url the client to load
+ * @param {string[]} lines what the server sent, in order
+ */
+export async function replaySession(page, url, lines){
+	const errors = [];
+	const sent = [];
+	let socket;
+	page.on('pageerror', (e) => errors.push(e.message));
+	// chat writes the time of day
+	await page.clock.setFixedTime(new Date('2026-01-01T12:00:00'));
+	// no PTN Ninja or analytics
+	await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+	// A fixed rating per player, answered within the same task. The client adds a seek only once its
+	// player's rating is in, so over a network a quick "Seek remove" can overtake it; here it cannot.
+	await page.addInitScript(() => {
+		const realFetch = window.fetch;
+		window.fetch = (url, options) => {
+			const name = /\/v1\/ratings\/([^/?]+)/.exec(String(url))?.[1];
+			// headers and status too: the page's New Relic agent wraps fetch and reads them
+			return name ? Promise.resolve({ok: true, status: 200, headers: new Headers({'content-type': 'application/json'}), json: async() => ({name, rating: 1000 + 100.5 * name.length})}) : realFetch(url, options);
+		};
+	});
+	await page.routeWebSocket(/.*/, (ws) => {
+		socket = ws;
+		ws.onMessage((m) => sent.push(String(m).trim()));
+	});
+	await page.goto(url);
+	await page.waitForFunction('typeof server === "object" && typeof board === "object"');
+	for(let i = 0; !socket; i++){
+		if(i > 100){throw new Error('the client never opened a socket');}
+		await page.waitForTimeout(50);
+	}
+	// what each line changed, so state that comes and goes (a seek, an undo request) is compared too
+	const steps = [];
+	let before = flatten(await page.evaluate(SNAPSHOT));
+	for(const line of lines){
+		// the client reads every message as a Blob, as the real server sends them
+		socket.send(Buffer.from(line));
+		// the client handles each message asynchronously; keep them in order
+		await page.waitForTimeout(15);
+		// a move lands on the board when its animation ends
+		await page.evaluate('new Promise((done) => animation.whenComplete(done))');
+		const after = flatten(await page.evaluate(SNAPSHOT));
+		steps.push({line, ...Object.fromEntries(Object.entries(after).filter(([k, v]) => v !== before[k]))});
+		before = after;
+	}
+	// moves animate and the game-over dialog waits for them
+	await page.waitForTimeout(2500);
+	return {steps, final: {...await page.evaluate(SNAPSHOT), sent: sent.filter((l) => l !== 'PING'), errors}};
+}
+
+// one JSON string per field, and per element for the html
+function flatten({html, ...state}){
+	return Object.fromEntries([
+		...Object.entries(state).map(([k, v]) => [k, JSON.stringify(v)]),
+		...Object.entries(html).map(([id, v]) => [`#${id}`, v])
+	]);
+}
