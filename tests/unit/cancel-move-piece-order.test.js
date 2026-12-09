@@ -219,17 +219,17 @@ describe('Animation System', () => {
 
 	it('should maintain correct stack order when dropping pieces with animation.stop()', () => {
 		// Drop 3 pieces rapidly WITH the fix (stopAnimationFirst = true)
-		const piece1 = dropPiece(true);
+		dropPiece(true);
 
 		// Simulate animation being partway through
 		animation.simulatePartialAnimation(0.5);
 
-		const piece2 = dropPiece(true);
+		dropPiece(true);
 
 		// Simulate animation being partway through
 		animation.simulatePartialAnimation(0.3);
 
-		const piece3 = dropPiece(true);
+		dropPiece(true);
 
 		// Finish all animations
 		animation.finishAll();
