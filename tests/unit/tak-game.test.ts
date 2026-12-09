@@ -1,6 +1,6 @@
 // Moves the rules must refuse. Real games (replay-real-games.test.ts) only contain legal ones.
 import {describe, it, expect} from 'vitest';
-import {TakGame, IllegalMove} from '../../src/game/tak-game.ts';
+import {TakGame, IllegalMove} from '../../src/features/game/tak-game.ts';
 
 function game(moves: string[], size = 5): TakGame{
 	const g = new TakGame({size});

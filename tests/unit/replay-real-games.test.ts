@@ -3,7 +3,7 @@
 import {describe, it, expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {TakGame} from '../../src/game/tak-game.ts';
+import {TakGame} from '../../src/features/game/tak-game.ts';
 import type {RecordedGame} from '../fixtures/record-games.ts';
 
 const games: RecordedGame[] = JSON.parse(gunzipSync(readFileSync(new URL('../fixtures/real-games.json.gz', import.meta.url))).toString());

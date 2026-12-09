@@ -1,5 +1,5 @@
 import {describe, expect, it}from 'vitest';
-import {commands, parse}from '../../src/protocol/protocol.ts';
+import {commands, parse}from '../../src/shared/protocol/protocol.ts';
 
 const rules = {size: 5, time: 600, increment: 30, incrementScales: true, komi: 4, pieces: 21, capstones: 1, unrated: false, tournament: true, triggerMove: 20, timeAmount: 60};
 

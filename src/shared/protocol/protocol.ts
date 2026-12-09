@@ -5,7 +5,7 @@
  * protocol can replace this module without the rest of the client noticing.
  */
 
-import type {Color, Opening} from '../game/tak-game.ts';
+import type {Color, Opening} from '../../features/game/tak-game.ts';
 
 /** The rules and clock of a game or seek, as the server describes them. */
 export interface GameRules {
