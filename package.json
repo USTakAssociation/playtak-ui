@@ -10,7 +10,7 @@
 		"test:e2e": "playwright test",
 		"lint": "oxlint src tests",
 		"perf": "node tests/perf/measure.js",
-		"typecheck": "tsc",
+		"typecheck": "vue-tsc",
 		"lint:legacy": "eslint ./public/js --ignore-pattern 'public/js/thirdparty/**'"
 	},
 	"repository": {
@@ -31,17 +31,24 @@
 	"devDependencies": {
 		"@playwright/test": "^1.65.0",
 		"@types/node": "^22.20.7",
+		"@vitejs/plugin-vue": "^6.1.1",
+		"@vue/test-utils": "^2.6.0",
 		"eslint": "10.14.0",
+		"happy-dom": "^21.0.4",
 		"oxlint": "^1.97.0",
-		"typescript": "^7.0.2",
+		"typescript": "^6.0.3",
 		"vite": "^8.4.1",
-		"vitest": "5.1.0"
+		"vitest": "5.1.0",
+		"vue-tsc": "^3.4.1"
 	},
 	"engines": {
 		"pnpm": ">=11.0.0"
 	},
 	"dependencies": {
-		"three": "0.187.0"
+		"pinia": "^4.1.0",
+		"three": "0.187.0",
+		"vue": "^3.5.47",
+		"vue-router": "^5.6.1"
 	},
 	"type": "module"
 }

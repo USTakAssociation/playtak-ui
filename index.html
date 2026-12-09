@@ -2,6 +2,8 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
+		<!-- the old scripts load images, fonts and scripts by relative paths: resolve them from the root on any route -->
+		<base href="/" />
 		<title>Play Tak</title>
 
 		<meta
@@ -2655,11 +2657,14 @@
 			width="100vw" height="100vh" style="width: 100%; height: 100vh; max-height: 100vh; padding-top: 36px;" frameborder="0"></iframe>
 		</div>
 		<canvas id="gamecanvas"></canvas>
+		<!-- the Vue app; its features render into the regions above until the old markup goes -->
+		<div id="app"></div>
 
 
 		<!-- Module and deferred scripts run in document order, so window.THREE exists before the app scripts below. -->
 		<script type="module" src="/src/legacy/three-global.js"></script>
 		<script type="module" src="/src/legacy/legacy-globals.ts"></script>
+		<script type="module" src="/src/main.ts"></script>
 		<script defer src="js/thirdparty/jquery.min.js"></script>
 		<script defer src="js/thirdparty/linkify.min.js"></script>
 		<script defer src="js/thirdparty/linkify-string.min.js"></script>
