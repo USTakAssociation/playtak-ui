@@ -1,4 +1,4 @@
-/* Design tokens: colours (light, then the dark theme), type, spacing and shape.
+/* Design tokens: colors (light, then the dark theme), type, spacing and shape.
    Loaded before the old stylesheets, which use them too. */
 :root {
 	--primary-bg-color: #fff;
@@ -28,7 +28,7 @@
 	--hover-font-color: #333333;
 
 	/* Type, spacing and shape: the Bootstrap 4.6 values the page uses today, so
-	   components that replace Bootstrap keep the same look. Colours are above. */
+	   components that replace Bootstrap keep the same look. Colors are above. */
 	--font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	--font-size: 1rem;
 	--font-size-sm: .875rem;

@@ -208,8 +208,8 @@ test('the lighting sliders set the lights and are kept across reloads', async({p
 
 test('the top light sliders are kept across reloads, and the shadow light settings hide with shadows off', async({page}) => {
 	await page.evaluate(() => {
-		setLighting('point', '5');
-		setLighting('height', '400');
+		playtakSettings.setLight('point', Number('5'));
+		playtakSettings.setLight('height', Number('400'));
 	});
 	await page.reload();
 	await page.waitForLoadState('networkidle');
@@ -218,7 +218,7 @@ test('the top light sliders are kept across reloads, and the shadow light settin
 	await expect(page.locator('#light-point-value')).toHaveText('5×');
 	const hidden = () => page.evaluate(() => document.getElementById('shadow-light-settings').hidden);
 	expect(await hidden()).toBe(false);
-	await page.evaluate(() => toggleShadows({target: {checked: false}}));
+	await page.evaluate(() => playtakSettings.set('shadows', false));
 	expect(await hidden()).toBe(true);
 	await page.reload();
 	await page.waitForLoadState('networkidle');
@@ -233,17 +233,17 @@ test('Reset lighting puts every lighting setting back to its default', async({pa
 	]);
 	const defaults = await state();
 	await page.evaluate(() => {
-		setLighting('brightness', '150');
-		setLighting('shadow', '200');
-		setLighting('angle', '45');
-		setLighting('direction', '90');
-		setLighting('point', '5');
-		setLighting('height', '400');
-		toggleLightFollowsCamera(true);
+		playtakSettings.setLight('brightness', Number('150'));
+		playtakSettings.setLight('shadow', Number('200'));
+		playtakSettings.setLight('angle', Number('45'));
+		playtakSettings.setLight('direction', Number('90'));
+		playtakSettings.setLight('point', Number('5'));
+		playtakSettings.setLight('height', Number('400'));
+		playtakSettings.set('lightFollowsCamera', true);
 	});
 	expect(await state()).not.toEqual(defaults);
 	// the settings panel is closed, so click the hidden button from the page
-	await page.locator('[onclick="resetLighting()"]').evaluate((b) => b.click());
+	await page.locator('button', {hasText: 'Reset lighting'}).evaluate((b) => b.click());
 	expect(await state()).toEqual([1, 1, 0, 0, 1, 800, false, '0°', defaults[8]]);
 	expect(await state()).toEqual(defaults);
 });
@@ -257,13 +257,13 @@ test('warmth, softness, fill, table, tone mapping and shadow quality reach the s
 	const defaults = await state();
 	expect(defaults).toEqual([1, 6, 1, 0.75, 0, 1, 2048]);
 	await page.evaluate(() => {
-		setLighting('warmth', '100');
-		setLighting('softness', '12');
-		setLighting('fill', '200');
-		setLighting('table', '50');
-		setLighting('exposure', '150');
-		setToneMapping('ACESFilmicToneMapping');
-		setShadowQuality('4096');
+		playtakSettings.setLight('warmth', Number('100'));
+		playtakSettings.setLight('softness', Number('12'));
+		playtakSettings.setLight('fill', Number('200'));
+		playtakSettings.setLight('table', Number('50'));
+		playtakSettings.setLight('exposure', Number('150'));
+		playtakSettings.set('toneMapping', 'ACESFilmicToneMapping');
+		playtakSettings.set('shadowMapSize', 4096);
 	});
 	await page.reload();
 	await page.waitForLoadState('networkidle');
@@ -272,12 +272,12 @@ test('warmth, softness, fill, table, tone mapping and shadow quality reach the s
 	await expect(page.locator('#tone-mapping-select')).toHaveValue('ACESFilmicToneMapping');
 	// exposure does nothing without tone mapping, so it is only shown with it
 	expect(await page.evaluate(() => document.getElementById('exposure-row').hidden)).toBe(false);
-	await page.evaluate(() => setToneMapping('NoToneMapping'));
+	await page.evaluate(() => playtakSettings.set('toneMapping', 'NoToneMapping'));
 	expect(await page.evaluate(() => document.getElementById('exposure-row').hidden)).toBe(true);
-	await page.evaluate(() => setToneMapping('ACESFilmicToneMapping'));
+	await page.evaluate(() => playtakSettings.set('toneMapping', 'ACESFilmicToneMapping'));
 	await expect(page.locator('#shadow-quality-select')).toHaveValue('4096');
 	// shadow quality is a performance setting, so Reset lighting leaves it
-	await page.locator('[onclick="resetLighting()"]').evaluate((b) => b.click());
+	await page.locator('button', {hasText: 'Reset lighting'}).evaluate((b) => b.click());
 	expect(await state()).toEqual([...defaults.slice(0, 6), 4096]);
 	// nothing of the lighting is saved once it is back on its defaults
 	expect(await page.evaluate(() => JSON.parse(localStorage.getItem('playtak.settings')).values.lighting)).toBeUndefined();
@@ -290,7 +290,7 @@ test('settings export to a file and import back, but an import never touches the
 	});
 	const [download] = await Promise.all([
 		page.waitForEvent('download'),
-		page.locator('[onclick="exportSettings()"]').evaluate((b) => b.click())
+		page.locator('button', {hasText: 'Export settings'}).evaluate((b) => b.click())
 	]);
 	expect(download.suggestedFilename()).toBe('playtak-settings.json');
 	const exported = JSON.parse(await (await download.createReadStream()).toArray().then((c) => Buffer.concat(c).toString()));
@@ -360,7 +360,7 @@ test('Reset all settings forgets every setting but keeps the login, the game and
 	page.once('dialog', (d) => d.accept());
 	await Promise.all([
 		page.waitForEvent('load'),
-		page.locator('[onclick="resetAllSettings()"]').evaluate((b) => b.click())
+		page.locator('button', {hasText: 'Reset all settings'}).evaluate((b) => b.click())
 	]);
 	expect(await page.evaluate(() => [localStorage.getItem('playtak.settings'), ...['usr', 'customPieces', 'my pieces'].map((k) => localStorage.getItem(k))]))
 		.toEqual(['{"version":1,"values":{}}', 'someone', '["my pieces"]', 'data:image/png;base64,']);
@@ -369,8 +369,8 @@ test('Reset all settings forgets every setting but keeps the login, the game and
 
 test('with Light Follows Camera on, the light turns with the view and the setting is kept', async({page}) => {
 	await page.evaluate(() => {
-		setLighting('angle', 45);
-		toggleLightFollowsCamera(true);
+		playtakSettings.setLight('angle', Number(45));
+		playtakSettings.set('lightFollowsCamera', true);
 	});
 	// the light's and the camera's turn around the board, which match when the direction setting is 0
 	const turns = () => page.evaluate(() => [
@@ -395,8 +395,8 @@ test('with Light Follows Camera on, the light turns with the view and the settin
 test('every piece stays inside the shadow light\'s view, whichever way the light is turned', async({page}) => {
 	expect(await page.evaluate(() => {
 		return [[0, 0], [20, 240], [60, 45]].map(([angle, direction]) => {
-			setLighting('angle', angle, false);
-			setLighting('direction', direction, false);
+			playtakSettings.setLight('angle', Number(angle));
+			playtakSettings.setLight('direction', Number(direction));
 			// the view three.js gives the shadow camera when it renders the shadows
 			const cam = shadowLight.shadow.camera;
 			cam.position.copy(shadowLight.position);
@@ -416,8 +416,8 @@ test('every piece stays inside the shadow light\'s view, whichever way the light
 
 test('a tall stack\'s whole shadow on the table stays inside the shadow light\'s view', async({page}) => {
 	expect(await page.evaluate(() => [80, 210].map((direction) => {
-		setLighting('angle', 60, false);
-		setLighting('direction', direction, false);
+		playtakSettings.setLight('angle', Number(60));
+		playtakSettings.setLight('direction', Number(direction));
 		// as tall as a 26-piece stack
 		const piece = board.piece_objects[0];
 		piece.position.set(0, 400, 0);

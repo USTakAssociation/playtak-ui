@@ -211,7 +211,5 @@ async function removeCustomPieces(colour){
 
 // Show the saved file's name with a remove button, or the upload input when there is none.
 function showCustomPiecesFile(colour, name){
-	document.getElementById(`custom-pieces-${colour}-name`).textContent = name || '';
-	document.getElementById(`custom-pieces-${colour}-saved`).style.display = name ? 'flex' : 'none';
-	document.getElementById(`custom-pieces-${colour}-upload`).style.display = name ? 'none' : 'block';
+	playtakSettings.showCustomPiecesFile(colour, name || null);
 }

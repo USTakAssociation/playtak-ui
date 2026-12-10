@@ -174,7 +174,7 @@ test('a piece texture that fails to load does not stop the others from applying'
 		localStorage.set_custom_piece_white = 'broken';
 	});
 	await open(page);
-	await page.evaluate(() => setPieceStyle('Bloom by Gruppler', 'black_bloom', 'black', false));
+	await page.evaluate(() => document.getElementById('black_black_bloom_piece').click());
 	await expect.poll(() => page.evaluate(() => {
 		const flat = board.piece_objects.find((p) => !p.iscapstone && !p.iswhitepiece);
 		return flat.material === materials.black_piece;

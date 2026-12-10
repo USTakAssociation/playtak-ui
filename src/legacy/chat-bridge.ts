@@ -1,6 +1,6 @@
 // window.chathandler: what the old scripts still call to drive chat, now the chat store.
-// server.js feeds it messages and game rooms, main.js starts it, settings.js sizes the panel
-// and hides the times. Deleted once those move to Vue.
+// server.js feeds it messages and game rooms, main.js starts it, settings.js sizes the panel.
+// Deleted once those move to Vue.
 import type {Pinia}from 'pinia';
 import {useChatStore, type RoomKind}from '../features/chat/store.ts';
 
@@ -41,20 +41,15 @@ function makeBridge(pinia: Pinia){
 		insertTimeMarker: (id: string) => chat.insertTimeMarker(id),
 		insertMoveMarker: (id: string, label: string) => chat.insertMoveMarker(id, label),
 		insertGameSeparator: (id: string, gameId: number | string | null) => chat.insertGameSeparator(id, gameId),
-		hideChatTime(){
-			window.playtakSettings.set('hideChatTimes', (document.getElementById('hide-chat-time') as HTMLInputElement).checked);
-		},
 		adjustChatWidth(width: number){
 			this.chat_width = width;
-			document.getElementById('chat-size-display')!.textContent = String(width);
-			(document.getElementById('chat-size-slider') as HTMLInputElement).value = String(width);
 			// the width inside the padding and border, as jQuery's .width() set it
 			const panel = document.getElementById('cmenu')!;
 			const style = getComputedStyle(panel);
 			const edges = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'] as const;
 			panel.style.width = `${width + edges.reduce((sum, edge) => sum + parseFloat(style[edge]), 0)}px`;
 			const vertical = window.screen.width < window.screen.height;
-			if(localStorage['showchat' + (vertical ? 'v' : 'h')] === 'hide'){return;}
+			if(window.playtakSettings.get(vertical ? 'chatShownTall' : 'chatShownWide') === false){return;}
 			document.getElementById('chat-toggle-button')!.style.right = `${width + 12}px`;
 		}
 	};

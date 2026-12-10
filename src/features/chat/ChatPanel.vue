@@ -93,7 +93,7 @@ const players = (room: Room) => room.kind === 'room' ? room.name.split('-') : []
 			<form role="form" autocomplete="off" @submit.prevent="send">
 				<input id="chat-me" ref="box" type="text" class="form-control" @keydown="onFormatKey" @paste="onPasteLink">
 				<div>
-					<button id="send-button" ref="sendButton" type="submit" class="btn btn-pill btn-secondary btn-slim fullw margin-top--8  flex flex-align-center flex-center">
+					<button v-show="!settings.values.hideSendButton" id="send-button" ref="sendButton" type="submit" class="btn btn-pill btn-secondary btn-slim fullw margin-top--8  flex flex-align-center flex-center">
 						<!-- PD Icon https://www.svgrepo.com/svg/502827/send-2 -->
 						<svg class="navicon-20 margin-right--8 fill-primary" viewBox="0 0 24 24" fill="none">
 							<g fill="none" stroke="var(--primary-fill-color)">

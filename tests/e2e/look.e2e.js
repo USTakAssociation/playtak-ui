@@ -47,6 +47,46 @@ for(const theme of ['light', 'dark']){
 			await expect(page.getByRole('menu')).toHaveScreenshot(`chat-menu-${theme}.png`);
 		});
 
+		test.describe('settings drawer', () => {
+			// tall enough that the whole drawer shows without scrolling inside it
+			test.use({viewport: {width: 1280, height: 3200}});
+
+			test.beforeEach(async({page}) => {
+				await page.evaluate(() => toggleSettingsDrawer());
+				await expect(page.locator('#settings-drawer')).toBeVisible();
+			});
+
+			test('3D board, every group open', async({page}) => {
+				await page.evaluate(() => {
+					for(const group of document.querySelectorAll('.settings-group')){group.open = true;}
+				});
+				await expect(page.locator('#settings-drawer')).toHaveScreenshot(`settings-3d-${theme}.png`);
+			});
+
+			test('a style menu open', async({page}) => {
+				await page.locator('#white_piece_select').click();
+				await expect(page.locator('#white_piece_options')).toBeVisible();
+				await expect(page.locator('#settings-drawer')).toHaveScreenshot(`settings-piece-menu-${theme}.png`);
+			});
+
+			test('2D board', async({page}) => {
+				await page.evaluate(() => setBoardMode('2d'));
+				await expect(page.locator('[id="2d-settings"]')).toBeVisible();
+				await expect(page.locator('#settings-drawer')).toHaveScreenshot(`settings-2d-${theme}.png`);
+			});
+
+			for(const tab of ['interface', 'account']){
+				test(`${tab} tab`, async({page}) => {
+					await page.locator(`a[href="#${tab}"]`).click();
+					await expect(page.locator(`#${tab}.show`)).toBeVisible();
+					// off the tab, so its tooltip is not in the picture
+					await page.mouse.move(1000, 1000);
+					await expect(page.locator('.tooltip')).toHaveCount(0);
+					await expect(page.locator('#settings-drawer')).toHaveScreenshot(`settings-${tab}-${theme}.png`);
+				});
+			}
+		});
+
 		for(const dialog of ['creategamemodal', 'help-modal']){
 			test(`dialog ${dialog}`, async({page}) => {
 				await page.evaluate((id) => $('#' + id).modal('show'), dialog);

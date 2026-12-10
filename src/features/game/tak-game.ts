@@ -216,7 +216,7 @@ export class TakGame {
 		return whiteFlats === blackFlats ? '1/2-1/2' : whiteFlats > blackFlats ? 'F-0' : '0-F';
 	}
 
-	// a road joins opposite edges through flats and capstones of one colour
+	// a road joins opposite edges through flats and capstones of one color
 	private hasRoad(color: Color): boolean{
 		const n = this.size;
 		const counts = (f: number, r: number) => {

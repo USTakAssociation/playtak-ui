@@ -137,20 +137,16 @@ test('messages are formatted, and your name stands out unless it is part of a li
 test('the times go and come back with the setting, the new ones too', async({page}) => {
 	reply('Shout <alice> one');
 	await expect(shown(page).locator('.chattime')).toHaveText(['12:34']);
-	await page.evaluate(() => {
-		document.getElementById('hide-chat-time').checked = true;
-		chathandler.hideChatTime();
-	});
+	// the drawer's checkbox, which is hidden while the drawer is closed
+	await page.evaluate(() => document.getElementById('hide-chat-time').click());
 	await expect(shown(page).locator('.chattime')).toBeHidden();
 	await page.clock.setFixedTime(new Date('2026-12-08T12:35:00Z'));
 	reply('Shout <alice> two');
 	await expect(shown(page)).toContainText('two');
 	await expect(shown(page).locator('.chattime')).toHaveCount(2);
 	await expect(shown(page).locator('.chattime').nth(1)).toBeHidden();
-	await page.evaluate(() => {
-		document.getElementById('hide-chat-time').checked = false;
-		chathandler.hideChatTime();
-	});
+	// the drawer's checkbox, which is hidden while the drawer is closed
+	await page.evaluate(() => document.getElementById('hide-chat-time').click());
 	await expect(shown(page).locator('.chattime')).toHaveText(['12:34', '12:35']);
 	expect(await page.evaluate(() => playtakSettings.get('hideChatTimes'))).toBe(false);
 });

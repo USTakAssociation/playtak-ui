@@ -449,17 +449,13 @@ var server = {
 			this.send(TakProtocol.commands.register(name, email));
 		}
 	},
-	changepassword: function(){
+	changepassword: function(curpass, newpass, retypenewpass){
 		this.anotherlogin=false;
 		this.connect();
 		if(this.connection.readyState==0){
-			this.connection.onopen=function(){server.changepassword();};
+			this.connection.onopen=function(){server.changepassword(curpass, newpass, retypenewpass);};
 		}
 		else if(this.connection.readyState==1){
-			const curpass = $('#cur-pwd').val();
-			const newpass = $('#new-pwd').val();
-			const retypenewpass = $('#retype-new-pwd').val();
-
 			if(newpass !== retypenewpass){
 				alert("danger","Passwords don't match");
 			}

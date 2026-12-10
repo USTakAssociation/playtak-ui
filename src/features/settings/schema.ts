@@ -84,7 +84,7 @@ export const definitions = {
 	customPieceBlack: setting<string | null>('string', null, 'set_custom_piece_black', str),
 	boardStyleWhite: setting<string | null>('string', null, 'board_style_white2', (t) => t === 'simple' ? 'white-simple' : str(t)),
 	boardStyleBlack: setting<string | null>('string', null, 'board_style_black2', (t) => t === 'simple' ? 'black-simple' : str(t)),
-	// null: the overlay's colours
+	// null: the overlay's colors
 	borderColor: setting<string | null>('string', null, 'borderColor', color),
 	letterColor: setting<string | null>('string', null, 'letterColor', color),
 	hideBorderText: setting('boolean', false, 'hideBorderText', bool),

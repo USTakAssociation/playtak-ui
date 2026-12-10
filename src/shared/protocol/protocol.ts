@@ -38,7 +38,7 @@ export interface GameInfo extends GameRules {
 export interface Seek extends GameRules {
 	id: number;
 	player: string;
-	/** the colour the seeker plays: W, B or A for either */
+	/** the color the seeker plays: W, B or A for either */
 	color: 'W' | 'B' | 'A';
 	/** the only player who may accept it, or null for anyone */
 	opponent: string | null;

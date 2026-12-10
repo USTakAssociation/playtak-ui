@@ -161,16 +161,6 @@ const watchIcon = `<svg viewBox="0 0 24 24" fill="none"><g fill="none" stroke="v
 // Evaluated at load rather than inside init(): prefers2DBoard() reads ismobile
 // from $(document).ready, which runs before init() does. Leaving it unset until
 // init() would make the two prefers2DBoard() call sites disagree.
-function isMobileUserAgent() {
-	const ua = navigator.userAgent.toLowerCase();
-	return (
-		ua.indexOf("android") > -1 ||
-		ua.indexOf("iphone") > -1 ||
-		ua.indexOf("ipod") > -1 ||
-		ua.indexOf("ipad") > -1
-	);
-}
-
 let ismobile = isMobileUserAgent();
 let isidevice = false;
 let fixedcamera = false;
@@ -266,12 +256,10 @@ function init() {
 	// three.js needs WebGL2; without it (iOS 14 and older, blocklisted GPUs) fall back to the 2D board
 	if (prefers2DBoard() || !document.createElement("canvas").getContext("webgl2")) {
 		document.getElementById("ninja-wrapper").style.display = "block";
-		document.getElementById("3d-settings").style.display = "none";
-		document.getElementById("2d-settings").style.display = "block";
 		is2DBoard = true;
 		init2DBoard();
 	} else {
-		makeStyleSelector();
+		loadCustomPieceStyles();
 		load3DSettings();
 		init3DBoard();
 	}
