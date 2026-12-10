@@ -3,13 +3,13 @@
 import type {Pinia}from 'pinia';
 import {useLobbyStore}from '../features/lobby/store.ts';
 import {connection}from '../shared/connection/connection.ts';
+import {challenge}from '../features/create-game/form.ts';
 
 // the old scripts' globals this reaches
 declare const server: {
 	acceptseek(id: number): void;
 	removeseek(): void;
 	observegame(game: unknown): void;
-	challengePlayer(player: string): void;
 	messagePlayer(player: string): void;
 };
 declare function getPlayersRating(player: string): Promise<number | null>;
@@ -29,7 +29,7 @@ function makeBridge(pinia: Pinia){
 		acceptSeek: (id) => server.acceptseek(id),
 		removeSeek: () => server.removeseek(),
 		observe: (game) => server.observegame(game),
-		challenge: (player) => server.challengePlayer(player),
+		challenge,
 		message: (player) => server.messagePlayer(player)
 	});
 	lobby.listen(connection);

@@ -1,0 +1,37 @@
+<script setup lang="ts">
+import AppDialog from '../../shared/ui/AppDialog.vue';
+import {useLobbyStore}from './store.ts';
+import {challengeIcon, messageIcon}from '../../shared/icons.ts';
+import {useTooltips}from '../../shared/ui/tooltips.ts';
+
+const lobby = useLobbyStore();
+useTooltips();
+</script>
+
+<template>
+	<AppDialog id="online-players-modal" body-class="table-overflow">
+		<template #title>
+			<!-- MIT Icon https://www.svgrepo.com/svg/347809/people -->
+			<svg class="navicon-20" viewBox="0 0 24 24">
+				<g stroke="var(--primary-fill-color)" stroke-width="0.6">
+					<path fill-rule="evenodd" d="M3.5 8a5.5 5.5 0 118.596 4.547 9.005 9.005 0 015.9 8.18.75.75 0 01-1.5.045 7.5 7.5 0 00-14.993 0 .75.75 0 01-1.499-.044 9.005 9.005 0 015.9-8.181A5.494 5.494 0 013.5 8zM9 4a4 4 0 100 8 4 4 0 000-8z"/>
+					<path d="M17.29 8c-.148 0-.292.01-.434.03a.75.75 0 11-.212-1.484 4.53 4.53 0 013.38 8.097 6.69 6.69 0 013.956 6.107.75.75 0 01-1.5 0 5.193 5.193 0 00-3.696-4.972l-.534-.16v-1.676l.41-.209A3.03 3.03 0 0017.29 8z"/>
+				</g>
+			</svg>
+			Online Players
+		</template>
+		<table class="linestable">
+			<tbody id="online-list">
+				<template v-for="p in lobby.players" :key="p">
+					<tr v-if="p !== lobby.me">
+						<td><a :href="'ratings.html#' + p" target="_blank" data-toggle="tooltip" :title="'Click to see ' + p + '\'s rating'">{{ p }}</a></td>
+						<!-- shortcut: the buttons sit in the row outside any cell, as the old list's markup ended up; the dialog's look depends on it, so put them in the cell when that dialog is redesigned -->
+						<td></td>
+						<button class="btn btn-transparent" data-toggle="tooltip" :title="'Challenge ' + p" @click="lobby.challenge(p)" v-html="challengeIcon"></button>
+						<button class="btn btn-transparent" data-toggle="tooltip" :title="'Message ' + p" @click="lobby.message(p)" v-html="messageIcon"></button>
+					</tr>
+				</template>
+			</tbody>
+		</table>
+	</AppDialog>
+</template>

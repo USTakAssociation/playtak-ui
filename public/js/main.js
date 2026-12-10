@@ -1,149 +1,3 @@
-// View<->model bridge for the #incselect dropdown. The dropdown packs two server
-// fields (a numeric increment + a boolean increment_scales) into one option token
-// like "20" (fixed) or "1*n" (scales with move number). Increment is treated as
-// numeric DATA everywhere; the string token only exists as the <select>.value.
-
-// Decode an #incselect token into { increment: Number, increment_scales: Boolean }.
-function parseIncrementValue(value) {
-	const str = String(value ?? "0");
-	const scales = str.endsWith("*n");
-	const increment = parseInt(scales ? str.slice(0, -2) : str, 10) || 0;
-	return { increment, increment_scales: scales };
-}
-
-// Encode { increment, increment_scales } back into an #incselect token ("20" / "1*n").
-function incrementTokenForSelect(increment, increment_scales) {
-	return increment_scales ? `${increment}*n` : String(increment);
-}
-
-const gamePresets = {
-	beginner: {
-		size: 6,
-		komi: 4,
-		type: 1, // 1 for tournament, 0 for normal, 2 for unrated
-		pieces: 30,
-		capstones: 1,
-		time: 900,
-		increment: 10,
-		increment_scales: false,
-		trigger_move: "",
-		time_amount: "",
-		opening: "swap",
-		required_fields: ["opname"],
-	},
-	intermediate: {
-		size: 6,
-		komi: 4,
-		type: 1,
-		pieces: 30,
-		capstones: 1,
-		time: 900,
-		increment: 10,
-		increment_scales: false,
-		trigger_move: "",
-		time_amount: "",
-		opening: "swap",
-		required_fields: ["opname"],
-	},
-	league: {
-		size: 6,
-		komi: 4,
-		type: 1,
-		pieces: 30,
-		capstones: 1,
-		time: 600, // seconds
-		increment: 20,
-		increment_scales: false,
-		trigger_move: "",
-		time_amount: "", // seconds
-		opening: "swap",
-		required_fields: ["opname"],
-	},
-	"7_open": {
-		size: 7,
-		komi: 4,
-		type: 1,
-		pieces: 40,
-		capstones: 2,
-		time: 1200, // seconds
-		increment: 15,
-		increment_scales: false,
-		trigger_move: 40,
-		time_amount: 600, // seconds
-		opening: "swap",
-		required_fields: ["opname"],
-	},
-	"7_blitz": {
-		size: 7,
-		komi: 4,
-		type: 1,
-		pieces: 40,
-		capstones: 2,
-		time: 300, // seconds
-		increment: 5,
-		increment_scales: false,
-		trigger_move: "",
-		time_amount: "", // seconds
-		opening: "swap",
-		required_fields: ["opname"],
-	},
-	"trans-atlan": {
-		size: 6,
-		komi: 4,
-		type: 1,
-		pieces: 30,
-		capstones: 1,
-		time: 1200, // seconds
-		increment: 15,
-		increment_scales: false,
-		trigger_move: "35",
-		time_amount: "600", // seconds
-		opening: "swap",
-		required_fields: ["opname"],
-	},
-	"tak-open": {
-		size: 6,
-		komi: 4,
-		type: 1,
-		pieces: 30,
-		capstones: 1,
-		time: 900, // seconds
-		increment: 15,
-		increment_scales: false,
-		trigger_move: "",
-		time_amount: "", // seconds
-		opening: "swap",
-		required_fields: ["opname"],
-	},
-	mentee: {
-		size: 6,
-		komi: 4,
-		type: 1,
-		pieces: 30,
-		capstones: 1,
-		time: 600, // seconds
-		increment: 15,
-		increment_scales: false,
-		trigger_move: "",
-		time_amount: "", // seconds
-		opening: "swap",
-		required_fields: ["opname"],
-	},
-	"tiebreaker-blitz": {
-		size: 6,
-		komi: 4,
-		type: 1,
-		pieces: 30,
-		capstones: 1,
-		time: 180, // seconds
-		increment: 5,
-		increment_scales: false,
-		trigger_move: "",
-		time_amount: "", // seconds
-		opening: "swap",
-		required_fields: ["opname"],
-	}
-};
 // MIT Icon https://www.svgrepo.com/svg/343672/fullscreen-exit
 const fullscreenIcon = `<svg class="navicon-20" viewBox="0 0 32 32" fill="none" stroke="currentcolor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M4 12 L12 12 12 4 M20 4 L20 12 28 12 M4 20 L12 20 12 28 M28 20 L20 20 20 28" fill="none"/></svg>`;
 //  MLP Icon https://www.svgrepo.com/svg/503004/close
@@ -371,17 +225,12 @@ function closeMobileMenu() {
 	generateCamera();
 }
 
-function showPrivacyPolicy() {
-	$("#help-modal").modal("hide");
-	$("#privacy-modal").modal("show");
-}
-
 function getHeader(key, val) {
 	return "[" + key + ' "' + val + '"]\r\n';
 }
 
 function openGameOverModal() {
-	$("#gameoveralert").modal("show");
+	showDialog("gameoveralert");
 }
 
 function copyGameIdToClipboard() {
@@ -512,147 +361,6 @@ function stepforward() {
 
 function fastforward() {
 	lastMove();
-}
-
-function resetFormFieldAttributes() {
-	const form = document.getElementById("create-game-form");
-	// remove the required attribute from all elements
-	const allFields = form.querySelectorAll("input, select");
-	allFields.forEach((field) => {
-		field.removeAttribute("required");
-		field.removeAttribute("disabled");
-	});
-}
-
-function changePreset(event) {
-	resetFormFieldAttributes();
-	const presetValue = event.target.value;
-
-	const preset = gamePresets[presetValue];
-
-	if (presetValue === "none") {
-		const storedValues = JSON.parse(
-			localStorage.getItem("current-game-settings") || "{}",
-		);
-		if (!Object.keys(storedValues).length) {
-			return;
-		}
-		// get the stored values
-		document.getElementById("boardsize").value = storedValues.size;
-		document.getElementById("piececount").value = storedValues.pieces;
-		document.getElementById("capcount").value = storedValues.capstones;
-		document.getElementById("komiselect").value = storedValues.komi;
-		document.getElementById("gametype").value = storedValues.type;
-		document.getElementById("timeselect").value = storedValues.time;
-		document.getElementById("incselect").value = storedValues.increment;
-		document.getElementById("triggerMove").value = storedValues.trigger_move;
-		document.getElementById("timeAmount").value = storedValues.time_amount;
-		document.getElementById("openingselect").value = storedValues.opening || "swap";
-		return;
-	} else if (preset) {
-		// store the current values if user changes back to the noen preset
-		const currentValues = {
-			size: document.getElementById("boardsize").value,
-			pieces: document.getElementById("piececount").value,
-			capstones: document.getElementById("capcount").value,
-			komi: document.getElementById("komiselect").value,
-			type: document.getElementById("gametype").value,
-			time: document.getElementById("timeselect").value,
-			increment: document.getElementById("incselect").value,
-			trigger_move: document.getElementById("triggerMove").value,
-			time_amount: document.getElementById("timeAmount").value,
-			opening: document.getElementById("openingselect").value,
-		};
-		localStorage.setItem(
-			"current-game-settings",
-			JSON.stringify(currentValues),
-		);
-		document.getElementById("boardsize").value = preset.size;
-		document.getElementById("boardsize").setAttribute("disabled", "true");
-		document.getElementById("piececount").value = preset.pieces;
-		document.getElementById("piececount").setAttribute("disabled", "true");
-		document.getElementById("capcount").value = preset.capstones;
-		document.getElementById("capcount").setAttribute("disabled", "true");
-		document.getElementById("komiselect").value = preset.komi;
-		document.getElementById("komiselect").setAttribute("disabled", "true");
-		document.getElementById("gametype").value = preset.type;
-		document.getElementById("gametype").setAttribute("disabled", "true");
-		document.getElementById("timeselect").value = preset.time;
-		document.getElementById("timeselect").setAttribute("disabled", "true");
-		document.getElementById("incselect").value = incrementTokenForSelect(preset.increment, preset.increment_scales);
-		document.getElementById("incselect").setAttribute("disabled", "true");
-		document.getElementById("triggerMove").value = preset.trigger_move;
-		document.getElementById("triggerMove").setAttribute("disabled", "true");
-		document.getElementById("timeAmount").value = preset.time_amount;
-		document.getElementById("timeAmount").setAttribute("disabled", "true");
-		document.getElementById("openingselect").value = preset.opening;
-		document.getElementById("openingselect").setAttribute("disabled", "true");
-		// set the required attributes for the fields that are required in the preset
-		for (let i = 0; i < preset.required_fields.length; i++) {
-			const element = document.getElementById(preset.required_fields[i]);
-			if (element) {
-				element.setAttribute("required", "true");
-			}
-		}
-		return;
-	} else {
-		alert("danger", "Invalid game preset selected");
-	}
-}
-
-function changeboardsize() {
-	const size = document.getElementById("boardsize").value;
-	const piecescaps = {
-		3: [10, 0],
-		4: [15, 0],
-		5: [21, 1],
-		6: [30, 1],
-		7: [40, 2],
-		8: [50, 2],
-	}[size];
-	if (piecescaps) {
-		document.getElementById("piececount").value = piecescaps[0];
-		document.getElementById("capcount").value = piecescaps[1];
-	}
-}
-
-function resetGameSettings() {
-	resetFormFieldAttributes();
-	// remove the stored values from localStorage
-	localStorage.removeItem("current-game-settings");
-	// reset the game settings to default values
-	document.getElementById("boardsize").value = "5";
-	document.getElementById("piececount").value = "21";
-	document.getElementById("capcount").value = "1";
-	document.getElementById("komiselect").value = "0";
-	document.getElementById("gametype").value = "0";
-	document.getElementById("timeselect").value = "600";
-	document.getElementById("incselect").value = "20";
-	document.getElementById("triggerMove").value = "";
-	document.getElementById("timeAmount").value = "";
-	document.getElementById("colorselect").value = "A";
-	document.getElementById("openingselect").value = "swap";
-	document.getElementById("opname").value = "";
-	document.getElementById("preset").value = "none";
-}
-
-function loadGameSettings() {
-	const storedValues = JSON.parse(
-		localStorage.getItem("current-game-settings") || "{}",
-	);
-	if (!Object.keys(storedValues).length) {
-		return;
-	}
-	document.getElementById("boardsize").value = storedValues.size;
-	document.getElementById("piececount").value = storedValues.pieces;
-	document.getElementById("capcount").value = storedValues.capstones;
-	document.getElementById("komiselect").value = storedValues.komi;
-	document.getElementById("gametype").value = storedValues.type;
-	document.getElementById("timeselect").value = storedValues.time;
-	document.getElementById("incselect").value = storedValues.increment;
-	document.getElementById("triggerMove").value = storedValues.trigger_move;
-	document.getElementById("colorselect").value = storedValues.color || "A";
-	document.getElementById("openingselect").value = storedValues.opening || "swap";
 }
 
 function resetToLoginState() {
@@ -839,9 +547,8 @@ $(document).ready(function () {
 		hideElement("action-links");
 		showElement("play-button");
 	}
-	loadGameSettings();
 	// opt-in Bootstrap popovers (e.g. the increment-scaling help in the create-game form)
-	$('[data-toggle="popover"]').popover();
+	refreshPopovers();
 	// get current game settings
 	fetchEvents();
 	init();

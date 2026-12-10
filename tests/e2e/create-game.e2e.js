@@ -1,0 +1,174 @@
+/**
+ * The New Game dialog: the seek its form sends, presets locking the form, the board size
+ * choosing the piece counts, settings kept for next time, a scratch board, and closing.
+ */
+
+import {test, expect}from '@playwright/test';
+
+let socket;
+let sent;
+
+test.beforeEach(async({page}) => {
+	sent = [];
+	await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+	await page.routeWebSocket(/.*/, (ws) => {
+		socket = ws;
+		ws.onMessage((m) => {
+			sent.push(String(m).trim());
+			if(String(m).startsWith('Login Guest')){reply('Welcome Guest1!');}
+		});
+	});
+	await page.goto('/');
+	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	await expect.poll(() => socket).toBeTruthy();
+	await page.evaluate(() => hideElement('landing'));
+	await page.evaluate(() => server.guestlogin());
+	await expect.poll(() => page.evaluate(() => server.myname)).toBe('Guest1');
+});
+
+function reply(...lines){
+	for(const line of lines){socket.send(Buffer.from(line));}
+}
+
+async function open(page){
+	// the header's New Game button; its tooltip can cover it, so the click is dispatched
+	await page.locator('button[onclick*="creategamemodal"]').dispatchEvent('click');
+	await expect(page.locator('#creategamemodal.show')).toBeVisible();
+}
+
+const seeks = () => sent.filter((l) => l.startsWith('Seek '));
+
+test('the form as it opens sends a 5x5 seek of 10 minutes and 20 seconds', async({page}) => {
+	await open(page);
+	await page.locator('#createSeek').click();
+	await expect.poll(seeks).toEqual(['Seek 5 600 20 0 A 0 21 1 0 0 0 0 0']);
+	await expect(page.locator('#creategamemodal')).toBeHidden();
+	await expect(page.locator('#createSeek')).toBeDisabled();
+	await expect(page.locator('#removeSeek')).not.toHaveAttribute('hidden');
+});
+
+test('every field goes into the seek', async({page}) => {
+	await open(page);
+	await page.locator('#opname').fill('bob!');
+	await page.locator('#colorselect').selectOption('B');
+	await page.locator('#gametype').selectOption('2');
+	await page.locator('#boardsize').selectOption('6');
+	await expect(page.locator('#piececount')).toHaveValue('30');
+	await page.locator('#komiselect').selectOption('3');
+	await page.locator('#timeselect').selectOption('900');
+	await page.locator('#incselect').selectOption('2*n');
+	await page.locator('#openingselect').selectOption('double black stack');
+	await page.locator('button[data-target="#collapseOne"]').click();
+	await page.locator('#triggerMove').selectOption('35');
+	await page.locator('#timeAmount').selectOption('300');
+	await page.locator('#capcount').fill('2');
+	await page.locator('#createSeek').click();
+	// unsafe characters are dropped from the opponent's name
+	await expect.poll(seeks).toEqual(['Seek 6 900 2 1 B 3 30 2 1 0 35 300 1 bob']);
+});
+
+test('a preset fills and locks the form, asks for an opponent, and None brings back what was there', async({page}) => {
+	await open(page);
+	await page.locator('#boardsize').selectOption('4');
+	await page.locator('#timeselect').selectOption('300');
+	await page.locator('#preset').selectOption('league');
+	for(const id of ['boardsize', 'piececount', 'capcount', 'komiselect', 'gametype', 'timeselect', 'incselect', 'triggerMove', 'timeAmount', 'openingselect']){
+		await expect(page.locator('#' + id)).toBeDisabled();
+	}
+	await expect(page.locator('#colorselect')).toBeEnabled();
+	await expect(page.locator('#boardsize')).toHaveValue('6');
+
+	await page.locator('#preset').selectOption('none');
+	await expect(page.locator('#boardsize')).toBeEnabled();
+	await expect(page.locator('#boardsize')).toHaveValue('4');
+	await expect(page.locator('#timeselect')).toHaveValue('300');
+	await expect(page.locator('#piececount')).toHaveValue('15');
+
+	await page.locator('#preset').selectOption('league');
+	await page.locator('#createSeek').click();
+	expect(seeks()).toEqual([]);
+	await expect(page.locator('#alert-text')).toHaveText('Please fill in all required fields before creating a seek.');
+	await page.locator('#opname').fill('carol');
+	await page.locator('#createSeek').click();
+	await expect.poll(seeks).toEqual(['Seek 6 600 20 0 A 4 30 1 0 1 0 0 0 carol']);
+});
+
+test('a seek\'s settings are there next time, and Reset clears them', async({page}) => {
+	await open(page);
+	await page.locator('#boardsize').selectOption('7');
+	await page.locator('#komiselect').selectOption('4');
+	await page.locator('#incselect').selectOption('1*n');
+	await page.locator('#colorselect').selectOption('W');
+	await page.locator('#createSeek').click();
+	await expect.poll(seeks).toHaveLength(1);
+
+	await page.reload();
+	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	const values = () => page.evaluate(() => ['boardsize', 'piececount', 'capcount', 'komiselect', 'incselect', 'colorselect'].map((id) => document.getElementById(id).value));
+	expect(await values()).toEqual(['7', '40', '2', '4', '1*n', 'W']);
+
+	await page.evaluate(() => hideElement('landing'));
+	await open(page);
+	await page.locator('#reset-game-settings').click();
+	expect(await values()).toEqual(['5', '21', '1', '0', '20', 'A']);
+	expect(await page.evaluate(() => localStorage.getItem('current-game-settings'))).toBeNull();
+});
+
+test('a scratch board of the chosen size, pieces and opening', async({page}) => {
+	await open(page);
+	await page.locator('a[href="#play-scratch"]').click();
+	await page.locator('#scratchBoardSize').selectOption('4');
+	await expect(page.locator('#scratchPieceCount')).toHaveValue('15');
+	await expect(page.locator('#scratchCapCount')).toHaveValue('0');
+	await page.locator('#scratchCapCount').fill('1');
+	await page.locator('#scratchOpeningSelect').selectOption('double black stack');
+	await page.locator('#play-scratch button[type="submit"]').click();
+	await expect(page.locator('#creategamemodal')).toBeHidden();
+	expect(await page.evaluate(() => [gameData.is_scratch, gameData.size, gameData.pieces, gameData.capstones, gameData.opening])).toEqual([true, 4, 15, 1, 'double black stack']);
+});
+
+test('a challenge from the online list opens the form with the opponent filled in', async({page}) => {
+	reply('OnlinePlayers ["Guest1","dora"]');
+	await page.locator('#onlineplayers button').dispatchEvent('click');
+	await expect(page.locator('#online-players-modal.show')).toBeVisible();
+	await page.locator('#online-list button[title="Challenge dora"], #online-list button[data-original-title="Challenge dora"]').click();
+	await expect(page.locator('#creategamemodal.show')).toBeVisible();
+	await expect(page.locator('#online-players-modal')).toBeHidden();
+	await expect(page.locator('#opname')).toHaveValue('dora');
+});
+
+for(const [how, close] of [
+	['Escape', (page) => page.keyboard.press('Escape')],
+	['the close button', (page) => page.locator('#creategamemodal .close').click()],
+	['Cancel', (page) => page.locator('#create-game button', {hasText: 'Cancel'}).click()],
+	['a click beside it', (page) => page.mouse.click(5, 5)]
+]){
+	test(`${how} closes the dialog`, async({page}) => {
+		await open(page);
+		await close(page);
+		await expect(page.locator('#creategamemodal')).toBeHidden();
+		// and it opens again
+		await open(page);
+	});
+}
+
+// a dialog sits above the whole page: a tooltip or popover must be drawn above it, not behind
+async function onTop(page, selector){
+	const box = await page.locator(selector).boundingBox();
+	return page.evaluate(({x, y, selector}) => !!document.elementFromPoint(x, y)?.closest(selector), {x: box.x + box.width / 2, y: box.y + box.height / 2, selector});
+}
+
+test('a help text\'s tooltip shows above the dialog', async({page}) => {
+	await open(page);
+	await page.locator('#opname').hover();
+	await expect(page.locator('.tooltip')).toBeVisible();
+	await expect(page.locator('.tooltip')).toContainText('Enter the name of another player');
+	expect(await onTop(page, '.tooltip')).toBe(true);
+});
+
+test('the increment\'s help shows above the dialog', async({page}) => {
+	await open(page);
+	await page.locator('button[aria-label="Increment scaling help"]').click();
+	await expect(page.locator('.popover')).toBeVisible();
+	expect(await onTop(page, '.popover')).toBe(true);
+});

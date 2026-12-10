@@ -89,7 +89,7 @@ for(const theme of ['light', 'dark']){
 
 			for(const dialog of ['joingame-modal', 'watchgame-modal', 'online-players-modal']){
 				test(`dialog ${dialog}`, async({page}) => {
-					await page.evaluate((id) => $('#' + id).modal('show'), dialog);
+					await page.evaluate((id) => showDialog(id), dialog);
 					await expect(page.locator(`#${dialog}.show`)).toBeVisible();
 					await expect(page.locator(`#${dialog} .modal-content`)).toHaveScreenshot(`${dialog}-${theme}.png`);
 				});
@@ -136,13 +136,51 @@ for(const theme of ['light', 'dark']){
 			}
 		});
 
-		for(const dialog of ['creategamemodal', 'help-modal']){
+		for(const dialog of ['creategamemodal', 'help-modal', 'privacy-modal']){
 			test(`dialog ${dialog}`, async({page}) => {
-				await page.evaluate((id) => $('#' + id).modal('show'), dialog);
+				await page.evaluate((id) => showDialog(id), dialog);
 				await expect(page.locator(`#${dialog}.show`)).toBeVisible();
 				await expect(page.locator(`#${dialog} .modal-content`)).toHaveScreenshot(`${dialog}-${theme}.png`);
 			});
 		}
+
+		// a dialog's other tabs and states; `open` is what to click, `shown` what then appears
+		for(const [name, dialog, open, shown] of [
+			['creategame-scratch', 'creategamemodal', 'a[href="#play-scratch"]', '#play-scratch.show'],
+			['creategame-load', 'creategamemodal', 'a[href="#load-game"]', '#load-game.show'],
+			['creategame-advanced', 'creategamemodal', 'button[data-target="#collapseOne"]', '#collapseOne.show'],
+			['help-rules', 'help-modal', 'a[href="#help-rules"]', '#help-rules.show'],
+			['help-controls', 'help-modal', 'a[href="#help-controls"]', '#help-controls.show']
+		]){
+			test(`dialog ${name}`, async({page}) => {
+				await page.evaluate((id) => showDialog(id), dialog);
+				await expect(page.locator(`#${dialog}.show`)).toBeVisible();
+				await page.locator(open).click();
+				await expect(page.locator(shown)).toBeVisible();
+				// off the control, so neither its hover look nor a tooltip is in the picture
+				await page.mouse.move(0, 0);
+				await expect(page.locator('.tooltip')).toHaveCount(0);
+				await expect(page.locator(`#${dialog} .modal-content`)).toHaveScreenshot(`${name}-${theme}.png`);
+			});
+		}
+
+		test('dialog creategame with a preset', async({page}) => {
+			await page.evaluate(() => showDialog('creategamemodal'));
+			await expect(page.locator('#creategamemodal.show')).toBeVisible();
+			await page.locator('#preset').selectOption('league');
+			await page.mouse.move(0, 0);
+			await expect(page.locator('.tooltip')).toHaveCount(0);
+			await expect(page.locator('#creategamemodal .modal-content')).toHaveScreenshot(`creategame-preset-${theme}.png`);
+		});
+
+		test('dialog gameoveralert', async({page}) => {
+			await page.evaluate(() => {
+				document.getElementById('gameoveralert-text').innerHTML = 'Game over <span class="bold">0-1</span><br>You win by resignation or time';
+				showDialog('gameoveralert');
+			});
+			await expect(page.locator('#gameoveralert.show')).toBeVisible();
+			await expect(page.locator('#gameoveralert .modal-content')).toHaveScreenshot(`gameoveralert-${theme}.png`);
+		});
 	});
 }
 

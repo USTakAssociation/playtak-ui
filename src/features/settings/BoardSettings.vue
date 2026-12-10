@@ -4,7 +4,8 @@
 import {computed, ref}from 'vue';
 import {useSettingsStore}from './store.ts';
 import {defaults, type LightName}from './schema.ts';
-import {board, drawer, notify, type Color}from './drawer.ts';
+import {board, drawer, type Color}from './drawer.ts';
+import {notify}from '../../shared/notify.ts';
 import StyleMenu, {type StyleItem}from './StyleMenu.vue';
 import {
 	boardDefaults, DEFAULT_NINJA_THEME, isMobileUserAgent, ninjaThemes, overlaysMap, pieceStylesFor, squaresMap, themeBackground

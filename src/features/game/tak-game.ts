@@ -23,7 +23,7 @@ export interface GameOptions {
 export class IllegalMove extends Error {}
 
 // [flats, capstones] per player by board size
-const DEFAULTS: Record<number, [number, number]> = {3: [10, 0], 4: [15, 0], 5: [21, 1], 6: [30, 1], 7: [40, 2], 8: [50, 2]};
+export const STANDARD_PIECES: Record<number, [number, number]> = {3: [10, 0], 4: [15, 0], 5: [21, 1], 6: [30, 1], 7: [40, 2], 8: [50, 2]};
 const DIRECTIONS = {'+': [0, 1], '-': [0, -1], '>': [1, 0], '<': [-1, 0]} as const;
 
 interface Snapshot {board: Piece[][][]; reserves: Record<Color, {flats: number; caps: number}>; result: Result | null; ptn: string}
@@ -43,13 +43,13 @@ export class TakGame {
 
 	constructor(options: GameOptions){
 		const {size} = options;
-		if(!DEFAULTS[size]){throw new RangeError(`board size ${size} is not 3 to 8`);}
+		if(!STANDARD_PIECES[size]){throw new RangeError(`board size ${size} is not 3 to 8`);}
 		this.size = size;
 		this.komi = options.komi ?? 0;
 		this.opening = options.opening ?? 'swap';
 		// same overrides as the old client: fewer than 10 flats means "use the default"
-		const flats = options.pieces !== undefined && options.pieces >= 10 ? options.pieces : DEFAULTS[size][0];
-		const caps = options.capstones !== undefined && options.capstones >= 0 ? options.capstones : DEFAULTS[size][1];
+		const flats = options.pieces !== undefined && options.pieces >= 10 ? options.pieces : STANDARD_PIECES[size][0];
+		const caps = options.capstones !== undefined && options.capstones >= 0 ? options.capstones : STANDARD_PIECES[size][1];
 		this.board = Array.from({length: size}, () => Array.from({length: size}, () => []));
 		this.reserves = {white: {flats, caps}, black: {flats, caps}};
 		this.startPly = options.start?.ply ?? 0;

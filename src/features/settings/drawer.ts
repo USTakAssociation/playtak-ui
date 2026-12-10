@@ -34,8 +34,3 @@ export let board: BoardActions = {
 export function connectBoard(actions: BoardActions){
 	board = actions;
 }
-
-// a message in the page's alert bar; type is a Bootstrap alert color such as 'danger'
-export function notify(type: string, message: string){
-	(window.alert as unknown as (type: string, message: string) => void)(type, message);
-}

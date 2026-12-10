@@ -114,13 +114,10 @@ function applyClearColor(){
 function applyHoverText(){
 	hovertext = playtakSettings.get('hoverText') ?? !ismobile;
 	if(hovertext){
-		$('[data-toggle="tooltip"]').tooltip({
-			container: 'body',
-			trigger: 'hover'
-		});
+		refreshTooltips();
 	}
 	else{
-		$('[data-toggle="tooltip"]').tooltip('dispose');
+		disposeTooltips();
 	}
 }
 

@@ -415,7 +415,7 @@ var server = {
 			document.getElementById("open-game-over").style.display = "none";
 			document.getElementById("rematch").style.display = "none";
 			document.getElementById("removeSeek").setAttribute("hidden", "true");
-			$('#joingame-modal').modal('hide');
+			hideDialog('joingame-modal');
 			const g = ev.game;
 			const p1 = g.white;
 			const p2 = g.black;
@@ -678,7 +678,7 @@ var server = {
 			// Wait for animation to complete before showing game-over dialog
 			animation.whenComplete(function(){
 				$("#gameoveralert-text").html(msg);
-				$("#gameoveralert").modal("show");
+				showDialog('gameoveralert');
 				gameOver();
 			});
 		}
@@ -779,7 +779,6 @@ var server = {
 			localStorage.setItem("isLoggedIn", true);
 		}
 		else if(ev.type === "passwordChanged"){
-			$("#settings-modal").modal("hide");
 			alert("success", "Password changed!");
 		}
 		else if(ev.type === "message"){
@@ -882,17 +881,8 @@ var server = {
 		playtakLobby.setMyRating(rating);
 		document.getElementById("player-rating").innerText = `(${rating || 'ratings'})`;
 	},
-	challengePlayer: function(player){
-		// close online player modal
-		$('#online-players-modal').modal('hide');
-		// open new game modal
-		$('#creategamemodal').modal('show');
-		// set the opponent name in the new game modal
-		document.getElementById("opname").value = player;
-	},
 	messagePlayer: function(player){
-		// close online player modal
-		$('#online-players-modal').modal('hide');
+		hideDialog('online-players-modal');
 		// force shwo the chat panel
 		adjustsidemenu(null, "show");
 		const id="priv-" + player;
@@ -920,56 +910,21 @@ var server = {
 	error: function(e){
 		alert("danger",e);
 	},
-	seek: function(){
+	// a seek from the New Game form (src/features/create-game)
+	seek: function(request){
 		// check if user already has an active seek
 		if(server.newSeek){
 			return;
 		}
-		// check form validity
-		if(document.forms["create-game-form"].reportValidity() === false){
-			alert("danger", "Please fill in all required fields before creating a seek.");
-			return;
-		}
-		const game = {
-			size: document.getElementById("boardsize").value,
-			time: document.getElementById("timeselect").value,
-			increment: document.getElementById("incselect").value,
-			color: document.getElementById("colorselect").value,
-			komi: document.getElementById("komiselect").value,
-			pieces: document.getElementById("piececount").value,
-			capstones: document.getElementById("capcount").value,
-			type: document.getElementById("gametype").value,
-			trigger_move: document.getElementById("triggerMove").value,
-			time_amount: document.getElementById("timeAmount").value,
-			opening: document.getElementById("openingselect").value
-		};
-		// save the current game seetings to local storage
-		localStorage.setItem("current-game-settings", JSON.stringify(game));
-		const incParsed = parseIncrementValue(game.increment);
-		this.send(TakProtocol.commands.seek({
-			size: Number(game.size),
-			time: Number(game.time),
-			increment: Number(incParsed.increment),
-			incrementScales: incParsed.increment_scales,
-			color: game.color,
-			komi: Number(game.komi),
-			pieces: Number(game.pieces),
-			capstones: Number(game.capstones),
-			unrated: game.type == 2,
-			tournament: game.type == 1,
-			triggerMove: Number(game.trigger_move) || 0,
-			timeAmount: Number(game.time_amount) || 0,
-			opening: game.opening,
-			opponent: document.getElementById("opname").value.replace(/[^A-Za-z0-9_]/g,"")
-		}));
-		$('#creategamemodal').modal('hide');
+		this.send(TakProtocol.commands.seek(request));
+		hideDialog('creategamemodal');
 		server.newSeek = true;
 		document.getElementById('createSeek').setAttribute("disabled", "disabled");
 		document.getElementById("removeSeek").removeAttribute("hidden");
 	},
 	removeseek: function(){
 		this.send(TakProtocol.commands.removeSeek());
-		$('#creategamemodal').modal('hide');
+		hideDialog('creategamemodal');
 		document.getElementById('createSeek').removeAttribute("disabled");
 		document.getElementById("rematch").removeAttribute("disabled");
 		document.getElementById("removeSeek").setAttribute("hidden", "true");
@@ -1028,8 +983,7 @@ var server = {
 			return;
 		}
 		this.send(TakProtocol.commands.accept(e));
-		$('#joingame-modal').modal('hide');
-		$('#game-over-modal').modal('hide');
+		hideDialog('joingame-modal');
 		document.getElementById('createSeek').removeAttribute("disabled");
 		document.getElementById("removeSeek").setAttribute("hidden", "true");
 		document.getElementById("open-game-over").style.display = "none";
@@ -1043,7 +997,7 @@ var server = {
 	observegame: function(game){
 		document.getElementById("open-game-over").style.display = "none";
 		document.getElementById("rematch").removeAttribute("disabled");
-		$('#watchgame-modal').modal('hide');
+		hideDialog('watchgame-modal');
 		if((gameData.observing === false && gameData.is_scratch === false)){ //don't observe game while playing another
 			alert("danger", "You are already playing a game. Please finish it before observing another game.");
 			return;

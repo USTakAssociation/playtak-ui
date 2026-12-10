@@ -167,11 +167,8 @@ test('a player\'s name opens a menu: private chat, challenge, past games', async
 	await expect(page.getByText('Challenge', {exact: true})).toBeHidden();
 	await expect(page.locator('#creategamemodal')).toBeVisible();
 	await expect(page.locator('#opname')).toHaveValue('alice');
-	// Bootstrap ignores a hide while the dialog is still opening, so ask until it goes
-	await expect.poll(async() => {
-		await page.evaluate(() => $('#creategamemodal').modal('hide'));
-		return page.locator('#creategamemodal').isHidden();
-	}).toBe(true);
+	await page.evaluate(() => hideDialog('creategamemodal'));
+	await expect(page.locator('#creategamemodal')).toBeHidden();
 
 	// the address the tab opens at, without going to the network
 	await page.evaluate(() => {

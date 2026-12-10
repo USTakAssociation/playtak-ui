@@ -3,9 +3,10 @@
 // Deleted once those move to Vue.
 import type {Pinia}from 'pinia';
 import {useChatStore, type RoomKind}from '../features/chat/store.ts';
+import {challenge}from '../features/create-game/form.ts';
 
 // the old scripts' globals this reaches
-declare const server: {send(line: string): void; challengePlayer(player: string): void; myname: string};
+declare const server: {send(line: string): void; myname: string};
 declare const gameData: {chatRoom?: string; lastMoveLabel?: string; lastShownMoveLabel?: string};
 
 declare global{
@@ -20,7 +21,7 @@ function makeBridge(pinia: Pinia){
 	const chat = useChatStore(pinia);
 	chat.connect({
 		send: (line) => server.send(line),
-		challenge: (player) => server.challengePlayer(player),
+		challenge,
 		myName: () => server.myname ?? ''
 	});
 	return {

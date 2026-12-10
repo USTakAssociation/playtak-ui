@@ -90,16 +90,8 @@ function resetGameDataToDefault(){
 		lastShownMoveLabel: null
 	};
 }
-function changeScratchBoardSize(){
-	const size = document.getElementById("scratchBoardSize").value;
-	const piecesCaps = defaultPiecesAndCaps[size];
-	if(piecesCaps){
-		document.getElementById("scratchPieceCount").value = piecesCaps[0];
-		document.getElementById("scratchCapCount").value = piecesCaps[1];
-	}
-}
-
-function playScratch(){
+// a scratch board from the New Game form (src/features/create-game): {size, pieces, capstones, opening}
+function playScratch(options){
 	resetGameDataToDefault();
 	clearStoredNotation();
 	clearNotationMenu();
@@ -109,10 +101,10 @@ function playScratch(){
 		gameData.observing = false;
 	}
 	if(gameData.is_scratch){
-		gameData.size = parseInt(document.getElementById("scratchBoardSize").value);
-		gameData.pieces = parseInt(document.getElementById("scratchPieceCount").value);
-		gameData.capstones = parseInt(document.getElementById("scratchCapCount").value);
-		gameData.opening = document.getElementById("scratchOpeningSelect").value;
+		gameData.size = parseInt(options.size);
+		gameData.pieces = parseInt(options.pieces);
+		gameData.capstones = parseInt(options.capstones);
+		gameData.opening = options.opening;
 		gameData.komi = 0;
 		gameData.id = 0;
 		initBoard();
@@ -124,7 +116,7 @@ function playScratch(){
 	else{
 		alert('warning', 'You can`t play a scratch game while playing an online game');
 	}
-	$("#creategamemodal").modal("hide");
+	hideDialog('creategamemodal');
 }
 
 // Populate the rules row beneath the players — komi, stone counts, increment,
@@ -249,7 +241,7 @@ function load(){
 	resetGameDataToDefault();
 	clearNotationMenu();
 	document.getElementById("open-game-over").style.display = "none";
-	$("#creategamemodal").modal("hide");
+	hideDialog('creategamemodal');
 
 	server.unobserve();
 
@@ -601,7 +593,7 @@ function clearNotationMenu(){
 	$('.player2-name:first').html('You');
 	settimers(0, 0, true);
 
-	$('#gameoveralert').modal('hide');
+	hideDialog('gameoveralert');
 }
 
 function getCurrentNotationRow(){
@@ -1001,7 +993,7 @@ function handleGameOverState(){
 	}
 
 	$("#gameoveralert-text").html(msg);
-	$("#gameoveralert").modal("show");
+	showDialog('gameoveralert');
 	gameData.is_scratch = true;
 }
 

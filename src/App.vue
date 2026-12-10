@@ -1,14 +1,28 @@
 <script setup lang="ts">
 // Mounted beside the old page: features render into its regions with <Teleport>
-// until the old markup around them is gone.
+// until the old markup around them is gone. The dialogs are Vue's own.
 import ChatPanel from './features/chat/ChatPanel.vue';
 import SettingsDrawer from './features/settings/SettingsDrawer.vue';
-import LobbyLists from './features/lobby/LobbyLists.vue';
+import LobbyBadges from './features/lobby/LobbyBadges.vue';
+import CreateGameDialog from './features/create-game/CreateGameDialog.vue';
+import GameOverDialog from './features/game/GameOverDialog.vue';
+import PrivacyDialog from './features/help/PrivacyDialog.vue';
+import HelpDialog from './features/help/HelpDialog.vue';
+import JoinGameDialog from './features/lobby/JoinGameDialog.vue';
+import WatchGameDialog from './features/lobby/WatchGameDialog.vue';
+import OnlinePlayersDialog from './features/lobby/OnlinePlayersDialog.vue';
 </script>
 
 <template>
 	<RouterView />
 	<ChatPanel />
 	<SettingsDrawer />
-	<LobbyLists />
+	<LobbyBadges />
+	<CreateGameDialog />
+	<GameOverDialog />
+	<PrivacyDialog />
+	<HelpDialog />
+	<JoinGameDialog />
+	<WatchGameDialog />
+	<OnlinePlayersDialog />
 </template>
