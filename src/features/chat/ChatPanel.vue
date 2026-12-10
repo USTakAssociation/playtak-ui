@@ -4,9 +4,11 @@
 import {nextTick, ref, watch}from 'vue';
 import AppMenu, {type MenuItem}from '../../shared/components/AppMenu.vue';
 import {useChatStore, type Room}from './store.ts';
+import {useSettingsStore}from '../settings/store.ts';
 import {onFormatKey, onPasteLink}from './hotkeys.ts';
 
 const chat = useChatStore();
+const settings = useSettingsStore();
 const bodies = ref<HTMLElement>();
 const box = ref<HTMLInputElement>();
 const sendButton = ref<HTMLButtonElement>();
@@ -80,7 +82,7 @@ const players = (room: Room) => room.kind === 'room' ? room.name.split('-') : []
 		<div id="room_divs" ref="bodies">
 			<div v-for="room in chat.rooms" :key="room.id" class="roombody" :class="{selected: room.id === chat.current}">
 				<template v-for="(entry, i) in room.entries" :key="i">
-					<div v-if="entry.kind === 'time'" class="chattime" :hidden="chat.hideTimes">{{ entry.text }}</div>
+					<div v-if="entry.kind === 'time'" class="chattime" :hidden="settings.values.hideChatTimes">{{ entry.text }}</div>
 					<div v-else-if="entry.kind === 'move'" class="chat-move-marker">{{ entry.text }}</div>
 					<hr v-else-if="entry.kind === 'separator'" class="chat-game-separator">
 					<template v-else><span class="chatname context-player" @click="openMenu($event, entry.name)">{{ entry.name }}:</span> <span class="chattext" v-html="entry.html"></span><br></template>

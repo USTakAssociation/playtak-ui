@@ -31,7 +31,7 @@ async function messageHandler(event){
 		case "SET_UI":
 			// check for the key is in the object
 			if(value.hasOwnProperty("board3D")){
-				localStorage.setItem('2d-board-3d', value.board3D);
+				playtakSettings.set('ninjaBoard3D', value.board3D);
 				document.getElementById("2d-3d-toggle").checked = value.board3D;
 				const options = document.getElementById('2d-board-3d-options');
 				if(document.getElementById('2d-3d-toggle').checked){
@@ -43,19 +43,19 @@ async function messageHandler(event){
 			}
 			if(value.hasOwnProperty("animateBoard")){
 				document.getElementById("2d-animations-toggle").checked = value.animateBoard;
-				localStorage.setItem('2d-axis', value.animateBoard);
+				playtakSettings.set('ninjaAnimations', value.animateBoard);
 			}
 			if(value.hasOwnProperty("axisLabels")){
 				document.getElementById("2d-axis-toggle").checked = value.axisLabels;
-				localStorage.setItem('2d-axis', value.axisLabels);
+				playtakSettings.set('ninjaAxisLabels', value.axisLabels);
 			}
 			if(value.hasOwnProperty("axisLabelsSmall")){
 				document.getElementById("2d-axis-small-toggle").checked = value.axisLabelsSmall;
-				localStorage.setItem('2d-axis-small', value.axisLabelsSmall);
+				playtakSettings.set('ninjaAxisLabelsSmall', value.axisLabelsSmall);
 			}
 			if(value.hasOwnProperty("highlightSquares")){
 				document.getElementById("2d-highlight-toggle").checked = value.highlightSquares;
-				localStorage.setItem('2d-last-move-highlight', value.highlightSquares);
+				playtakSettings.set('ninjaHighlightSquares', value.highlightSquares);
 			}
 			break;
 		case "GAME_STATE":
@@ -95,7 +95,7 @@ async function messageHandler(event){
 			incrementMoveCounter();
 			storeNotation();
 			// Play sound: if animations enabled, delay to sync with PTN Ninja animation
-			if(localStorage.getItem('2d-animations') === 'true'){
+			if(playtakSettings.get('ninjaAnimations') === true){
 				setTimeout(playMoveSound, PTN_NINJA_ANIMATION_DURATION - SOUND_OFFSET_BEFORE_ANIMATION_END);
 			}
 			else{
@@ -217,7 +217,7 @@ function set2DBoardPadding(){
 	const chatAttr = chat.hasAttribute("hidden");
 	const chatHiddenState = (typeof chatAttr !== undefined && chatAttr !== false);
 	let paddingLeft = settingsWidth > 0 ? settingsWidth : notationWidth;
-	let paddingRight = (chatHiddenState ? 0 : (+localStorage.getItem("chat_size") || 180) + 10);
+	let paddingRight = (chatHiddenState ? 0 : playtakSettings.get('chatWidth') + 10);
 	const ninja = document.getElementById("ninja");
 	ninja.style.paddingLeft = paddingLeft + "px";
 	ninja.style.paddingRight = paddingRight + "px";

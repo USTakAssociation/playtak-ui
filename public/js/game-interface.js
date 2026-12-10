@@ -953,7 +953,7 @@ function getRightPadding(){
 	const chatAttr = chat.hasAttribute("hidden");
 	const chatHiddenState = (typeof chatAttr !== undefined && chatAttr !== false);
 
-	return (chatHiddenState ? 0 : 24 + (+localStorage.getItem("chat_size") || 180)) + BOARD_PADDING;
+	return (chatHiddenState ? 0 : 24 + playtakSettings.get('chatWidth')) + BOARD_PADDING;
 }
 
 function gameOver(preMessage){

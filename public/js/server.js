@@ -202,7 +202,7 @@ var server = {
 				incrementMoveCounter();
 				storeNotation();
 				if(!loadingGameHistory){
-					if(localStorage.getItem('2d-animations') === 'true'){
+					if(playtakSettings.get('ninjaAnimations') === true){
 						setTimeout(playMoveSound, PTN_NINJA_ANIMATION_DURATION - SOUND_OFFSET_BEFORE_ANIMATION_END);
 					}
 					else{
@@ -228,7 +228,7 @@ var server = {
 				incrementMoveCounter();
 				storeNotation();
 				if(!loadingGameHistory){
-					if(localStorage.getItem('2d-animations') === 'true'){
+					if(playtakSettings.get('ninjaAnimations') === true){
 						setTimeout(playMoveSound, PTN_NINJA_ANIMATION_DURATION - SOUND_OFFSET_BEFORE_ANIMATION_END);
 					}
 					else{
@@ -1201,7 +1201,7 @@ var server = {
 		$('<td/>').append(dropdownDiv).css("width", "40px").addClass("right hide-md").attr("data-toggle", "tooltip").attr("data-placement", "left").attr("title", "Game details").appendTo(row);
 
 		// add check of help text settings to rerender tooltip
-		if(localStorage.getItem("hovertext") === "true"){
+		if(hovertext){
 			$('[data-toggle="tooltip"]').tooltip({
 				container: 'body',
 				trigger: 'hover'
@@ -1437,7 +1437,7 @@ var server = {
 		document.getElementById("seekcount").innerHTML=playercount;
 		document.getElementById("seekcountbot").innerHTML=botcount;
 		this.changeseektime=Date.now();
-		if(localStorage.getItem("hovertext") === "true"){
+		if(hovertext){
 			$('[data-toggle="tooltip"]').tooltip({
 				container: 'body',
 				trigger: 'hover'
@@ -1483,7 +1483,7 @@ var server = {
 			onlineTable.appendChild(row);
 		}
 		// add check of help text settings to rerender tooltip
-		if(localStorage.getItem("hovertext") === "true"){
+		if(hovertext){
 			$('[data-toggle="tooltip"]').tooltip({
 				container: 'body',
 				trigger: 'hover'

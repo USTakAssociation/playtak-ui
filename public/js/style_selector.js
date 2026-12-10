@@ -66,7 +66,7 @@ function setSquareStyle(name, id, color){
 	}
 	document.getElementById(`${color}_${id}_square`).classList.add('active');
 	materials[`${color}_sqr_style_name`] = id;
-	localStorage.setItem(`board_style_${color}2`, id);
+	playtakSettings.set(color === 'white' ? 'boardStyleWhite' : 'boardStyleBlack', id);
 	board.updateboard();
 	settingscounter = (settingscounter + 1) & 15;
 }
@@ -116,20 +116,20 @@ function deleteCustomPiece(id){
 	}
 	localStorage.removeItem(id);
 	delete piecesMap[id];
-	if(localStorage['set_custom_piece_white'] === id){
+	if(playtakSettings.get('customPieceWhite') === id){
 		materials.white_piece_style_name = 'white_coral';
 		materials.white_cap_style_name = 'white_coral';
-		localStorage.removeItem('set_custom_piece_white');
-		localStorage.removeItem('piece_style_white3');
+		playtakSettings.set('customPieceWhite', null);
+		playtakSettings.set('pieceStyleWhite', null);
 		document.getElementById(`white_piece_select`).innerText = piecesMap['white_coral'].name;
 		board.updatepieces();
 	}
-	if(localStorage['set_custom_piece_black'] === id){
+	if(playtakSettings.get('customPieceBlack') === id){
 		materials.black_piece_style_name = 'black_pietersite';
 		materials.black_cap_style_name = 'black_pietersite';
 		document.getElementById(`black_piece_select`).innerText = piecesMap['black_pietersite'].name;
-		localStorage.removeItem('set_custom_piece_black');
-		localStorage.removeItem('piece_style_black3');
+		playtakSettings.set('customPieceBlack', null);
+		playtakSettings.set('pieceStyleBlack', null);
 		board.updatepieces();
 	}
 	// delete from the custom piece storage
@@ -176,7 +176,7 @@ function makePieceElement(pieceData, file, color){
 }
 
 function setPieceStyle(name, id, color, custom){
-	localStorage.removeItem(`set_custom_piece_${color}`);
+	const Color = color === 'white' ? 'White' : 'Black';
 	document.getElementById(`${color}_piece_select`).innerText = name;
 	// remove active on all other items in the list
 	const options = document.getElementById(color + "_piece_options");
@@ -186,16 +186,11 @@ function setPieceStyle(name, id, color, custom){
 			element.classList.remove("active");
 		}
 	}
-	if(custom){
-		localStorage.setItem(`set_custom_piece_${color}`, id);
-	}
 	document.getElementById(`${color}_${id}_piece`).classList.add('active');
 	materials[`${color}_piece_style_name`] = id;
 	materials[`${color}_cap_style_name`] = id;
-	if(custom){
-		localStorage.setItem(`set_custom_piece_${color}`, id);
-	}
-	localStorage.setItem(`piece_style_${color}3`, id);
+	playtakSettings.set(`customPiece${Color}`, custom ? id : null);
+	playtakSettings.set(`pieceStyle${Color}`, id);
 	board.updatepieces();
 	settingscounter = (settingscounter + 1) & 15;
 }
@@ -247,7 +242,7 @@ function setOverlayStyle(name, id){
 		// Remove overlay
 		board.removeOverlay();
 		localStorage.removeItem('boardOverlay');
-		localStorage.setItem('boardOverlayId', 'none');
+		playtakSettings.set('overlay', 'none');
 	}
 	else{
 		const overlayData = overlaysMap[id];
@@ -257,14 +252,14 @@ function setOverlayStyle(name, id){
 		// Only store the ID for preset overlays, not the path
 		// (boardOverlay is reserved for custom uploaded overlays)
 		localStorage.removeItem('boardOverlay');
-		localStorage.setItem('boardOverlayId', id);
+		playtakSettings.set('overlay', id);
 		// Apply the associated border color
 		document.getElementById("borderColor").value = overlayData.border;
-		localStorage["borderColor"] = overlayData.border;
+		playtakSettings.set('borderColor', overlayData.border);
 		board.updateBorderColor(overlayData.border);
 		// Apply the associated text color
 		document.getElementById("letterColor").value = overlayData.text;
-		localStorage["letterColor"] = overlayData.text;
+		playtakSettings.set('letterColor', overlayData.text);
 		board.updateLetterColor(overlayData.text);
 	}
 	settingscounter = (settingscounter + 1) & 15;
@@ -317,8 +312,8 @@ function makeOverlaySelector(){
 
 function initOverlaySelector(){
 	makeOverlaySelector();
-	// Set initial selection based on localStorage or default to aaron
-	const savedOverlayId = localStorage.getItem('boardOverlayId');
+	// Set initial selection based on the saved overlay or default to aaron
+	const savedOverlayId = playtakSettings.get('overlay');
 	if(savedOverlayId && (savedOverlayId === 'none' || overlaysMap[savedOverlayId])){
 		const name = savedOverlayId === 'none' ? 'None' : overlaysMap[savedOverlayId].name;
 		document.getElementById('overlay_select').innerText = name;
@@ -329,10 +324,10 @@ function initOverlaySelector(){
 		const defaultOverlay = boardDefaults.overlay;
 		document.getElementById('overlay_select').innerText = overlaysMap[defaultOverlay].name;
 		document.getElementById(`${defaultOverlay}_overlay`).classList.add('active');
-		const borderColor = localStorage["borderColor"] || boardDefaults.borderColor;
+		const borderColor = playtakSettings.get('borderColor') || boardDefaults.borderColor;
 		document.getElementById("borderColor").value = borderColor;
 		board.updateBorderColor(borderColor);
-		const letterColor = localStorage["letterColor"] || boardDefaults.letterColor;
+		const letterColor = playtakSettings.get('letterColor') || boardDefaults.letterColor;
 		document.getElementById("letterColor").value = letterColor;
 		board.updateLetterColor(letterColor);
 	}

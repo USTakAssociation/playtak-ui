@@ -152,7 +152,7 @@ test('the times go and come back with the setting, the new ones too', async({pag
 		chathandler.hideChatTime();
 	});
 	await expect(shown(page).locator('.chattime')).toHaveText(['12:34', '12:35']);
-	expect(await page.evaluate(() => localStorage.getItem('hide-chat-time'))).toBe('false');
+	expect(await page.evaluate(() => playtakSettings.get('hideChatTimes'))).toBe(false);
 });
 
 test('a player\'s name opens a menu: private chat, challenge, past games', async({page}) => {

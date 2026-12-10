@@ -225,11 +225,11 @@ test('the top light sliders are kept across reloads, and the shadow light settin
 	expect(await hidden()).toBe(true);
 });
 
-test('Reset lighting puts every lighting setting back to its default and forgets the saved values', async({page}) => {
+test('Reset lighting puts every lighting setting back to its default', async({page}) => {
 	const state = () => page.evaluate(() => [
 		lightBrightness, shadowStrength, lightAngle, lightDirection, pointLightStrength, light_position[1], lightFollowsCamera,
 		document.getElementById('light-angle-value').textContent,
-		Object.keys(localStorage).filter((k) => k.startsWith('light_')).length
+		JSON.stringify(playtakSettings.get('lighting'))
 	]);
 	const defaults = await state();
 	await page.evaluate(() => {
@@ -244,7 +244,7 @@ test('Reset lighting puts every lighting setting back to its default and forgets
 	expect(await state()).not.toEqual(defaults);
 	// the settings panel is closed, so click the hidden button from the page
 	await page.locator('[onclick="resetLighting()"]').evaluate((b) => b.click());
-	expect(await state()).toEqual([1, 1, 0, 0, 1, 800, false, '0°', 0]);
+	expect(await state()).toEqual([1, 1, 0, 0, 1, 800, false, '0°', defaults[8]]);
 	expect(await state()).toEqual(defaults);
 });
 
@@ -279,11 +279,13 @@ test('warmth, softness, fill, table, tone mapping and shadow quality reach the s
 	// shadow quality is a performance setting, so Reset lighting leaves it
 	await page.locator('[onclick="resetLighting()"]').evaluate((b) => b.click());
 	expect(await state()).toEqual([...defaults.slice(0, 6), 4096]);
+	// nothing of the lighting is saved once it is back on its defaults
+	expect(await page.evaluate(() => JSON.parse(localStorage.getItem('playtak.settings')).values.lighting)).toBeUndefined();
 });
 
 test('settings export to a file and import back, but an import never touches the login', async({page}) => {
 	await page.evaluate(() => {
-		localStorage.setItem('light_angle', '45');
+		playtakSettings.setLight('angle', 45);
 		localStorage.setItem('usr', 'someone');
 	});
 	const [download] = await Promise.all([
@@ -292,12 +294,13 @@ test('settings export to a file and import back, but an import never touches the
 	]);
 	expect(download.suggestedFilename()).toBe('playtak-settings.json');
 	const exported = JSON.parse(await (await download.createReadStream()).toArray().then((c) => Buffer.concat(c).toString()));
-	expect(exported.light_angle).toBe('45');
-	expect(exported.usr).toBeUndefined();
+	expect(exported.version).toBe(1);
+	expect(exported.values.lighting.angle).toBe(45);
+	expect(exported.values.usr).toBeUndefined();
 	// the look settings are in it on their defaults too
-	expect([exported.light_softness, exported.tone_mapping, exported.shadows_enabled]).toEqual(['6', 'NoToneMapping', 'true']);
+	expect([exported.values.lighting.softness, exported.values.toneMapping, exported.values.shadows]).toEqual([6, 'NoToneMapping', true]);
 
-	// a shared file replaces every setting, and its login is ignored
+	// a shared file replaces every setting, and its login is ignored; a file from before version 1 still reads
 	const shared = {light_direction: '90', usr: 'intruder', token: 'x'};
 	await Promise.all([
 		page.waitForEvent('load'),
@@ -306,8 +309,8 @@ test('settings export to a file and import back, but an import never touches the
 		})
 	]);
 	await page.waitForLoadState('networkidle');
-	expect(await page.evaluate(() => ['light_angle', 'light_direction', 'usr', 'token'].map((k) => localStorage.getItem(k))))
-		.toEqual([null, '90', 'someone', null]);
+	expect(await page.evaluate(() => [playtakSettings.get('lighting').angle, playtakSettings.get('lighting').direction, localStorage.getItem('usr'), localStorage.getItem('token')]))
+		.toEqual([0, 90, 'someone', null]);
 	expect(await page.evaluate(() => lightDirection)).toBe(90);
 });
 
@@ -348,8 +351,8 @@ test('switching back to 3D shows the game straight away, with one render loop', 
 
 test('Reset all settings forgets every setting but keeps the login, the game and uploads', async({page}) => {
 	await page.evaluate(() => {
-		localStorage.setItem('light_angle', '45');
-		localStorage.setItem('piece_size', '70');
+		playtakSettings.setLight('angle', 45);
+		playtakSettings.set('pieceSize', 70);
 		localStorage.setItem('usr', 'someone');
 		localStorage.setItem('customPieces', '["my pieces"]');
 		localStorage.setItem('my pieces', 'data:image/png;base64,');
@@ -359,8 +362,8 @@ test('Reset all settings forgets every setting but keeps the login, the game and
 		page.waitForEvent('load'),
 		page.locator('[onclick="resetAllSettings()"]').evaluate((b) => b.click())
 	]);
-	expect(await page.evaluate(() => ['light_angle', 'piece_size', 'usr', 'customPieces', 'my pieces'].map((k) => localStorage.getItem(k))))
-		.toEqual([null, null, 'someone', '["my pieces"]', 'data:image/png;base64,']);
+	expect(await page.evaluate(() => [localStorage.getItem('playtak.settings'), ...['usr', 'customPieces', 'my pieces'].map((k) => localStorage.getItem(k))]))
+		.toEqual(['{"version":1,"values":{}}', 'someone', '["my pieces"]', 'data:image/png;base64,']);
 	expect(await page.evaluate(() => lightAngle)).toBe(0);
 });
 

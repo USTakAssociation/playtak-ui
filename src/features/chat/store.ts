@@ -39,7 +39,6 @@ export const useChatStore = defineStore('chat', {
 		// the room list's order: the open room first, then a room with news
 		order: [] as string[],
 		current: 'global-',
-		hideTimes: localStorage.getItem('hide-chat-time') === 'true',
 		// counts every change, so the view knows to scroll to the newest line
 		revision: 0
 	}),

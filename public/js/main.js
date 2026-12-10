@@ -188,14 +188,7 @@ let fson = false;
 // picked a side fall through to the mobile default. The default is deliberately
 // not persisted, so it never silently locks a mode in.
 function prefers2DBoard() {
-	const stored = localStorage.getItem("2d_board");
-	if (stored === "true") {
-		return true;
-	}
-	if (stored === "false") {
-		return false;
-	}
-	return ismobile;
+	return playtakSettings.get("board2D") ?? ismobile;
 }
 
 function alert(type, msg) {
@@ -253,7 +246,7 @@ function init() {
 	const ninjaElement = document.getElementById("ninja");
 	// Show game header (turn indicator, player names, clocks) defaults to true,
 	// but honor the user's saved preference when loading the iframe.
-	const showHeader = localStorage.getItem("2d-header") !== "false";
+	const showHeader = playtakSettings.get('ninjaHeader');
 	const ninjaParams =
 		"&moveNumber=false&unplayedPieces=true&disableStoneCycling=true&showBoardPrefsBtn=false&disableNavigation=true&disablePTN=true&disableText=true&flatCounts=false&turnIndicator=" +
 		showHeader +
@@ -288,10 +281,11 @@ function init() {
 
 function adjustsidemenu(notation, chat) {
 	const vertical = window.screen.width < window.screen.height;
-	const notationstore = "shownotation" + (vertical ? "v" : "h");
-	const chatstore = "showchat" + (vertical ? "v" : "h");
+	const notationstore = vertical ? "notationShownTall" : "notationShownWide";
+	const chatstore = vertical ? "chatShownTall" : "chatShownWide";
+	const asState = (shown) => (shown === null ? undefined : shown ? "show" : "hide");
 
-	let notationstate = localStorage[notationstore];
+	let notationstate = asState(playtakSettings.get(notationstore));
 	if (notation == "show") {
 		notationstate = "show";
 	} else if (notation == "hide") {
@@ -303,7 +297,10 @@ function adjustsidemenu(notation, chat) {
 			notationstate = window.innerWidth < 600 ? "hide" : "show";
 		}
 	}
-	localStorage[notationstore] = notationstate;
+	// saved only when chosen, so a window never set follows its width
+	if (notation) {
+		playtakSettings.set(notationstore, notationstate == "show");
+	}
 	const rmenu = document.getElementById("rmenu");
 	// check is the rmenu has the hidden attribute
 	const rmenuHidden = rmenu.hasAttribute("hidden");
@@ -321,7 +318,7 @@ function adjustsidemenu(notation, chat) {
 		adjustBoardWidth();
 	}
 
-	let chatstate = localStorage[chatstore];
+	let chatstate = asState(playtakSettings.get(chatstore));
 	if (chat == "show") {
 		chatstate = "show";
 	} else if (chat == "hide") {
@@ -333,7 +330,10 @@ function adjustsidemenu(notation, chat) {
 			chatstate = window.innerWidth < 600 ? "hide" : "show";
 		}
 	}
-	localStorage[chatstore] = chatstate;
+	// saved only when chosen, so a window never set follows its width
+	if (chat) {
+		playtakSettings.set(chatstore, chatstate == "show");
+	}
 	const cmenu = document.getElementById("cmenu");
 	const cmenuHidden = cmenu.hasAttribute("hidden");
 	if (typeof cmenuHidden !== "undefined" && cmenuHidden !== false) {
@@ -840,7 +840,7 @@ $(document).ready(function () {
 	if (prefers2DBoard()) {
 		is2DBoard = true;
 	}
-	if (localStorage.getItem("sound") === "false") {
+	if (!playtakSettings.get('sound')) {
 		turnsoundoff();
 	}
 	chathandler.init();
@@ -851,7 +851,7 @@ $(document).ready(function () {
 	}
 	if (
 		localStorage.getItem("usr") &&
-		localStorage.getItem("disable-landing") === "true"
+		playtakSettings.get('hideLanding')
 	) {
 		hideElement("landing");
 	}

@@ -123,21 +123,8 @@ let maxaniso=1;
 let anisolevel=16;
 let dontanimate = false;
 
-// Initialize animation speed from localStorage or default to 1.0
 // Higher value = faster animations (duration is divided by this value)
-let animationSpeed = 1.0;
-try{
-	const savedSpeed = localStorage.getItem('animation_speed');
-	if(savedSpeed !== null){
-		animationSpeed = parseFloat(savedSpeed);
-		if(isNaN(animationSpeed) || animationSpeed <= 0){
-			animationSpeed = 1.0;
-		}
-	}
-}
-catch(e){
-	animationSpeed = 1.0;
-}
+let animationSpeed = playtakSettings.get('animationSpeed') > 0 ? playtakSettings.get('animationSpeed') : 1.0;
 
 // ---- Contact shadows ----
 // The shadow light is overhead, so a piece resting on the board hides its own shadow. A soft dark patch around its
@@ -549,14 +536,14 @@ const materials = {
 		return this.board_texture_path + squaresMap[this.black_sqr_style_name].file + '.png';
 	},
 	getWhitePieceTextureName: function(){
-		if(localStorage['set_custom_piece_white']){
-			return localStorage[localStorage['set_custom_piece_white']];
+		if(playtakSettings.get('customPieceWhite')){
+			return localStorage[playtakSettings.get('customPieceWhite')];
 		}
 		return `images/pieces/${piecesMap[this.white_piece_style_name].file}.png`;
 	},
 	getWhiteCapTextureName: function(){
-		if(localStorage[`set_custom_piece_white`]){
-			return localStorage[localStorage['set_custom_piece_white']];
+		if(playtakSettings.get('customPieceWhite')){
+			return localStorage[playtakSettings.get('customPieceWhite')];
 		}
 		if(piecesMap[materials.white_cap_style_name].multi_file){
 			// load cap texture
@@ -565,14 +552,14 @@ const materials = {
 		return `images/pieces/${piecesMap[materials.white_cap_style_name].file}.png`;
 	},
 	getBlackPieceTextureName: function(){
-		if(localStorage[`set_custom_piece_black`]){
-			return localStorage[localStorage[`set_custom_piece_black`]];
+		if(playtakSettings.get('customPieceBlack')){
+			return localStorage[playtakSettings.get('customPieceBlack')];
 		}
 		return `images/pieces/${piecesMap[materials.black_piece_style_name].file}.png`;
 	},
 	getBlackCapTextureName: function(){
-		if(localStorage[`set_custom_piece_black`]){
-			return localStorage[localStorage[`set_custom_piece_black`]];
+		if(playtakSettings.get('customPieceBlack')){
+			return localStorage[playtakSettings.get('customPieceBlack')];
 		}
 		if(piecesMap[materials.black_cap_style_name].multi_file){
 			// load cap texture
@@ -613,8 +600,8 @@ const materials = {
 	},
 	removeBorderTexture: function(){
 		let color = 0x6f4734;
-		if(localStorage.getItem('borderColor')){
-			let colorVal = localStorage.getItem('borderColor');
+		if(playtakSettings.get('borderColor')){
+			let colorVal = playtakSettings.get('borderColor');
 			if(colorVal.startsWith("#")){
 				colorVal = colorVal.substring(1);
 				colorVal = '0x' + colorVal;
@@ -738,7 +725,7 @@ const boardFactory = {
 		geometry.center();
 		let border;
 		if(!localStorage.getItem('borderTexture')){
-			let color = localStorage["borderColor"] || boardDefaults.borderColor;
+			let color = playtakSettings.get('borderColor') || boardDefaults.borderColor;
 			if(color.startsWith("#")){
 				color = color.substring(1);
 				color = '0x' + color;
@@ -780,7 +767,7 @@ const boardFactory = {
 	makeBorderText: function(scene){
 		materials.letters = [];
 		let visible = true;
-		if(localStorage.getItem('hideBorderText') === 'true'){
+		if(playtakSettings.get('hideBorderText')){
 			visible = false;
 		}
 		if(boardFactory.boardfont){
@@ -866,7 +853,7 @@ const boardFactory = {
 // When auto-rotate is disabled, invert z-positions of player 2's (black) pieces
 // so they appear the same as player 1's layout (just on the opposite side of the board)
 function shouldInvertBlackPiecesZ(){
-	return localStorage.getItem('auto_rotate') === 'false';
+	return !playtakSettings.get('autoRotate');
 }
 
 const pieceFactory = {
@@ -1641,7 +1628,7 @@ const board = {
 			this.addOverlay(localStorage.getItem('boardOverlay'));
 		}
 		else{
-			const overlayId = localStorage.getItem('boardOverlayId');
+			const overlayId = playtakSettings.get('overlay');
 			if(overlayId === 'none'){
 				// Explicitly set to no overlay
 			}
@@ -1703,8 +1690,8 @@ const board = {
 		this.shadowPlane.ispassive = true;
 		this.shadowPlane.receiveShadow = true;
 		scene.add(this.shadowPlane);
-		// Show table or shadow plane based on setting (default to hidden)
-		const showTable = localStorage.getItem('show_table') === 'true';
+		// Show table or shadow plane; not chosen: shown on a phone in the dark theme
+		const showTable = playtakSettings.get('showTable') ?? (ismobile && document.body.classList.contains('dark-theme'));
 		this.table.visible = showTable;
 		this.shadowPlane.visible = !showTable;
 	},
@@ -2523,7 +2510,7 @@ const board = {
 		return [whitec,blackc];
 	},
 	reverseboard: function(){
-		if(localStorage.getItem('auto_rotate')!=='false'){
+		if(playtakSettings.get('autoRotate')){
 			this.boardside = (this.boardside === "white") ? "black" : "white";
 			camera.position.z = -camera.position.z;
 			camera.position.x = -camera.position.x;

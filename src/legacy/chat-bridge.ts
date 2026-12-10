@@ -42,9 +42,7 @@ function makeBridge(pinia: Pinia){
 		insertMoveMarker: (id: string, label: string) => chat.insertMoveMarker(id, label),
 		insertGameSeparator: (id: string, gameId: number | string | null) => chat.insertGameSeparator(id, gameId),
 		hideChatTime(){
-			const hide = (document.getElementById('hide-chat-time') as HTMLInputElement).checked;
-			localStorage.setItem('hide-chat-time', String(hide));
-			chat.hideTimes = hide;
+			window.playtakSettings.set('hideChatTimes', (document.getElementById('hide-chat-time') as HTMLInputElement).checked);
 		},
 		adjustChatWidth(width: number){
 			this.chat_width = width;

@@ -32,7 +32,7 @@ function turnsoundon(){
 	hurrysound.muted = false;
 	movesound.currentTime=0;
 	movesound.play();
-	localStorage.setItem('sound','true');
+	playtakSettings.set('sound', true);
 	document.getElementById("soundoff").style.display="none";
 	document.getElementById("soundon").style.display="inline-block";
 }
@@ -44,7 +44,7 @@ function turnsoundoff(){
 	movesound.muted = true;
 	chimesound.muted = true;
 	hurrysound.muted = true;
-	localStorage.setItem('sound','false');
+	playtakSettings.set('sound', false);
 	document.getElementById("soundoff").style.display="inline-block";
 	document.getElementById("soundon").style.display="none";
 }
@@ -54,12 +54,7 @@ function turnsoundoff(){
  *	 Disable landing
  */
 function disableLanding(){
-	if(!document.getElementById('show-landing').checked){
-		localStorage.setItem('disable-landing', true);
-	}
-	else{
-		localStorage.removeItem("disable-landing", true);
-	}
+	playtakSettings.set('hideLanding', !document.getElementById('show-landing').checked);
 }
 
 /*
@@ -70,26 +65,24 @@ function checkboxDarkMode(){
 	const body = document.body;
 	// Handle switching from light to dark
 	if(document.getElementById('dark-mode').checked){
-		localStorage.setItem('theme','dark-theme');
-		// Add attribute to body
+		playtakSettings.set('theme', 'dark');
 		body.classList.add('dark-theme');
-		if(localStorage.getItem('clearcolor') === '#dddddd'){
-			localStorage.removeItem('clearcolor');
-			document.getElementById("clearcolorbox").value = boardDefaults.backgroundColor;
-			clearcolorchange();
-		}
 	}
 	else{
-		// Handle switching from dark to light
-		if(localStorage.getItem('clearcolor') === boardDefaults.backgroundColor){
-			localStorage.removeItem('clearcolor');
-			document.getElementById("clearcolorbox").value = '#dddddd';
-			clearcolorchange();
-		}
-		localStorage.setItem('theme','light-theme');
+		playtakSettings.set('theme', 'light');
 		body.classList.remove('dark-theme');
 		body.classList.add('light-theme');
 	}
+	// a background never chosen follows the theme
+	if(playtakSettings.get('clearColor') === null){
+		document.getElementById("clearcolorbox").value = themeBackground();
+		applyClearColor();
+	}
+}
+
+// the board's background in the current theme, when none is chosen
+function themeBackground(){
+	return document.body.classList.contains('dark-theme') ? boardDefaults.backgroundColor : '#dddddd';
 }
 
 /*
@@ -97,14 +90,8 @@ function checkboxDarkMode(){
  *	 Diagonal walls
  */
 function checkboxDiagonalWalls(){
-	if(document.getElementById('wall-orientation').checked){
-		localStorage.setItem('diagonal_walls','true');
-		diagonal_walls = true;
-	}
-	else{
-		localStorage.setItem('diagonal_walls','false');
-		diagonal_walls = false;
-	}
+	diagonal_walls = document.getElementById('wall-orientation').checked;
+	playtakSettings.set('diagonalWalls', diagonal_walls);
 	board.updatepieces();
 }
 
@@ -114,7 +101,7 @@ function checkboxDiagonalWalls(){
  */
 function sliderPieceSize(newSize){
 	if(parseInt(newSize)!=piece_size){
-		localStorage.setItem('piece_size',newSize);
+		playtakSettings.set('pieceSize', parseInt(newSize));
 		document.getElementById('piece-size-display').innerHTML=newSize;
 		piece_size = parseInt(newSize);
 		if(fixedcamera || true){
@@ -130,7 +117,7 @@ function sliderPieceSize(newSize){
  */
 function toggleAnimations(event){
 	const enabled = event.target.checked;
-	localStorage.setItem('animations_enabled', enabled ? 'true' : 'false');
+	playtakSettings.set('animations', enabled);
 	animationsEnabled = enabled;
 }
 
@@ -140,7 +127,7 @@ function toggleAnimations(event){
 function updateAnimationSpeed(value){
 	const speed = parseFloat(value);
 	animationSpeed = speed;
-	localStorage.setItem('animation_speed', speed.toString());
+	playtakSettings.set('animationSpeed', speed);
 	document.getElementById('animation-speed-value').textContent = speed.toFixed(1) + 'x';
 }
 
@@ -174,7 +161,7 @@ const lightingSettings = {
 // Tone mapping squeezes bright areas into range instead of letting them clip to white. value is a THREE tone mapping name.
 function setToneMapping(value, save = true){
 	toneMapping = value;
-	if(save){localStorage.setItem('tone_mapping', value);}
+	if(save){playtakSettings.set('toneMapping', value);}
 	document.getElementById('tone-mapping-select').value = value;
 	// three.js only applies exposure inside tone mapping
 	document.getElementById('exposure-row').hidden = value === 'NoToneMapping';
@@ -189,7 +176,7 @@ function setToneMapping(value, save = true){
 // The shadow map's size in pixels: bigger is sharper and slower
 function setShadowQuality(value, save = true){
 	shadowMapSize = Number(value);
-	if(save){localStorage.setItem('shadow_map_size', String(value));}
+	if(save){playtakSettings.set('shadowMapSize', Number(value));}
 	document.getElementById('shadow-quality-select').value = value;
 	if(shadowLight){
 		shadowLight.shadow.mapSize.set(shadowMapSize, shadowMapSize);
@@ -203,7 +190,7 @@ function setShadowQuality(value, save = true){
 }
 function setLighting(name, value, save = true){
 	lightingSettings[name].set(Number(value));
-	if(save){localStorage.setItem(`light_${name}`, String(value));}
+	if(save){playtakSettings.setLight(name, Number(value));}
 	document.getElementById(`light-${name}-slider`).value = value;
 	document.getElementById(`light-${name}-value`).textContent = `${value}${lightingSettings[name].unit}`;
 	updateShadowsVisibility();
@@ -211,89 +198,51 @@ function setLighting(name, value, save = true){
 	scenehash = NaN;
 }
 
-// Saved values that are not settings: the login, the game in progress, analytics, and the files the player uploaded.
-// Uploaded piece images are saved under their own names, which customPieces lists.
-const notSettings = ['usr', 'token', 'keeploggedin', 'isLoggedIn', 'guesttoken', 'guesttokendecay',
-	'currentGame', 'current-game-settings', 'current-game-data', '__nr_flags',
-	'customPieces', 'boardOverlay', 'borderTexture'];
-
-// Whether a saved value is a setting, as opposed to the login, the game or an upload
-function isSetting(key){
-	return !notSettings.includes(key) && !JSON.parse(localStorage.getItem('customPieces') || '[]').includes(key);
-}
-
-function forgetAllSettings(){
-	for(const key of Object.keys(localStorage).filter(isSetting)){localStorage.removeItem(key);}
-}
-
-// Forget every saved setting and reload, so every setting starts from its default
+// Every setting back to its default and reload. The login, the game in progress and uploads are not settings.
 function resetAllSettings(){
 	if(!confirm('Put every setting back to its default? Your login, the game in progress and your uploads are kept.')){return;}
-	forgetAllSettings();
+	playtakSettings.resetAll();
 	location.reload();
 }
 
 // Save every setting to a JSON file that can be shared and imported
 function exportSettings(){
-	// The look settings go in even on their defaults, which are never saved, so a shared file shows every value to tweak.
-	// The other settings are only in it once changed; importing puts any setting missing from the file on its default.
-	const settings = {
-		shadows_enabled: String(shadowsEnabled),
-		light_follows_camera: String(lightFollowsCamera),
-		tone_mapping: toneMapping,
-		shadow_map_size: String(shadowMapSize)
-	};
-	for(const name in lightingSettings){settings[`light_${name}`] = document.getElementById(`light-${name}-slider`).value;}
-	for(const key of Object.keys(localStorage).filter(isSetting)){settings[key] = localStorage.getItem(key);}
-	// sorted, so the file is easy to read and compare
-	const sorted = Object.fromEntries(Object.entries(settings).sort(([a], [b]) => a.localeCompare(b)));
 	const link = document.createElement('a');
-	link.href = URL.createObjectURL(new Blob([JSON.stringify(sorted, null, 2)], {type: 'application/json'}));
+	link.href = URL.createObjectURL(new Blob([playtakSettings.exportFile()], {type: 'application/json'}));
 	link.download = 'playtak-settings.json';
 	link.click();
 	URL.revokeObjectURL(link.href);
 }
 
-// Replace every setting with the ones in an exported file and reload. Only settings are taken from the file:
-// it may come from someone else, so it can't change the login, the game or uploads.
+// Replace every setting with the ones in an exported file, from this version or an older one, and reload.
+// Only settings are taken from the file: it may come from someone else.
 function importSettings(file){
 	if(!file){return;}
 	file.text().then((text) => {
-		let settings;
-		try{settings = JSON.parse(text);}
-		catch(e){settings = null;}
-		if(!settings || typeof settings !== 'object' || Array.isArray(settings)){
+		if(!playtakSettings.importFile(text)){
 			alert('That file is not a settings file exported from Playtak.');
 			return;
-		}
-		forgetAllSettings();
-		for(const [key, value]of Object.entries(settings)){
-			if(isSetting(key) && typeof value === 'string'){localStorage.setItem(key, value);}
 		}
 		location.reload();
 	});
 }
 
-// Remember which settings groups are open, saved as settings_group_<name>
+// Remember which settings groups are open
 function settingsGroups(){
 	for(const group of document.querySelectorAll('.settings-group')){
-		const saved = localStorage.getItem('settings_group_' + group.dataset.group);
-		if(saved !== null){group.open = saved === 'true';}
+		const saved = playtakSettings.get('settingsGroups')[group.dataset.group];
+		if(saved !== undefined){group.open = saved;}
 		// ontoggle, not addEventListener: this runs again on each switch back to 3D
-		group.ontoggle = () => localStorage.setItem('settings_group_' + group.dataset.group, String(group.open));
+		group.ontoggle = () => playtakSettings.setGroupOpen(group.dataset.group, group.open);
 	}
 }
 
-// Every lighting setting back to its default, which is the slider's value in the html, and forget the saved values
+// Every lighting setting back to its default
 function resetLighting(){
-	for(const name in lightingSettings){
-		localStorage.removeItem(`light_${name}`);
-		setLighting(name, document.getElementById(`light-${name}-slider`).defaultValue, false);
-	}
-	localStorage.removeItem('light_follows_camera');
-	toggleLightFollowsCamera(false, false);
-	localStorage.removeItem('tone_mapping');
-	setToneMapping('NoToneMapping', false);
+	playtakSettings.resetLighting();
+	for(const name in lightingSettings){setLighting(name, playtakSettings.get('lighting')[name], false);}
+	toggleLightFollowsCamera(false);
+	setToneMapping('NoToneMapping');
 }
 
 /*
@@ -302,7 +251,7 @@ function resetLighting(){
  */
 function toggleLightFollowsCamera(follow, save = true){
 	lightFollowsCamera = follow;
-	if(save){localStorage.setItem('light_follows_camera', follow ? 'true' : 'false');}
+	if(save){playtakSettings.set('lightFollowsCamera', follow);}
 	document.getElementById('light-follows-camera-checkbox').checked = follow;
 	updateShadowsVisibility();
 	scenehash = NaN;
@@ -310,7 +259,7 @@ function toggleLightFollowsCamera(follow, save = true){
 
 function toggleShadows(event){
 	const enabled = event.target.checked;
-	localStorage.setItem('shadows_enabled', enabled ? 'true' : 'false');
+	playtakSettings.set('shadows', enabled);
 	shadowsEnabled = enabled;
 	showShadowLightSettings();
 	updateShadowsVisibility();
@@ -326,7 +275,7 @@ function showShadowLightSettings(){
  *	 Show or hide table
  */
 function showTable(event){
-	localStorage.setItem('show_table', event.target.checked);
+	playtakSettings.set('showTable', event.target.checked);
 	board.table.visible = event.target.checked;
 	if(board.shadowPlane){
 		board.shadowPlane.visible = !event.target.checked;
@@ -338,7 +287,7 @@ function showTable(event){
  *	 Show or hide last move highlighter
  */
 function showLastMoveHighlighter(event){
-	localStorage.setItem("show_last_move_highlight", event.target.checked);
+	playtakSettings.set('showLastMove', event.target.checked);
 	board.lastMoveHighlighterVisible = event.target.checked;
 	if(!event.target.checked){
 		board.unHighlightLastMove_sq();
@@ -354,7 +303,7 @@ function showLastMoveHighlighter(event){
 
 function perspectiveChange(newPerspective){
 	if(perspective != +newPerspective){
-		localStorage.setItem('perspective',newPerspective);
+		playtakSettings.set('perspective', +newPerspective);
 		document.getElementById('perspective-display').innerHTML=newPerspective;
 		perspective = +newPerspective;
 		generateCamera();
@@ -404,7 +353,7 @@ function gotnewtexturefile(){
 function radioBoardStyleBlack(styleName){
 	document.getElementById('board-style-black-' + styleName).checked = true;
 	materials.black_sqr_style_name = styleName;
-	localStorage.setItem('board_style_black2',styleName);
+	playtakSettings.set('boardStyleBlack', styleName);
 	board.updateboard();
 	settingscounter=(settingscounter+1)&15;
 }
@@ -416,7 +365,7 @@ function radioBoardStyleBlack(styleName){
 function radioBoardStyleWhite(styleName){
 	document.getElementById('board-style-white-' + styleName).checked = true;
 	materials.white_sqr_style_name = styleName;
-	localStorage.setItem('board_style_white2',styleName);
+	playtakSettings.set('boardStyleWhite', styleName);
 	board.updateboard();
 	settingscounter=(settingscounter+1)&15;
 }
@@ -426,12 +375,7 @@ function radioBoardStyleWhite(styleName){
  *	 Antialiasing
  */
 function checkboxAntialiasing(){
-	if(document.getElementById('antialiasing-checkbox').checked){
-		localStorage.setItem('antialiasing_mode','true');
-	}
-	else{
-		localStorage.setItem('antialiasing_mode','false');
-	}
+	playtakSettings.set('antialiasing', document.getElementById('antialiasing-checkbox').checked);
 }
 
 /*
@@ -440,7 +384,7 @@ function checkboxAntialiasing(){
 function notifyBorderColorChange(){
 	const val = document.getElementById("borderColor").value;
 	if(val && val.length < 7){return;}
-	localStorage["borderColor"] = val;
+	playtakSettings.set('borderColor', val);
 	board.updateBorderColor(val);
 }
 
@@ -479,26 +423,17 @@ function removeBorderTexture(){
 } */
 
 /*
-*
-*/
-function notifyBorderSizeChange(value){
-	document.getElementById("border-size-display").innerHTML = value;
-	localStorage["borderColor"] = value;
-	board.updateBorderSize(value);
-}
-
-/*
  * Notify checkbox change for checkbox:
  *	 Show or hide border text
  */
 function hideBorderText(event){
-	localStorage.setItem('hideBorderText', event.target.checked);
+	playtakSettings.set('hideBorderText', event.target.checked);
 	board.updateLetterVisibility(!event.target.checked);
 }
 
 function notifyLetterColorChange(){
 	const val = document.getElementById("letterColor").value;
-	localStorage["letterColor"] = val;
+	playtakSettings.set('letterColor', val);
 	board.updateLetterColor(val);
 }
 
@@ -528,7 +463,7 @@ function removeOverlay(){
 	// update the settings state to hide the button and show the upload
 	document.getElementById("board-overlay").value = '';
 	localStorage.removeItem('boardOverlay');
-	localStorage.setItem('boardOverlayId', 'none');
+	playtakSettings.set('overlay', 'none');
 	board.removeOverlay();
 	document.getElementById('board-overlay-form').style.display = "block";
 	document.getElementById('remove-overlay').style.display = "none";
@@ -554,49 +489,40 @@ function addBoardOverlay(event){
 }
 
 function checkboxFixCamera(){
-	if(document.getElementById('fix-camera-checkbox').checked){
-		localStorage.setItem('fixedcamera','true');
-		fixedcamera=true;
-	}
-	else{
-		localStorage.setItem('fixedcamera','false');
-		fixedcamera=false;
-	}
+	fixedcamera = document.getElementById('fix-camera-checkbox').checked;
+	playtakSettings.set('fixedCamera', fixedcamera);
 	generateCamera();
 }
 
 function checkboxClick(){
-	if(document.getElementById('click-checkbox').checked){
-		localStorage.setItem('clickthrough','true');
-		clickthrough=true;
-	}
-	else{
-		localStorage.setItem('clickthrough','false');
-		clickthrough=false;
-	}
+	clickthrough = document.getElementById('click-checkbox').checked;
+	playtakSettings.set('clickThrough', clickthrough);
 }
 
 function checkboxHover(){
-	if(document.getElementById('hover-checkbox').checked){
-		localStorage.setItem('hovertext','true');
-		hovertext=true;
+	hovertext = document.getElementById('hover-checkbox').checked;
+	playtakSettings.set('hoverText', hovertext);
+	if(hovertext){
 		$('[data-toggle="tooltip"]').tooltip({
 			container: 'body',
 			trigger: 'hover'
 		});
 	}
 	else{
-		localStorage.setItem('hovertext','false');
-		hovertext=false;
 		$('[data-toggle="tooltip"]').tooltip('dispose');
 	}
 }
 
+// the background colour chosen in the colour box
 function clearcolorchange(value){
 	if(value && value.length < 7){return;}
-	const val = document.getElementById("clearcolorbox").value;
-	localStorage["clearcolor"] = val;
-	clearcolor = parseInt(val.replace('#', '0x'));
+	playtakSettings.set('clearColor', document.getElementById("clearcolorbox").value);
+	applyClearColor();
+}
+
+// draw the board's background in the colour box's colour
+function applyClearColor(){
+	clearcolor = parseInt(document.getElementById("clearcolorbox").value.replace('#', '0x'));
 	if(renderer){
 		renderer.setClearColor(clearcolor,1);
 		settingscounter=(settingscounter+1)&15;
@@ -608,14 +534,9 @@ function clearcolorchange(value){
  *	 Hide 'Send' button
  */
 function checkboxHideSend(){
-	if(document.getElementById('hide-send-checkbox').checked){
-		localStorage.setItem('hide-send','true');
-		document.getElementById('send-button').style.display = "none";
-	}
-	else{
-		localStorage.setItem('hide-send','false');
-		document.getElementById('send-button').style.display = "initial";
-	}
+	const hide = document.getElementById('hide-send-checkbox').checked;
+	playtakSettings.set('hideSendButton', hide);
+	document.getElementById('send-button').style.display = hide ? "none" : "initial";
 }
 
 /*
@@ -623,14 +544,9 @@ function checkboxHideSend(){
  *	 Rotate board when player 2
  */
 function checkboxAutoRotate(){
-	const wasEnabled = localStorage.getItem('auto_rotate') !== 'false';
+	const wasEnabled = playtakSettings.get('autoRotate');
 	const isEnabled = document.getElementById('auto-rotate-checkbox').checked;
-	if(isEnabled){
-		localStorage.setItem('auto_rotate','true');
-	}
-	else{
-		localStorage.setItem('auto_rotate','false');
-	}
+	playtakSettings.set('autoRotate', isEnabled);
 	// Rotate board and reposition pieces when setting is toggled mid-game
 	if(wasEnabled !== isEnabled && typeof board !== 'undefined' && board.piece_objects && board.piece_objects.length > 0){
 		// Determine if board should be rotated based on player color
@@ -658,17 +574,17 @@ function checkboxAutoRotate(){
 }
 
 function sliderChatSize(newSize){
-	if(newSize!=localStorage['chat_size']){
+	if(+newSize !== playtakSettings.get('chatWidth')){
 		chathandler.adjustChatWidth(+newSize);
-		localStorage.setItem('chat_size',newSize);
+		playtakSettings.set('chatWidth', +newSize);
 		adjustBoardWidth();
 	}
 }
 
 function sliderAniso(anisoin,lazy){
-	if(!lazy || localStorage['aniso']!=anisoin){
+	if(!lazy || playtakSettings.get('aniso') !== +anisoin){
 		anisolevel=[1,4,8,16][anisoin];
-		localStorage['aniso']=anisoin;
+		playtakSettings.set('aniso', +anisoin);
 		$('#aniso-display').html(["Off","4x","8x","16x"][anisoin]);
 		$('#aniso-slider').val(anisoin);
 		materials.updateBoardMaterials();
@@ -677,9 +593,9 @@ function sliderAniso(anisoin,lazy){
 }
 
 function sliderScale(scaleIn,lazy){
-	if(!lazy || localStorage['scale']!=scaleIn){
+	if(!lazy || playtakSettings.get('renderScale') !== +scaleIn){
 		scalelevel = [0.5,Math.SQRT1_2,1,Math.SQRT2,2][scaleIn];
-		localStorage['scale'] = scaleIn;
+		playtakSettings.set('renderScale', +scaleIn);
 		$('#scale-display').html(["0.5","0.7","1.0","1.4","2.0"][scaleIn]);
 		$('#scale-slider').val(scaleIn);
 		onWindowResize();
@@ -713,7 +629,7 @@ function setBoardMode(mode){
 	removeBoardMessageHandler();
 	removeEventListeners();
 	if(want2D){
-		localStorage.setItem('2d_board','true');
+		playtakSettings.set('board2D', true);
 		is2DBoard = true;
 		updateBoardModeButtons();
 		// hide the 3d board and show the 2d board
@@ -728,7 +644,7 @@ function setBoardMode(mode){
 	else{
 		document.getElementById('2d-settings').style.display = "none";
 		document.getElementById("3d-settings").style.display = "flex";
-		localStorage.setItem('2d_board','false');
+		playtakSettings.set('board2D', false);
 		is2DBoard = false;
 		updateBoardModeButtons();
 		document.getElementById("ninja-wrapper").style.display = "none";
@@ -771,8 +687,8 @@ function set2DTheme(theme){
 	}
 	document.getElementById('set-2d-theme').innerText = themeObject.name;
 	document.getElementById(theme).classList.add('active');
-	localStorage.setItem('2d-theme', theme);
-	localStorage.removeItem('2d-custom-theme');
+	playtakSettings.set('ninjaTheme', theme);
+	playtakSettings.set('ninjaCustomTheme', null);
 }
 
 function set2DCustomTheme(){
@@ -788,17 +704,16 @@ function set2DCustomTheme(){
 			element.classList.remove("active");
 		}
 	}
-	localStorage.removeItem('2d-theme');
 	// clear the active on the default themes
 	document.getElementById('set-2d-theme').innerText = 'Custom Theme Set';
-	localStorage.setItem('2d-custom-theme', customTheme);
+	playtakSettings.set('ninjaCustomTheme', customTheme);
 	set2DUI({theme: JSON.parse(customTheme)});
 }
 
 // PTN Ninja's "2.5D" board: the flat board drawn with perspective. Named to
 // keep it distinct from the fully 3D board the 3D mode renders.
 function toggle2DBoard3D(){
-	localStorage.setItem('2d-board-3d', document.getElementById('2d-3d-toggle').checked);
+	playtakSettings.set('ninjaBoard3D', document.getElementById('2d-3d-toggle').checked);
 	set2DUI({
 		board3D: document.getElementById('2d-3d-toggle').checked
 	});
@@ -813,19 +728,19 @@ function toggle2DBoard3D(){
 
 function toggle2DOrtho(){
 	const value = document.getElementById('2d-ortho').checked;
-	localStorage.setItem('2d-ortho', value);
+	playtakSettings.set('ninjaOrthographic', value);
 	set2DUI({ orthographic: value});
 }
 
 function perspective2DChange(value){
 	document.getElementById('2d-perspective-display').innerText = value;
-	localStorage.setItem('2d-perspective', value);
+	playtakSettings.set('ninjaPerspective', Number(value));
 	set2DUI({ perspective: value });
 }
 
 function toggle2DAnimations(){
 	const checked = document.getElementById('2d-animations-toggle').checked;
-	localStorage.setItem('2d-animations', checked);
+	playtakSettings.set('ninjaAnimations', checked);
 	set2DUI({
 		animateBoard: checked
 	});
@@ -833,7 +748,7 @@ function toggle2DAnimations(){
 
 function toggle2DAxis(){
 	const checked = document.getElementById('2d-axis-toggle').checked;
-	localStorage.setItem('2d-axis', checked);
+	playtakSettings.set('ninjaAxisLabels', checked);
 	set2DUI({
 		axisLabels: checked
 	});
@@ -841,7 +756,7 @@ function toggle2DAxis(){
 
 function toggle2DAxisSmall(){
 	const checked = document.getElementById('2d-axis-small-toggle').checked;
-	localStorage.setItem('2d-axis-small', checked);
+	playtakSettings.set('ninjaAxisLabelsSmall', checked);
 	set2DUI({
 		axisLabelsSmall: checked
 	});
@@ -849,7 +764,7 @@ function toggle2DAxisSmall(){
 
 function toggle2DHighlightSquare(){
 	const checked = document.getElementById('2d-highlight-toggle').checked;
-	localStorage.setItem('2d-last-move-highlight', checked);
+	playtakSettings.set('ninjaHighlightSquares', checked);
 	set2DUI({
 		highlightSquares: checked
 	});
@@ -857,7 +772,7 @@ function toggle2DHighlightSquare(){
 
 function toggle2DHeader(){
 	const checked = document.getElementById('2d-header-toggle').checked;
-	localStorage.setItem('2d-header', checked);
+	playtakSettings.set('ninjaHeader', checked);
 	// Tied together: the "game header" covers both the turn indicator strip
 	// and the player clocks that live inside it (or above the board).
 	set2DUI({
@@ -867,8 +782,7 @@ function toggle2DHeader(){
 }
 
 function show2DHeaderEnabled(){
-	// Default to true when not set in localStorage
-	return localStorage.getItem('2d-header') !== 'false';
+	return playtakSettings.get('ninjaHeader');
 }
 
 function generate2DThemes(themes){
@@ -889,75 +803,48 @@ function generate2DThemes(themes){
 function load2DSettings(){
 	// get available themes
 	generate2DThemes(default2DThemes);
-	if(localStorage.getItem("2d-custom-theme")){
-		// set the custom value
+	const customTheme = playtakSettings.get('ninjaCustomTheme');
+	if(customTheme){
 		document.getElementById('set-2d-theme').innerText = 'Custom Theme Set';
-		// find theme in default themes array
-		document.getElementById('2d-custom-theme').value = localStorage.getItem("2d-custom-theme");
-		set2DUI({theme: JSON.parse(localStorage.getItem("2d-custom-theme"))});
+		document.getElementById('2d-custom-theme').value = customTheme;
+		set2DUI({theme: JSON.parse(customTheme)});
 	}
 	else{
-		// Fall back to the default theme when nothing is saved, or when a saved id
-		// is no longer one we offer. set2DTheme handles the label, the active
-		// highlight in the dropdown and persisting the choice.
-		const saved = localStorage.getItem('2d-theme');
+		// Fall back to the default theme when the saved id is no longer one we offer
+		const saved = playtakSettings.get('ninjaTheme');
 		set2DTheme(default2DThemes.some(t => t.id === saved) ? saved : DEFAULT_2D_THEME);
 	}
 
-	if(localStorage.getItem('2d-board-3d')){
-		const value = localStorage.getItem('2d-board-3d') === 'true' ? true : false;
-		document.getElementById('2d-3d-toggle').checked = value;
-		set2DUI({
-			board3D: value
-		});
-		const options = document.getElementById('2d-board-3d-options');
-		if(value){
-			options.style.display = 'flex';
-		}
-		else{
-			options.style.display = 'none';
-		}
+	// null: not chosen, PTN Ninja's own default stays
+	const board3D = playtakSettings.get('ninjaBoard3D');
+	if(board3D !== null){
+		document.getElementById('2d-3d-toggle').checked = board3D;
+		set2DUI({board3D});
+		document.getElementById('2d-board-3d-options').style.display = board3D ? 'flex' : 'none';
+	}
+	const orthographic = playtakSettings.get('ninjaOrthographic');
+	if(orthographic !== null){
+		document.getElementById('2d-ortho').checked = orthographic;
+		set2DUI({orthographic});
+	}
+	const perspective = playtakSettings.get('ninjaPerspective');
+	if(perspective !== null){
+		document.getElementById("2d-perspective-slider").value = perspective;
+		document.getElementById('2d-perspective-display').innerText = perspective;
+		set2DUI({perspective});
+	}
+	for(const [name, toggle, option] of [
+		['ninjaAnimations', '2d-animations-toggle', 'animateBoard'],
+		['ninjaAxisLabels', '2d-axis-toggle', 'axisLabels'],
+		['ninjaAxisLabelsSmall', '2d-axis-small-toggle', 'axisLabelsSmall'],
+		['ninjaHighlightSquares', '2d-highlight-toggle', 'highlightSquares']
+	]){
+		const value = playtakSettings.get(name);
+		if(value === null){continue;}
+		document.getElementById(toggle).checked = value;
+		set2DUI({[option]: value});
 	}
 
-	if(localStorage.getItem('2d-ortho')){
-		const value = localStorage.getItem('2d-ortho') === 'true' ? true : false;
-		document.getElementById('2d-ortho').checked = value;
-		set2DUI({
-			orthographic: value
-		});
-	}
-
-	if(localStorage.getItem('2d-perspective')){
-		document.getElementById("2d-perspective-slider").value = localStorage.getItem('2d-perspective');
-		document.getElementById('2d-perspective-display').innerText = localStorage.getItem('2d-perspective');
-		set2DUI({ perspective: localStorage.getItem('2d-perspective') });
-	}
-
-	if(localStorage.getItem('2d-animations')){
-		const value = localStorage.getItem('2d-animations') === 'true' ? true : false;
-		document.getElementById('2d-animations-toggle').checked = value;
-		set2DUI({ animateBoard: value });
-	}
-
-	if(localStorage.getItem('2d-axis')){
-		const value = localStorage.getItem('2d-axis') === 'true' ? true : false;
-		document.getElementById('2d-axis-toggle').checked = value;
-		set2DUI({ axisLabels: value });
-	}
-
-	if(localStorage.getItem('2d-axis-small')){
-		const value = localStorage.getItem('2d-axis-small') === 'true' ? true : false;
-		document.getElementById('2d-axis-small-toggle').checked = value;
-		set2DUI({ axisLabelsSmall: value });
-	}
-
-	if(localStorage.getItem('2d-last-move-highlight')){
-		const value = localStorage.getItem('2d-last-move-highlight') === 'true' ? true : false;
-		document.getElementById('2d-highlight-toggle').checked = value;
-		set2DUI({ highlightSquares: value });
-	}
-
-	// Show game header: default to true when not set
 	const showHeader = show2DHeaderEnabled();
 	document.getElementById('2d-header-toggle').checked = showHeader;
 	set2DUI({
@@ -973,53 +860,28 @@ function load2DSettings(){
 function load3DSettings(){
 	settingsGroups();
 	if(!is2DBoard){
-		// load animations setting
-		if(localStorage.getItem("animations_enabled") !== null){
-			animationsEnabled = localStorage.getItem("animations_enabled") === 'true';
-			document.getElementById("animations-checkbox").checked = animationsEnabled;
-		}
-		// load animation speed setting
-		if(localStorage.getItem("animation_speed") !== null){
-			const speed = parseFloat(localStorage.getItem("animation_speed"));
-			animationSpeed = speed;
-			document.getElementById("animation-speed-slider").value = speed;
-			document.getElementById("animation-speed-value").textContent = speed.toFixed(1) + 'x';
-		}
-		// load shadows setting
-		if(localStorage.getItem("shadows_enabled") !== null){
-			shadowsEnabled = localStorage.getItem("shadows_enabled") === 'true';
-			document.getElementById("shadows-checkbox").checked = shadowsEnabled;
-		}
+		animationsEnabled = playtakSettings.get('animations');
+		document.getElementById("animations-checkbox").checked = animationsEnabled;
+		animationSpeed = playtakSettings.get('animationSpeed');
+		document.getElementById("animation-speed-slider").value = animationSpeed;
+		document.getElementById("animation-speed-value").textContent = animationSpeed.toFixed(1) + 'x';
+		shadowsEnabled = playtakSettings.get('shadows');
+		document.getElementById("shadows-checkbox").checked = shadowsEnabled;
 		showShadowLightSettings();
-		if(localStorage.getItem("light_follows_camera") === 'true'){toggleLightFollowsCamera(true, false);}
-		for(const name in lightingSettings){
-			if(localStorage.getItem(`light_${name}`) !== null){setLighting(name, localStorage.getItem(`light_${name}`), false);}
-		}
-		setToneMapping(localStorage.getItem('tone_mapping') || 'NoToneMapping', false);
-		setShadowQuality(localStorage.getItem('shadow_map_size') || '2048', false);
-		// load background color setting
-		document.getElementById("clearcolorbox").value = localStorage["clearcolor"] || "#dddddd";
-		clearcolorchange();
-		// diagonal walls
-		if(localStorage.getItem("diagonal_walls") !== "false"){
-			document.getElementById("wall-orientation").checked = true;
-			diagonal_walls = true;
-		}
-		// load piece size setting
-		if(localStorage.getItem("piece_size") !== null){
-			piece_size = parseInt(localStorage.getItem("piece_size"));
-			document.getElementById("piece-size-display").innerHTML = piece_size;
-			document.getElementById("piece-size-slider").value = piece_size;
-		}
-		// show table - default to hidden
-		show_table = localStorage.getItem("show_table") === 'true';
-		let storedTheme =
-			localStorage.getItem("theme") ||
-			(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark-theme" : null);
-		if(localStorage.getItem("show_table") === null && ismobile && storedTheme === "dark-theme"){
-			show_table = true;
-			localStorage.setItem("show_table", true);
-		}
+		if(playtakSettings.get('lightFollowsCamera')){toggleLightFollowsCamera(true, false);}
+		const lighting = playtakSettings.get('lighting');
+		for(const name in lightingSettings){setLighting(name, lighting[name], false);}
+		setToneMapping(playtakSettings.get('toneMapping'), false);
+		setShadowQuality(playtakSettings.get('shadowMapSize'), false);
+		document.getElementById("clearcolorbox").value = playtakSettings.get('clearColor') ?? themeBackground();
+		applyClearColor();
+		diagonal_walls = playtakSettings.get('diagonalWalls');
+		document.getElementById("wall-orientation").checked = diagonal_walls;
+		piece_size = playtakSettings.get('pieceSize');
+		document.getElementById("piece-size-display").innerHTML = piece_size;
+		document.getElementById("piece-size-slider").value = piece_size;
+		// not chosen: shown on a phone in the dark theme, hidden otherwise
+		show_table = playtakSettings.get('showTable') ?? (ismobile && document.body.classList.contains('dark-theme'));
 		document.getElementById("show-table").checked = show_table;
 		// Apply table visibility setting
 		if(board && board.table){
@@ -1028,25 +890,18 @@ function load3DSettings(){
 				board.shadowPlane.visible = !show_table;
 			}
 		}
-		// show last move highlighter
-		if(localStorage.getItem("show_last_move_highlight") === null){
-			showLastMove = true;
-			document.getElementById("show-last-move").checked = true;
-		}
-		else{
-			showLastMove = JSON.parse(localStorage.getItem("show_last_move_highlight"));
-			document.getElementById("show-last-move").checked = showLastMove;
-		}
+		showLastMove = playtakSettings.get('showLastMove');
+		document.getElementById("show-last-move").checked = showLastMove;
 		board.lastMoveHighlighterVisible = showLastMove;
 		// load white piece style setting
-		if(localStorage.getItem("piece_style_white3") !== null){
-			const styleName = localStorage.getItem("piece_style_white3");
+		if(playtakSettings.get('pieceStyleWhite') !== null){
+			const styleName = playtakSettings.get('pieceStyleWhite');
 			// not default white coral
 			if(styleName !== materials.white_piece_style_name && piecesMap[styleName]){
 				materials.white_piece_style_name = styleName;
 				materials.white_cap_style_name = styleName;
-				document.getElementById(`white_${piecesMap[localStorage['piece_style_white3']].id}_piece`).classList.add('active');
-				document.getElementById(`white_piece_select`).innerText = piecesMap[localStorage['piece_style_white3']].name;
+				document.getElementById(`white_${piecesMap[styleName].id}_piece`).classList.add('active');
+				document.getElementById(`white_piece_select`).innerText = piecesMap[styleName].name;
 			}
 			else{
 				document.getElementById(`white_${materials.white_piece_style_name}_piece`).classList.add('active');
@@ -1059,13 +914,13 @@ function load3DSettings(){
 			document.getElementById(`white_piece_select`).innerText = piecesMap[materials.white_piece_style_name]?.name || 'White by Archvenison';
 		}
 		// load black piece style setting
-		if(localStorage.getItem("piece_style_black3") !== null){
-			const styleName = localStorage.getItem("piece_style_black3");
+		if(playtakSettings.get('pieceStyleBlack') !== null){
+			const styleName = playtakSettings.get('pieceStyleBlack');
 			if(styleName !== materials.white_piece_style_name && piecesMap[styleName]){
 				materials.black_piece_style_name = styleName;
 				materials.black_cap_style_name = styleName;
-				document.getElementById(`black_${piecesMap[localStorage['piece_style_black3']].id}_piece`).classList.add('active');
-				document.getElementById(`black_piece_select`).innerText = piecesMap[localStorage['piece_style_black3']].name;
+				document.getElementById(`black_${piecesMap[styleName].id}_piece`).classList.add('active');
+				document.getElementById(`black_piece_select`).innerText = piecesMap[styleName].name;
 			}
 			else{
 				document.getElementById(`black_${materials.black_piece_style_name}_piece`).classList.add('active');
@@ -1079,11 +934,8 @@ function load3DSettings(){
 		}
 
 		// load white board style setting
-		if(localStorage.getItem("board_style_white2") !== null){
-			let styleName = localStorage.getItem("board_style_white2");
-			if(styleName && styleName === 'simple'){
-				styleName = 'white-'+ styleName;
-			}
+		if(playtakSettings.get('boardStyleWhite') !== null){
+			const styleName = playtakSettings.get('boardStyleWhite');
 			if(styleName !== materials.white_sqr_style_name && squaresMap[styleName]){
 				materials.white_sqr_style_name = styleName;
 				document.getElementById(`white_${styleName}_square`).classList.add('active');
@@ -1100,11 +952,8 @@ function load3DSettings(){
 			document.getElementById(`white_square_select`).innerText = squaresMap[materials.white_sqr_style_name]?.name || 'Velvet Sand Diamonds';
 		}
 		// load black board style setting
-		if(localStorage.getItem("board_style_black2") !== null){
-			let styleName = localStorage.getItem("board_style_black2");
-			if(styleName && styleName === 'simple'){
-				styleName = 'black-'+ styleName;
-			}
+		if(playtakSettings.get('boardStyleBlack') !== null){
+			const styleName = playtakSettings.get('boardStyleBlack');
 			if(styleName !== materials.black_sqr_style_name && squaresMap[styleName]){
 				materials.black_sqr_style_name = styleName;
 				document.getElementById(`black_${styleName}_square`).classList.add('active');
@@ -1121,8 +970,8 @@ function load3DSettings(){
 			document.getElementById(`black_square_select`).innerText = squaresMap[materials.black_sqr_style_name]?.name || 'Velvet Sand Diamonds';
 		}
 		// border color setting
-		if(localStorage["borderColor"]){
-			document.getElementById("borderColor").value = localStorage["borderColor"];
+		if(playtakSettings.get('borderColor')){
+			document.getElementById("borderColor").value = playtakSettings.get('borderColor');
 		}
 		// load border texture setting
 		if(localStorage.getItem("borderTexture")){
@@ -1130,111 +979,77 @@ function load3DSettings(){
 			document.getElementById('border-texture-form').style.display = "none";
 		}
 		//  load border text setting
-		if(localStorage.getItem('hideBorderText') === 'true'){
+		if(playtakSettings.get('hideBorderText')){
 			board.updateLetterVisibility(false);
 			document.getElementById('hide-border-text').checked = true;
 		}
 		// load letter color setting
-		const letterColor = localStorage["letterColor"] || boardDefaults.letterColor;
+		const letterColor = playtakSettings.get('letterColor') || boardDefaults.letterColor;
 		document.getElementById("letterColor").value = letterColor;
 		board.updateLetterColor(letterColor);
 		// board overlay setting
 		initOverlaySelector();
 		// Only show custom overlay remove button if there's a custom overlay (not a preset)
-		if(localStorage.getItem("boardOverlay") && !localStorage.getItem("boardOverlayId")){
+		if(localStorage.getItem("boardOverlay") && !playtakSettings.get('overlay')){
 			document.getElementById("remove-overlay").style.display = "inline-block";
 			document.getElementById('board-overlay-form').style.display = "none";
 		}
 		// auto rotate board when player 2 setting
-		if(localStorage.getItem("auto_rotate") !== "false"){
-			document.getElementById("auto-rotate-checkbox").checked = true;
-		}
-		else{
-			document.getElementById("auto-rotate-checkbox").checked = false;
-		}
+		document.getElementById("auto-rotate-checkbox").checked = playtakSettings.get('autoRotate');
 		// load antialiasing setting
-		if(localStorage.getItem("antialiasing_mode") === "false"){
+		if(!playtakSettings.get('antialiasing')){
 			document.getElementById("antialiasing-checkbox").checked = false;
 			antialiasing_mode = false;
 		}
 		// anisotropic filtering
-		sliderAniso(+localStorage["aniso"] >= 0 ? +localStorage["aniso"] : 3);
+		sliderAniso(playtakSettings.get('aniso'));
 		// rendering scale
-		sliderScale(+localStorage["scale"] >= 0 ? +localStorage["scale"] : 2);
+		sliderScale(playtakSettings.get('renderScale'));
 
-		// load perspective setting
-		perspective = localStorage.getItem("perspective");
-		if(!perspective){
-			perspective = 80;
-		}
-		perspective = +perspective;
+		perspective = playtakSettings.get('perspective');
 		document.getElementById("perspective-display").innerHTML = +perspective;
 		document.getElementById("perspective-slider").value = perspective;
 		// fixed camera
-		if(localStorage.getItem("fixedcamera") === "false"){
-			fixedcamera = false;
-		}
-		else if(localStorage.getItem("fixedcamera") === "true"){
-			fixedcamera = true;
-		}
+		fixedcamera = playtakSettings.get('fixedCamera');
 		document.getElementById("fix-camera-checkbox").checked = fixedcamera;
 		// click through
-		if(localStorage.getItem("clickthrough") === "false"){
-			clickthrough = false;
-		}
+		clickthrough = playtakSettings.get('clickThrough');
 		document.getElementById("click-checkbox").checked = clickthrough;
 	}
 }
 
 function loadInterfaceSettings(){
-	// load disable landing setting
-	if(localStorage.getItem("disable-landing") === "true"){
+	if(playtakSettings.get('hideLanding')){
 		document.getElementById("show-landing").checked = false;
 	}
-	// Load theme setting
-	const storedTheme =
-		localStorage.getItem("theme") ||
-		(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark-theme" : null);
-	if(storedTheme === "dark-theme"){
-		const body = document.body;
-		body.classList.add(storedTheme);
+	// not chosen: the browser's preference
+	const theme = playtakSettings.get('theme') ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? 'dark' : null);
+	if(theme === 'dark'){
+		document.body.classList.add('dark-theme');
 		document.getElementById("dark-mode").checked = true;
-		if(!localStorage.getItem("clearcolor")){
-			localStorage.setItem("clearcolor", boardDefaults.backgroundColor);
-			document.getElementById("clearcolorbox").value = boardDefaults.backgroundColor;
-			clearcolorchange();
+		if(playtakSettings.get('clearColor') === null){
+			document.getElementById("clearcolorbox").value = themeBackground();
+			applyClearColor();
 		}
 	}
-	// load hide chat timestamp setting
-	if(localStorage.getItem("hide-chat-time") === "true"){
-		document.getElementById("hide-chat-time").checked = true;
-		$(".chattime").each(function(index){
-			$(this).addClass("hidden");
-		});
-	}
-	// load chat send button visibility setting
-	if(localStorage.getItem("hide-send") === "true"){
+	// chat hides its own times
+	document.getElementById("hide-chat-time").checked = playtakSettings.get('hideChatTimes');
+	if(playtakSettings.get('hideSendButton')){
 		document.getElementById("hide-send-checkbox").checked = true;
 		document.getElementById("send-button").style.display = "none";
 	}
-	// load chat size setting
-	chathandler.adjustChatWidth(+localStorage.getItem("chat_size") || 180);
+	chathandler.adjustChatWidth(playtakSettings.get('chatWidth'));
 	adjustsidemenu();
-	// load hover text setting
-	if(localStorage.getItem("hovertext") === "false"){
-		hovertext = false;
-		$('[data-toggle="tooltip"]').tooltip('dispose');
-	}
-	else if(localStorage.getItem("hovertext") === "true"){
-		hovertext = true;
+	// not chosen: on unless on a phone
+	hovertext = playtakSettings.get('hoverText') ?? !ismobile;
+	if(hovertext){
 		$('[data-toggle="tooltip"]').tooltip({
 			container: 'body',
 			trigger: 'hover'
 		});
 	}
 	else{
-		hovertext = !ismobile;
-		localStorage.setItem("hovertext", `${!ismobile}`);
+		$('[data-toggle="tooltip"]').tooltip('dispose');
 	}
 	document.getElementById("hover-checkbox").checked = hovertext;
 }

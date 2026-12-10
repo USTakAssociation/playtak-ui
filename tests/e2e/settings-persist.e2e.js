@@ -14,8 +14,8 @@ async function open(page){
 
 function readColours(page){
 	return page.evaluate(() => ({
-		storedBorder: localStorage.borderColor,
-		storedLetter: localStorage.letterColor,
+		storedBorder: playtakSettings.get('borderColor') ?? undefined,
+		storedLetter: playtakSettings.get('letterColor') ?? undefined,
 		borderInput: document.getElementById('borderColor').value,
 		letterInput: document.getElementById('letterColor').value,
 		borderOnBoard: '#' + materials.borders[0].material.color.getHexString(),
