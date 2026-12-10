@@ -6,9 +6,10 @@ import {useSettingsStore}from './store.ts';
 import {board}from './drawer.ts';
 import {isMobileUserAgent}from './styles.ts';
 import BoardSettings from './BoardSettings.vue';
+import Tabs from '../../shared/ui/Tabs.vue';
 
 const values = useSettingsStore().values;
-const tab = ref<'board' | 'interface' | 'account'>('board');
+const tab = ref('board');
 const isMobile = isMobileUserAgent();
 const dark = computed(() => (values.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark');
 const password = ref({current: '', next: '', retyped: ''});
@@ -27,52 +28,46 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 					</svg>
 				</button>
 			</div>
-			<ul class="nav nav-tabs" role="tablist">
-				<li class="nav-item" role="presentation" data-toggle="tooltip" data-placement="top" title="Board and pieces styling">
-					<a href="#board" class="nav-link" :class="{active: tab === 'board'}" role="tab" :aria-selected="tab === 'board'" aria-label="Board" @click.prevent="tab = 'board'">
-						<!-- PD Icon https://www.svgrepo.com/svg/511661/chess-1218 -->
-						<svg class="fill-primary" viewBox="0 0 20 20">
-							<g stroke-width="1" fill-rule="evenodd">
-								<g transform="translate(-220.000000, -2719.000000)">
-									<g transform="translate(56.000000, 160.000000)">
-										<path d="M174,2573 L178,2573 L178,2569 L174,2569 L174,2573 Z M170,2569 L174,2569 L174,2565 L170,2565 L170,2569 Z M182,2565 L178,2565 L178,2569 L182,2569 L182,2573 L178,2573 L178,2577 L174,2577 L174,2573 L170,2573 L170,2577 L167,2577 C166.448,2577 166,2576.657 166,2576.105 L166,2573 L170,2573 L170,2569 L166,2569 L166,2565 L170,2565 L170,2561 L174,2561 L174,2565 L178,2565 L178,2561 L181,2561 C181.552,2561 182,2561.552 182,2562.105 L182,2565 Z M182,2559 L166,2559 C164.895,2559 164,2559.895 164,2561 L164,2577 C164,2578.104 164.895,2579 166,2579 L182,2579 C183.105,2579 184,2578.104 184,2577 L184,2561 C184,2559.895 183.105,2559 182,2559 L182,2559 Z" />
-									</g>
+			<Tabs v-model="tab" :tabs="[{id: 'board', tip: 'Board and pieces styling', label: 'Board'}, {id: 'interface', tip: 'Interface settings', label: 'Interface'}, {id: 'account', tip: 'Account settings', label: 'Account'}]">
+				<template #board>
+					<!-- PD Icon https://www.svgrepo.com/svg/511661/chess-1218 -->
+					<svg class="fill-primary" viewBox="0 0 20 20">
+						<g stroke-width="1" fill-rule="evenodd">
+							<g transform="translate(-220.000000, -2719.000000)">
+								<g transform="translate(56.000000, 160.000000)">
+									<path d="M174,2573 L178,2573 L178,2569 L174,2569 L174,2573 Z M170,2569 L174,2569 L174,2565 L170,2565 L170,2569 Z M182,2565 L178,2565 L178,2569 L182,2569 L182,2573 L178,2573 L178,2577 L174,2577 L174,2573 L170,2573 L170,2577 L167,2577 C166.448,2577 166,2576.657 166,2576.105 L166,2573 L170,2573 L170,2569 L166,2569 L166,2565 L170,2565 L170,2561 L174,2561 L174,2565 L178,2565 L178,2561 L181,2561 C181.552,2561 182,2561.552 182,2562.105 L182,2565 Z M182,2559 L166,2559 C164.895,2559 164,2559.895 164,2561 L164,2577 C164,2578.104 164.895,2579 166,2579 L182,2579 C183.105,2579 184,2578.104 184,2577 L184,2561 C184,2559.895 183.105,2559 182,2559 L182,2559 Z" />
 								</g>
 							</g>
-						</svg>
-					</a>
-				</li>
-				<li class="nav-item" role="presentation" data-toggle="tooltip" data-placement="top" title="Interface settings">
-					<a href="#interface" class="nav-link" :class="{active: tab === 'interface'}" role="tab" :aria-selected="tab === 'interface'" aria-label="Interface" @click.prevent="tab = 'interface'">
-						<!-- MIT Icon https://www.svgrepo.com/svg/348314/controls-alt -->
-						<svg class="stroke-primary" viewBox="0 0 24 24" fill="none">
-							<g stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-								<circle cx="9" cy="6" r="2" fill="none" />
-								<path d="M4 6H7" />
-								<path d="M11 6H20" />
-								<circle cx="9" cy="18" r="2" fill="none" />
-								<path d="M4 18H7" />
-								<path d="M11 18H20" />
-								<circle cx="15" cy="12" r="2" fill="none" />
-								<path d="M4 12H13" />
-								<path d="M17 12L20 12" />
-							</g>
-						</svg>
-					</a>
-				</li>
-				<li class="nav-item" role="presentation" data-toggle="tooltip" data-placement="top" title="Account settings">
-					<a href="#account" class="nav-link" :class="{active: tab === 'account'}" role="tab" :aria-selected="tab === 'account'" aria-label="Account" @click.prevent="tab = 'account'">
-						<!-- PD Icon https://www.svgrepo.com/svg/502786/password-2 -->
-						<svg class="stroke-primary" viewBox="0 0 24 24" fill="none">
-							<g fill="none">
-								<path d="M21 8.5V6C21 4.89543 20.1046 4 19 4H5C3.89543 4 3 4.89543 3 6V11C3 12.1046 3.89543 13 5 13H10.875M19 14V12C19 10.8954 18.1046 10 17 10C15.8954 10 15 10.8954 15 12V14M14 20H20C20.5523 20 21 19.5523 21 19V15C21 14.4477 20.5523 14 20 14H14C13.4477 14 13 14.4477 13 15V19C13 19.5523 13.4477 20 14 20Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-								<circle cx="7.5" cy="8.5" r="1.5" />
-								<circle cx="12" cy="8.5" r="1.5" />
-							</g>
-						</svg>
-					</a>
-				</li>
-			</ul>
+						</g>
+					</svg>
+				</template>
+				<template #interface>
+					<!-- MIT Icon https://www.svgrepo.com/svg/348314/controls-alt -->
+					<svg class="stroke-primary" viewBox="0 0 24 24" fill="none">
+						<g stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+							<circle cx="9" cy="6" r="2" fill="none" />
+							<path d="M4 6H7" />
+							<path d="M11 6H20" />
+							<circle cx="9" cy="18" r="2" fill="none" />
+							<path d="M4 18H7" />
+							<path d="M11 18H20" />
+							<circle cx="15" cy="12" r="2" fill="none" />
+							<path d="M4 12H13" />
+							<path d="M17 12L20 12" />
+						</g>
+					</svg>
+				</template>
+				<template #account>
+					<!-- PD Icon https://www.svgrepo.com/svg/502786/password-2 -->
+					<svg class="stroke-primary" viewBox="0 0 24 24" fill="none">
+						<g fill="none">
+							<path d="M21 8.5V6C21 4.89543 20.1046 4 19 4H5C3.89543 4 3 4.89543 3 6V11C3 12.1046 3.89543 13 5 13H10.875M19 14V12C19 10.8954 18.1046 10 17 10C15.8954 10 15 10.8954 15 12V14M14 20H20C20.5523 20 21 19.5523 21 19V15C21 14.4477 20.5523 14 20 14H14C13.4477 14 13 14.4477 13 15V19C13 19.5523 13.4477 20 14 20Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+							<circle cx="7.5" cy="8.5" r="1.5" />
+							<circle cx="12" cy="8.5" r="1.5" />
+						</g>
+					</svg>
+				</template>
+			</Tabs>
 		</div>
 		<div style="height: 90px"></div>
 		<div class="tab-content clearfix">

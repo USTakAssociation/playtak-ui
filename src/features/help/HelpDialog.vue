@@ -1,11 +1,14 @@
 <script setup lang="ts">
+import {ref}from 'vue';
 import AppDialog from '../../shared/ui/AppDialog.vue';
+import Tabs from '../../shared/ui/Tabs.vue';
 import {hideDialog, showDialog}from '../../shared/ui/dialogs.ts';
 
 function showPrivacy(){
 	hideDialog('help-modal');
 	showDialog('privacy-modal');
 }
+const tab = ref('help-info');
 </script>
 
 <template>
@@ -22,48 +25,21 @@ function showPrivacy(){
 			Help
 
 		</template>
-		<ul class="nav nav-tabs">
-			<li class="nav-item" role="presentation">
-				<a
-					class="nav-link active"
-					data-toggle="tab"
-					href="#help-info"
-					role="tab"
-					aria-controls="help-info"
-					aria-selected="true"
-				>
-					Info
-				</a>
-			</li>
-			<li class="nav-item" role="presentation">
-				<a
-					class="nav-link"
-					data-toggle="tab"
-					href="#help-rules"
-					role="tab"
-					aria-controls="help-rules"
-					aria-selected="false"
-				>
-					Rules
-				</a>
-			</li>
-			<li class="nav-item" role="presentation">
-				<a
-					class="nav-link"
-					data-toggle="tab"
-					href="#help-controls"
-					role="tab"
-					aria-controls="help-controls"
-					aria-selected="false"
-				>
-					Controls
-				</a>
-			</li>
-		</ul>
+		<Tabs v-model="tab" :tabs="[{id: 'help-info'}, {id: 'help-rules'}, {id: 'help-controls'}]">
+			<template #help-info>
+				Info
+			</template>
+			<template #help-rules>
+				Rules
+			</template>
+			<template #help-controls>
+				Controls
+			</template>
+		</Tabs>
 		<!-- content -->
 		<div class="tab-content clearfix">
 			<!-- 1st card -->
-			<div class="tab-pane fade show active" id="help-info" aria-labelledby="help-info">
+			<div class="tab-pane fade" id="help-info" :class="{'show active': tab === 'help-info'}" aria-labelledby="help-info">
 				<div>
 					<h4>General information</h4>
 					<ul>
@@ -178,7 +154,7 @@ function showPrivacy(){
 				</div>
 			</div>
 			<!-- 2nd card -->
-			<div class="tab-pane fade" id="help-rules" aria-labelledby="help-rules">
+			<div class="tab-pane fade" id="help-rules" :class="{'show active': tab === 'help-rules'}" aria-labelledby="help-rules">
 				<div>
 					<h4>Playtak House Rules</h4>
 					<ul>
@@ -253,7 +229,7 @@ function showPrivacy(){
 				</div>
 			</div>
 			<!-- 3nd card -->
-			<div class="tab-pane fade" id="help-controls" aria-labelledby="help-controls">
+			<div class="tab-pane fade" id="help-controls" :class="{'show active': tab === 'help-controls'}" aria-labelledby="help-controls">
 				<div>
 					<h4>Controls</h4>
 					<ul>
