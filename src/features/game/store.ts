@@ -4,6 +4,9 @@ import {defineStore}from 'pinia';
 import type {Color, Opening}from './tak-game.ts';
 import type {Ply}from './format.ts';
 
+// where an undo or a draw stands: nothing to ask yet, open to ask, asked by you, or by them
+export type Request = '' | 'open' | 'mine' | 'theirs';
+
 export interface GameData{
 	id: number;
 	opponent: string | null;
@@ -67,7 +70,9 @@ export const useGameStore = defineStore('game', {
 		hurry: {white: false, black: false} as Record<Color, boolean>,
 		// the move list: each ply as it was written, then the result once the game has ended
 		plies: [] as Ply[],
-		ended: ''
+		ended: '',
+		undo: '' as Request,
+		draw: '' as Request
 	}),
 	getters: {
 		toMove: (state): Color => state.data.move_count % 2 === 0 ? 'white' : 'black',

@@ -543,23 +543,23 @@ var server = {
 		}
 		else if(ev.type === "undoRequested"){
 			alert("info", "Your opponent requests to undo the last move");
-			$("#undo").toggleClass("opp-requested-undo request-undo");
+			playtakGame.undo = 'theirs';
 		}
 		else if(ev.type === "undoRemoved"){
 			alert("info", "Your opponent removes undo request");
-			$("#undo").toggleClass("opp-requested-undo request-undo");
+			playtakGame.undo = 'open';
 		}
 		else if(ev.type === "undone"){
 			undoMove();
 			alert("info", "The last move has been undone");
-			$("#undo").removeClass("i-requested-undo").removeClass("opp-requested-undo").addClass("request-undo");
+			playtakGame.undo = 'open';
 		}
 		else if(ev.type === "drawOffered"){
-			$("#draw").toggleClass("opp-offered-draw offer-draw");
+			playtakGame.draw = 'theirs';
 			alert("info", "Draw is offered by your opponent");
 		}
 		else if(ev.type === "drawRemoved"){
-			$("#draw").removeClass("i-offered-draw").removeClass("opp-offered-draw").addClass("offer-draw");
+			playtakGame.draw = 'open';
 			alert("info", "Draw offer is taken back by your opponent");
 		}
 		else if(ev.type === "timeGiven"){
@@ -591,7 +591,8 @@ var server = {
 				animation.whenComplete(function(){
 					handleGameOverState();
 					gameOver();
-					$("#draw").removeClass("i-offered-draw").removeClass("opp-offered-draw");
+					// an offer still open ends with the game
+					if(playtakGame.draw !== 'open'){playtakGame.draw = '';}
 				});
 			}
 			server.newSeek = false;
@@ -883,34 +884,34 @@ var server = {
 		if(gameData.is_scratch){return;}
 		else if(gameData.observing){return;}
 
-		if($('#draw').hasClass("offer-draw")){//offer
-			$('#draw').toggleClass('i-offered-draw offer-draw');
+		if(playtakGame.draw === 'open'){//offer
+			playtakGame.draw = 'mine';
 			this.send(TakProtocol.commands.offerDraw(gameData.id));
 		}
-		else if($('#draw').hasClass("i-offered-draw")){//remove offer
-			$('#draw').toggleClass('i-offered-draw offer-draw');
+		else if(playtakGame.draw === 'mine'){//remove offer
+			playtakGame.draw = 'open';
 			this.send(TakProtocol.commands.removeDraw(gameData.id));
 		}
 		else{//accept the offer
-			$('#draw').removeClass('i-offered-draw').removeClass('opp-offered-draw').addClass('offer-draw');
+			playtakGame.draw = 'open';
 			this.send(TakProtocol.commands.offerDraw(gameData.id));
 		}
 	},
 	undo: function(){
 		if(gameData.observing){return;}
 
-		if($('#undo').hasClass('request-undo')){//request undo
+		if(playtakGame.undo === 'open'){//request undo
 			this.send(TakProtocol.commands.requestUndo(gameData.id));
-			$('#undo').toggleClass('request-undo i-requested-undo');
+			playtakGame.undo = 'mine';
 			alert('info','Undo request sent');
 		}
-		else if($('#undo').hasClass('opp-requested-undo')){//accept request
+		else if(playtakGame.undo === 'theirs'){//accept request
 			this.send(TakProtocol.commands.requestUndo(gameData.id));
-			$('#undo').toggleClass('request-undo opp-requested-undo');
+			playtakGame.undo = 'open';
 		}
-		else if($('#undo').hasClass('i-requested-undo')){//remove request
+		else if(playtakGame.undo === 'mine'){//remove request
 			this.send(TakProtocol.commands.removeUndo(gameData.id));
-			$('#undo').toggleClass('request-undo i-requested-undo');
+			playtakGame.undo = 'open';
 			alert('info','Undo request removed');
 		}
 	},

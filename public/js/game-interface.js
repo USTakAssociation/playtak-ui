@@ -106,7 +106,7 @@ function incrementMoveCounter(){
 		else{gameData.my_color = "white";}
 	}
 
-	$('#undo').removeClass('i-requested-undo').removeClass('opp-requested-undo').addClass('request-undo');
+	playtakGame.undo = 'open';
 
 	// Flip the active clock in the PTN Ninja iframe so its countdown follows the
 	// new turn between server Time updates. Skip during history replay.
@@ -395,7 +395,7 @@ function getZero(t){
 // notation controls
 function clearNotationMenu(){
 	playtakGame.clearNotation();
-	$('#draw').removeClass('i-offered-draw').removeClass('opp-offered-draw').addClass('offer-draw');
+	playtakGame.draw = 'open';
 	stopTime();
 	if(is2DBoard){
 		set2DTimerLive(false);

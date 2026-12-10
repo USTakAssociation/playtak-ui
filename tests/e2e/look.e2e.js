@@ -132,6 +132,19 @@ for(const theme of ['light', 'dark']){
 			await panel(page, 'game-over');
 		});
 
+		test('your undo request and their draw offer', async({page}) => {
+			reply('Game Start 8 Guest1 vs bob white 5 600 20 0 0 21 1 0 0 0 0 0 0', 'Game#8 Time 600 600', 'Game#8 P A1');
+			await expect(page.locator('#undo')).toHaveClass('request-undo');
+			await page.evaluate(() => undoButton());
+			reply('Game#8 OfferDraw');
+			await expect(page.locator('#undo')).toHaveClass('i-requested-undo');
+			await expect(page.locator('#draw')).toHaveClass('opp-offered-draw');
+			await page.evaluate(() => new Promise((done) => animation.whenComplete(done)));
+			// bob's clock runs: held where it was recorded
+			await page.evaluate(() => {stopTime(); settimers(600000, 599000);});
+			await panel(page, 'requests');
+		});
+
 		test('watching a game', async({page}) => {
 				// Observe id white black size time inc incScales komi pieces caps unrated tournament trigger amount opening
 				reply('Observe 9 carol dave 7 1200 15 0 4 40 2 0 1 40 610 0', 'Game#9 Time 1200 1185');

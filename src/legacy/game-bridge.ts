@@ -3,6 +3,7 @@
 import type {Pinia}from 'pinia';
 import {useGameStore}from '../features/game/store.ts';
 import type {Color}from '../features/game/tak-game.ts';
+import type {Request}from '../features/game/store.ts';
 import {ptnMoves}from '../features/game/format.ts';
 
 declare global{
@@ -18,6 +19,10 @@ function makeBridge(pinia: Pinia){
 	return {
 		get data(){return game.data;},
 		get names(){return game.names;},
+		get undo(){return game.undo;},
+		set undo(state: Request){game.undo = state;},
+		get draw(){return game.draw;},
+		set draw(state: Request){game.draw = state;},
 		resetData: () => game.resetData(),
 		setNames: (white?: string, black?: string) => game.setNames(white, black),
 		setBottom(color: Color){game.bottom = color;},
