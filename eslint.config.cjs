@@ -20,6 +20,7 @@ module.exports = {
 			THREE: 'readonly',
 			TakProtocol: 'readonly',
 			takConnection: 'readonly',
+			playtakLobby: 'readonly',
 			TakGame: 'readonly',
 			IllegalMove: 'readonly',
 			loadCustomPieceStyles: 'readonly',

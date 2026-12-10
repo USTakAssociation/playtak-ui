@@ -4,9 +4,11 @@ import App from './App.vue';
 import {makeRouter}from './router/index.ts';
 import {installChatBridge}from './legacy/chat-bridge.ts';
 import {installSettingsBridge}from './legacy/settings-bridge.ts';
+import {installLobbyBridge}from './legacy/lobby-bridge.ts';
 
 const pinia = createPinia();
 createApp(App).use(pinia).use(makeRouter()).mount('#app');
 // before the old scripts run: they read settings and call chat as soon as they start
 installSettingsBridge(pinia);
 installChatBridge(pinia);
+installLobbyBridge(pinia);

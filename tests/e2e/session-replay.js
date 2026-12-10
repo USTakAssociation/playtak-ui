@@ -14,9 +14,6 @@ const SNAPSHOT = `(() => {
 		gameData: game,
 		myname: server.myname,
 		loggedin: server.loggedin,
-		seeks: server.seekslist,
-		games: server.gameslist,
-		online: server.onlinePlayers,
 		plies: board.board_history.length,
 		position: board.board_history.at(-1) ?? null,
 		notation: localStorage.getItem('currentGame'),
@@ -26,8 +23,18 @@ const SNAPSHOT = `(() => {
 		undo: $('#undo').attr('class'),
 		draw: $('#draw').attr('class'),
 		chat: chat(),
-		html: Object.fromEntries(['seeklist', 'seeklistbot', 'gamelist', 'gamecount', 'seekcount', 'online-list', 'gameoveralert-text'].map((id) => [id, html(id)]))
+		lists: Object.fromEntries(['seeklist', 'seeklistbot', 'gamelist', 'online-list'].map((id) => [id, rows(id)])),
+		html: Object.fromEntries(['gamecount', 'seekcount', 'seekcountbot', 'onlineplayersbadge', 'gameoveralert-text'].map((id) => [id, html(id)]))
 	};
+	// a table as it reads, not its markup: each row's classes, then each cell's text and its tooltip
+	function rows(id){
+		const tip = (el) => el.getAttribute('data-original-title') || el.getAttribute('title') || '';
+		const text = (el) => el.textContent.replace(/\\s+/g, ' ').trim();
+		return [...document.querySelectorAll('#' + id + ' > tr')].map((tr) => [
+			tr.className,
+			...[...tr.children].map((td) => [text(td), tip(td), ...[...td.querySelectorAll('[title], [data-original-title]')].map(tip)].filter(Boolean).join(' | '))
+		]);
+	}
 	// chat as it reads, not its markup: the rooms in order, then each room's lines,
 	// a message being its name and its rendered text
 	function chat(){

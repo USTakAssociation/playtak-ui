@@ -80,14 +80,14 @@ try{
 	// bob's own seek is withdrawn when the game starts
 	await run(b, `server.send(TakProtocol.commands.seek({size: 6, time: 900, increment: 20, incrementScales: false, color: 'A', komi: 0, pieces: 30, capstones: 1, unrated: false, tournament: false, triggerMove: 0, timeAmount: 0, opening: 'swap', opponent: ''}))`);
 	await run(a, `server.send(TakProtocol.commands.seek({size: 5, time: 600, increment: 10, incrementScales: false, color: 'W', komi: 4, pieces: 21, capstones: 1, unrated: false, tournament: false, triggerMove: 20, timeAmount: 300, opening: 'swap', opponent: ''}))`);
-	const seek = await until(b, `server.seekslist.find((s) => s.player === 'uitest1')?.id`).then((h) => h.jsonValue());
+	const seek = await until(b, `playtakLobby.seeks.find((s) => s.player === 'uitest1')?.id`).then((h) => h.jsonValue());
 	await sleep(500);
 	await run(b, `server.acceptseek(${seek}, true)`);
 	await until(a, 'gameData.id > 0 && !gameData.is_scratch'); await until(b, 'gameData.id > 0 && !gameData.is_scratch');
 	const game = await run(a, 'gameData.id') as number;
 
-	await until(c, `server.gameslist.some((g) => g.id === ${game})`);
-	await run(c, `server.observegame(server.gameslist.find((g) => g.id === ${game}))`);
+	await until(c, `playtakLobby.games.some((g) => g.id === ${game})`);
+	await run(c, `server.observegame(playtakLobby.games.find((g) => g.id === ${game}))`);
 	await until(c, 'gameData.observing');
 	await run(c, `server.chat('room', 'uitest1-uitest2', 'good luck both')`);
 
@@ -117,7 +117,7 @@ try{
 
 	// a rematch: alice asks, bob takes the seek aimed at him
 	await run(a, 'server.rematch()');
-	await until(b, `server.seekslist.some((s) => s.player === 'uitest1' && s.opponent === 'uitest2')`);
+	await until(b, `playtakLobby.seeks.some((s) => s.player === 'uitest1' && s.opponent === 'uitest2')`);
 	await run(b, 'server.rematch()');
 	await until(a, `gameData.id > ${game} && !gameData.is_scratch`); await until(b, `gameData.id > ${game} && !gameData.is_scratch`);
 	await sleep(500);

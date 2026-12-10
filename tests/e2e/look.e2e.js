@@ -47,6 +47,55 @@ for(const theme of ['light', 'dark']){
 			await expect(page.getByRole('menu')).toHaveScreenshot(`chat-menu-${theme}.png`);
 		});
 
+		test.describe('lobby', () => {
+			test.beforeEach(async({page}) => {
+				// a fixed rating per player, so the arrows against your own rating hold still
+				await page.evaluate(() => {
+					window.fetch = async(url) => {
+						const name = /\/v1\/ratings\/([^/?]+)/.exec(String(url))?.[1] ?? '';
+						return {ok: true, status: 200, headers: new Headers(), json: async() => ({name, rating: 1000 + 100.5 * name.length})};
+					};
+				});
+				// logged in under a name: guests see no rating arrows
+				reply('Welcome tester!');
+				await expect.poll(() => page.evaluate(() => server.myname)).toBe('tester');
+				reply(
+					// Seek new id player size time increment scales color komi pieces caps unrated tournament trigger amount opponent bot opening
+					'Seek new 1 alice 5 600 30 0 W 0 21 1 0 0 0 0 0 0 0',
+					'Seek new 2 bobbyfisher 6 900 10 1 A 4 32 1 1 0 20 300 0 0 1',
+					'Seek new 3 carol 4 300 0 0 B 0 15 0 0 1 0 0 tester 0 0',
+					'Seek new 4 al 5 600 30 0 A 3 21 1 0 0 0 0 0 0 0',
+					'Seek new 5 tester 5 600 30 0 A 0 21 1 0 0 0 0 0 0 0',
+					'Seek new 6 TakBot 5 600 30 0 A 0 21 1 0 0 0 0 0 1 0',
+					// to someone else: not listed
+					'Seek new 7 dave 5 600 30 0 A 0 21 1 0 0 0 0 erin 0 0',
+					// GameList Add id white black size time increment scales komi pieces caps unrated tournament trigger amount opening
+					'GameList Add 12 alice bobbyfisher 5 600 30 0 0 21 1 0 0 0 0 0',
+					'GameList Add 13 carol TakBot 6 900 10 1 4 30 1 0 1 20 300 1',
+					'OnlinePlayers ["alice","bobbyfisher","tester","carol"]'
+				);
+				await expect(page.locator('#seeklist tr')).toHaveCount(5);
+				await expect(page.locator('#gamelist tr')).toHaveCount(2);
+			});
+
+			test('counts in the header', async({page}) => {
+				// players' seeks, then bots'; the badge is marked while a seek is aimed at you
+				await expect(page.locator('#seekcount')).toHaveText('5');
+				await expect(page.locator('#seekcount')).toHaveClass('seekbadge seek-badge');
+				await expect(page.locator('#seekcountbot')).toHaveText('1');
+				await expect(page.locator('#gamecount')).toHaveText('2');
+				await expect(page.locator('#onlineplayersbadge')).toHaveText('4');
+			});
+
+			for(const dialog of ['joingame-modal', 'watchgame-modal', 'online-players-modal']){
+				test(`dialog ${dialog}`, async({page}) => {
+					await page.evaluate((id) => $('#' + id).modal('show'), dialog);
+					await expect(page.locator(`#${dialog}.show`)).toBeVisible();
+					await expect(page.locator(`#${dialog} .modal-content`)).toHaveScreenshot(`${dialog}-${theme}.png`);
+				});
+			}
+		});
+
 		test.describe('settings drawer', () => {
 			// tall enough that the whole drawer shows without scrolling inside it
 			test.use({viewport: {width: 1280, height: 3200}});

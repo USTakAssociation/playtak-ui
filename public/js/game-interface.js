@@ -895,30 +895,6 @@ function scalingIncrementLabel(increment){
 	return inc === 1 ? "n" : inc + "n";
 }
 
-// Time-control display for the seek/watch tables and the playtak-games table.
-// "10 + 20" = 10 min base with a 20 s increment; "10 min" when there's no
-// increment. With increment scaling the increment is shown as n (the move
-// number it scales by): "10 + n", "5 + 2n".
-function formatTimeControl(timeSeconds, increment, incrementScales){
-	const mins = Math.floor(timeSeconds / 60);
-	const inc = Number(increment);
-	if(inc > 0){
-		const incText = incrementScales ? scalingIncrementLabel(inc) : inc;
-		return mins + " + " + incText;
-	}
-	return mins + " min";
-}
-// Extra ("byoyomi-style") time display, e.g. "+5 min @35" — 5 minutes added
-// once the game reaches move 35.
-function formatExtraTime(timeAmountMinutes, triggerMove){
-	return "+" + extraTimeLabel(timeAmountMinutes * 60) + " @" + triggerMove;
-}
-// Whole minutes as "5 min"; anything not a whole minute (bots/other clients) as seconds, "10s".
-function extraTimeLabel(seconds){
-	const secs = Math.round(seconds);
-	return secs % 60 ? secs + "s" : (secs / 60) + " min";
-}
-
 function isWhitePieceToMove(){
 	// white always goes first, so must pick up a black piece
 	if(gameData.move_count === 0){return false;}

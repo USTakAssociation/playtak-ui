@@ -64,10 +64,6 @@ takConnection.onClose(() => {
 	server.loggedin=false;
 	resetToLoginState();
 	document.getElementById("onlineplayers").style.display = "none";
-	document.getElementById("onlineplayersbadge").innerHTML = "0";
-	document.getElementById("seekcount").innerHTML = "0";
-	document.getElementById("seekcountbot").innerHTML = "0";
-	document.getElementById("gamecount").innerHTML = "0";
 	if(gameData.id && !gameData.is_scratch && !gameData.is_game_end){
 		// keep the game on screen but locked until the server has it again (see Welcome)
 		gameData.awaiting_reconnect = true;
@@ -80,11 +76,6 @@ takConnection.onClose(() => {
 	}
 	document.title = "Play Tak";
 	server.myname=null;
-	server.seekslist=[];
-	server.seeksAwaitingRating.clear();
-	server.gameslist=[];
-	server.clearGamesList();
-	server.rendeerseekslist();
 	server.updateplayerinfo();
 	stopTime();
 	if(is2DBoard){
@@ -175,12 +166,6 @@ var server = {
 	lastTimeUpdate: null,
 	anotherlogin: false,
 	loggedin: false,
-	seekslist: [],
-	gameslist: [],
-	onlinePlayers: [],
-	changeseektime: 0,
-	// ids of seeks announced but not yet listed: the list waits for the player's rating
-	seeksAwaitingRating: new Set(),
 	newSeek: false,
 
 	// a place or spread event from TakProtocol.parse
@@ -272,10 +257,8 @@ var server = {
 		localStorage.removeItem('isLoggedIn');
 		localStorage.removeItem("guesttoken");
 		localStorage.removeItem("guesttokendecay");
-		this.seekslist = [];
-		this.gameslist = [];
 		this.myname = null;
-		this.myRating = 0;
+		this.updatePlayerRatingInfo(0);
 		document.getElementById("removeSeek").removeAttribute("disabled");
 		document.getElementById("createSeek").removeAttribute("disabled");
 		resetToLoginState();
@@ -590,36 +573,8 @@ var server = {
 				});
 			}
 		}
-		else if(ev.type === "gameListAdd"){
-			const g = ev.game;
-			const game = {
-				id: g.id,
-				time: g.time,
-				increment: g.increment,
-				incrementScales: g.incrementScales,
-				player1: g.white,
-				player2: g.black,
-				size: g.size,
-				komi: g.komi,
-				pieces: g.pieces,
-				capstones: g.capstones,
-				unrated: g.unrated,
-				tournament: g.tournament,
-				triggerMove: String(g.triggerMove),
-				// minutes
-				timeAmount: g.timeAmount / 60,
-				opening: g.opening
-			};
-			this.gameslist.push(game);
-			this.addGameToWatchList(game);
-		}
-		else if(ev.type === "gameListRemove"){
-			const id = ev.id;
-			const index = this.gameslist.findIndex(game => game.id === id);
-			if(index !== -1){
-				this.gameslist.splice(index, 1);
-			}
-			this.removeGameFromWatchList(id);
+		else if(ev.type === "gameListAdd" || ev.type === "gameListRemove" || ev.type === "seekAdded" || ev.type === "seekRemoved"){
+			// the lobby store lists these (src/features/lobby)
 		}
 		else if(ev.type === "place" || ev.type === "spread"){
 			if(isSwitchingBoardMode){
@@ -861,49 +816,6 @@ var server = {
 		else if(ev.type === "sudoReply"){
 			chathandler.received("admin", "admin", ">", ev.text);
 		}
-		else if(ev.type === "seekAdded"){
-			const s = ev.seek;
-			this.seeksAwaitingRating.add(s.id);
-			let playerRating = await getPlayersRating(s.player);
-			// removed while the rating loaded
-			if(!this.seeksAwaitingRating.delete(s.id)){
-				return;
-			}
-			// the seek list renders these forms: "5x5", strings for the extra-time rule and the flags
-			this.seekslist.push({
-				id: s.id,
-				player: s.player,
-				size: s.size + "x" + s.size,
-				time: s.time,
-				increment: s.increment,
-				increment_scales: s.incrementScales,
-				color: s.color,
-				komi: s.komi,
-				pieces: s.pieces,
-				capstones: s.capstones,
-				unrated: s.unrated,
-				tournament: s.tournament,
-				trigger_move: String(s.triggerMove),
-				time_amount: (s.timeAmount / 60).toString(),
-				opponent: s.opponent ?? "0",
-				bot: s.bot ? "1" : "0",
-				opening: s.opening,
-				player_rating: playerRating
-			});
-			this.rendeerseekslist();
-		}
-		else if(ev.type === "seekRemoved"){
-			const id = ev.id;
-			this.seeksAwaitingRating.delete(id);
-			const newseekslist = [];
-			for(let a = 0; a < this.seekslist.length; a++){
-				if(id != this.seekslist[a].id){
-					newseekslist.push(this.seekslist[a]);
-				}
-			}
-			this.seekslist = newseekslist;
-			this.rendeerseekslist();
-		}
 		// accept rematch
 		else if(ev.type === "acceptRematch"){
 			this.acceptseek(ev.seekId);
@@ -924,10 +836,7 @@ var server = {
 			server.endAwaitedGame("The game you were watching has ended");
 		}
 		else if(ev.type === "onlinePlayers"){
-			this.onlinePlayers = ev.players;
 			document.getElementById("onlineplayers").style.display = "block";
-			document.getElementById("onlineplayersbadge").innerHTML = this.onlinePlayers.length;
-			this.renderOnlinePlayers();
 		}
 		//Reset token sent
 		else if(ev.type === "resetTokenSent"){
@@ -960,6 +869,7 @@ var server = {
 		}
 	},
 	updateplayerinfo: function(){
+		playtakLobby.setMe(this.myname);
 		document.getElementById("player-name").innerText = this.myname || "";
 		// if myname starts with guest then return
 		if(this.myname && this.myname.startsWith("Guest")){
@@ -969,424 +879,8 @@ var server = {
 	},
 	updatePlayerRatingInfo: function(rating){
 		this.myRating = rating;
+		playtakLobby.setMyRating(rating);
 		document.getElementById("player-rating").innerText = `(${rating || 'ratings'})`;
-	},
-	clearGamesList: function(){
-		const listtable = document.getElementById("gamelist");
-		listtable.innerHTML = "";
-		this.gameslist = [];
-		document.getElementById("gamecount").innerHTML = this.gameslist.length;
-	},
-	addGameToWatchList: async function(game){
-		if(!game || !game.id){return;}
-		const p1 = game.player1;
-		let p1Rating = await getPlayersRating(p1);
-		if(!p1Rating){
-			p1Rating = "";
-		}
-		const p2 = game.player2;
-		let p2Rating = await getPlayersRating(p2);
-		if(!p2Rating){
-			p2Rating = "";
-		}
-		// removed while the ratings loaded
-		if(!this.gameslist.includes(game)){
-			return;
-		}
-		let gameType = "";
-		let gameTypeText = "";
-		if(!game.unrated && !game.tournament){
-			gameType = "Normal";
-			gameTypeText = "Normal game";
-		}
-		else if(game.unrated && !game.tournament){
-			gameType = "Unrated";
-			gameTypeText = "Unrated game";
-		}
-		else if(!game.unrated && game.tournament){
-			gameType = "Tournament";
-			gameTypeText = "Tournament game";
-		}
-		const players = document.createElement("button");
-		players.className = "btn btn-transparent";
-		players.setAttribute("data-toggle", "tooltip");
-		players.setAttribute("title", "Watch game");
-		// one .watch-player per player, each kept on one line; phones stack them and shorten long names
-		let p1Element = `<span class="watch-player"><span data-toggle="tooltip" title="rating">${p1Rating}</span> <span class="playernamegame" title="${p1}">${p1}</span></span>`;
-		let p2Element = `<span class="watch-player">vs <span class="playernamegame" title="${p2}">${p2}</span> <span data-toggle="tooltip" title="rating">${p2Rating}</span></span>`;
-		players.innerHTML = p1Element + " " + p2Element;
-		const actionButton = document.createElement("button");
-		actionButton.className = "btn btn-transparent";
-		actionButton.innerHTML = watchIcon;
-		const row = $('<tr/>').attr("id", "game-" + game.id).addClass('game'+game.id).appendTo($('#gamelist'));
-		$('<td/>').append(actionButton).attr("data-toggle", "tooltip").attr("title", "Watch game").click(game,function(ev){server.observegame(ev.data);}).appendTo(row);
-		$('<td/>').addClass("watch-players").append(players).click(game,function(ev){server.observegame(ev.data);}).appendTo(row);
-		// game details
-		$('<td/>').append("<span class='badge'>"+game.size+"x"+game.size+"</span>").appendTo(row);
-		// shared rule values, reused by the Rules cell and the mobile detail menu
-		const stdPieces = [0,0,0,10,15,21,30,40,50][game.size];
-		const stdCaps = [0,0,0,0,0,1,1,2,2][game.size];
-		const piecesVary = (game.pieces !== stdPieces || game.capstones !== stdCaps);
-		const komiText = Math.floor(game.komi/2) + (game.komi&1 ? ".5" : "");
-		const gameOpeningFull = game.opening === "double black stack" ? "Double Black Stack" : "Single Swap";
-		const timeText = formatTimeControl(game.time, game.increment, game.incrementScales);
-		const hasExtra = (Number(game.triggerMove) > 0 && Number(game.timeAmount) > 0);
-		const extraText = formatExtraTime(game.timeAmount, game.triggerMove);
-		// Time: base time + increment (playtak-games style); extra time on a 2nd line
-		$('<td/>').append(timeText + (hasExtra ? "<br>" + extraText : "")).addClass("time-rule").attr("data-toggle", "tooltip").attr("title", game.incrementScales ? "Time (minutes) and increment (seconds). n is the current move number" : "Time (minutes) and increment (seconds)").appendTo(row);
-		// Rules: consolidated komi / pieces / opening (see the seek list for details).
-		const rulesLines = [];
-		const rulesTips = [];
-		if(game.komi > 0){
-			rulesLines.push("Komi: " + komiText);
-			rulesTips.push("Komi: if the game ends without a road, Black adds this to their flat count.");
-		}
-		if(piecesVary){
-			rulesLines.push("Pieces: " + game.pieces + "/" + game.capstones);
-			rulesTips.push("Pieces: the number of stones/capstones each player has.");
-		}
-		if(game.opening && game.opening !== "swap"){
-			rulesLines.push(gameOpeningFull);
-			rulesTips.push("Double Black Stack: White opens by placing a stack of two black flats.");
-		}
-		const rulesCell = $('<td/>').append(rulesLines.join("<br>")).addClass("rules-col rules-rule");
-		if(rulesTips.length){
-			rulesCell.attr("data-toggle", "tooltip").attr("data-html", "true").attr("title", rulesTips.join("<br>"));
-		}
-		rulesCell.appendTo(row);
-		$('<td/>').append(gameType).addClass("hide-sm").attr("data-toggle", "tooltip").attr("title", gameTypeText).appendTo(row);
-
-		const dropdownButton = document.createElement("button");
-		dropdownButton.className = "btn btn-transparent dropdown-toggle";
-		dropdownButton.innerHTML = ellipsisIcon;
-		dropdownButton.setAttribute("data-toggle", "dropdown");
-		dropdownButton.setAttribute("aria-haspopup", "true");
-		dropdownButton.setAttribute("aria-expanded", "false");
-		// set the button id to the game id
-		dropdownButton.id = "game-" + game.id;
-		const dropdownMenu = document.createElement("div");
-		dropdownMenu.className = "dropdown-menu";
-		dropdownMenu.id = "game-" + game.id + "-menu";
-		// aria-label by
-		dropdownMenu.setAttribute("aria-labelledby", "game-" + game.id);
-		// Detail menu items, revealed as their column drops out at narrower widths.
-		const addMenuItem = function(html, cls){
-			const item = document.createElement("span");
-			item.className = "dropdown-item" + (cls ? " " + cls : "");
-			if(cls){ item.style.display = "none"; }
-			item.innerHTML = html;
-			dropdownMenu.appendChild(item);
-		};
-		// Time control mirrors the Time column; extra time follows it when set.
-		addMenuItem(`<strong>Time Control:</strong> ${timeText}`, "time-rule-menu");
-		if(hasExtra){ addMenuItem(`<strong>Extra Time:</strong> ${extraText}`, "time-rule-menu"); }
-		// Rules detail, shown only when the Rules column is hidden.
-		if(game.komi > 0){ addMenuItem(`<strong>Komi:</strong> ${komiText}`, "rules-rule-menu"); }
-		if(piecesVary){
-			addMenuItem(`<strong>Pieces:</strong> ${game.pieces}/${game.capstones}`, "rules-rule-menu");
-			addMenuItem(`<strong>Capstones:</strong> ${game.capstones}`, "rules-rule-menu");
-		}
-		if(game.opening && game.opening !== "swap"){ addMenuItem(`<strong>Opening:</strong> ${gameOpeningFull}`, "rules-rule-menu"); }
-		// Game type, shown when the Type column is hidden.
-		addMenuItem(`<strong>Game Type:</strong> ${gameTypeText}`);
-		// create  dropdown div with dropdown class
-		const dropdownDiv = document.createElement("div");
-		dropdownDiv.className = "dropdown";
-		// append the dropdown button and menu to the dropdown div
-		dropdownDiv.appendChild(dropdownButton);
-		dropdownDiv.appendChild(dropdownMenu);
-		// add the dropdown button and menu to the row
-		$('<td/>').append(dropdownDiv).css("width", "40px").addClass("right hide-md").attr("data-toggle", "tooltip").attr("data-placement", "left").attr("title", "Game details").appendTo(row);
-
-		// add check of help text settings to rerender tooltip
-		if(hovertext){
-			$('[data-toggle="tooltip"]').tooltip({
-				container: 'body',
-				trigger: 'hover'
-			});
-		}
-		document.getElementById("gamecount").innerHTML = this.gameslist.length;
-	},
-	removeGameFromWatchList: function(gameId){
-		if(!gameId){return;}
-		const gameRow = document.getElementById("game-" + gameId);
-		if(gameRow){
-			gameRow.remove();
-			document.getElementById("gamecount").innerHTML = this.gameslist.length;
-		}
-	},
-	rendeerseekslist: async function(){
-		document.getElementById("seeklist").innerHTML = "";
-		document.getElementById("seeklistbot").innerHTML = "";
-		this.seekslist.sort(function(a,b){return b.player_rating - a.player_rating || ((a.player.toLowerCase()+" "+a.player)>(b.player.toLowerCase()+" "+b.player)?1:-1);});
-		let playercount=0;
-		let botcount=0;
-		let myrating=1000;
-		const levelgap=150;
-		if(this.myname && this.myRating){
-			myrating=this.myRating || 1000;
-		}
-		// remove private seek badge
-		const seekBadge = document.getElementById("seekcount");
-		seekBadge.classList.remove("seek-badge");
-		for(let a=0;a<this.seekslist.length;a++){
-			const seek=this.seekslist[a];
-			const mySeek = seek.player.toLowerCase() == this.myname.toLowerCase();
-			if(seek.opponent != "0" && seek.opponent != "" && seek.opponent.toLowerCase() != this.myname.toLowerCase() && seek.player.toLowerCase() != this.myname.toLowerCase()){
-				continue;
-			}
-			let colourleft="white";
-			let colourright="black";
-			let yourColor = 'random';
-			if(seek.color=="W"){
-				colourright="white";
-				yourColor = "black";
-				if(mySeek){
-					yourColor = colourleft;
-				}
-			}
-			if(seek.color=="B"){
-				colourleft="black";
-				yourColor = "white";
-				if(mySeek){
-					yourColor = colourleft;
-				}
-			}
-			// custom player color icon
-			const imgstring='<svg class="colourcircle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke-width="2" fill="'+colourleft+'"></circle><clipPath id="g-clip"><rect height="16" width="8" x="8" y="0"></rect></clipPath><circle cx="8" cy="8" r="6" stroke-width="2" fill="'+colourright+'" clip-path="url(#g-clip)"></circle></svg>';
-			const sizespan = "<span class='badge'>"+seek.size+"</span>";
-			const row = $('<tr/>')
-				.addClass('seek'+seek.id);
-			if(seek.opponent != "" && seek.opponent != "0"){
-				row.addClass("privateseek");
-				if(!seekBadge.classList.contains("seek-badge")){
-					seekBadge.classList.add("seek-badge");
-				}
-			}
-			if(seek.bot === "1"){
-				row.appendTo($('#seeklistbot'));
-				botcount++;
-			}
-			else{
-				row.appendTo($('#seeklist'));
-				playercount++;
-			}
-			const rating = seek.player_rating;
-			let ratingdecoration="";
-			let ratingtext="";
-			if(rating && seek.player.toLowerCase() != this.myname.toLowerCase() && !this.myname.startsWith("Guest")){
-				if(rating>=myrating+levelgap){
-					ratingdecoration="<span class='ratingup'>"+("↑".slice(0,Math.min(Math.floor((rating-myrating)/levelgap),3)))+"</span>";
-				}
-				else if(rating<=myrating-levelgap){
-					ratingdecoration="<span class='ratingdown'>"+("↓".slice(0,Math.min(Math.floor((myrating-rating)/levelgap),3)))+"</span>";
-				}
-				else{
-					ratingdecoration="<span class='ratingequal'>≈</span>";
-				}
-
-				if(rating>=myrating+levelgap*3){
-					ratingtext="This player is much stronger than you";
-				}
-				else if(rating>=myrating+levelgap*2){
-					ratingtext="This player is moderately stronger than you";
-				}
-				else if(rating>=myrating+levelgap*1){
-					ratingtext="This player is a bit stronger than you";
-				}
-				else if(myrating>=rating+levelgap*3){
-					ratingtext="This player is much weaker than you";
-				}
-				else if(myrating>=rating+levelgap*2){
-					ratingtext="This player is moderately weaker than you";
-				}
-				else if(myrating>=rating+levelgap*1){
-					ratingtext="This player is a bit weaker than you";
-				}
-				else{
-					ratingtext="This player is approximately your level";
-				}
-			}
-			let gameType = "";
-			let gameTypeText = "";
-			if(!seek.unrated && !seek.tournament){
-				gameType = "Normal";
-				gameTypeText = "Normal game";
-			}
-			else if(seek.unrated && !seek.tournament){
-				gameType = "Unrated";
-				gameTypeText = "Unrated game";
-			}
-			else if(!seek.unrated && seek.tournament){
-				gameType = "Tournament";
-				gameTypeText = "Tournament game";
-			}
-
-			// Opening: full label used in the Rules column and the mobile detail menu.
-			const openingFull = seek.opening === "double black stack" ? "Double Black Stack" : "Single Swap";
-
-			const challengePlayerButton = document.createElement("button");
-			challengePlayerButton.className = "btn btn-transparent seek-button";
-			challengePlayerButton.innerHTML = `<span class='playername'>${seek.player}</span>`;
-			const actionButton = document.createElement("button");
-			actionButton.className = "btn btn-transparent";
-			actionButton.innerHTML = mySeek ? deleteIcon : challengeIcon;
-			$('<td/>').append(actionButton).click(seek.id,function(ev){
-				if(mySeek){
-					return server.removeseek(ev.data);
-				}
-				return server.acceptseek(ev.data);
-			}).attr("data-toggle", "tooltip").attr("title", mySeek ? "Remove seek" : "Challenge " + seek.player).appendTo(row);
-			$('<td/>').append(imgstring).attr("data-toggle", "tooltip").attr("title","Your color will be " + yourColor).appendTo(row);
-			$('<td/>').addClass("seek-player").append(challengePlayerButton).click(seek.id,function(ev){
-				if(mySeek){
-					return server.removeseek(ev.data);
-				}
-				return server.acceptseek(ev.data);
-			}).attr("data-toggle", "tooltip").attr("title", mySeek ? "Remove seek" : "Challenge " + seek.player).appendTo(row);
-			$('<td/>').append(ratingdecoration + " " + (seek.player_rating || "")).addClass("right").attr("data-toggle", "tooltip").attr("title",ratingtext).appendTo(row);
-			// game details
-			$('<td/>').append(sizespan).appendTo(row);
-			// shared rule values, reused by the Rules cell and the mobile detail menu
-			const seekSize = parseInt(seek.size);
-			const stdPieces = [0,0,0,10,15,21,30,40,50][seekSize];
-			const stdCaps = [0,0,0,0,0,1,1,2,2][seekSize];
-			const piecesVary = (seek.pieces !== stdPieces || seek.capstones !== stdCaps);
-			const komiText = Math.floor(seek.komi/2) + (seek.komi&1 ? ".5" : "");
-			const timeText = formatTimeControl(seek.time, seek.increment, seek.increment_scales);
-			const hasExtra = (Number(seek.trigger_move) > 0 && Number(seek.time_amount) > 0);
-			const extraText = formatExtraTime(seek.time_amount, seek.trigger_move);
-			// Time: base time + increment (playtak-games style); extra time on a 2nd line
-			$('<td/>').append(timeText + (hasExtra ? "<br>" + extraText : "")).addClass("time-rule").attr("data-toggle", "tooltip").attr("title", seek.increment_scales ? "Time (minutes) and increment (seconds). n is the current move number" : "Time (minutes) and increment (seconds)").appendTo(row);
-			// Rules: consolidated komi / pieces / opening. Only non-default values are
-			// shown, each on its own line. The opening name appears without an "Opening:"
-			// label (kept compact via a smaller, wrappable font); the per-row tooltip
-			// explains only the rules that actually apply to this seek.
-			const rulesLines = [];
-			const rulesTips = [];
-			if(seek.komi > 0){
-				rulesLines.push("Komi: " + komiText);
-				rulesTips.push("Komi: if the game ends without a road, Black adds this to their flat count.");
-			}
-			if(piecesVary){
-				rulesLines.push("Pieces: " + seek.pieces + "/" + seek.capstones);
-				rulesTips.push("Pieces: the number of stones/capstones each player has.");
-			}
-			if(seek.opening !== "swap"){
-				rulesLines.push(openingFull);
-				rulesTips.push("Double Black Stack: White opens by placing a stack of two black flats.");
-			}
-			const rulesCell = $('<td/>').append(rulesLines.join("<br>")).addClass("rules-col rules-rule");
-			if(rulesTips.length){
-				rulesCell.attr("data-toggle", "tooltip").attr("data-html", "true").attr("title", rulesTips.join("<br>"));
-			}
-			rulesCell.appendTo(row);
-			$('<td/>').append(gameType).addClass("hide-sm").attr("data-toggle", "tooltip").attr("title",gameTypeText).appendTo(row);
-			// add the same deetails to a dropdown on mobile
-			const dropdownButton = document.createElement("button");
-			dropdownButton.className = "btn btn-transparent dropdown-toggle";
-			// vertical elipse svg icon
-			dropdownButton.innerHTML = ellipsisIcon;
-			dropdownButton.setAttribute("data-toggle", "dropdown");
-			dropdownButton.setAttribute("aria-haspopup", "true");
-			dropdownButton.setAttribute("aria-expanded", "false");
-			// set the button id to the seek id
-			dropdownButton.id = "seek-" + seek.id;
-			const dropdownMenu = document.createElement("div");
-			dropdownMenu.className = "dropdown-menu";
-			dropdownMenu.id = "seek-" + seek.id + "-menu";
-			// aria-label by
-			dropdownMenu.setAttribute("aria-labelledby", "seek-" + seek.id);
-			// Detail menu items, revealed as their column drops out at narrower widths.
-			const addMenuItem = function(html, cls){
-				const item = document.createElement("span");
-				item.className = "dropdown-item" + (cls ? " " + cls : "");
-				if(cls){ item.style.display = "none"; }
-				item.innerHTML = html;
-				dropdownMenu.appendChild(item);
-			};
-			// Time control mirrors the Time column; extra time follows it when set.
-			addMenuItem(`<strong>Time Control:</strong> ${timeText}`, "time-rule-menu");
-			if(hasExtra){ addMenuItem(`<strong>Extra Time:</strong> ${extraText}`, "time-rule-menu"); }
-			// Rules detail, shown only when the Rules column is hidden.
-			if(seek.komi > 0){ addMenuItem(`<strong>Komi:</strong> ${komiText}`, "rules-rule-menu"); }
-			if(piecesVary){
-				addMenuItem(`<strong>Pieces:</strong> ${seek.pieces}/${seek.capstones}`, "rules-rule-menu");
-				addMenuItem(`<strong>Capstones:</strong> ${seek.capstones}`, "rules-rule-menu");
-			}
-			if(seek.opening !== "swap"){ addMenuItem(`<strong>Opening:</strong> ${openingFull}`, "rules-rule-menu"); }
-			// Game type, shown when the Type column is hidden.
-			addMenuItem(`<strong>Game Type:</strong> ${gameTypeText}`);
-			// create  dropdown div with dropdown class
-			const dropdownDiv = document.createElement("div");
-			dropdownDiv.className = "dropdown";
-			// append the dropdown button and menu to the dropdown div
-			dropdownDiv.appendChild(dropdownButton);
-			dropdownDiv.appendChild(dropdownMenu);
-			// add the dropdown button and menu to the row
-			$('<td/>').append(dropdownDiv).css("width", "40px").addClass("right hide-md").attr("data-toggle", "tooltip").attr("data-placement", "left").attr("title", "Game details").appendTo(row);
-		}
-		if(!botcount){
-			$('<tr/>').append($('<td colspan="9">No Bot Games Currently Available</td>')).appendTo($('#seeklistbot'));
-		}
-		if(!playercount){
-			$('<tr/>').append($('<td colspan="9">No Player Games Currently Available</td>')).appendTo($('#seeklist'));
-		}
-		document.getElementById("seekcount").innerHTML=playercount;
-		document.getElementById("seekcountbot").innerHTML=botcount;
-		this.changeseektime=Date.now();
-		if(hovertext){
-			$('[data-toggle="tooltip"]').tooltip({
-				container: 'body',
-				trigger: 'hover'
-			});
-		}
-	},
-	renderOnlinePlayers: function(){
-		const onlineTable = document.getElementById("online-list");
-		onlineTable.innerHTML = "";
-		for(let i = 0; i < this.onlinePlayers.length; i++){
-			// if the name is the current loggedin player, skip
-			if(this.onlinePlayers[i]=== this.myname){
-				continue;
-			}
-			const player = this.onlinePlayers[i];
-			const row = document.createElement("tr");
-			// create a player link to the rantings page
-			const playerLink = document.createElement("a");
-			playerLink.href = "ratings.html#" + player;
-			// target="_blank" to open in new tab
-			playerLink.target = "_blank";
-			playerLink.innerText = player;
-			playerLink.setAttribute("data-toggle", "tooltip");
-			playerLink.setAttribute("title", "Click to see " + player + "'s rating");
-			row.innerHTML += `<td>${playerLink.outerHTML}</td><td>`;
-			// createa challenge button
-			const challengeButton = document.createElement("button");
-			challengeButton.className = "btn btn-transparent";
-			challengeButton.setAttribute("data-toggle", "tooltip");
-			challengeButton.setAttribute("title", "Challenge " + player);
-			challengeButton.innerHTML = challengeIcon;
-			challengeButton.setAttribute("onclick", `server.challengePlayer('${player}')`);
-			row.innerHTML += `${challengeButton.outerHTML}`;
-			// create a message button
-			const messageButton = document.createElement("button");
-			messageButton.className = "btn btn-transparent";
-			messageButton.setAttribute("data-toggle", "tooltip");
-			messageButton.setAttribute("title", "Message " + player);
-			messageButton.innerHTML = messageIcon;
-			messageButton.setAttribute("onclick", `server.messagePlayer('${player}')`);
-			row.innerHTML += `${messageButton.outerHTML}`;
-			row.innerHTML += `</td>`;
-			onlineTable.appendChild(row);
-		}
-		// add check of help text settings to rerender tooltip
-		if(hovertext){
-			$('[data-toggle="tooltip"]').tooltip({
-				container: 'body',
-				trigger: 'hover'
-			});
-		}
 	},
 	challengePlayer: function(player){
 		// close online player modal
@@ -1530,7 +1024,7 @@ var server = {
 		this.send(TakProtocol.commands.giveTime(gameData.id));
 	},
 	acceptseek: function(e, skipDebounce){
-		if(!skipDebounce && this.changeseektime+800>Date.now()){
+		if(!skipDebounce && playtakLobby.seeksChangedAt+800>Date.now()){
 			return;
 		}
 		this.send(TakProtocol.commands.accept(e));
@@ -1560,7 +1054,7 @@ var server = {
 		}
 		this.unobserve();
 		this.send(TakProtocol.commands.observe(game.id));
-		const players=[game.player1,game.player2];
+		const players=[game.white,game.black];
 		players.sort();
 		this.send(TakProtocol.commands.joinRoom(players.join("-")));
 	},
@@ -1571,9 +1065,9 @@ var server = {
 		if(localGameData){
 			const game = JSON.parse(localGameData);
 			// check the seek list for a rematch seek from the opponent targeted at us
-			const seekIndex = this.seekslist.findIndex(seek => seek.player.toLowerCase() === game.opponent.toLowerCase() && seek.opponent.toLowerCase() === this.myname.toLowerCase() && seek.size === game.size + "x" + game.size);
-			if(seekIndex !== -1){
-				this.acceptseek(this.seekslist[seekIndex].id, true);
+			const seek = playtakLobby.seeks.find(seek => seek.player.toLowerCase() === game.opponent.toLowerCase() && seek.opponent?.toLowerCase() === this.myname.toLowerCase() && seek.size === Number(game.size));
+			if(seek){
+				this.acceptseek(seek.id, true);
 				return;
 			}
 			// swap the player color for the new seek
