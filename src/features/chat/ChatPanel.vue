@@ -2,7 +2,7 @@
 // The chat panel: its rooms, the open room's messages, the box to write in, and the menu on a
 // player's name. Drawn into the old page's #cmenu, which the old scripts still size and show.
 import {nextTick, ref, watch}from 'vue';
-import AppMenu, {type MenuItem}from '../../shared/components/AppMenu.vue';
+import Menu from '../../shared/ui/Menu.vue';
 import {useChatStore, type Room}from './store.ts';
 import {useSettingsStore}from '../settings/store.ts';
 import {onFormatKey, onPasteLink}from './hotkeys.ts';
@@ -12,7 +12,8 @@ const settings = useSettingsStore();
 const bodies = ref<HTMLElement>();
 const box = ref<HTMLInputElement>();
 const sendButton = ref<HTMLButtonElement>();
-const menu = ref<{x: number; y: number; items: MenuItem[]} | null>(null);
+const nameMenu = ref<InstanceType<typeof Menu>>();
+const items = ref<{label: string; action: () => void}[]>([]);
 
 // the newest line in view after every change, as the old chat did
 watch(() => chat.revision, async() => {
@@ -32,14 +33,15 @@ function openMenu(e: MouseEvent, name: string){
 		window.open(`https://www.playtak.com/games/search?player_white=${name.replace(/[^a-zA-Z0-9_]/g, '')}&mirror=true`);
 	}};
 	// nobody chats with or challenges themselves, but their past games are worth a look
-	menu.value = {x: e.clientX, y: e.clientY, items: chat.isMe(name) ? [pastGames] : [
+	items.value = chat.isMe(name) ? [pastGames] : [
 		{label: 'Private chat', action: () => {
 			chat.createRoom(`priv-${name}`);
 			chat.selectRoom(`priv-${name}`);
 		}},
 		{label: 'Challenge', action: () => chat.challenge(name)},
 		pastGames
-	]};
+	];
+	nameMenu.value!.toggle(e);
 }
 
 const rooms = () => chat.order.map((id) => chat.room(id)!);
@@ -106,5 +108,12 @@ const players = (room: Room) => room.kind === 'room' ? room.name.split('-') : []
 			</form>
 		</div>
 	</Teleport>
-	<AppMenu v-if="menu" :items="menu.items" :x="menu.x" :y="menu.y" @close="menu = null" />
+	<!-- on the page, as the chat panel clips what overflows it -->
+	<Teleport to="body">
+		<Menu ref="nameMenu" tag="ul" role="menu">
+			<li v-for="item in items" :key="item.label" role="none">
+				<button type="button" class="dropdown-item" role="menuitem" @click="item.action()">{{ item.label }}</button>
+			</li>
+		</Menu>
+	</Teleport>
 </template>

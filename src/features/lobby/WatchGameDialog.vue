@@ -4,6 +4,7 @@ import {useLobbyStore}from './store.ts';
 import {describe}from './format.ts';
 import {ellipsisIcon, watchIcon}from '../../shared/icons.ts';
 import {useTooltips}from '../../shared/ui/tooltips.ts';
+import Menu from '../../shared/ui/Menu.vue';
 
 const lobby = useLobbyStore();
 useTooltips();
@@ -44,15 +45,15 @@ useTooltips();
 					<td class="rules-col rules-rule" :data-toggle="describe(g).rules.tips.length ? 'tooltip' : undefined" :data-html="describe(g).rules.tips.length ? 'true' : undefined" :title="describe(g).rules.tips.join('<br>') || undefined"><template v-for="(line, i) in describe(g).rules.lines" :key="line"><br v-if="i">{{ line }}</template></td>
 					<td class="hide-sm" data-toggle="tooltip" :title="describe(g).type.tip">{{ describe(g).type.name }}</td>
 					<td class="right hide-md" style="width: 40px;" data-toggle="tooltip" data-placement="left" title="Game details">
-						<div class="dropdown">
-							<button :id="'game-' + g.id" class="btn btn-transparent dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-html="ellipsisIcon"></button>
-							<div :id="'game-' + g.id + '-menu'" class="dropdown-menu" :aria-labelledby="'game-' + g.id">
-								<span class="dropdown-item time-rule-menu" style="display: none;"><strong>Time Control:</strong> {{ describe(g).time }}</span>
-								<span v-if="describe(g).extra" class="dropdown-item time-rule-menu" style="display: none;"><strong>Extra Time:</strong> {{ describe(g).extra }}</span>
-								<span v-for="[label, value] in describe(g).rules.menu" :key="label" class="dropdown-item rules-rule-menu" style="display: none;"><strong>{{ label }}</strong> {{ value }}</span>
-								<span class="dropdown-item"><strong>Game Type:</strong> {{ describe(g).type.tip }}</span>
-							</div>
-						</div>
+						<Menu :id="'game-' + g.id + '-menu'" :aria-labelledby="'game-' + g.id">
+							<template #toggle="toggle">
+								<button :id="'game-' + g.id" v-bind="toggle" class="btn btn-transparent dropdown-toggle" v-html="ellipsisIcon"></button>
+							</template>
+							<span class="dropdown-item time-rule-menu" style="display: none;"><strong>Time Control:</strong> {{ describe(g).time }}</span>
+							<span v-if="describe(g).extra" class="dropdown-item time-rule-menu" style="display: none;"><strong>Extra Time:</strong> {{ describe(g).extra }}</span>
+							<span v-for="[label, value] in describe(g).rules.menu" :key="label" class="dropdown-item rules-rule-menu" style="display: none;"><strong>{{ label }}</strong> {{ value }}</span>
+							<span class="dropdown-item"><strong>Game Type:</strong> {{ describe(g).type.tip }}</span>
+						</Menu>
 					</td>
 				</tr>
 			</tbody>

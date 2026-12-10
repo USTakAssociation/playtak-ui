@@ -190,6 +190,28 @@ test('your own name offers only your past games', async({page}) => {
 	await expect(page.getByRole('menuitem')).toHaveText(['Private chat', 'Challenge', 'Past Games']);
 });
 
+// it drops from the name, wherever on it the click falls, and clicking the name again shuts it
+test('the name menu sits under the name', async({page}) => {
+	reply('Shout <alice> hello');
+	const name = shown(page).locator('.chatname', {hasText: 'alice'});
+	const menu = page.getByRole('menu');
+	const at = async() => {
+		const [n, m] = [await name.boundingBox(), await menu.boundingBox()];
+		return [Math.round(m.x - n.x), Math.round(m.y - (n.y + n.height))];
+	};
+	await name.click({position: {x: 2, y: 2}});
+	const first = await at();
+	await name.click({position: {x: 2, y: 2}});
+	await expect(menu).toBeHidden();
+	const box = await name.boundingBox();
+	await name.click({position: {x: box.width - 2, y: box.height - 2}});
+	expect(await at()).toEqual(first);
+	expect(first[0]).toBe(0);
+	// the menu's margin below the name, and no more
+	expect(first[1]).toBeGreaterThanOrEqual(0);
+	expect(first[1]).toBeLessThanOrEqual(3);
+});
+
 test('the shortcuts wrap the selection in formatting, and a pasted link over a selection makes a link', async({page}) => {
 	const box = page.locator('#chat-me');
 	const mod = process.platform === 'darwin' ? 'Meta' : 'Control';
