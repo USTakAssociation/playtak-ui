@@ -21,6 +21,7 @@ const SNAPSHOT = `(() => {
 		alert: document.getElementById('alert-text')?.textContent ?? null,
 		names: [$('.player1-name:first').text(), $('.player2-name:first').text()],
 		panel: panel(),
+		moves: [...document.querySelectorAll('#moveslist tr')].map((tr) => [...tr.cells].map((td) => td.textContent + (td.querySelector('.curmove') ? '*' : '')).join(' | ')),
 		undo: $('#undo').attr('class'),
 		draw: $('#draw').attr('class'),
 		chat: chat(),

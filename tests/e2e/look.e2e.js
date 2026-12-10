@@ -121,7 +121,18 @@ for(const theme of ['light', 'dark']){
 				await panel(page, 'own-white');
 			});
 
-			test('watching a game', async({page}) => {
+			test('a game over, looking back at a move', async({page}) => {
+			reply('Game Start 8 Guest1 vs bob white 5 600 20 0 0 21 1 0 0 0 0 0 0', 'Game#8 Time 600 600');
+			for(const ply of ['P A1', 'P E5', 'P B1', 'P E4', 'P C1']){reply(`Game#8 ${ply}`);}
+			reply('Game#8 Over 0-R');
+			await expect(page.locator('#gameoveralert.show')).toBeVisible();
+			await page.evaluate(() => {hideDialog('gameoveralert'); stepback(); stepback();});
+			await expect(page.locator('#gameoveralert')).not.toHaveAttribute('open');
+			await expect(page.locator('#moveslist .curmove')).toHaveText('b1');
+			await panel(page, 'game-over');
+		});
+
+		test('watching a game', async({page}) => {
 				// Observe id white black size time inc incScales komi pieces caps unrated tournament trigger amount opening
 				reply('Observe 9 carol dave 7 1200 15 0 4 40 2 0 1 40 610 0', 'Game#9 Time 1200 1185');
 				await expect(page.locator('#player-opp-name')).toHaveText('carol');

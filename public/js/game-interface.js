@@ -93,8 +93,6 @@ function playMoveSound(){
 
 function incrementMoveCounter(){
 	if(gameData.move_shown === gameData.move_count){
-		$('.curmove:first').removeClass('curmove');
-		$('.moveno'+gameData.move_count+':first').addClass('curmove');
 		gameData.move_shown++;
 	}
 	gameData.move_count++;
@@ -396,8 +394,7 @@ function getZero(t){
 
 // notation controls
 function clearNotationMenu(){
-	const tbl = document.getElementById("moveslist");
-	while(tbl.rows.length > 0){tbl.deleteRow(0);}
+	playtakGame.clearNotation();
 	$('#draw').removeClass('i-offered-draw').removeClass('opp-offered-draw').addClass('offer-draw');
 	stopTime();
 	if(is2DBoard){
@@ -412,25 +409,6 @@ function clearNotationMenu(){
 	hideDialog('gameoveralert');
 }
 
-function getCurrentNotationRow(){
-	const moveList = document.getElementById("moveslist");
-	return moveList.rows[moveList.rows.length - 1];
-}
-
-function insertNewNotationRow(rowNum){
-	const moveList = document.getElementById("moveslist");
-	// make a new row
-	const row = moveList.insertRow();
-	// insert the numbering cell
-	const cell0 = row.insertCell(0);
-	cell0.innerHTML = rowNum + '.';
-
-	// insert the left and right cell
-	row.insertCell(1);
-	row.insertCell(2);
-	return row;
-}
-
 function clearStoredNotation(){
 	localStorage.removeItem("currentGame");
 }
@@ -439,56 +417,18 @@ function storeNotation(txt){
 	localStorage.setItem("currentGame", txt ? txt: getNotation());
 }
 
+// the move list is the game store's (src/features/game/MoveList.vue)
 function notate(txt){
 	if(txt==='R-0'||txt==='0-R'||txt==='F-0'||txt==='0-F'||txt==='1-0'||txt==='0-1'||txt==='1/2-1/2'){
-		const moveList = document.getElementById("moveslist");
-		const row = moveList.insertRow();
-		const cell0 = row.insertCell(0);
-		cell0.innerHTML = '';
-		const cell1 = row.insertCell(1);
-		cell1.innerHTML = txt;
-		$('#notationbar').scrollTop(10000);
+		playtakGame.notateResult(txt);
 		return;
 	}
-
+	// a position loaded from TPS, in place of the ply before it
 	if(txt === 'load'){
-		// If move_count is odd, then this initial position goes
-		// in the left column and the next move will go in the right column.
-		// If move_count is even, then the left column will be empty, and
-		// this initial position goes in the right column,
-		// and the next move will go in the left column of the next row
-		if(gameData.move_count % 2 === 1){
-			const row = this.insertNewNotationRow(Math.floor(gameData.move_count / 2 + 1));
-			const cell1 = row.cells[1];
-			cell1.innerHTML = '<a href="#" onclick="showMove('+(gameData.move_count)+');"><span class="curmove moveno'+(gameData.move_count-1)+'">' + txt + '</span></a>';
-		}
-		else{
-			const row = this.insertNewNotationRow(Math.floor(gameData.move_count / 2 + 1) - 1);
-			const cell1 = row.cells[1];
-			cell1.innerHTML = '<span>--</span>';
-			const cell2 = row.cells[2];
-			cell2.innerHTML = '<a href="#" onclick="showMove('+(gameData.move_count)+');"><span class="curmove moveno'+(gameData.move_count-1)+'">' + txt + '</span></a>';
-		}
+		playtakGame.notate(gameData.move_count - 1, txt);
 		return;
 	}
-
-	// if the move count is non-zero and is an odd# then the code
-	// assumes there must be a row in the moves list table that
-	// we can add a new cell to.
-	if(gameData.move_count !== 0 && gameData.move_count % 2 === 1){
-		const row = this.getCurrentNotationRow();
-		const cell2 = row.cells[2];
-		if(cell2){
-			cell2.innerHTML = '<a href="#" onclick="showMove('+(gameData.move_count+1)+');"><span class=moveno'+gameData.move_count+'>'+txt+'</span></a>';
-		}
-	}
-	else{
-		const row = this.insertNewNotationRow(Math.floor(gameData.move_count / 2 + 1));
-		// get the left cell of the new row
-		const cell1 = row.cells[1];
-		cell1.innerHTML = '<a href="#" onclick="showMove('+(gameData.move_count+1)+');"><span class=moveno'+gameData.move_count+'>'+txt+'</span></a>';
-	}
-	$('#notationbar').scrollTop(10000);
+	playtakGame.notate(gameData.move_count, txt);
 
 	// Track current move label for chat
 	if(!gameData.is_scratch && gameData.chatRoom){
@@ -496,35 +436,6 @@ function notate(txt){
 		const isWhite = gameData.move_count % 2 === 0;
 		gameData.lastMoveLabel = moveNum + (isWhite ? '. ' : '... ') + txt;
 	}
-}
-
-function updateLastMove(move){
-	if(gameData.move_count <= gameData.move_start){return;}
-	gameData.move_count = gameData.move_count - 1;
-	gameData.move_shown = gameData.move_shown - 1;
-	if(gameData.is_scratch){
-		if(gameData.my_color === "black"){gameData.my_color = "white";}
-		else{gameData.my_color = "black";}
-	}
-
-	//fix notation
-	const moveList = document.getElementById("moveslist");
-	let lr = moveList.rows[moveList.rows.length - 1];
-	const tempCount = gameData.move_count - 1;
-	// clears out the next row
-	if(gameData.move_count % 2 == 0){
-		moveList.deleteRow(moveList.rows.length - 1);
-		// update the inner html of the last cell
-		lr = moveList.rows[moveList.rows.length - 1];
-		lr.cells[2].innerHTML = '<a href="#" onclick="showMove('+(gameData.move_count)+');"><span class=moveno'+tempCount+'>'+move+'</span></a>';
-	}
-	else{
-		lr.cells[1].innerHTML = '<a href="#" onclick="showMove('+(gameData.move_count)+');"><span class=moveno'+tempCount+'>'+move+'</span></a>';
-		lr.cells[2].innerHTML = '';
-	}
-	$('.curmove:first').removeClass('curmove');
-	$('.moveno'+(tempCount)+':first').addClass('curmove');
-	storeNotation();
 }
 
 function firstMove(){
@@ -596,8 +507,6 @@ function showMove(moveId){
 
 function setShownMove(moveId){
 	gameData.move_shown = moveId;
-	$('.curmove:first').removeClass('curmove');
-	$('.moveno'+(gameData.move_shown - 1)+':first').addClass('curmove');
 }
 
 function undoMove(){
@@ -643,29 +552,10 @@ function undoMove(){
 		else{gameData.my_color = "white";}
 	}
 
-	//fix notation
-	const moveList = document.getElementById("moveslist");
-	let lr = moveList.rows[moveList.rows.length - 1];
-
-	// first check if we are undoing the last move that finished
-	// the game, if we have to do something a bit special
-	const txt1 = lr.cells[1].innerHTML.trim();
-	if(/^[01FR]-[012FR]|1\/2-1\/2$/.test(txt1)){
-		moveList.deleteRow(moveList.rows.length - 1);
-		lr = moveList.rows[moveList.rows.length - 1];
+	// the ply off the list, and the result before it: the game goes on
+	if(playtakGame.unnotate()){
 		gameData.is_game_end = false;
 	}
-
-	if(gameData.move_count % 2 == 0){
-		moveList.deleteRow(moveList.rows.length - 1);
-	}
-	else{
-		lr.cells[2].innerHTML = "";
-	}
-
-	// Update moves panel highlight - preserve history view position if applicable
-	$('.curmove:first').removeClass('curmove');
-	$('.moveno'+(gameData.move_shown-1)+':first').addClass('curmove');
 	storeNotation();
 
 	// Flip the active clock in the PTN Ninja iframe back to the undone player's

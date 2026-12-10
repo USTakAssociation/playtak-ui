@@ -34,3 +34,28 @@ export function incrementTip(increment: number, scales: boolean){
 export function extraTimeText({triggerMove, timeAmount}: Pick<GameData, 'triggerMove' | 'timeAmount'>){
 	return `${triggerMove}/+${timeAmount % 60 ? Math.round(timeAmount) + 's' : timeAmount / 60}`;
 }
+
+export interface Ply{ply: number; text: string}
+export interface MoveRow{number: number; white?: Ply; black?: Ply}
+
+// a row per move, white's ply on the left and black's on the right
+export function moveRows(plies: Ply[]): MoveRow[]{
+	const rows: MoveRow[] = [];
+	for(const p of plies){
+		const number = Math.floor(p.ply / 2) + 1;
+		let row = rows.at(-1);
+		if(row?.number !== number){
+			row = {number};
+			rows.push(row);
+		}
+		row[p.ply % 2 ? 'black' : 'white'] = p;
+	}
+	return rows;
+}
+
+// the moves of a PTN, a line per row as the list shows it, "--" where a game starts on black's ply
+export function ptnMoves(plies: Ply[], ended: string){
+	const lines = moveRows(plies).map((r) => [r.number + '.', r.white?.text ?? (r.black ? '--' : ''), r.black?.text ?? ''].filter(Boolean).join(' '));
+	if(ended){lines.push(ended);}
+	return lines.map((l) => l + '\r\n').join('');
+}

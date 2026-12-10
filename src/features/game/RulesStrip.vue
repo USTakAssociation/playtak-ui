@@ -15,37 +15,35 @@ useTooltips();
 </script>
 
 <template>
-	<Teleport to="#variablerules">
-		<template v-if="komi > 0">
-			<span
-				id="komirule"
-				class="rulebox"
-				data-toggle="tooltip" data-placement="auto" title="Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined"
-			>{{ komiText(komi) }}</span>
-			<span id="komirule-separator">|</span>
-		</template>
+	<template v-if="komi > 0">
 		<span
-			id="piecerule"
+			id="komirule"
 			class="rulebox"
-			data-toggle="tooltip" data-placement="auto" title="Stone count - The number of stones/capstones that each player has in this game"
-		>{{ game.data.pieces }}/{{ game.data.capstones }}</span>
-		<template v-if="increment > 0">
-			<span id="time-increment">|</span>
-			<!-- a new tooltip for a new text: Bootstrap keeps the one it first read -->
-			<span
-				id="time-increment-rule"
-				:key="incrementTip(increment, scales)"
-				class="rulebox"
-				data-toggle="tooltip" data-placement="auto" :title="incrementTip(increment, scales)"
-			>{{ incrementText(increment, scales) }}</span>
-		</template>
-		<template v-if="extraTime.triggerMove > 0 && extraTime.timeAmount > 0">
-			<span id="extra-time">|</span>
-			<span
-				id="extra-time-rule"
-				class="rulebox"
-				data-toggle="tooltip" data-placement="auto" title="Extra Time - The trigger move the player must reach and the amount of extra time to add"
-			>{{ extraTimeText(extraTime) }}</span>
-		</template>
-	</Teleport>
+			data-toggle="tooltip" data-placement="auto" title="Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined"
+		>{{ komiText(komi) }}</span>
+		<span id="komirule-separator">|</span>
+	</template>
+	<span
+		id="piecerule"
+		class="rulebox"
+		data-toggle="tooltip" data-placement="auto" title="Stone count - The number of stones/capstones that each player has in this game"
+	>{{ game.data.pieces }}/{{ game.data.capstones }}</span>
+	<template v-if="increment > 0">
+		<span id="time-increment">|</span>
+		<!-- a new tooltip for a new text: Bootstrap keeps the one it first read -->
+		<span
+			id="time-increment-rule"
+			:key="incrementTip(increment, scales)"
+			class="rulebox"
+			data-toggle="tooltip" data-placement="auto" :title="incrementTip(increment, scales)"
+		>{{ incrementText(increment, scales) }}</span>
+	</template>
+	<template v-if="extraTime.triggerMove > 0 && extraTime.timeAmount > 0">
+		<span id="extra-time">|</span>
+		<span
+			id="extra-time-rule"
+			class="rulebox"
+			data-toggle="tooltip" data-placement="auto" title="Extra Time - The trigger move the player must reach and the amount of extra time to add"
+		>{{ extraTimeText(extraTime) }}</span>
+	</template>
 </template>

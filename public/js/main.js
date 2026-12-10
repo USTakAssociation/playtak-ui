@@ -285,17 +285,7 @@ function getNotation(id) {
 	res += getHeader("Result", gameData.result);
 	res += "\r\n";
 
-	$("#moveslist tr").each(function () {
-		let line = "";
-		$("td", this).each(function () {
-			const val = $(this).text();
-			if (line && val) {
-				line += " ";
-			}
-			line += val;
-		});
-		res += line + "\r\n";
-	});
+	res += playtakGame.ptnMoves();
 
 	return res;
 }

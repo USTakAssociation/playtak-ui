@@ -12,6 +12,9 @@ declare const server: {newSeek: boolean; seek(request: SeekRequest): void; remov
 declare function playScratch(options: {size: string | number; pieces: string | number; capstones: string | number; opening: string}): void;
 // reads the PTN or TPS from #loadptntext
 declare function load(): void;
+// for the template, which looks a bare name up on the component, never on the page
+const removeSeek = () => server.removeseek();
+const loadGame = () => load();
 
 restoreForm();
 const formElement = ref<HTMLFormElement>();
@@ -359,7 +362,7 @@ function playScratchBoard(){
 									<button type="button" class="btn btn-pill btn-secondary" @click="hideDialog('creategamemodal')">Cancel</button>
 								</div>
 								<div>
-									<button id="removeSeek" type="button" class="btn btn-pill btn-secondary" hidden="true" @click="server.removeseek()">Remove Seek</button>
+									<button id="removeSeek" type="button" class="btn btn-pill btn-secondary" hidden="true" @click="removeSeek()">Remove Seek</button>
 								</div>
 							</div>
 						</div>
@@ -434,7 +437,7 @@ function playScratchBoard(){
 				</div>
 				<div class="flex flex-end gap--8 margin-top--8">
 					<div>
-						<button type="button" class="btn btn-pill btn-primary flex flex-center flex-align-center" @click="load()">Load</button>
+						<button type="button" class="btn btn-pill btn-primary flex flex-center flex-align-center" @click="loadGame()">Load</button>
 					</div>
 					<div>
 						<button type="button" class="btn btn-pill btn-secondary" @click="hideDialog('creategamemodal')">Cancel</button>

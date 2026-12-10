@@ -3,6 +3,7 @@
 import type {Pinia}from 'pinia';
 import {useGameStore}from '../features/game/store.ts';
 import type {Color}from '../features/game/tak-game.ts';
+import {ptnMoves}from '../features/game/format.ts';
 
 declare global{
 	interface Window{playtakGame: ReturnType<typeof makeBridge>}
@@ -20,6 +21,11 @@ function makeBridge(pinia: Pinia){
 		resetData: () => game.resetData(),
 		setNames: (white?: string, black?: string) => game.setNames(white, black),
 		setBottom(color: Color){game.bottom = color;},
-		setClocks: (white: number, black: number, noHurry?: boolean) => game.setClocks(white, black, noHurry)
+		setClocks: (white: number, black: number, noHurry?: boolean) => game.setClocks(white, black, noHurry),
+		notate: (ply: number, text: string) => game.notate(ply, text),
+		notateResult(result: string){game.ended = result;},
+		unnotate: () => game.unnotate(),
+		clearNotation: () => game.clearNotation(),
+		ptnMoves: () => ptnMoves(game.plies, game.ended)
 	};
 }

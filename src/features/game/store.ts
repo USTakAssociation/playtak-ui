@@ -2,6 +2,7 @@
 // write it (window.gameData is this object, see src/legacy/game-bridge.ts), and the panel follows.
 import {defineStore}from 'pinia';
 import type {Color, Opening}from './tak-game.ts';
+import type {Ply}from './format.ts';
 
 export interface GameData{
 	id: number;
@@ -63,7 +64,10 @@ export const useGameStore = defineStore('game', {
 		bottom: 'black' as Color,
 		// milliseconds left, as last drawn, and whether a low clock shows in red
 		clocks: {white: 0, black: 0} as Record<Color, number>,
-		hurry: {white: false, black: false} as Record<Color, boolean>
+		hurry: {white: false, black: false} as Record<Color, boolean>,
+		// the move list: each ply as it was written, then the result once the game has ended
+		plies: [] as Ply[],
+		ended: ''
 	}),
 	getters: {
 		toMove: (state): Color => state.data.move_count % 2 === 0 ? 'white' : 'black',
@@ -79,6 +83,21 @@ export const useGameStore = defineStore('game', {
 		setNames(white?: string, black?: string){
 			if(white !== undefined){this.names.white = white;}
 			if(black !== undefined){this.names.black = black;}
+		},
+		// `ply` counts from 0; a position loaded from TPS is written "load", at the ply before it
+		notate(ply: number, text: string){
+			this.plies.push({ply, text});
+		},
+		// the last ply off the list, and the result if there was one; says whether there was
+		unnotate(){
+			const ended = Boolean(this.ended);
+			this.ended = '';
+			this.plies.pop();
+			return ended;
+		},
+		clearNotation(){
+			this.plies = [];
+			this.ended = '';
 		},
 		// below ten seconds a clock shows in red, unless noHurry
 		setClocks(white: number, black: number, noHurry = false){
