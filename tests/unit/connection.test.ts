@@ -1,0 +1,104 @@
+import {beforeEach, describe, expect, it, vi}from 'vitest';
+import {Connection, serverUrl}from '../../src/shared/connection/connection.ts';
+
+// a socket the test opens, feeds and closes by hand
+class FakeSocket{
+	static CONNECTING = 0;
+	static OPEN = 1;
+	static CLOSING = 2;
+	static CLOSED = 3;
+	static last: FakeSocket;
+	readyState = FakeSocket.CONNECTING;
+	binaryType = 'blob';
+	sent: string[] = [];
+	onopen?: () => void;
+	onerror?: () => void;
+	onmessage?: (m: {data: ArrayBuffer | string}) => void;
+	onclose?: (e: Partial<CloseEvent>) => void;
+	constructor(public url: string, public protocol: string){
+		FakeSocket.last = this;
+	}
+	send(line: string){
+		this.sent.push(line);
+	}
+	open(){
+		this.readyState = FakeSocket.OPEN;
+		this.onopen?.();
+	}
+	receive(text: string){
+		this.onmessage?.({data: new TextEncoder().encode(text).buffer});
+	}
+	close(){
+		this.readyState = FakeSocket.CLOSED;
+		this.onclose?.({code: 1000, reason: '', wasClean: true});
+	}
+}
+
+let connection: Connection;
+
+beforeEach(() => {
+	vi.stubGlobal('WebSocket', FakeSocket);
+	vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+	connection = new Connection(() => 'wss://example/ws');
+});
+
+describe('the server address', () => {
+	it('is this host\'s /ws, or port 9999 of a local server', () => {
+		expect(serverUrl({host: 'playtak.com', hostname: 'playtak.com'})).toBe('wss://playtak.com/ws');
+		expect(serverUrl({host: 'localhost:5173', hostname: 'localhost'})).toBe('ws://localhost:9999/ws');
+		expect(serverUrl({host: '192.168.1.5:5173', hostname: '192.168.1.5'})).toBe('ws://192.168.1.5:9999/ws');
+	});
+});
+
+describe('the connection', () => {
+	it('turns each line into an event for every listener, and stops calling one that unsubscribes', () => {
+		const a = vi.fn();
+		const b = vi.fn();
+		connection.onEvent(a);
+		const stop = connection.onEvent(b);
+		connection.connect();
+		FakeSocket.last.open();
+		FakeSocket.last.receive('Shout <alice> héllo ♟\n');
+		expect(a).toHaveBeenCalledWith({type: 'shout', player: 'alice', text: 'héllo ♟'}, 'Shout <alice> héllo ♟');
+		stop();
+		FakeSocket.last.receive('Shout <bob> hi');
+		expect(a).toHaveBeenCalledTimes(2);
+		expect(b).toHaveBeenCalledTimes(1);
+	});
+
+	it('opens one socket at a time, and a new one once the last has closed', () => {
+		connection.connect();
+		const first = FakeSocket.last;
+		connection.connect();
+		expect(FakeSocket.last).toBe(first);
+		first.close();
+		connection.connect();
+		expect(FakeSocket.last).not.toBe(first);
+	});
+
+	it('does what waits for the socket once it opens, the latest wish only', () => {
+		connection.connect();
+		const early = vi.fn();
+		const late = vi.fn();
+		connection.whenOpen(early);
+		connection.whenOpen(late);
+		expect(late).not.toHaveBeenCalled();
+		FakeSocket.last.open();
+		expect([early.mock.calls.length, late.mock.calls.length]).toEqual([0, 1]);
+		connection.whenOpen(early);
+		expect(early).toHaveBeenCalledTimes(1);
+	});
+
+	it('sends a line only while open, and tells close listeners', () => {
+		expect(connection.send('PING')).toBe(false);
+		connection.connect();
+		FakeSocket.last.open();
+		expect(connection.send('PING')).toBe(true);
+		expect(FakeSocket.last.sent).toEqual(['PING\n']);
+		const closed = vi.fn();
+		connection.onClose(closed);
+		connection.close();
+		expect(closed).toHaveBeenCalledOnce();
+		expect(connection.state).toBe(FakeSocket.CLOSED);
+	});
+});

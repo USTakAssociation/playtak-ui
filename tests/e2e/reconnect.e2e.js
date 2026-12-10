@@ -70,7 +70,7 @@ test('a watched game stays locked while disconnected, and is observed again afte
 	await expect.poll(() => game(page)).toMatchObject({id: 7, observing: true, moves: 3});
 
 	socket.close();
-	await expect.poll(() => page.evaluate(() => server.connection?.readyState)).toBe(3);
+	await expect.poll(() => page.evaluate(() => takConnection.state)).toBe(3);
 	await clickSquare(page, 2, 2);
 	expect(await game(page)).toEqual({id: 7, observing: true, scratch: false, moves: 3});
 
@@ -87,7 +87,7 @@ test('a watched game that ended while disconnected frees the board and says so',
 	reply(OBSERVE, ...MOVES);
 	await expect.poll(() => game(page)).toMatchObject({observing: true, moves: 3});
 	socket.close();
-	await expect.poll(() => page.evaluate(() => server.connection?.readyState)).toBe(3);
+	await expect.poll(() => page.evaluate(() => takConnection.state)).toBe(3);
 
 	respond = (line) => {
 		if(line.startsWith('Login Guest')){reply('Welcome Guest1!', 'Online 2');}
@@ -105,7 +105,7 @@ test('your own game stays locked while disconnected, and comes back with the ser
 	await expect.poll(() => game(page)).toMatchObject({id: 7, observing: false, scratch: false, moves: 0});
 
 	socket.close();
-	await expect.poll(() => page.evaluate(() => server.connection?.readyState)).toBe(3);
+	await expect.poll(() => page.evaluate(() => takConnection.state)).toBe(3);
 	await clickSquare(page, 2, 2);
 	expect(await game(page)).toEqual({id: 7, observing: false, scratch: false, moves: 0});
 
@@ -124,7 +124,7 @@ test('your own game that ended while disconnected frees the board and says so', 
 	reply(GAME_START, 'Game#7 Timems 600000 600000');
 	await expect.poll(() => game(page)).toMatchObject({id: 7, scratch: false});
 	socket.close();
-	await expect.poll(() => page.evaluate(() => server.connection?.readyState)).toBe(3);
+	await expect.poll(() => page.evaluate(() => takConnection.state)).toBe(3);
 
 	respond = (line) => {
 		if(line.startsWith('Login Guest')){reply('Welcome me!', 'Online 2');}

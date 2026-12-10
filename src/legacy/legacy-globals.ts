@@ -3,6 +3,7 @@
 // the looks the settings drawer offers.
 import {commands, parse}from '../shared/protocol/protocol.ts';
 import {IllegalMove, TakGame}from '../features/game/tak-game.ts';
+import {connection}from '../shared/connection/connection.ts';
 import {boardDefaults, isMobileUserAgent, overlaysMap, piecesMap, squaresMap}from '../features/settings/styles.ts';
 
 declare global {
@@ -10,6 +11,7 @@ declare global {
 		TakProtocol: {parse: typeof parse; commands: typeof commands};
 		TakGame: typeof TakGame;
 		IllegalMove: typeof IllegalMove;
+		takConnection: typeof connection;
 		boardDefaults: typeof boardDefaults;
 		overlaysMap: typeof overlaysMap;
 		squaresMap: typeof squaresMap;
@@ -21,4 +23,5 @@ declare global {
 window.TakProtocol = {parse, commands};
 window.TakGame = TakGame;
 window.IllegalMove = IllegalMove;
+window.takConnection = connection;
 Object.assign(window, {boardDefaults, overlaysMap, squaresMap, piecesMap, isMobileUserAgent});

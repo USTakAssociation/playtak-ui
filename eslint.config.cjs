@@ -19,6 +19,7 @@ module.exports = {
 			fixedcamera: 'readonly',
 			THREE: 'readonly',
 			TakProtocol: 'readonly',
+			takConnection: 'readonly',
 			TakGame: 'readonly',
 			IllegalMove: 'readonly',
 			loadCustomPieceStyles: 'readonly',

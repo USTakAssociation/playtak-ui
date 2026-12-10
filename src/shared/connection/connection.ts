@@ -1,0 +1,90 @@
+// The WebSocket to the Tak server. Each line the server sends becomes a typed event for whoever
+// listens; nothing here touches the page. Lines out go as the protocol's commands write them.
+import {parse, type ServerEvent}from '../protocol/protocol.ts';
+
+export type EventListener = (event: ServerEvent, line: string) => void;
+export type CloseListener = (event: CloseEvent) => void;
+
+// The server's address: this host's /ws, or port 9999 of a local or LAN server in development
+export function serverUrl(location: {host: string; hostname: string}): string{
+	const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname.startsWith('192.168.');
+	return local ? `ws://${location.hostname}:9999/ws` : `wss://${location.host}/ws`;
+}
+
+export class Connection{
+	private socket: WebSocket | null = null;
+	private listeners = new Set<EventListener>();
+	private closeListeners = new Set<CloseListener>();
+	// what to do once the socket being opened is open; a later wish replaces an earlier one
+	private pending: (() => void) | null = null;
+	private decoder = new TextDecoder();
+
+	constructor(private url: () => string){}
+
+	// the socket's WebSocket readyState; CLOSED when there is none
+	get state(): number{
+		return this.socket?.readyState ?? WebSocket.CLOSED;
+	}
+
+	// Opens the socket unless one is open or opening
+	connect(){
+		if(this.state <= WebSocket.OPEN){return;}
+		const socket = new WebSocket(this.url(), 'binary');
+		socket.binaryType = 'arraybuffer';
+		this.socket = socket;
+		socket.onopen = () => {
+			const pending = this.pending;
+			this.pending = null;
+			pending?.();
+		};
+		socket.onerror = () => {
+			// Browsers hide WebSocket failure details on purpose; the close event has the code.
+			console.error(`Connection error on ${socket.url} (readyState ${socket.readyState})`);
+		};
+		socket.onmessage = (message: MessageEvent<ArrayBuffer | string>) => {
+			const text = typeof message.data === 'string' ? message.data : this.decoder.decode(message.data);
+			const line = text.replace(/[\n\r]+$/, '');
+			const event = parse(line);
+			for(const listener of this.listeners){listener(event, line);}
+		};
+		socket.onclose = (event) => {
+			console.warn(`Connection closed: code=${event.code} reason=${event.reason || '(none)'} wasClean=${event.wasClean}`);
+			this.pending = null;
+			for(const listener of this.closeListeners){listener(event);}
+		};
+	}
+
+	// Runs action now if the socket is open, or once it opens
+	whenOpen(action: () => void){
+		if(this.state === WebSocket.OPEN){
+			action();
+		}
+		else if(this.state === WebSocket.CONNECTING){
+			this.pending = action;
+		}
+	}
+
+	// Sends a line if the socket is open; returns whether it went
+	send(line: string): boolean{
+		if(this.state !== WebSocket.OPEN){return false;}
+		this.socket!.send(line + '\n');
+		return true;
+	}
+
+	close(){
+		this.socket?.close();
+	}
+
+	// Calls listener with every event from the server; returns how to stop
+	onEvent(listener: EventListener){
+		this.listeners.add(listener);
+		return () => this.listeners.delete(listener);
+	}
+
+	onClose(listener: CloseListener){
+		this.closeListeners.add(listener);
+		return () => this.closeListeners.delete(listener);
+	}
+}
+
+export const connection = new Connection(() => serverUrl(window.location));

@@ -41,61 +41,6 @@ function refreshguesttoken(){
 refreshguesttoken();
 setInterval(refreshguesttoken,3600*1000);
 
-function decode_utf8(ar){
-	let a;
-	let out="";
-	let intermediate=0;
-	let missing=0;
-	for(a=0;a<ar.length;a++){
-		const code=ar[a];
-		if(missing==0){
-			if(code<128){
-				out+=String.fromCharCode(code);
-			}
-			else if(code>=192){
-				if(code<224){
-					intermediate=code-192;
-					missing=1;
-				}
-				else if(code<240){
-					intermediate=code-224;
-					missing=2;
-				}
-				else if(code<248){
-					intermediate=code-240;
-					missing=3;
-				}
-				else{
-					out+="?";
-				}
-			}
-			else{
-				out+="?";
-			}
-		}
-		else{
-			if(code<128 || code>=192){
-				missing=0;
-				out+="?";
-			}
-			else{
-				intermediate=intermediate*64+code-128;
-				missing--;
-				if(missing==0){
-					if(intermediate<0x10000){
-						out+=String.fromCharCode(intermediate);
-					}
-					else{
-						intermediate -= 0x10000;
-						out+=String.fromCharCode((intermediate >> 10) + 0xD800,(intermediate % 0x400) + 0xDC00);
-					}
-				}
-			}
-		}
-	}
-	return out;
-}
-
 let waitinginterval=null;
 function waitforreply(){
 	if(waitinginterval===null){
@@ -108,6 +53,55 @@ function gotreply(){
 		waitinginterval=null;
 	}
 }
+
+// every line from the server, and the socket closing (src/shared/connection)
+takConnection.onEvent((ev, line) => {
+	gotreply();
+	server.msg(line, ev);
+});
+takConnection.onClose(() => {
+	gotreply(); // no reply can come on a closed socket; stop the "Server unresponsive" alert
+	server.loggedin=false;
+	resetToLoginState();
+	document.getElementById("onlineplayers").style.display = "none";
+	document.getElementById("onlineplayersbadge").innerHTML = "0";
+	document.getElementById("seekcount").innerHTML = "0";
+	document.getElementById("seekcountbot").innerHTML = "0";
+	document.getElementById("gamecount").innerHTML = "0";
+	if(gameData.id && !gameData.is_scratch && !gameData.is_game_end){
+		// keep the game on screen but locked until the server has it again (see Welcome)
+		gameData.awaiting_reconnect = true;
+		if(is2DBoard){setDisable2DBoard(true);}
+	}
+	else{
+		gameData.is_scratch = true;
+		gameData.observing = false;
+		gameData.id = 0;
+	}
+	document.title = "Play Tak";
+	server.myname=null;
+	server.seekslist=[];
+	server.seeksAwaitingRating.clear();
+	server.gameslist=[];
+	server.clearGamesList();
+	server.rendeerseekslist();
+	server.updateplayerinfo();
+	stopTime();
+	if(is2DBoard){
+		set2DTimerLive(false);
+	}
+	document.getElementById("removeSeek").removeAttribute("disabled");
+	document.getElementById("createSeek").removeAttribute("disabled");
+
+	if(localStorage.getItem('keeploggedin')==='true' && !server.anotherlogin){
+		alert("info","Connection lost. Trying to reconnect...");
+		server.startLoginTimer();
+	}
+	else{
+		alert("info","You're disconnected from server");
+	}
+});
+
 function waitedtoolong(){
 	alert("danger","Server unresponsive");
 }
@@ -173,7 +167,6 @@ async function getPlayersRating(playerName){
 
 // Must use 'var' because inline HTML onclick handlers access this via window.server
 var server = {
-	connection: null,
 	timeoutvar: null,
 	myname: null,
 	myRating: 0,
@@ -267,81 +260,10 @@ var server = {
 	},
 
 	connect: function(){
-		if(this.connection && this.connection.readyState>1){
-			this.connection = null;
-		}
 		if(this.anotherlogin){
 			return;
 		}
-		if(!this.connection){
-			let proto = 'wss://';
-			let url = window.location.host + '/ws';
-			if(window.location.hostname==="localhost" || window.location.hostname==="127.0.0.1" || window.location.hostname.indexOf("192.168.")==0){
-				proto = 'ws://';
-				url=window.location.hostname+":9999" + '/ws';
-				// uncomment to play locally against the live server
-				//url = "www.playtak.com:9999/ws";
-			}
-			this.connection = new WebSocket(proto+url,"binary");
-			this.connection.onerror = function(e){
-				// Browsers hide WebSocket failure details on purpose; the close event below has the code.
-				console.error("Connection error on " + e.target.url + " (readyState " + e.target.readyState + ")");
-			};
-			this.connection.onmessage = function(e){
-				const blob = e.data;
-				const reader = new FileReader();
-				reader.onload = function(event){
-					const ui8a=new Uint8Array(reader.result);
-					const res_text=decode_utf8(ui8a);
-					server.msg(res_text);
-				};
-				reader.readAsArrayBuffer(blob);
-				gotreply();
-			};
-			this.connection.onclose = function(e){
-				console.warn("Connection closed: code=" + e.code + " reason=" + (e.reason || "(none)") + " wasClean=" + e.wasClean);
-				gotreply(); // no reply can come on a closed socket; stop the "Server unresponsive" alert
-				server.loggedin=false;
-				resetToLoginState();
-				document.getElementById("onlineplayers").style.display = "none";
-				document.getElementById("onlineplayersbadge").innerHTML = "0";
-				document.getElementById("seekcount").innerHTML = "0";
-				document.getElementById("seekcountbot").innerHTML = "0";
-				document.getElementById("gamecount").innerHTML = "0";
-				if(gameData.id && !gameData.is_scratch && !gameData.is_game_end){
-					// keep the game on screen but locked until the server has it again (see Welcome)
-					gameData.awaiting_reconnect = true;
-					if(is2DBoard){setDisable2DBoard(true);}
-				}
-				else{
-					gameData.is_scratch = true;
-					gameData.observing = false;
-					gameData.id = 0;
-				}
-				document.title = "Play Tak";
-				server.myname=null;
-				server.seekslist=[];
-				server.seeksAwaitingRating.clear();
-				server.gameslist=[];
-				server.clearGamesList();
-				server.rendeerseekslist();
-				server.updateplayerinfo();
-				stopTime();
-				if(is2DBoard){
-					set2DTimerLive(false);
-				}
-				document.getElementById("removeSeek").removeAttribute("disabled");
-				document.getElementById("createSeek").removeAttribute("disabled");
-
-				if(localStorage.getItem('keeploggedin')==='true' && !server.anotherlogin){
-					alert("info","Connection lost. Trying to reconnect...");
-					server.startLoginTimer();
-				}
-				else{
-					alert("info","You're disconnected from server");
-				}
-			};
-		}
+		takConnection.connect();
 	},
 	logout: function(){
 		localStorage.removeItem('keeploggedin');
@@ -357,10 +279,9 @@ var server = {
 		document.getElementById("removeSeek").removeAttribute("disabled");
 		document.getElementById("createSeek").removeAttribute("disabled");
 		resetToLoginState();
-		if(this.connection){
-			this.connection.close();
+		if(takConnection.state < WebSocket.CLOSING){
+			takConnection.close();
 			alert("info","Disconnnecting from server....");
-			this.connection=null;
 		}
 	},
 	loginbutton: function(){
@@ -393,24 +314,18 @@ var server = {
 	login: function(){
 		this.anotherlogin=false;
 		this.connect();
-		if(this.connection.readyState==0){
-			this.connection.onopen=function(){server.login();};
-		}
-		else if(this.connection.readyState==1){
+		takConnection.whenOpen(() => {
 			const name = $('#login-username').val().replace(/\s/g,"");
 			const pass = $('#login-pwd').val();
 
 			server.sendClient();
 			this.send(TakProtocol.commands.login(name, pass));
-		}
+		});
 	},
 	guestlogin: function(){
 		this.anotherlogin=false;
 		this.connect();
-		if(this.connection.readyState==0){
-			this.connection.onopen=function(){server.guestlogin();};
-		}
-		else if(this.connection.readyState==1){
+		takConnection.whenOpen(() => {
 			const now=+new Date();
 			const tokenexpire=+localStorage["guesttokendecay"];
 			let token;
@@ -424,15 +339,12 @@ var server = {
 			localStorage.setItem("guesttokendecay",now+3600*1000*4);
 			server.sendClient();
 			this.send(TakProtocol.commands.guestLogin(token));
-		}
+		});
 	},
 	register: function(){
 		this.anotherlogin=false;
 		this.connect();
-		if(this.connection.readyState==0){
-			this.connection.onopen=function(){server.register();};
-		}
-		else if(this.connection.readyState==1){
+		takConnection.whenOpen(() => {
 			hideElement("sign-up");
 			showElement("loading");
 			const name = $('#register-username').val();
@@ -447,44 +359,35 @@ var server = {
 			}
 
 			this.send(TakProtocol.commands.register(name, email));
-		}
+		});
 	},
 	changepassword: function(curpass, newpass, retypenewpass){
 		this.anotherlogin=false;
 		this.connect();
-		if(this.connection.readyState==0){
-			this.connection.onopen=function(){server.changepassword(curpass, newpass, retypenewpass);};
-		}
-		else if(this.connection.readyState==1){
+		takConnection.whenOpen(() => {
 			if(newpass !== retypenewpass){
 				alert("danger","Passwords don't match");
 			}
 			else{
 				this.send(TakProtocol.commands.changePassword(curpass, newpass));
 			}
-		}
+		});
 	},
 	sendresettoken: function(){
 		this.anotherlogin=false;
 		this.connect();
-		if(this.connection.readyState==0){
-			this.connection.onopen=function(){server.sendresettoken();};
-		}
-		else if(this.connection.readyState==1){
+		takConnection.whenOpen(() => {
 			hideElement("send-token");
 			showElement('loading');
 			const name = $('#resettoken-username').val();
 			const email = $('#resettoken-email').val();
 			this.send(TakProtocol.commands.sendResetToken(name, email));
-		}
+		});
 	},
 	resetpwd: function(){
 		this.anotherlogin=false;
 		this.connect();
-		if(this.connection.readyState==0){
-			this.connection.onopen=function(){server.resetpwd();};
-		}
-		else if(this.connection.readyState==1){
+		takConnection.whenOpen(() => {
 			const name = $('#resetpwd-username').val();
 			const token = $('#resetpwd-token').val();
 			const npwd = $('#reset-new-pwd').val();
@@ -495,7 +398,7 @@ var server = {
 			else{
 				this.send(TakProtocol.commands.resetPassword(name, token, npwd));
 			}
-		}
+		});
 	},
 	endAwaitedGame: function(message){
 		gameData.awaiting_reconnect = false;
@@ -506,13 +409,12 @@ var server = {
 		alert("info", message);
 	},
 	keepalive: function(){
-		if(server.connection && server.connection.readyState === 1){//open connection
+		if(takConnection.state === WebSocket.OPEN){
 			server.send(TakProtocol.commands.ping());
 		}
 	},
-	msg: async function(e){
-		e = e.replace(/[\n\r]+$/,"");
-		const ev = TakProtocol.parse(e);
+	// a line from the server, and its event if it is already parsed
+	msg: async function(e, ev = TakProtocol.parse(e.replace(/[\n\r]+$/,""))){
 		// moves, clocks and results of a game other than the one on the board
 		if("gameId" in ev && ev.gameId !== gameData.id){
 			return;
@@ -880,7 +782,7 @@ var server = {
 		//You're already logged in
 		else if(ev.type === "alreadyLoggedIn"){
 			alert("warning", "You're already logged in from another window");
-			this.connection.close();
+			takConnection.close();
 		}
 		//Welcome kaka!
 		else if(ev.type === "welcome"){
@@ -1514,8 +1416,7 @@ var server = {
 		this.send(TakProtocol.commands.leaveRoom(room));
 	},
 	send: function(e){
-		if(this.connection && this.connection.readyState === 1){
-			this.connection.send(e + "\n");
+		if(takConnection.send(e)){
 			waitforreply();
 		}
 		else{
