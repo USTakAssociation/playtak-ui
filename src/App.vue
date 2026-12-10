@@ -4,6 +4,7 @@
 import ChatPanel from './features/chat/ChatPanel.vue';
 import SettingsDrawer from './features/settings/SettingsDrawer.vue';
 import LobbyBadges from './features/lobby/LobbyBadges.vue';
+import GamePanel from './features/game/GamePanel.vue';
 import CreateGameDialog from './features/create-game/CreateGameDialog.vue';
 import GameOverDialog from './features/game/GameOverDialog.vue';
 import PrivacyDialog from './features/help/PrivacyDialog.vue';
@@ -15,6 +16,7 @@ import OnlinePlayersDialog from './features/lobby/OnlinePlayersDialog.vue';
 
 <template>
 	<RouterView />
+	<GamePanel />
 	<ChatPanel />
 	<SettingsDrawer />
 	<LobbyBadges />

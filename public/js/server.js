@@ -104,13 +104,6 @@ function invarianttime(){
 	return +(new Date());
 }
 
-function minuteseconds(seconds){
-	seconds=+seconds;
-	const minutes=Math.floor(seconds/60);
-	seconds=seconds%60;
-	return (minutes>0?minutes:"")+":"+(seconds<10?"0":"")+seconds;
-}
-
 async function getPlayersRating(playerName){
 	if(!playerName){
 		return 0;
@@ -447,52 +440,8 @@ var server = {
 			localStorage.setItem("current-game-data", JSON.stringify(gameData));
 			console.log("Game ID " + gameData.id);
 
-			$("#player-me-name").removeClass("player1-name");
-			$("#player-me-name").removeClass("player2-name");
-			$("#player-opp-name").removeClass("player1-name");
-			$("#player-opp-name").removeClass("player2-name");
-
-			$("#player-me-time").removeClass("player1-time");
-			$("#player-me-time").removeClass("player2-time");
-			$("#player-opp-time").removeClass("player1-time");
-			$("#player-opp-time").removeClass("player2-time");
-
-			$("#player-me").removeClass("selectplayer");
-			$("#player-opp").removeClass("selectplayer");
-
-			if(ev.myColor === "white"){
-				//I am white
-				$("#player-me-name").addClass("player1-name");
-				$("#player-opp-name").addClass("player2-name");
-
-				$("#player-me-time").addClass("player1-time");
-				$("#player-opp-time").addClass("player2-time");
-
-				$("#player-me-img").addClass("iswhite");
-				$("#player-me-img").removeClass("isblack");
-				$("#player-opp-img").addClass("isblack");
-				$("#player-opp-img").removeClass("iswhite");
-
-				$("#player-me").addClass("selectplayer");
-			}
-			else{
-				//I am black
-				$("#player-me-name").addClass("player2-name");
-				$("#player-opp-name").addClass("player1-name");
-
-				$("#player-me-time").addClass("player2-time");
-				$("#player-opp-time").addClass("player1-time");
-
-				$("#player-me-img").removeClass("iswhite");
-				$("#player-me-img").addClass("isblack");
-				$("#player-opp-img").removeClass("isblack");
-				$("#player-opp-img").addClass("iswhite");
-
-				$("#player-opp").addClass("selectplayer");
-			}
-
-			$(".player1-name:first").html(p1);
-			$(".player2-name:first").html(p2);
+			playtakGame.setBottom(ev.myColor);
+			playtakGame.setNames(p1, p2);
 			document.title = "Tak: " + p1 + " vs " + p2;
 
 			const time = gameData.time;
@@ -555,8 +504,7 @@ var server = {
 			if(is2DBoard){
 				setDisable2DBoard(true);
 			}
-			$(".player1-name:first").html(p1);
-			$(".player2-name:first").html(p2);
+			playtakGame.setNames(p1, p2);
 			document.title = "Tak: " + p1 + " vs " + p2;
 			document.getElementById('rematch').style.display = "none";
 			const time = g.time;

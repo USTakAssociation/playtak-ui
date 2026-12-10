@@ -20,12 +20,27 @@ const SNAPSHOT = `(() => {
 		title: document.title,
 		alert: document.getElementById('alert-text')?.textContent ?? null,
 		names: [$('.player1-name:first').text(), $('.player2-name:first').text()],
+		panel: panel(),
 		undo: $('#undo').attr('class'),
 		draw: $('#draw').attr('class'),
 		chat: chat(),
 		lists: Object.fromEntries(['seeklist', 'seeklistbot', 'gamelist', 'online-list'].map((id) => [id, rows(id)])),
 		html: Object.fromEntries(['gamecount', 'seekcount', 'seekcountbot', 'onlineplayersbadge', 'gameoveralert-text'].map((id) => [id, html(id)]))
 	};
+	// the game panel as it reads: each player's box (whether it is to move, its color, the name), then
+	// the rules shown and their tooltips; not the clocks, which depend on when the snapshot is taken
+	function panel(){
+		const tip = (el) => el.getAttribute('data-original-title') || el.getAttribute('title') || '';
+		const box = (who) => [
+			document.getElementById('player-' + who).classList.contains('selectplayer') ? 'to move' : '',
+			document.getElementById('player-' + who + '-img').getAttribute('class'),
+			document.getElementById('player-' + who + '-name').getAttribute('class'),
+			document.getElementById('player-' + who + '-time').getAttribute('class'),
+			document.getElementById('player-' + who + '-name').textContent
+		].join(' / ');
+		const shown = [...document.querySelectorAll('#variablerules > *')].filter((el) => getComputedStyle(el).display !== 'none');
+		return {top: box('opp'), bottom: box('me'), rules: shown.map((el) => [el.textContent.trim(), tip(el)].filter(Boolean).join(' | '))};
+	}
 	// a table as it reads, not its markup: each row's classes, then each cell's text and its tooltip
 	function rows(id){
 		const tip = (el) => el.getAttribute('data-original-title') || el.getAttribute('title') || '';

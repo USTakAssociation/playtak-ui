@@ -312,51 +312,9 @@
 			</div>
 
 			<div id="rmenu" class="flex flex-column">
-				<div class="center player-box">
-					<div id="player-opp">
-						<div class="flex flex-center flex-align-center gap--8">
-							<!-- TODO refactor this -->
-							<svg
-								id="player-opp-img"
-								class="playerimg iswhite"
-								viewBox="0 0 448 512"
-							>
-								<defs>
-									<path
-										id="head"
-										d="M224 256c70.7 0 128-57.3 128-128S294.7 0 224 0 96 57.3 96 128s57.3 128 128 128zm89.6 32h-16.7c-22.2 10.2-46.9 16-72.9 16s-50.6-5.8-72.9-16h-16.7C60.2 288 0 348.2 0 422.4V464c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48v-41.6c0-74.2-60.2-134.4-134.4-134.4z"
-									></path>
-									<clippath id="insidehead"><use xlink:href="#head"></use></clippath>
-								</defs>
-								<use xlink:href="#head" clip-path="url(#insidehead)"></use>
-							</svg>
-							<div id="player-opp-time" class="player1-time">00.<span style="font-size: 70%">0</span></div>
-						</div>
-						<div id="player-opp-name" class="player1-name">You</div>
-					</div>
-				</div>
-
-				<div id="variablerules" class="flex flex-center flex-align-center">
-					<span
-						id="komirule"
-						class="rulebox"
-						data-toggle="tooltip" data-placement="auto" title="Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined"
-					></span>
-					<span id="komirule-separator">|</span>
-					<span
-						id="piecerule"
-						class="rulebox"
-						data-toggle="tooltip" data-placement="auto" title="Stone count - The number of stones/capstones that each player has in this game"
-					></span>
-					<span id="time-increment" style="display: none;">|</span>
-					<span id="time-increment-rule" class="rulebox" style="display: none;"
-						  data-toggle="tooltip" data-placement="auto" title="Time increment - Extra time added each move"
-						></span>
-					<span id="extra-time" style="display: none;">|</span>
-					<span id="extra-time-rule" class="rulebox" style="display: none;"
-						  data-toggle="tooltip" data-placement="auto" title="Extra Time - The trigger move the player must reach and the amount of extra time to add"
-						></span>
-				</div>
+				<!-- the players and the rules: src/features/game/GamePanel.vue -->
+				<div class="center player-box"></div>
+				<div id="variablerules" class="flex flex-center flex-align-center"></div>
 
 				<div class="optlist center">
 					<button
@@ -475,29 +433,7 @@
 					</button>
 				</div>
 
-				<div class="center player-box">
-					<div id="player-me">
-						<div class="flex flex-center flex-align-center gap--8">
-							<!-- TODO refactor these  -->
-							<svg
-								id="player-me-img"
-								class="playerimg isblack"
-							
-								viewBox="0 0 448 512"
-							>
-								<defs>
-									<path
-										d="M224 256c70.7 0 128-57.3 128-128S294.7 0 224 0 96 57.3 96 128s57.3 128 128 128zm89.6 32h-16.7c-22.2 10.2-46.9 16-72.9 16s-50.6-5.8-72.9-16h-16.7C60.2 288 0 348.2 0 422.4V464c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48v-41.6c0-74.2-60.2-134.4-134.4-134.4z"
-									></path>
-									<clippath><use xlink:href="#head"></use></clippath>
-								</defs>
-								<use xlink:href="#head" clip-path="url(#insidehead)"></use>
-							</svg>
-							<div id="player-me-time" class="player2-time">00.<span style="font-size: 70%">0</span></div>
-						</div>
-						<div id="player-me-name" class="player2-name">You</div>
-					</div>
-				</div>
+				<div class="center player-box"></div>
 			</div>
 		</div>
 

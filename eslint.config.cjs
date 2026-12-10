@@ -21,6 +21,7 @@ module.exports = {
 			TakProtocol: 'readonly',
 			takConnection: 'readonly',
 			playtakLobby: 'readonly',
+			playtakGame: 'readonly',
 			showDialog: 'readonly',
 			hideDialog: 'readonly',
 			refreshTooltips: 'readonly',

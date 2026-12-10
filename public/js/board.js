@@ -3350,11 +3350,6 @@ const board = {
 			playMsg = "It is " + gameData.my_color + "'s turn to play.";
 		}
 
-		// player-opp is white, player-me is black. Seems like those
-		// names are backward, we'll just roll with it.
-		document.getElementById("player-opp").className = (gameData.my_color === "white" ? "selectplayer" : "");
-		document.getElementById("player-me").className = (gameData.my_color === "black" ? "selectplayer" : "");
-
 		// the rules carry on from this position
 		this.startGame({position: this.positionFromPieces(), ply: gameData.move_count});
 		const left = (color) => this.game.reserves[color].flats + this.game.reserves[color].caps;
@@ -3424,8 +3419,6 @@ const board = {
 			};
 		}
 		this.resetBoardStacks();
-		document.getElementById("player-opp").className = "selectplayer";
-		document.getElementById("player-me").className = "";
 		// we have a grid by size and need to iterate over it to place the pieces
 		// always atart in the lower left corner a1 and work up
 		for(let i = 0; i < grid.length; i++){ // iterate through rows

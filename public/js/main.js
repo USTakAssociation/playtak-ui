@@ -246,8 +246,7 @@ function copyGameIdToClipboard() {
 }
 
 function getNotation(id) {
-	const p1 = $(".player1-name:first").html();
-	const p2 = $(".player2-name:first").html();
+	const {white: p1, black: p2} = playtakGame.names;
 	const date = new Date();
 
 	if (id) {

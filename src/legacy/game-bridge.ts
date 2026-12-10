@@ -1,0 +1,25 @@
+// window.playtakGame: the game store as the old scripts use it. Their gameData is `data`, so what
+// they write the panel shows. Deleted once the game itself moves to Vue.
+import type {Pinia}from 'pinia';
+import {useGameStore}from '../features/game/store.ts';
+import type {Color}from '../features/game/tak-game.ts';
+
+declare global{
+	interface Window{playtakGame: ReturnType<typeof makeBridge>}
+}
+
+export function installGameBridge(pinia: Pinia){
+	window.playtakGame = makeBridge(pinia);
+}
+
+function makeBridge(pinia: Pinia){
+	const game = useGameStore(pinia);
+	return {
+		get data(){return game.data;},
+		get names(){return game.names;},
+		resetData: () => game.resetData(),
+		setNames: (white?: string, black?: string) => game.setNames(white, black),
+		setBottom(color: Color){game.bottom = color;},
+		setClocks: (white: number, black: number, noHurry?: boolean) => game.setClocks(white, black, noHurry)
+	};
+}

@@ -2,41 +2,8 @@
 const BOARD_PADDING = 10;
 const SOUND_OFFSET_BEFORE_ANIMATION_END = 100; // Play sound this many ms before animation ends
 const PTN_NINJA_ANIMATION_DURATION = 300; // PTN Ninja's fixed animation duration
-let gameData = {
-	id: 0,
-	opponent: null,
-	my_color: 'white',
-	is_my_move: false,
-	size: 5,
-	time: null,
-	increment: null,
-	incrementScales: false,
-	komi: 0,
-	pieces: 21,
-	capstones: 1,
-	unrated: false,
-	tournament: false,
-	opening: 'swap',
-	triggerMove: 0,
-	timeAmount: 0,
-	bot: 0,
-	is_scratch: true,
-	observing: false,
-	move_count: 0, // how many moves have been made in this game,
-	// move_start is the initial move number of this game.
-	// An empty board starts from 0, but a game loaded from
-	// TPS may start at some other move.
-	// This matters during Undo, because we can't undo beyond
-	// the initial board layout received from the TPS.
-	move_start: 0,
-	move_shown: 0, // which move are we showing (we can show previous moves
-	result: '',
-	is_game_end: false, // the game has ended and play cannot continue
-	awaiting_reconnect: false, // the connection dropped mid-game: locked until the server has the game again
-	chatRoom: null, // chat room ID associated with this game
-	lastMoveLabel: null, // current move label for chat
-	lastShownMoveLabel: null // last move label displayed in chat
-};
+// the game store's (src/features/game/store.ts): the game panel shows what is written here
+let gameData = playtakGame.data;
 
 const defaultPiecesAndCaps = {
 	3: [10, 0],
@@ -59,36 +26,7 @@ let isSwitchingBoardMode = false;
 let pendingServerMoves = [];
 
 function resetGameDataToDefault(){
-	gameData = {
-		id: 0,
-		opponent: null,
-		my_color: 'white',
-		is_my_move: false,
-		size: 5,
-		time: null,
-		increment: null,
-		incrementScales: false,
-		komi: 0,
-		pieces: 21,
-		capstones: 1,
-		unrated: false,
-		tournament: false,
-		opening: 'swap',
-		triggerMove: 0,
-		timeAmount: 0,
-		bot: 0,
-		is_scratch: true,
-		observing: false,
-		move_count: 0,
-		move_start: 0,
-		move_shown: 0,
-		result: '',
-		is_game_end: false,
-		awaiting_reconnect: false,
-		chatRoom: null,
-		lastMoveLabel: null,
-		lastShownMoveLabel: null
-	};
+	gameData = playtakGame.resetData();
 }
 // a scratch board from the New Game form (src/features/create-game): {size, pieces, capstones, opening}
 function playScratch(options){
@@ -119,56 +57,7 @@ function playScratch(options){
 	hideDialog('creategamemodal');
 }
 
-// Populate the rules row beneath the players — komi, stone counts, increment,
-// extra time — from gameData. Split out of initBoard so a game loaded from a
-// PTN can show the same information without also resetting the board.
-function renderVariableRules(){
-	if(gameData.komi > 0){
-		$("#komirule").html("+" + (Math.floor(gameData.komi / 2) || (gameData.komi & 1 ? "" : "0")) + (gameData.komi & 1 ? "&frac12;" : "")).css("display", "");
-		$("#komirule-separator").css("display", "");
-	}
-	else{
-		$("#komirule").css("display", "none");
-		$("#komirule-separator").css("display", "none");
-	}
-	$("#piecerule").html(gameData.pieces + "/" + gameData.capstones);
-
-	if(gameData.increment > 0){
-		document.getElementById("time-increment").style.display = 'block';
-		const $incrementRule = $("#time-increment-rule");
-		$incrementRule.css('display', 'block');
-		// A scaling increment reads as "+n" / "+2n", matching the create-game
-		// dropdown and the seek/watch tables; a fixed one keeps the clock format.
-		$incrementRule.html(gameData.incrementScales
-			? `+${scalingIncrementLabel(gameData.increment)}`
-			: `+${minuteseconds(gameData.increment)}`);
-		const inc = Number(gameData.increment);
-		const tooltipText = gameData.incrementScales
-			? `Time increment - n is the current move number, so the increment grows each move: move 1 = +${inc}s, move 2 = +${inc * 2}s, move 3 = +${inc * 3}s…`
-			: 'Time increment - Extra time added each move';
-		// If Bootstrap has already initialized a tooltip on this node, it has
-		// moved the original title to `data-original-title` and stripped the
-		// native `title` — so set both attrs to keep things in sync and avoid
-		// a duplicate native browser tooltip showing alongside Bootstrap's.
-		if($incrementRule.data('bs.tooltip')){
-			$incrementRule.attr('data-original-title', tooltipText).removeAttr('title');
-		}
-		else{
-			$incrementRule.attr('title', tooltipText);
-		}
-	}
-
-	if(gameData.triggerMove > 0 && gameData.timeAmount > 0){
-		document.getElementById("extra-time").style.display = 'block';
-		document.getElementById("extra-time-rule").style.display = 'block';
-		document.getElementById("extra-time-rule").innerHTML = `${gameData.triggerMove}/+${gameData.timeAmount % 60 ? Math.round(gameData.timeAmount) + "s" : gameData.timeAmount / 60}`;
-	}
-}
-
 function initBoard(){
-	renderVariableRules();
-	document.getElementById("player-opp").className = "selectplayer";
-	document.getElementById("player-me").className = "";
 
 	// reset the game data and set new values
 	if(!is2DBoard){
@@ -213,9 +102,6 @@ function incrementMoveCounter(){
 	// Sound will be played at end of animation via animation.play(playMoveSound)
 	// If animations are disabled, it plays immediately in the callback
 
-	$('#player-me').toggleClass('selectplayer');
-	$('#player-opp').toggleClass('selectplayer');
-
 	// In a scratch game I'm playing both colors
 	if(gameData.is_scratch){
 		if(gameData.my_color === "white"){gameData.my_color = "black";}
@@ -258,8 +144,7 @@ function load(){
 			alert('warning','Invalid PTN: no size tag found');
 			return;
 		}
-		$('.player1-name:first').html(parsed.tags.Player1);
-		$('.player2-name:first').html(parsed.tags.Player2);
+		playtakGame.setNames(parsed.tags.Player1, parsed.tags.Player2);
 		// The Clock tag is a time control, not a remaining time, so writing it
 		// into the clocks verbatim put "10:0 +20 @35 +10:0" where a countdown
 		// belongs. Read it apart: the base duration starts both clocks, and the
@@ -271,8 +156,7 @@ function load(){
 			gameData.incrementScales = clock.incrementScales;
 			gameData.triggerMove = clock.triggerMove;
 			gameData.timeAmount = clock.timeAmount;
-			$('.player1-time:first').html(formatTime(clock.time * 1000));
-			$('.player2-time:first').html(formatTime(clock.time * 1000));
+			playtakGame.setClocks(clock.time * 1000, clock.time * 1000, true);
 		}
 		gameData.size = parsed.tags.Size;
 		// gameData.komi is half-komi everywhere else — the server assigns the raw
@@ -286,10 +170,6 @@ function load(){
 		// (Double Black Stack writes it as "2a1"), so it has to be restored from the
 		// tag before any move is validated or replayed below.
 		gameData.opening = (parsed.tags.Opening || 'swap').trim().toLowerCase();
-		// The rules row was cleared by clearNotationMenu above and, unlike a game
-		// started from the server, nothing repopulated it — initBoard does that,
-		// but calling it here would reset the board we are about to load into.
-		renderVariableRules();
 	}
 	else if(!parsed && !isTPS){
 		alert('warning','Invalid PTN/TPS');
@@ -355,11 +235,6 @@ function loadCurrentGameState(){
 		gameData.opening = parsed.tags.Opening.trim().toLowerCase();
 	}
 	clearNotationMenu();
-	// clearNotationMenu() blanks and hides the rules row, and the stored PTN has
-	// no Clock tag to rebuild it from — but gameData still holds the time control
-	// from Game Start, so repaint from there. Without this, toggling the board
-	// mode mid-game dropped the increment ("+n") and extra-time rules.
-	renderVariableRules();
 	initCounters(0);
 	if(is2DBoard){
 		set2DBoard(currentGame);
@@ -390,8 +265,7 @@ function loadCurrentGameState(){
 	}
 	// set players
 	if(parsed.tags){
-		$(".player1-name:first").html(parsed.tags.Player1 || 'You');
-		$(".player2-name:first").html(parsed.tags.Player2 || 'You');
+		playtakGame.setNames(parsed.tags.Player1 || 'You', parsed.tags.Player2 || 'You');
 	}
 
 	// clearNotationMenu() zeroed the clocks; restore them from the latest
@@ -511,86 +385,28 @@ function forward2DGameTime(p1t, p2t){
 	set2DTimerLive(gameStarted && !gameData.is_game_end);
 }
 
+// white's clock, black's
 function settimers(p1t,p2t,noHurry){
-	$('.player1-time:first').html(formatTime(p1t));
-	$('.player2-time:first').html(formatTime(p2t));
-	if(p1t <= 10000 && !noHurry){
-		$('.player1-time:first').addClass("hurrytime");
-	}
-	else{
-		$('.player1-time:first').removeClass("hurrytime");
-	}
-	if(p2t <= 10000 && !noHurry){
-		$('.player2-time:first').addClass("hurrytime");
-	}
-	else{
-		$('.player2-time:first').removeClass("hurrytime");
-	}
+	playtakGame.setClocks(p1t, p2t, noHurry);
 }
 
 function getZero(t){
 	return t < 10 ? '0' + t : t;
 }
 
-function formatTime(time){
-	if(time < 0){
-		time = 0;
-	}
-	if(time > 59900){
-		const st = Math.ceil(time/1000);
-		return Math.floor(st/60) + ':' + getZero(st%60);
-	}
-	else{
-		const dst = Math.ceil(time/100);
-		return getZero(Math.floor(dst/10)) + ".<span style='font-size:70%;'>" + (dst%10) + "</span>";
-	}
-}
 // notation controls
 function clearNotationMenu(){
 	const tbl = document.getElementById("moveslist");
 	while(tbl.rows.length > 0){tbl.deleteRow(0);}
-	document.getElementById("time-increment-rule").innerHTML = '';
-	document.getElementById("time-increment-rule").style.display = "none";
-	document.getElementById("time-increment").style.display = "none";
-
-	document.getElementById("extra-time-rule").innerHTML = '';
-	document.getElementById("extra-time-rule").style.display = "none";
-	document.getElementById("extra-time").style.display = "none";
 	$('#draw').removeClass('i-offered-draw').removeClass('opp-offered-draw').addClass('offer-draw');
 	stopTime();
 	if(is2DBoard){
 		set2DTimerLive(false);
 	}
 
-	$('#player-me-name').removeClass('player1-name');
-	$('#player-me-name').removeClass('player2-name');
-	$('#player-opp-name').removeClass('player1-name');
-	$('#player-opp-name').removeClass('player2-name');
-
-	$('#player-me-time').removeClass('player1-time');
-	$('#player-me-time').removeClass('player2-time');
-	$('#player-opp-time').removeClass('player1-time');
-	$('#player-opp-time').removeClass('player2-time');
-
-	$('#player-me').removeClass('selectplayer');
-	$('#player-opp').removeClass('selectplayer');
-
-	//i'm always black after clearing
-	$('#player-me-name').addClass('player2-name');
-	$('#player-opp-name').addClass('player1-name');
-
-	$('#player-me-time').addClass('player2-time');
-	$('#player-opp-time').addClass('player1-time');
-
-	$('#player-me-img').removeClass("iswhite");
-	$('#player-me-img').addClass("isblack");
-	$('#player-opp-img').removeClass("isblack");
-	$('#player-opp-img').addClass("iswhite");
-
-	$('#player-opp').addClass('selectplayer');
-
-	$('.player1-name:first').html('You');
-	$('.player2-name:first').html('You');
+	// black at the bottom until a game says otherwise
+	playtakGame.setBottom('black');
+	playtakGame.setNames('You', 'You');
 	settimers(0, 0, true);
 
 	hideDialog('gameoveralert');
@@ -686,9 +502,6 @@ function updateLastMove(move){
 	if(gameData.move_count <= gameData.move_start){return;}
 	gameData.move_count = gameData.move_count - 1;
 	gameData.move_shown = gameData.move_shown - 1;
-	$('#player-me').toggleClass('selectplayer');
-	$('#player-opp').toggleClass('selectplayer');
-
 	if(gameData.is_scratch){
 		if(gameData.my_color === "black"){gameData.my_color = "white";}
 		else{gameData.my_color = "black";}
@@ -825,9 +638,6 @@ function undoMove(){
 			board.showmove(oldViewPos, true);
 		}
 	}
-	$('#player-me').toggleClass('selectplayer');
-	$('#player-opp').toggleClass('selectplayer');
-
 	if(gameData.is_scratch){
 		if(gameData.my_color === "white"){gameData.my_color = "black";}
 		else{gameData.my_color = "white";}
@@ -877,14 +687,6 @@ function checkIfMyMove(){
 	if(gameData.observing || gameData.awaiting_reconnect){return false;}
 	const toMove = (gameData.move_count % 2 === 0) ? "white" : "black";
 	return toMove === gameData.my_color;
-}
-
-// A scaling increment written the way the create-game dropdown labels it and
-// the seek/watch tables render it: "n" for 1, "2n" for 2. Shared so the rules
-// row beneath the players can't drift from those.
-function scalingIncrementLabel(increment){
-	const inc = Number(increment);
-	return inc === 1 ? "n" : inc + "n";
 }
 
 function isWhitePieceToMove(){

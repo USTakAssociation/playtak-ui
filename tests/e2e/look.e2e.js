@@ -96,6 +96,39 @@ for(const theme of ['light', 'dark']){
 			}
 		});
 
+		test.describe('game panel', () => {
+			// off every control, so no hover look or tooltip is in the picture
+			const panel = async(page, name) => {
+				await page.mouse.move(0, 0);
+				await expect(page.locator('.tooltip')).toHaveCount(0);
+				await expect(page.locator('#rmenu')).toHaveScreenshot(`panel-${name}-${theme}.png`);
+			};
+
+			test('a scratch board', async({page}) => {
+				await panel(page, 'scratch');
+			});
+
+			test('your own game as black, with komi, a scaling increment and extra time, your clock low', async({page}) => {
+				// Game Start id white vs black yourColor size time inc incScales komi pieces caps unrated tournament trigger amount bot opening
+				reply('Game Start 7 alice vs Guest1 black 6 900 2 1 3 28 1 0 1 20 300 0 1', 'Game#7 Timems 912340 9050');
+				await expect(page.locator('#player-me-name')).toHaveText('Guest1');
+				await panel(page, 'own-game');
+			});
+
+			test('your own game as white, no komi, a fixed increment', async({page}) => {
+				reply('Game Start 8 Guest1 vs bob white 5 600 20 0 0 21 1 0 0 0 0 0 0', 'Game#8 Time 600 600');
+				await expect(page.locator('#player-me-name')).toHaveText('Guest1');
+				await panel(page, 'own-white');
+			});
+
+			test('watching a game', async({page}) => {
+				// Observe id white black size time inc incScales komi pieces caps unrated tournament trigger amount opening
+				reply('Observe 9 carol dave 7 1200 15 0 4 40 2 0 1 40 610 0', 'Game#9 Time 1200 1185');
+				await expect(page.locator('#player-opp-name')).toHaveText('carol');
+				await panel(page, 'watching');
+			});
+		});
+
 		test.describe('settings drawer', () => {
 			// tall enough that the whole drawer shows without scrolling inside it
 			test.use({viewport: {width: 1280, height: 3200}});
