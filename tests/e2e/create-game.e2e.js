@@ -152,7 +152,7 @@ for(const [how, close] of [
 	});
 }
 
-// a dialog sits above the whole page: a tooltip or popover must be drawn above it, not behind
+// a dialog sits above the whole page: a tooltip must be drawn above it, not behind
 async function onTop(page, selector){
 	const box = await page.locator(selector).boundingBox();
 	return page.evaluate(({x, y, selector}) => !!document.elementFromPoint(x, y)?.closest(selector), {x: box.x + box.width / 2, y: box.y + box.height / 2, selector});
@@ -166,11 +166,13 @@ test('a help text\'s tooltip shows above the dialog', async({page}) => {
 	expect(await onTop(page, '.tooltip')).toBe(true);
 });
 
-test('the increment\'s help shows above the dialog', async({page}) => {
+// it was a popover behind an ⓘ button, and now hovers like the rest
+test('the increment\'s help is a tooltip on its field', async({page}) => {
 	await open(page);
-	await page.locator('button[aria-label="Increment scaling help"]').click();
-	await expect(page.locator('.popover')).toBeVisible();
-	expect(await onTop(page, '.popover')).toBe(true);
+	await page.locator('#incselect').hover();
+	await expect(page.locator('.tooltip')).toContainText('The increment is the time added to your clock after each move.');
+	await expect(page.locator('.tooltip b')).toHaveText(['n', 'n', '2n', '20']);
+	expect(await onTop(page, '.tooltip')).toBe(true);
 });
 
 test('the advanced options open and shut, and stay as left when the dialog opens again', async({page}) => {

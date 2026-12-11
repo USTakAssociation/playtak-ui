@@ -1,8 +1,8 @@
-// Bootstrap's tooltips and popovers, made for every element that asks for one. One inside a dialog
+// Bootstrap's tooltips, made for every element that asks for one. One inside a dialog
 // goes in the dialog: a dialog sits above the whole page, so one put on the page would be hidden.
 import {onMounted, onUpdated}from 'vue';
 
-type Tipped = {each(fn: (this: HTMLElement) => void): void; tooltip(options: object | string): void; popover(options: object): void};
+type Tipped = {each(fn: (this: HTMLElement) => void): void; tooltip(options: object | string): void};
 declare const $: (target: string | HTMLElement) => Tipped;
 
 function container(el: HTMLElement){
@@ -17,12 +17,6 @@ export function refreshTooltips(){
 
 export function disposeTooltips(){
 	$('[data-toggle="tooltip"]').tooltip('dispose');
-}
-
-export function refreshPopovers(){
-	$('[data-toggle="popover"]').each(function(){
-		$(this).popover({container: container(this)});
-	});
 }
 
 // main.js: whether help texts show as tooltips; not yet defined when Vue mounts first

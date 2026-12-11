@@ -26,7 +26,6 @@ module.exports = {
 			hideDialog: 'readonly',
 			refreshTooltips: 'readonly',
 			disposeTooltips: 'readonly',
-			refreshPopovers: 'readonly',
 			TakGame: 'readonly',
 			IllegalMove: 'readonly',
 			loadCustomPieceStyles: 'readonly',

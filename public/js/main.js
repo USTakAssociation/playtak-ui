@@ -536,8 +536,6 @@ $(document).ready(function () {
 		hideElement("action-links");
 		showElement("play-button");
 	}
-	// opt-in Bootstrap popovers (e.g. the increment-scaling help in the create-game form)
-	refreshPopovers();
 	// get current game settings
 	fetchEvents();
 	init();
