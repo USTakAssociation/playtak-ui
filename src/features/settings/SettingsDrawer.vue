@@ -73,7 +73,7 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 			</Tabs>
 		</div>
 		<div style="height: 90px"></div>
-		<div class="tab-content clearfix">
+		<div class="tab-content">
 			<div id="board" class="tab-pane fade settings-pane" :class="{'show active': tab === 'board'}" role="tabpanel">
 				<BoardSettings />
 			</div>

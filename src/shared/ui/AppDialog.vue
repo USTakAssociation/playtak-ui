@@ -53,8 +53,10 @@ function onClick(event: MouseEvent){
 	if(pressedOutside && event.target === dialog.value){hideDialog(props.id);}
 }
 
-// closed some other way (a second Escape the browser does not let us delay)
+// closed some other way (a second Escape the browser does not let us delay); the event comes a
+// moment after close(), so by then it may have been opened again
 function onClose(){
+	if(dialog.value!.open){return;}
 	hideDialog(props.id);
 	shown.value = false;
 }

@@ -29,7 +29,7 @@ const emit = defineEmits<{choose: [id: string]; delete: [id: string]}>();
 <template>
 	<Menu :id="listId" tag="ul" class="settings-drop-down">
 		<template #toggle="toggle">
-			<Button :id="buttonId" v-bind="toggle" class="select dropdown-toggle form-control text-left">{{ label }}</Button>
+			<Button :id="buttonId" v-bind="toggle" class="select dropdown-toggle form-control left">{{ label }}</Button>
 		</template>
 		<li v-for="item of items" :key="item.id">
 			<Button variant="transparent"

@@ -529,7 +529,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 	<div class="reset-all-settings">
 		<Button pill type="button" data-toggle="tooltip" data-placement="top" title="Save all your settings to a file you can share, or keep as a backup." @click="exportSettings">Export settings</Button>
 		<!-- a label, so clicking it opens the file picker of the hidden input inside it -->
-		<Button tag="label" pill class="mb-0 d-inline-flex align-items-center" data-toggle="tooltip" data-placement="top" title="Load settings from an exported file. Replaces all your settings, but keeps your login, the game in progress and anything you uploaded.">
+		<Button tag="label" pill class="margin--0 inline-flex flex-align-center" data-toggle="tooltip" data-placement="top" title="Load settings from an exported file. Replaces all your settings, but keeps your login, the game in progress and anything you uploaded.">
 			Import settings
 			<input id="import-settings-input" type="file" accept=".json,application/json" hidden @change="importSettings">
 		</Button>

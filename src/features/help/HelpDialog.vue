@@ -37,7 +37,7 @@ const tab = ref('help-info');
 			</template>
 		</Tabs>
 		<!-- content -->
-		<div class="tab-content clearfix">
+		<div class="tab-content">
 			<!-- 1st card -->
 			<div class="tab-pane fade" id="help-info" :class="{'show active': tab === 'help-info'}" aria-labelledby="help-info">
 				<div>

@@ -152,6 +152,14 @@ for(const [how, close] of [
 	});
 }
 
+test('opened again just after closing, it stays open', async({page}) => {
+	await open(page);
+	// the browser's close event comes a moment after the dialog closes; here it comes late, once it is open again
+	await page.evaluate(() => document.getElementById('creategamemodal').dispatchEvent(new Event('close')));
+	await page.waitForTimeout(300);
+	await expect(page.locator('#creategamemodal.show')).toBeVisible();
+});
+
 // a dialog sits above the whole page: a tooltip must be drawn above it, not behind
 async function onTop(page, selector){
 	const box = await page.locator(selector).boundingBox();

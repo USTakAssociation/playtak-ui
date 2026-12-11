@@ -23,7 +23,7 @@ const lobby = useLobbyStore();
 		<Table body-id="gamelist">
 			<template #head>
 				<td></td>
-				<td class="text-center">Players</td>
+				<td style="text-align: center">Players</td>
 				<td class="right">Board</td>
 				<td class="time-rule">Time</td>
 				<td class="rules-rule">Rules</td>

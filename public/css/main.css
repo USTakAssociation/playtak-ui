@@ -815,8 +815,20 @@ a.active svg {
 	display: flex;
 }
 
+.inline-flex {
+	display: inline-flex;
+}
+
 .flex-wrap {
 	flex-wrap: wrap;
+}
+
+.flex-column {
+	flex-direction: column;
+}
+
+.flex-row-reverse {
+	flex-direction: row-reverse;
 }
 
 .flex-space-between {

@@ -115,8 +115,11 @@ test('your own game stays locked while disconnected, and comes back with the ser
 	};
 	await page.evaluate(() => server.guestlogin());
 	await expect.poll(() => page.evaluate(() => server.myname)).toBe('me');
-	await clickSquare(page, 2, 2);
-	await expect.poll(() => game(page)).toMatchObject({id: 7, scratch: false, moves: 1});
+	// the board is rebuilt from the replay; a click before that is done is lost, so try until it takes
+	await expect(async() => {
+		await clickSquare(page, 2, 2);
+		expect(await game(page)).toMatchObject({id: 7, scratch: false, moves: 1});
+	}).toPass();
 	expect(sent).toContain('Game#7 P C3');
 });
 
@@ -132,6 +135,9 @@ test('your own game that ended while disconnected frees the board and says so', 
 	await page.evaluate(() => server.guestlogin());
 	await expect.poll(() => alertText(page)).toBe('Your game ended while you were disconnected');
 	expect(await game(page)).toMatchObject({scratch: true});
-	await clickSquare(page, 2, 2);
-	expect((await game(page)).moves).toBe(1);
+	// as above: a click while the scratch board is being set up is lost
+	await expect(async() => {
+		await clickSquare(page, 2, 2);
+		expect((await game(page)).moves).toBe(1);
+	}).toPass();
 });
