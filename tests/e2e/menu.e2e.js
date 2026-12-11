@@ -96,6 +96,15 @@ test('the style menus in the settings drawer', async({page}) => {
 	expect(await page.evaluate(() => playtakSettings.get('pieceStyleBlack'))).toBe('black_marble');
 });
 
+test('a new window size closes a menu', async({page}) => {
+	await page.evaluate(() => toggleSettingsDrawer());
+	await page.locator('#white_piece_select').click();
+	await expect(page.locator('#white_piece_options')).toBeVisible();
+	await page.setViewportSize({width: 900, height: 700});
+	await expect(page.locator('#white_piece_options')).toBeHidden();
+	await expect(page.locator('#white_piece_select')).toHaveAttribute('aria-expanded', 'false');
+});
+
 test('Esc hands focus back to the menu\'s button', async({page}) => {
 	await page.evaluate(() => toggleSettingsDrawer());
 	await page.locator('#white_piece_select').click();

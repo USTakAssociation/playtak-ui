@@ -212,6 +212,24 @@ test('the name menu sits under the name', async({page}) => {
 	expect(first[1]).toBeLessThanOrEqual(3);
 });
 
+test('the name menu follows the name as the chat scrolls', async({page}) => {
+	reply(...Array.from({length: 40}, (_, i) => `Shout <alice> line ${i}`));
+	const name = shown(page).locator('.chatname', {hasText: 'alice'}).nth(30);
+	const menu = page.getByRole('menu');
+	const gap = async() => {
+		const [n, m] = [await name.boundingBox(), await menu.boundingBox()];
+		return [Math.round(m.x - n.x), Math.round(m.y - n.y)];
+	};
+	await name.scrollIntoViewIfNeeded();
+	await name.click();
+	const before = await gap();
+	const top = (await name.boundingBox()).y;
+	await page.locator('#room_divs').evaluate((box) => box.scrollBy(0, -40));
+	await expect.poll(async() => (await name.boundingBox()).y).toBeGreaterThan(top);
+	expect(await gap()).toEqual(before);
+	await expect(menu).toBeVisible();
+});
+
 test('the shortcuts wrap the selection in formatting, and a pasted link over a selection makes a link', async({page}) => {
 	const box = page.locator('#chat-me');
 	const mod = process.platform === 'darwin' ? 'Meta' : 'Control';

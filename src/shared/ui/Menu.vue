@@ -2,8 +2,9 @@
 // A drop-down menu: Bootstrap's markup and looks, without its script. It drops from a button, which
 // the toggle slot gets the props for, or from anything else clicked, by toggle(event), as a player's
 // name in chat does. The default slot is its items; attributes go to the menu. It opens below, or
-// above if there is more room there, never past the window or the scrolling box it sits in. A click
-// anywhere, Esc or another menu closes it, and the arrow keys step round its items.
+// above if there is more room there, never past the window or the scrolling box it sits in, and
+// follows what it drops from as the page scrolls. A click anywhere, Esc, another menu or a new window
+// size closes it, and the arrow keys step round its items.
 import {nextTick, onBeforeUnmount, ref}from 'vue';
 
 defineOptions({inheritAttrs: false});
@@ -34,6 +35,10 @@ function show(event: Event | null){
 	open.value = true;
 	document.addEventListener('click', outside);
 	document.addEventListener('keydown', escape, true);
+	// rather than follow what it drops from to wherever the new size puts it
+	addEventListener('resize', close);
+	// any box scrolling, the page or one inside it; scroll does not bubble, so this listens on the way down
+	document.addEventListener('scroll', follow, true);
 	nextTick(place);
 }
 
@@ -41,6 +46,8 @@ function close(){
 	open.value = false;
 	document.removeEventListener('click', outside);
 	document.removeEventListener('keydown', escape, true);
+	removeEventListener('resize', close);
+	document.removeEventListener('scroll', follow, true);
 	menu.value?.removeAttribute('style');
 }
 
@@ -94,6 +101,11 @@ function room(box: HTMLElement){
 		break;
 	}
 	return edges;
+}
+
+// scrolling the menu's own list leaves it where it is
+function follow(event: Event){
+	if(event.target !== menu.value){place();}
 }
 
 function place(){
