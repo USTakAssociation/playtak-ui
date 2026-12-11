@@ -25,7 +25,7 @@ function playScratch(options){
 	resetGameDataToDefault();
 	clearStoredNotation();
 	clearNotationMenu();
-	document.getElementById("open-game-over").style.display = "none";
+	playtakGame.gameOverButton = false;
 	if(gameData.observing){
 		server.send(TakProtocol.commands.unobserve(gameData.id));
 		gameData.observing = false;
@@ -116,7 +116,7 @@ function load(){
 	clearStoredNotation();
 	resetGameDataToDefault();
 	clearNotationMenu();
-	document.getElementById("open-game-over").style.display = "none";
+	playtakGame.gameOverButton = false;
 	hideDialog('creategamemodal');
 
 	server.unobserve();
@@ -535,7 +535,7 @@ function gameOver(preMessage){
 }
 
 function handleGameOverState(){
-	document.getElementById("open-game-over").style.display = "flex";
+	playtakGame.gameOverButton = true;
 	let msg = "Game over <span class='bold'>" + gameData.result + "</span><br>";
 	let type;
 

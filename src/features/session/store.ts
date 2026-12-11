@@ -7,6 +7,7 @@ import {connection}from '../../shared/connection/connection.ts';
 import {commands}from '../../shared/protocol/protocol.ts';
 import {notify}from '../../shared/notify.ts';
 import {fetchRating}from '../../shared/ratings.ts';
+import {useSettingsStore}from '../settings/store.ts';
 
 // the buttons, or one of the forms
 export type Panel = 'actions' | 'signUp' | 'logIn' | 'sendToken' | 'resetPassword';
@@ -178,6 +179,14 @@ export const useSessionStore = defineStore('session', () => {
 		localStorage.setItem('isLoggedIn', 'true');
 	}
 
+	// as the page opens: one who has been in before skips the landing page if they chose to, and sees
+	// Play rather than the log-in buttons until the server says
+	function start(){
+		if(localStorage.getItem('usr') && useSettingsStore().values.hideLanding){landing.value = false;}
+		if(localStorage.getItem('isLoggedIn')){status.value = 'remembered';}
+		listen();
+	}
+
 	function listen(){
 		// a guest's token lasts while they keep coming back within four hours
 		const refresh = () => {
@@ -252,6 +261,6 @@ export const useSessionStore = defineStore('session', () => {
 
 	return {
 		landing, panel, waiting, loginError, status, playersListed, name, rating,
-		show, wait, loggedIn, loggedOut, connect, logIn, guestLogIn, register, sendResetToken, resetPassword, changePassword, logOut, listen
+		show, wait, loggedIn, loggedOut, connect, logIn, guestLogIn, register, sendResetToken, resetPassword, changePassword, logOut, start
 	};
 });

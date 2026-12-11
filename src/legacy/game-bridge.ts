@@ -22,6 +22,7 @@ function makeBridge(pinia: Pinia){
 		get undo(){return game.undo;},
 		set undo(state: Request){game.undo = state;},
 		get draw(){return game.draw;},
+		set gameOverButton(shown: boolean){game.gameOverButton = shown;},
 		set draw(state: Request){game.draw = state;},
 		resetData: () => game.resetData(),
 		setNames: (white?: string, black?: string) => game.setNames(white, black),

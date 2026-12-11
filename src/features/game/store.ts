@@ -79,6 +79,8 @@ export const useGameStore = defineStore('game', {
 		// the move list: each ply as it was written, then the result once the game has ended
 		plies: [] as Ply[],
 		ended: '',
+		// after a game, the button that brings back the game over box
+		gameOverButton: false,
 		undo: '' as Request,
 		draw: '' as Request
 	}),

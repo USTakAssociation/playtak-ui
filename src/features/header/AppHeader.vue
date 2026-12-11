@@ -10,16 +10,17 @@ import {useSettingsStore}from '../settings/store.ts';
 import {soundOn}from '../settings/page.ts';
 import {isMobileUserAgent}from '../settings/styles.ts';
 import {closeMenu, menuOpen}from './menu.ts';
+import {usePanelsStore}from '../layout/panels.ts';
 
 // the old scripts' globals, which a template cannot reach as page globals
 declare const server: {loginbutton(): void};
-declare function toggleSettingsDrawer(): void;
 declare function togglefs(): void;
-const legacy = {get server(){return server;}, toggleSettingsDrawer: () => toggleSettingsDrawer(), togglefs: () => togglefs()};
+const legacy = {get server(){return server;}, togglefs: () => togglefs()};
 
 const lobby = useLobbyStore();
 const session = useSessionStore();
 const settings = useSettingsStore();
+const panels = usePanelsStore();
 // iOS has no fullscreen for pages
 const fullscreenButton = isMobileUserAgent() && !/iphone|ipod|ipad/.test(navigator.userAgent.toLowerCase());
 
@@ -80,7 +81,7 @@ async function showEvents(){
 					</g>
 				</svg>
 			</button>
-			<button class="navitem" @click="legacy.toggleSettingsDrawer()" data-toggle="tooltip" data-placement="bottom" title="Open settings menu">
+			<button class="navitem" @click="panels.settingsOpen = !panels.settingsOpen" data-toggle="tooltip" data-placement="bottom" title="Open settings menu">
 				<!-- Apache icon https://www.svgrepo.com/svg/340999/settings -->
 				<svg class="action-icon" viewBox="0 0 32 32" id="icon">
 					<g stroke="var(--primary-fill-color)" stroke-width="0.35" stroke-linejoin="round">

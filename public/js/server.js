@@ -168,7 +168,7 @@ var server = {
 			localStorage.removeItem("current-game-data");
 			console.log("Game Start: " + e);
 			document.getElementById("rematch").removeAttribute("disabled");
-			document.getElementById("open-game-over").style.display = "none";
+			playtakGame.gameOverButton = false;
 			document.getElementById("rematch").style.display = "none";
 			document.getElementById("removeSeek").setAttribute("hidden", "true");
 			hideDialog('joingame-modal');
@@ -466,8 +466,7 @@ var server = {
 	},
 	messagePlayer: function(player){
 		hideDialog('online-players-modal');
-		// force shwo the chat panel
-		adjustsidemenu(null, "show");
+		chathandler.showPanel();
 		const id="priv-" + player;
 		chathandler.createRoom(id);
 		chathandler.selectRoom(id);
@@ -569,7 +568,7 @@ var server = {
 		hideDialog('joingame-modal');
 		document.getElementById('createSeek').removeAttribute("disabled");
 		document.getElementById("removeSeek").setAttribute("hidden", "true");
-		document.getElementById("open-game-over").style.display = "none";
+		playtakGame.gameOverButton = false;
 		// remove disabled on create button
 		document.getElementById("createSeek").removeAttribute("disabled");
 		document.getElementById("removeSeek").setAttribute("hidden", "true");
@@ -578,7 +577,7 @@ var server = {
 		if(gameData.id !== 0 && gameData.id !== null){this.send(TakProtocol.commands.unobserve(gameData.id));}
 	},
 	observegame: function(game){
-		document.getElementById("open-game-over").style.display = "none";
+		playtakGame.gameOverButton = false;
 		document.getElementById("rematch").removeAttribute("disabled");
 		hideDialog('watchgame-modal');
 		if((gameData.observing === false && gameData.is_scratch === false)){ //don't observe game while playing another

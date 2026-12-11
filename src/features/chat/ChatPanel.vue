@@ -52,7 +52,7 @@ const players = (room: Room) => room.kind === 'room' ? room.name.split('-') : []
 </script>
 
 <template>
-	<Teleport to="#cmenu">
+	<Teleport to="#cmenu" defer>
 		<div>
 			<Button variant="primary" pill slim class="margin-bottom--8 flex flex-align-center flex-center" href="https://discord.gg/2xEt42X" target="_blank" rel="noopener noreferrer">
 				<!-- Apache Icon https://www.svgrepo.com/svg/504277/discord -->

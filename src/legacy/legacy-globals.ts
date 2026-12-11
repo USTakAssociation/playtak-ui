@@ -8,6 +8,7 @@ import {boardDefaults, isMobileUserAgent, overlaysMap, piecesMap, squaresMap}fro
 import {hideDialog, showDialog}from '../shared/ui/dialogs.ts';
 import {notify}from '../shared/notify.ts';
 import {closeMenu}from '../features/header/menu.ts';
+import {usePanelsStore}from '../features/layout/panels.ts';
 
 declare global {
 	interface Window {
@@ -23,6 +24,7 @@ declare global {
 		showDialog: typeof showDialog;
 		hideDialog: typeof hideDialog;
 		closeMobileMenu: () => void;
+		toggleSettingsDrawer: () => void;
 	}
 }
 
@@ -37,3 +39,8 @@ Object.assign(window, {showDialog, hideDialog});
 window.alert = notify as unknown as typeof window.alert;
 // board.js closes the header's menu when the window changes size
 window.closeMobileMenu = () => void closeMenu();
+// the header's settings button, and tests
+window.toggleSettingsDrawer = () => {
+	const panels = usePanelsStore();
+	panels.settingsOpen = !panels.settingsOpen;
+};

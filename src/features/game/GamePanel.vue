@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // The game panel beside the board: the players, the rules, the moves and the controls. The old
-// scripts still mark the undo and draw buttons (#undo, #draw) and hide the panel (#rmenu[hidden]).
+// scripts still mark the undo and draw buttons (#undo, #draw); the panels store shows and hides it.
 import PlayerBox from './PlayerBox.vue';
 import RulesStrip from './RulesStrip.vue';
 import MoveList from './MoveList.vue';
 import {useGameStore}from './store.ts';
+import {usePanelsStore}from '../layout/panels.ts';
 import type {Request}from './store.ts';
 
 // The old scripts' globals, through a binding: a template looks a bare name up on the component,
@@ -22,6 +23,7 @@ const legacy = window as unknown as {
 };
 
 const game = useGameStore();
+const panels = usePanelsStore();
 // red while you ask, the main color while they do; no class at all while there is nothing to ask,
 // as :class would leave an empty one
 const looks = (request: Request, open: string, mine: string, theirs: string) => request ? {class: {open, mine, theirs}[request]} : {};
@@ -29,7 +31,7 @@ const looks = (request: Request, open: string, mine: string, theirs: string) => 
 
 <template>
 	<Teleport to="#floating">
-		<div id="rmenu" class="flex flex-column">
+		<div id="rmenu" class="flex flex-column" :hidden="!panels.notation">
 			<div class="center player-box"><PlayerBox who="opp" /></div>
 			<div id="variablerules" class="flex flex-center flex-align-center"><RulesStrip /></div>
 

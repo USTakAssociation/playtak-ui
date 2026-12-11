@@ -3481,7 +3481,6 @@ function onWindowResize(){
 		renderer.setSize(document.documentElement.clientWidth, document.documentElement.clientHeight);
 		pixelratio=(window.devicePixelRatio||1)*scalelevel;
 		renderer.setPixelRatio(pixelratio);
-		adjustsidemenu();
 		closeMobileMenu();
 		setTimeout(generateCamera, 100);
 	}

@@ -1,9 +1,10 @@
 // window.chathandler: what the old scripts still call to drive chat, now the chat store.
-// server.js feeds it messages and game rooms, main.js starts it, settings.js sizes the panel.
+// server.js feeds it messages and game rooms and shows the panel, main.js starts it.
 // Deleted once those move to Vue.
 import type {Pinia}from 'pinia';
 import {useChatStore, type RoomKind}from '../features/chat/store.ts';
 import {challenge}from '../features/create-game/form.ts';
+import {usePanelsStore}from '../features/layout/panels.ts';
 
 // the old scripts' globals this reaches
 declare const server: {send(line: string): void; myname: string};
@@ -25,7 +26,6 @@ function makeBridge(pinia: Pinia){
 		myName: () => server.myname ?? ''
 	});
 	return {
-		chat_width: 200,
 		init(){
 			chat.createRoom('global-');
 			chat.selectRoom('global-');
@@ -42,16 +42,7 @@ function makeBridge(pinia: Pinia){
 		insertTimeMarker: (id: string) => chat.insertTimeMarker(id),
 		insertMoveMarker: (id: string, label: string) => chat.insertMoveMarker(id, label),
 		insertGameSeparator: (id: string, gameId: number | string | null) => chat.insertGameSeparator(id, gameId),
-		adjustChatWidth(width: number){
-			this.chat_width = width;
-			// the width inside the padding and border, as jQuery's .width() set it
-			const panel = document.getElementById('cmenu')!;
-			const style = getComputedStyle(panel);
-			const edges = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'] as const;
-			panel.style.width = `${width + edges.reduce((sum, edge) => sum + parseFloat(style[edge]), 0)}px`;
-			const vertical = window.screen.width < window.screen.height;
-			if(window.playtakSettings.get(vertical ? 'chatShownTall' : 'chatShownWide') === false){return;}
-			document.getElementById('chat-toggle-button')!.style.right = `${width + 12}px`;
-		}
+		// the chat panel, shown for a private message
+		showPanel(){usePanelsStore(pinia).chat = true;}
 	};
 }

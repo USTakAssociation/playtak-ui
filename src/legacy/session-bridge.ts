@@ -13,7 +13,7 @@ export function installSessionBridge(pinia: Pinia){
 
 function makeBridge(pinia: Pinia){
 	const session = useSessionStore(pinia);
-	session.listen();
+	session.start();
 	return {
 		get name(){return session.name;},
 		get loggedIn(){return session.status === 'in';},
@@ -22,8 +22,6 @@ function makeBridge(pinia: Pinia){
 		// for tests/fixtures/record-sessions.ts
 		logIn: (user: string, password: string, keep: boolean) => session.logIn(user, password, keep),
 		logOut: () => session.logOut(),
-		// logged in on an earlier visit: Play rather than the sign-up and log-in buttons, until the server says
-		remembered(){session.status = 'remembered';},
 		showLanding(){session.landing = true;},
 		hideLanding(){session.landing = false;}
 	};

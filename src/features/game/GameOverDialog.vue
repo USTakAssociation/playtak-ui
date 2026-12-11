@@ -1,8 +1,11 @@
 <script setup lang="ts">
 // The result of the game just ended, and what to do with it. server.js and game-interface.js write
-// the result into #gameoveralert-text and enable the rematch button.
+// the result into #gameoveralert-text and enable the rematch button; the button that brings the box
+// back after it is closed shows while the game store says.
 import Button from '../../shared/ui/Button.vue';
 import AppDialog from '../../shared/ui/AppDialog.vue';
+import {showDialog}from '../../shared/ui/dialogs.ts';
+import {useGameStore}from './store.ts';
 
 // The old scripts' globals, through a binding: a template looks a bare name up on the component,
 // never on the page, so a call to a global from it does nothing.
@@ -15,9 +18,15 @@ const legacy = window as unknown as {
 	copyNotationLink(): void;
 	server: {rematch(): void};
 };
+const game = useGameStore();
 </script>
 
 <template>
+	<Teleport to="#open-game-over-slot">
+		<div v-show="game.gameOverButton" id="open-game-over" class="flex">
+			<button class="btn btn-pill btn-secondary" @click="showDialog('gameoveralert')"><h4>Open Game Over Info</h4></button>
+		</div>
+	</Teleport>
 	<AppDialog id="gameoveralert" size="md">
 		<template #title>Game Over</template>
 		<div class="flex margin-bottom--8">

@@ -167,10 +167,6 @@ function apply2DTheme(){
 const settingEffects = {
 	// a background never chosen follows the theme (the dark-theme class: src/features/settings/page.ts)
 	theme: applyClearColor,
-	chatWidth(width){
-		chathandler.adjustChatWidth(width);
-		adjustBoardWidth();
-	},
 
 	ninjaTheme: apply2DTheme,
 	ninjaCustomTheme: apply2DTheme,
@@ -451,8 +447,4 @@ function load3DSettings(){
 	clickthrough = get('clickThrough');
 }
 
-function loadInterfaceSettings(){
-	applyClearColor();
-	chathandler.adjustChatWidth(playtakSettings.get('chatWidth'));
-	adjustsidemenu();
-}
+

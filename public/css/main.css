@@ -489,6 +489,11 @@ a.navitem, div.navitem{
 }
 
 /* || Settings */
+/* the drawer's place in the page (src/features/settings/SettingsDrawer.vue): its height passes through */
+#settings-slot {
+	height: inherit;
+}
+
 #settings-drawer {
 	position: absolute;
 	z-index: 30;

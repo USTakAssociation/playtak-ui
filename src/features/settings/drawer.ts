@@ -14,7 +14,6 @@ export const drawer = reactive({
 
 export interface BoardActions{
 	setBoardMode(mode: '2d' | '3d'): void;
-	close(): void;
 	// uploads take their file input, which they clear when the file will not do
 	uploadPieceTexture(input: HTMLInputElement): void;
 	deleteCustomPiece(id: string): void;
@@ -27,7 +26,7 @@ export interface BoardActions{
 
 const nothing = () => undefined;
 export let board: BoardActions = {
-	setBoardMode: nothing, close: nothing, uploadPieceTexture: nothing, deleteCustomPiece: nothing, uploadCustomPieces: nothing,
+	setBoardMode: nothing, uploadPieceTexture: nothing, deleteCustomPiece: nothing, uploadCustomPieces: nothing,
 	removeCustomPieces: nothing, uploadOverlay: nothing, removeCustomOverlay: nothing, changePassword: nothing
 };
 

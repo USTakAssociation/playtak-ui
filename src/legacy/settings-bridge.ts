@@ -9,7 +9,6 @@ import type {LightName, SettingName, Settings}from '../features/settings/schema.
 
 // the old scripts' functions the drawer calls
 declare function setBoardMode(mode: '2d' | '3d'): void;
-declare function toggleSettingsDrawer(): void;
 declare function uploadPieceTexture(input: HTMLInputElement): void;
 declare function deleteCustomPiece(id: string): void;
 declare function uploadCustomPieces(color: Color, input: HTMLInputElement): Promise<void>;
@@ -25,7 +24,6 @@ export function installSettingsBridge(pinia: Pinia){
 	window.playtakSettings = makeBridge(pinia);
 	connectBoard({
 		setBoardMode: (mode) => setBoardMode(mode),
-		close: () => toggleSettingsDrawer(),
 		uploadPieceTexture: (input) => uploadPieceTexture(input),
 		deleteCustomPiece: (id) => deleteCustomPiece(id),
 		uploadCustomPieces: (color, input) => void uploadCustomPieces(color, input),

@@ -48,7 +48,7 @@ function init() {
 	}
 
 	clearStoredNotation();
-	loadInterfaceSettings();
+	applyClearColor();
 	const ninjaElement = document.getElementById("ninja");
 	// Show game header (turn indicator, player names, clocks) defaults to true,
 	// but honor the user's saved preference when loading the iframe.
@@ -83,98 +83,8 @@ function init() {
 	storeNotation();
 }
 
-function adjustsidemenu(notation, chat) {
-	const vertical = window.screen.width < window.screen.height;
-	const notationstore = vertical ? "notationShownTall" : "notationShownWide";
-	const chatstore = vertical ? "chatShownTall" : "chatShownWide";
-	const asState = (shown) => (shown === null ? undefined : shown ? "show" : "hide");
-
-	let notationstate = asState(playtakSettings.get(notationstore));
-	if (notation == "show") {
-		notationstate = "show";
-	} else if (notation == "hide") {
-		notationstate = "hide";
-	} else if (notation == "toggle") {
-		notationstate = notationstate == "show" ? "hide" : "show";
-	} else {
-		if (!(notationstate == "show" || notationstate == "hide")) {
-			notationstate = window.innerWidth < 600 ? "hide" : "show";
-		}
-	}
-	// saved only when chosen, so a window never set follows its width
-	if (notation) {
-		playtakSettings.set(notationstore, notationstate == "show");
-	}
-	const rmenu = document.getElementById("rmenu");
-	// check is the rmenu has the hidden attribute
-	const rmenuHidden = rmenu.hasAttribute("hidden");
-	if (typeof rmenuHidden !== "undefined" && rmenuHidden !== false) {
-		if (notationstate == "show") {
-			document.getElementById("notation-arrow").classList.add("rotate-arrow");
-			document.getElementById("notation-toggle-text").style.left = "200px";
-			rmenu.removeAttribute("hidden");
-			adjustBoardWidth();
-		}
-	} else if (notationstate == "hide") {
-		rmenu.setAttribute("hidden", "true");
-		document.getElementById("notation-arrow").classList.remove("rotate-arrow");
-		document.getElementById("notation-toggle-text").style.left = "0px";
-		adjustBoardWidth();
-	}
-
-	let chatstate = asState(playtakSettings.get(chatstore));
-	if (chat == "show") {
-		chatstate = "show";
-	} else if (chat == "hide") {
-		chatstate = "hide";
-	} else if (chat == "toggle") {
-		chatstate = chatstate == "show" ? "hide" : "show";
-	} else {
-		if (!(chatstate == "show" || chatstate == "hide")) {
-			chatstate = window.innerWidth < 600 ? "hide" : "show";
-		}
-	}
-	// saved only when chosen, so a window never set follows its width
-	if (chat) {
-		playtakSettings.set(chatstore, chatstate == "show");
-	}
-	const cmenu = document.getElementById("cmenu");
-	const cmenuHidden = cmenu.hasAttribute("hidden");
-	if (typeof cmenuHidden !== "undefined" && cmenuHidden !== false) {
-		if (chatstate == "show") {
-			document.getElementById("chat-toggle-button").style.right =
-				chathandler.chat_width + 12 + "px";
-			document.getElementById("chat-arrow").classList.remove("rotate-arrow");
-			cmenu.removeAttribute("hidden");
-			adjustBoardWidth();
-		}
-	} else if (chatstate == "hide") {
-		document.getElementById("chat-toggle-button").style.right = "0px";
-		document.getElementById("chat-arrow").classList.add("rotate-arrow");
-		cmenu.setAttribute("hidden", "true");
-		adjustBoardWidth();
-	}
-}
-
-let settingsToggle = false;
-function toggleSettingsDrawer() {
-	const settings = document.getElementById("settings-drawer");
-	if (!settingsToggle) {
-		settings.removeAttribute("hidden");
-		settingsToggle = true;
-	} else {
-		settings.setAttribute("hidden", "true");
-		settingsToggle = false;
-	}
-	adjustBoardWidth();
-}
-
 function getHeader(key, val) {
 	return "[" + key + ' "' + val + '"]\r\n';
-}
-
-function openGameOverModal() {
-	showDialog("gameoveralert");
 }
 
 function copyGameIdToClipboard() {
@@ -310,19 +220,9 @@ setTimeout(function () {
 		is2DBoard = true;
 	}
 	chathandler.init();
-	if (localStorage.getItem("keeploggedin") === "true" && !is2DBoard) {
+	// the 2D board connects once PTN Ninja is ready (2d-board.js)
+	if (!is2DBoard) {
 		server.connect();
-	} else if (!is2DBoard) {
-		server.connect();
-	}
-	if (
-		localStorage.getItem("usr") &&
-		playtakSettings.get('hideLanding')
-	) {
-		playtakSession.hideLanding();
-	}
-	if (localStorage.getItem("isLoggedIn")) {
-		playtakSession.remembered();
 	}
 	init();
 });

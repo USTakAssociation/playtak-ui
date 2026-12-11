@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// The settings drawer: board, interface and account tabs. Drawn into the old page's #settings-drawer,
-// which the old scripts still show, hide and measure.
+// The settings drawer: board, interface and account tabs. The old scripts' boards measure it to make room.
 import Input from '../../shared/ui/Input.vue';
 import Field from '../../shared/ui/Field.vue';
 import Button from '../../shared/ui/Button.vue';
@@ -8,11 +7,13 @@ import {computed, ref}from 'vue';
 import {useSettingsStore}from './store.ts';
 import {isDark}from './page.ts';
 import {board}from './drawer.ts';
+import {usePanelsStore}from '../layout/panels.ts';
 import {isMobileUserAgent}from './styles.ts';
 import BoardSettings from './BoardSettings.vue';
 import Tabs from '../../shared/ui/Tabs.vue';
 
 const values = useSettingsStore().values;
+const panels = usePanelsStore();
 const tab = ref('board');
 const isMobile = isMobileUserAgent();
 const dark = computed(() => isDark(values.theme));
@@ -21,11 +22,12 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 </script>
 
 <template>
-	<Teleport to="#settings-drawer">
+	<Teleport to="#settings-slot">
+		<div id="settings-drawer" :hidden="!panels.settingsOpen">
 		<div class="settings-header">
 			<div class="flex flex-space-between">
 				<h4 class="padding-left--8">Settings</h4>
-				<Button variant="link" aria-label="Close settings" @click="board.close()">
+				<Button variant="link" aria-label="Close settings" @click="panels.settingsOpen = false">
 					<!-- MLP Icon https://www.svgrepo.com/svg/503004/close -->
 					<svg class="fill-primary">
 						<path fill-rule="evenodd" clip-rule="evenodd" d="M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z" />
@@ -135,6 +137,7 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 					<Button variant="primary" type="submit">Change Password</Button>
 				</form>
 			</div>
+		</div>
 		</div>
 	</Teleport>
 </template>
