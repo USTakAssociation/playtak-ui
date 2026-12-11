@@ -2,7 +2,8 @@
  * Screenshot tests for the 3D board.
  *
  * Reference images were captured from the client as it stood before the
- * modernization (three.js r187, commit 64cd88b). They pin down how the board
+ * modernization (three.js r187, commit 64cd88b), then again once its textures
+ * were WebP files at quality 90 (the same look, not the same pixels). They pin down how the board
  * looks so the new build and the ECS board can be checked against them. Each
  * case covers a rendering path: lighting with and without shadows, both
  * piece texture layouts, the hand-built table, and the edge letters.
@@ -48,3 +49,23 @@ for(const [name, ptn, settings]of cases){
 		await expect(page).toHaveScreenshot(name.replace(/\W+/g, '-') + '.png');
 	});
 }
+
+// the image the overlay is drawn from, and the part of it the board shows
+const overlay = (page) => page.evaluate(() => {
+	const map = board.overlay.material.map;
+	return {src: map.image.src, repeat: [map.repeat.x, map.repeat.y]};
+});
+// a 1 by 1 PNG, standing in for a player's own overlay
+const UPLOADED = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+
+test('a built-in overlay comes as one image per board size, each shown whole', async({page}) => {
+	await openBoard(page, MIDGAME);
+	expect(await overlay(page)).toEqual({src: expect.stringMatching(/\/images\/board\/overlays\/board_overlay_aaron_181a19_5\.webp$/), repeat: [1, 1]});
+	await openBoard(page, OPENING_6);
+	expect((await overlay(page)).src).toMatch(/board_overlay_aaron_181a19_6\.webp$/);
+});
+
+test('an uploaded overlay is one image for every size, each showing its part', async({page}) => {
+	await openBoard(page, MIDGAME, {boardOverlay: UPLOADED});
+	expect(await overlay(page)).toEqual({src: UPLOADED, repeat: [0.3333, 0.2778]});
+});
