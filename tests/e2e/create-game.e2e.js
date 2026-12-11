@@ -58,7 +58,7 @@ test('every field goes into the seek', async({page}) => {
 	await page.locator('#timeselect').selectOption('900');
 	await page.locator('#incselect').selectOption('2*n');
 	await page.locator('#openingselect').selectOption('double black stack');
-	await page.locator('button[data-target="#collapseOne"]').click();
+	await page.locator('#headingOne button').click();
 	await page.locator('#triggerMove').selectOption('35');
 	await page.locator('#timeAmount').selectOption('300');
 	await page.locator('#capcount').fill('2');
@@ -171,4 +171,28 @@ test('the increment\'s help shows above the dialog', async({page}) => {
 	await page.locator('button[aria-label="Increment scaling help"]').click();
 	await expect(page.locator('.popover')).toBeVisible();
 	expect(await onTop(page, '.popover')).toBe(true);
+});
+
+test('the advanced options open and shut, and stay as left when the dialog opens again', async({page}) => {
+	const toggle = page.locator('#headingOne button');
+	const state = async() => {
+		// past the slide
+		await page.waitForTimeout(500);
+		return [await toggle.getAttribute('aria-expanded'), await page.locator('#triggerMove').isVisible()];
+	};
+	await page.evaluate(() => showDialog('creategamemodal'));
+	await expect(page.locator('#creategamemodal.show')).toBeVisible();
+	const seen = [await state()];
+	await toggle.click();
+	seen.push(await state());
+	await toggle.click();
+	seen.push(await state());
+	await toggle.click();
+	await state();
+	await page.evaluate(() => hideDialog('creategamemodal'));
+	await expect(page.locator('#creategamemodal')).toBeHidden();
+	await page.evaluate(() => showDialog('creategamemodal'));
+	await expect(page.locator('#creategamemodal.show')).toBeVisible();
+	seen.push(await state());
+	expect(seen).toEqual([['false', false], ['true', true], ['false', false], ['true', true]]);
 });

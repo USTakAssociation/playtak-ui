@@ -36,6 +36,8 @@ function playScratchBoard(){
 	playScratch({...scratch});
 }
 const tab = ref('create-game');
+// the advanced options, shut until asked for
+const advanced = ref(false);
 </script>
 
 <template>
@@ -247,7 +249,7 @@ const tab = ref('create-game');
 							<div class="card">
 								<div class="card-header" id="headingOne">
 									<h2 class="margin--0">
-										<button class="btn btn-link btn-block left btn-nav-accordion" type="button" data-toggle="collapse" data-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+										<button class="btn btn-link btn-block left btn-nav-accordion" type="button" :aria-expanded="advanced" aria-controls="collapseOne" @click="advanced = !advanced">
 											<!-- PD Icon https://www.svgrepo.com/svg/511422/arrow-right-336 -->
 											<svg class="verticle-align--middle fa-chevron-right fill-primary svg-small" viewBox="-4.5 0 20 20">
 												<g stroke-width="2" fill-rule="evenodd">
@@ -262,7 +264,7 @@ const tab = ref('create-game');
 										</button>
 									</h2>
 								</div>
-								<div id="collapseOne" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+								<div id="collapseOne" class="collapse" :class="{show: advanced}" aria-labelledby="headingOne">
 									<div class="card-body">
 										<div class="row">
 											<div class="col-sm-6">

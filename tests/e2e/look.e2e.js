@@ -205,7 +205,7 @@ for(const theme of ['light', 'dark']){
 		for(const [name, dialog, open, shown] of [
 			['creategame-scratch', 'creategamemodal', 'a[href="#play-scratch"]', '#play-scratch.show'],
 			['creategame-load', 'creategamemodal', 'a[href="#load-game"]', '#load-game.show'],
-			['creategame-advanced', 'creategamemodal', 'button[data-target="#collapseOne"]', '#collapseOne.show'],
+			['creategame-advanced', 'creategamemodal', '#headingOne button', '#collapseOne.show'],
 			['help-rules', 'help-modal', 'a[href="#help-rules"]', '#help-rules.show'],
 			['help-controls', 'help-modal', 'a[href="#help-controls"]', '#help-controls.show']
 		]){
