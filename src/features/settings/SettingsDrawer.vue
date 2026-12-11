@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The settings drawer: board, interface and account tabs. Drawn into the old page's #settings-drawer,
 // which the old scripts still show, hide and measure.
+import Input from '../../shared/ui/Input.vue';
 import Field from '../../shared/ui/Field.vue';
 import Button from '../../shared/ui/Button.vue';
 import {computed, ref}from 'vue';
@@ -122,13 +123,13 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 					<h4>Change Password</h4>
 					<br>
 					<Field label="Current password:">
-						<input id="cur-pwd" v-model="password.current" type="password" class="form-control" autocomplete="current-password">
+						<Input id="cur-pwd" v-model="password.current" type="password" autocomplete="current-password" />
 					</Field>
 					<Field label="New password:">
-						<input id="new-pwd" v-model="password.next" type="password" class="form-control" autocomplete="new-password">
+						<Input id="new-pwd" v-model="password.next" type="password" autocomplete="new-password" />
 					</Field>
 					<Field label="Retype new password:">
-						<input id="retype-new-pwd" v-model="password.retyped" type="password" class="form-control" autocomplete="new-password">
+						<Input id="retype-new-pwd" v-model="password.retyped" type="password" autocomplete="new-password" />
 					</Field>
 					<Button variant="primary" type="submit">Change Password</Button>
 				</form>

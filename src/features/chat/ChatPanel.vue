@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The chat panel: its rooms, the open room's messages, the box to write in, and the menu on a
 // player's name. Drawn into the old page's #cmenu, which the old scripts still size and show.
+import Input from '../../shared/ui/Input.vue';
 import Button from '../../shared/ui/Button.vue';
 import {nextTick, ref, watch}from 'vue';
 import Menu from '../../shared/ui/Menu.vue';
@@ -11,7 +12,7 @@ import {onFormatKey, onPasteLink}from './hotkeys.ts';
 const chat = useChatStore();
 const settings = useSettingsStore();
 const bodies = ref<HTMLElement>();
-const box = ref<HTMLInputElement>();
+const box = ref<{$el: HTMLInputElement}>();
 // a Button: its element is $el
 const sendButton = ref<{$el: HTMLButtonElement}>();
 const nameMenu = ref<InstanceType<typeof Menu>>();
@@ -24,8 +25,8 @@ watch(() => chat.revision, async() => {
 });
 
 function send(){
-	chat.send(box.value!.value);
-	box.value!.value = '';
+	chat.send(box.value!.$el.value);
+	box.value!.$el.value = '';
 	// so the button does not keep its pressed look after a click
 	sendButton.value?.$el.blur();
 }
@@ -95,7 +96,7 @@ const players = (room: Room) => room.kind === 'room' ? room.name.split('-') : []
 		</div>
 		<div id="chatwrite">
 			<form role="form" autocomplete="off" @submit.prevent="send">
-				<input id="chat-me" ref="box" type="text" class="form-control" @keydown="onFormatKey" @paste="onPasteLink">
+				<Input id="chat-me" ref="box" type="text" @keydown="onFormatKey" @paste="onPasteLink" />
 				<div>
 					<Button pill slim v-show="!settings.values.hideSendButton" id="send-button" ref="sendButton" type="submit" class="fullw margin-top--8 flex flex-align-center flex-center">
 						<!-- PD Icon https://www.svgrepo.com/svg/502827/send-2 -->

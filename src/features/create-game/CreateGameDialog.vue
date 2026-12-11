@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // New Game: a seek for others to accept, a scratch board, or a game loaded from PTN or TPS.
+import Input from '../../shared/ui/Input.vue';
 import Field from '../../shared/ui/Field.vue';
 import Select from '../../shared/ui/Select.vue';
 import Button from '../../shared/ui/Button.vue';
@@ -92,7 +93,7 @@ const advanced = ref(false);
 								<!-- opponent -->
 								<Field label="Opponent" for="opname"
 									data-toggle="tooltip" data-placement="auto" title="Enter the name of another player to allow only that player to join">
-									<input id="opname" v-model="form.opponent" class="form-control" type="text" :required="locked()" />
+									<Input id="opname" v-model="form.opponent" type="text" :required="locked()" />
 								</Field>
 
 							</div>
@@ -290,13 +291,13 @@ const advanced = ref(false);
 											<div class="col-sm-6">
 												<!-- stones -->
 												<Field label="Stones" for="piececount">
-													<input id="piececount" v-model="form.pieces" class="form-control" type="number" min="10" max="80" step="1" :disabled="locked()" />
+													<Input id="piececount" v-model="form.pieces" type="number" min="10" max="80" step="1" :disabled="locked()" />
 												</Field>
 											</div>
 											<div class="col-sm-6">
 												<!-- capstones -->
 												<Field label="Capstones" for="capcount">
-													<input id="capcount" v-model="form.capstones" class="form-control" type="number" min="0" max="5" step="1" :disabled="locked()" />
+													<Input id="capcount" v-model="form.capstones" type="number" min="0" max="5" step="1" :disabled="locked()" />
 												</Field>
 											</div>
 										</div>
@@ -352,12 +353,12 @@ const advanced = ref(false);
 				<div class="row">
 					<div class="col-sm-6">
 						<Field label="Stones" for="scratchPieceCount">
-							<input id="scratchPieceCount" v-model="scratch.pieces" class="form-control" type="number" min="10" max="80" step="1" />
+							<Input id="scratchPieceCount" v-model="scratch.pieces" type="number" min="10" max="80" step="1" />
 						</Field>
 					</div>
 					<div class="col-sm-6">
 						<Field label="Capstones" for="scratchCapCount">
-							<input id="scratchCapCount" v-model="scratch.capstones" class="form-control" type="number" min="0" max="5" step="1" />
+							<Input id="scratchCapCount" v-model="scratch.capstones" type="number" min="0" max="5" step="1" />
 						</Field>
 
 					</div>
@@ -382,7 +383,7 @@ const advanced = ref(false);
 				<div>
 					<form role="form">
 						<Field label="Paste PTN/TPS:" for="loadptntext">
-							<textarea type="text" class="form-control" id="loadptntext" ></textarea>
+							<Input multiline type="text" id="loadptntext" />
 						</Field>
 					</form>
 				</div>

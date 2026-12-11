@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The board pane of the settings drawer: the 2D/3D switch, then the settings of the board in use.
 // Every control is a setting in the store; the old board scripts apply each change to the board.
+import Input from '../../shared/ui/Input.vue';
 import Select from '../../shared/ui/Select.vue';
 import Button from '../../shared/ui/Button.vue';
 import {computed, ref}from 'vue';
@@ -213,7 +214,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 						/>
 					</div>
 					<div>
-						<input id="2d-custom-theme" v-model="customTheme" type="text" name="2d-custom" class="form-control">
+						<Input id="2d-custom-theme" v-model="customTheme" type="text" name="2d-custom" />
 						<Button pill slim class="margin-top--8" @click.prevent="setCustomTheme">Set Custom</Button>
 					</div>
 					<div>
@@ -355,7 +356,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 					<div>
 						<label>
 							Border Color
-							<input id="borderColor" type="color" class="form-control" maxlength="7" minlength="7" :value="values.borderColor ?? boardDefaults.borderColor" @input="values.borderColor = target($event).value">
+							<Input id="borderColor" type="color" maxlength="7" minlength="7" :value="values.borderColor ?? boardDefaults.borderColor" @input="values.borderColor = target($event).value" />
 						</label>
 					</div>
 					<div class="flex flex-column gap--8">
@@ -368,7 +369,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 						<div>
 							<label>
 								Border Text Color
-								<input id="letterColor" type="color" class="form-control" :value="values.letterColor ?? boardDefaults.letterColor" @input="values.letterColor = target($event).value">
+								<Input id="letterColor" type="color" :value="values.letterColor ?? boardDefaults.letterColor" @input="values.letterColor = target($event).value" />
 							</label>
 						</div>
 					</div>
@@ -392,7 +393,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 					<div data-toggle="tooltip" data-placement="top" title="Examples: #000000, #ffffff, #606060">
 						<label for="clearcolorbox">
 							Background color
-							<input id="clearcolorbox" type="color" class="form-control" maxlength="7" minlength="7" :value="values.clearColor ?? themeBackground(dark)" @input="values.clearColor = target($event).value">
+							<Input id="clearcolorbox" type="color" maxlength="7" minlength="7" :value="values.clearColor ?? themeBackground(dark)" @input="values.clearColor = target($event).value" />
 						</label>
 					</div>
 				</div>
