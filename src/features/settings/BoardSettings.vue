@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The board pane of the settings drawer: the 2D/3D switch, then the settings of the board in use.
 // Every control is a setting in the store; the old board scripts apply each change to the board.
+import Select from '../../shared/ui/Select.vue';
 import Button from '../../shared/ui/Button.vue';
 import {computed, ref}from 'vue';
 import {useSettingsStore}from './store.ts';
@@ -407,12 +408,12 @@ const target = (event: Event) => event.target as HTMLInputElement;
 					</div>
 					<div class="light-row">
 						<label for="tone-mapping-select" data-toggle="tooltip" data-placement="top" title="How very bright areas are drawn. None lets them turn plain white; the others keep some detail and color in them.">Tone mapping</label>
-						<select id="tone-mapping-select" v-model="values.toneMapping" class="form-control">
+						<Select id="tone-mapping-select" v-model="values.toneMapping">
 							<option value="NoToneMapping">None</option>
 							<option value="ACESFilmicToneMapping">Film (ACES)</option>
 							<option value="AgXToneMapping">Soft (AgX)</option>
 							<option value="NeutralToneMapping">Neutral</option>
-						</select>
+						</Select>
 					</div>
 					<!-- three.js only applies exposure inside tone mapping -->
 					<div id="exposure-row" class="light-row" :hidden="values.toneMapping === 'NoToneMapping'">
@@ -496,11 +497,11 @@ const target = (event: Event) => event.target as HTMLInputElement;
 				<div class="settings-group-body">
 					<div class="light-row">
 						<label for="shadow-quality-select" data-toggle="tooltip" data-placement="top" title="How detailed shadows are. Lower is faster on slow devices, higher gives sharper shadows.">Shadow quality</label>
-						<select id="shadow-quality-select" v-model.number="values.shadowMapSize" class="form-control">
+						<Select id="shadow-quality-select" v-model.number="values.shadowMapSize">
 							<option value="1024">Low</option>
 							<option value="2048">Medium</option>
 							<option value="4096">High</option>
-						</select>
+						</Select>
 					</div>
 					<div data-toggle="tooltip" data-placement="top" title="Makes edges less jaggy, requires page reload to take effect">
 						<label for="antialiasing-checkbox">

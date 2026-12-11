@@ -1,5 +1,7 @@
 <script setup lang="ts">
 // New Game: a seek for others to accept, a scratch board, or a game loaded from PTN or TPS.
+import Field from '../../shared/ui/Field.vue';
+import Select from '../../shared/ui/Select.vue';
 import Button from '../../shared/ui/Button.vue';
 import {ref}from 'vue';
 import AppDialog from '../../shared/ui/AppDialog.vue';
@@ -22,7 +24,6 @@ restoreForm();
 const formElement = ref<HTMLFormElement>();
 // a preset decides everything but your color and the opponent, whom it asks for
 const locked = () => form.preset !== 'none';
-const chosen = (event: Event) => (event.target as HTMLSelectElement).value;
 
 function create(){
 	if(server.newSeek){return;}
@@ -89,20 +90,16 @@ const advanced = ref(false);
 						<div class="row">
 							<div class="col-sm-6">
 								<!-- opponent -->
-								<div
-									class="form-group"
-									data-toggle="tooltip" data-placement="auto" title="Enter the name of another player to allow only that player to join"
-								>
-									<label for="opname">Opponent</label>
+								<Field label="Opponent" for="opname"
+									data-toggle="tooltip" data-placement="auto" title="Enter the name of another player to allow only that player to join">
 									<input id="opname" v-model="form.opponent" class="form-control" type="text" :required="locked()" />
-								</div>
+								</Field>
 
 							</div>
 							<div class="col-sm-6">
 								<!-- preset -->
-								 <div class="form-group">
-									<label for="preset">Presets</label>
-									<select id="preset" class="form-control" :value="form.preset" @change="choosePreset(chosen($event))">
+								 <Field label="Presets" for="preset">
+									<Select id="preset" :model-value="form.preset" @update:model-value="choosePreset">
 										<option value="none">None</option>
 										<option value="beginner">Beginner Tournament</option>
 										<option value="intermediate">Intermediate Tournament</option>
@@ -113,60 +110,52 @@ const advanced = ref(false);
 										<option value="tak-open">Championship</option>
 										<option value="mentee">Mentee Tournament</option>
 										<option value="tiebreaker-blitz">Tiebreaker Blitz</option>
-									</select>
-								</div>
+									</Select>
+								</Field>
 							</div>
 						</div>
 						<div class="row">
 							<div class="col-sm-6">
 								<!-- color select -->
-								<div class="form-group" data-toggle="tooltip" data-placement="auto" title="Select your color, white will move first">
-									<label for="colorselect">My Color</label>
-									<select id="colorselect" v-model="form.color" class="form-control">
+								<Field label="My Color" for="colorselect" data-toggle="tooltip" data-placement="auto" title="Select your color, white will move first">
+									<Select id="colorselect" v-model="form.color">
 										<option value="A">Random</option>
 										<option value="W">White</option>
 										<option value="B">Black</option>
-									</select>
-								</div>
+									</Select>
+								</Field>
 							</div>
 							<div class="col-sm-6">
 								<!-- game type -->
-								<div
-									class="form-group"
-									data-toggle="tooltip" data-placement="auto" title="Game type - Tournament games will be marked as such in the database, they also allow greater time to reconnect if a player is disconnected during the game. Unrated games do not count towards the players' rating"
-								>
-									<label for="gametype">Game type</label>
-									<select id="gametype" v-model="form.type" class="form-control" :disabled="locked()">
+								<Field label="Game type" for="gametype"
+									data-toggle="tooltip" data-placement="auto" title="Game type - Tournament games will be marked as such in the database, they also allow greater time to reconnect if a player is disconnected during the game. Unrated games do not count towards the players' rating">
+									<Select id="gametype" v-model="form.type" :disabled="locked()">
 										<option value="0">Normal</option>
 										<option value="1">Tournament</option>
 										<option value="2">Unrated</option>
-									</select>
-								</div>
+									</Select>
+								</Field>
 							</div>
 						</div>
 						<div class="row">
 							<div class="col-sm-6">
 								<!-- board size -->
-								<div class="form-group">
-									<label for="boardsize">Board Size</label>
-									<select id="boardsize" class="form-control" :value="form.size" :disabled="locked()" @change="chooseSize(chosen($event))">
+								<Field label="Board Size" for="boardsize">
+									<Select id="boardsize" :model-value="form.size" :disabled="locked()" @update:model-value="chooseSize">
 										<option value="3">3x3</option>
 										<option value="4">4x4</option>
 										<option value="5">5x5</option>
 										<option value="6">6x6</option>
 										<option value="7">7x7</option>
 										<option value="8">8x8</option>
-									</select>
-								</div>
+									</Select>
+								</Field>
 							</div>
 							<div class="col-sm-6">
 								<!-- komi -->
-								<div
-									class="form-group"
-									data-toggle="tooltip" data-placement="auto" title="Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined. 2 is the generally agreed-upon value"
-								>
-									<label for="komiselect">Komi</label>
-									<select id="komiselect" v-model="form.komi" class="form-control" :disabled="locked()">
+								<Field label="Komi" for="komiselect"
+									data-toggle="tooltip" data-placement="auto" title="Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined. 2 is the generally agreed-upon value">
+									<Select id="komiselect" v-model="form.komi" :disabled="locked()">
 										<option value="0">0</option>
 										<option value="1">&frac12;</option>
 										<option value="2">1</option>
@@ -176,16 +165,15 @@ const advanced = ref(false);
 										<option value="6">3</option>
 										<option value="7">3&frac12;</option>
 										<option value="8">4</option>
-									</select>
-								</div>
+									</Select>
+								</Field>
 							</div>
 						</div>
 						<div class="row">
 							<div class="col-sm-6">
 								<!-- time -->
-								<div class="form-group">
-									<label for="timeselect">Time (minutes per player)</label>
-									<select id="timeselect" v-model="form.time" class="form-control" :disabled="locked()">
+								<Field label="Time (minutes per player)" for="timeselect">
+									<Select id="timeselect" v-model="form.time" :disabled="locked()">
 										<option value="60">1</option>
 										<option value="120">2</option>
 										<option value="180">3</option>
@@ -200,14 +188,13 @@ const advanced = ref(false);
 										<option value="5400">90</option>
 										<option value="7200">120</option>
 										<option value="10800">180</option>
-									</select>
-								</div>
+									</Select>
+								</Field>
 							</div>
 							<div class="col-sm-6">
 								<!-- time inc -->
-								<div class="form-group" data-toggle="tooltip" data-placement="auto" data-html="true" title="The increment is the time added to your clock after each move.<br><br><b>n</b> = the current move number. Pick <b>n</b> to make the increment grow each move: move&nbsp;1 = +1s, move&nbsp;2 = +2s, move&nbsp;3 = +3s&hellip; <b>2n</b> doubles it (+2s, +4s, +6s&hellip;).<br><br>A fixed number like <b>20</b> adds the same amount every move.">
-									<label for="incselect">Increment (seconds)</label>
-									<select id="incselect" v-model="form.increment" class="form-control" :disabled="locked()">
+								<Field label="Increment (seconds)" for="incselect" data-toggle="tooltip" data-placement="auto" data-html="true" title="The increment is the time added to your clock after each move.<br><br><b>n</b> = the current move number. Pick <b>n</b> to make the increment grow each move: move&nbsp;1 = +1s, move&nbsp;2 = +2s, move&nbsp;3 = +3s&hellip; <b>2n</b> doubles it (+2s, +4s, +6s&hellip;).<br><br>A fixed number like <b>20</b> adds the same amount every move.">
+									<Select id="incselect" v-model="form.increment" :disabled="locked()">
 										<option value="0">0</option>
 										<option value="1">1</option>
 										<option value="2">2</option>
@@ -225,23 +212,20 @@ const advanced = ref(false);
 										<option value="180">180</option>
 										<option value="1*n">n</option>
 										<option value="2*n">2n</option>
-									</select>
-								</div>
+									</Select>
+								</Field>
 							</div>
 						</div>
 						<div class="row">
 							<div class="col-sm-6">
 								<!-- opening -->
-								<div
-									class="form-group"
-									data-toggle="tooltip" data-placement="auto" title="Opening - Single Swap: each player's first move places one of the opponent's flats. Double Black Stack: White's first move instead places a stack of two black flats."
-								>
-									<label for="openingselect">Opening</label>
-									<select id="openingselect" v-model="form.opening" class="form-control" :disabled="locked()">
+								<Field label="Opening" for="openingselect"
+									data-toggle="tooltip" data-placement="auto" title="Opening - Single Swap: each player's first move places one of the opponent's flats. Double Black Stack: White's first move instead places a stack of two black flats.">
+									<Select id="openingselect" v-model="form.opening" :disabled="locked()">
 										<option value="swap">Single Swap</option>
 										<option value="double black stack">Double Black Stack</option>
-									</select>
-								</div>
+									</Select>
+								</Field>
 							</div>
 						</div>
 						<div class="accordion" id="accordionExample">
@@ -268,9 +252,8 @@ const advanced = ref(false);
 										<div class="row">
 											<div class="col-sm-6">
 												<!-- extra time trigger move -->
-												<div class="form-group">
-													<label for="triggerMove">Extra Time Trigger Move</label>
-													<select id="triggerMove" v-model="form.trigger_move" class="form-control" :disabled="locked()">
+												<Field label="Extra Time Trigger Move" for="triggerMove">
+													<Select id="triggerMove" v-model="form.trigger_move" :disabled="locked()">
 														<option value="">Select</option>
 														<option value="5">5</option>
 														<option value="20">20</option>
@@ -282,14 +265,13 @@ const advanced = ref(false);
 														<option value="50">50</option>
 														<option value="55">55</option>
 														<option value="60">60</option>
-													</select>
-												</div>
+													</Select>
+												</Field>
 											</div>
 											<div class="col-sm-6">
 												<!-- extra time amount -->
-												<div class="form-group">
-													<label for="timeAmount">Extra Time Amount</label>
-													<select id="timeAmount" v-model="form.time_amount" class="form-control" :disabled="locked()">
+												<Field label="Extra Time Amount" for="timeAmount">
+													<Select id="timeAmount" v-model="form.time_amount" :disabled="locked()">
 														<option value="">Select</option>
 														<option value="180">3 Minutes</option>
 														<option value="300">5 Minutes</option>
@@ -300,24 +282,22 @@ const advanced = ref(false);
 														<option value="1800">30 Minutes</option>
 														<option value="2700">45 Minutes</option>
 														<option value="3600">60 Minutes</option>
-													</select>
-												</div>
+													</Select>
+												</Field>
 											</div>
 										</div>
 										<div class="row">
 											<div class="col-sm-6">
 												<!-- stones -->
-												<div class="form-group">
-													<label for="piececount">Stones</label>
+												<Field label="Stones" for="piececount">
 													<input id="piececount" v-model="form.pieces" class="form-control" type="number" min="10" max="80" step="1" :disabled="locked()" />
-												</div>
+												</Field>
 											</div>
 											<div class="col-sm-6">
 												<!-- capstones -->
-												<div class="form-group">
-													<label for="capcount">Capstones</label>
+												<Field label="Capstones" for="capcount">
 													<input id="capcount" v-model="form.capstones" class="form-control" type="number" min="0" max="5" step="1" :disabled="locked()" />
-												</div>
+												</Field>
 											</div>
 										</div>
 									</div>
@@ -348,41 +328,37 @@ const advanced = ref(false);
 			<div class="tab-pane fade" id="play-scratch" :class="{'show active': tab === 'play-scratch'}" role="tabpanel" aria-labelledby="play-scratch">
 				<div class="row">
 					<div class="col-sm-6">
-						<div class="form-group">
-							<label for="scratchBoardSize">Board Size</label>
-							<select id="scratchBoardSize" class="form-control" :value="scratch.size" @change="chooseScratchSize(chosen($event))">
+						<Field label="Board Size" for="scratchBoardSize">
+							<Select id="scratchBoardSize" :model-value="scratch.size" @update:model-value="chooseScratchSize">
 								<option value="3">3x3</option>
 								<option value="4">4x4</option>
 								<option value="5">5x5</option>
 								<option value="6">6x6</option>
 								<option value="7">7x7</option>
 								<option value="8">8x8</option>
-							</select>
-						</div>
+							</Select>
+						</Field>
 
 					</div>
 					<div class="col-sm-6">
-						<div class="form-group" data-toggle="tooltip" data-placement="auto" title="Opening - Single Swap: each player's first move places one of the opponent's flats. Double Black Stack: white's first move instead places a stack of two black flats.">
-							<label for="scratchOpeningSelect">Opening</label>
-							<select id="scratchOpeningSelect" v-model="scratch.opening" class="form-control">
+						<Field label="Opening" for="scratchOpeningSelect" data-toggle="tooltip" data-placement="auto" title="Opening - Single Swap: each player's first move places one of the opponent's flats. Double Black Stack: white's first move instead places a stack of two black flats.">
+							<Select id="scratchOpeningSelect" v-model="scratch.opening">
 								<option value="swap">Single Swap</option>
 								<option value="double black stack">Double Black Stack</option>
-							</select>
-						</div>
+							</Select>
+						</Field>
 					</div>
 				</div>
 				<div class="row">
 					<div class="col-sm-6">
-						<div class="form-group">
-							<label for="scratchPieceCount">Stones</label>
+						<Field label="Stones" for="scratchPieceCount">
 							<input id="scratchPieceCount" v-model="scratch.pieces" class="form-control" type="number" min="10" max="80" step="1" />
-						</div>
+						</Field>
 					</div>
 					<div class="col-sm-6">
-						<div class="form-group">
-							<label for="scratchCapCount">Capstones</label>
+						<Field label="Capstones" for="scratchCapCount">
 							<input id="scratchCapCount" v-model="scratch.capstones" class="form-control" type="number" min="0" max="5" step="1" />
-						</div>
+						</Field>
 
 					</div>
 				</div>
@@ -405,10 +381,9 @@ const advanced = ref(false);
 			>
 				<div>
 					<form role="form">
-						<div class="form-group">
-							<label>Paste PTN/TPS:</label>
+						<Field label="Paste PTN/TPS:" for="loadptntext">
 							<textarea type="text" class="form-control" id="loadptntext" ></textarea>
-						</div>
+						</Field>
 					</form>
 				</div>
 				<div class="flex flex-end gap--8 margin-top--8">
