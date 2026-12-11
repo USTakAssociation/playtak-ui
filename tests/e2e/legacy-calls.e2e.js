@@ -9,7 +9,7 @@ test.beforeEach(async({page}) => {
 	await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
 	await page.routeWebSocket(/.*/, () => {});
 	await page.goto('/');
-	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	// each global records its call instead of acting
 	await page.evaluate(() => {
 		window.calls = [];

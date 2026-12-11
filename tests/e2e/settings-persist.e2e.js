@@ -18,8 +18,8 @@ function readColors(page){
 		storedLetter: playtakSettings.get('letterColor') ?? undefined,
 		borderInput: document.getElementById('borderColor').value,
 		letterInput: document.getElementById('letterColor').value,
-		borderOnBoard: '#' + materials.borders[0].material.color.getHexString(),
-		letterOnBoard: '#' + materials.letter.color.getHexString()
+		borderOnBoard: boardProbe.look().border,
+		letterOnBoard: boardProbe.look().letter
 	}));
 }
 

@@ -14,7 +14,7 @@ test.beforeEach(async({page}) => {
 	await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
 	await page.routeWebSocket(/.*/, () => {});
 	await page.goto('/');
-	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	await page.evaluate(() => hideElement('landing'));
 });
 
@@ -29,12 +29,9 @@ async function load(page, text){
 	}, text);
 	await page.waitForTimeout(300);
 }
+// src: an expression for the 3D object to click
 async function clickAt(page, src){
-	const where = () => page.evaluate((s) => {
-		const p = new Function('return ' + s)().position.clone().project(camera);
-		const r = canvas.getBoundingClientRect();
-		return {x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height};
-	}, src);
+	const where = () => page.evaluate((s) => boardProbe.toScreen(new Function('return ' + s)().position), src);
 	// the camera can still be settling after a load: click once the spot stops moving
 	let point = await where();
 	for(let last = null; !last || Math.hypot(point.x - last.x, point.y - last.y) > 0.5;){
@@ -45,16 +42,14 @@ async function clickAt(page, src){
 	await page.mouse.click(point.x, point.y);
 	await page.waitForTimeout(350);
 }
-// "c3" -> the square's 3D object
-const square = (name) => `board.board_objects.find((s) => s.file === ${name.charCodeAt(0) - 97} && s.rank === ${Number(name.slice(1)) - 1})`;
-const clickSquare = (page, name) => clickAt(page, square(name));
+const clickSquare = (page, name) => clickAt(page, `boardProbe.square('${name}')`);
 // a stack's pieces bottom first, as the saved positions write them: P/p flat, W/w wall, C/c cap
-const stackOn = (page, name) => page.evaluate((s) => board.get_stack(new Function('return ' + s)()).map((p) => {
-	const l = p.iscapstone ? 'c' : p.isstanding ? 'w' : 'p';
-	return p.iswhitepiece ? l.toUpperCase() : l;
-}).join(''), square(name));
+const stackOn = (page, name) => page.evaluate((name) => boardProbe.stack(name).map((p) => {
+	const l = p.cap ? 'c' : p.wall ? 'w' : 'p';
+	return p.white ? l.toUpperCase() : l;
+}).join(''), name);
 const plies = (page) => page.evaluate(() => gameData.move_count);
-const lifted = (page) => page.evaluate(() => board.selectedStack?.length ?? 0);
+const lifted = (page) => page.evaluate(() => boardProbe.lifted());
 const lastPly = (page) => page.evaluate(() => document.querySelector('.curmove')?.textContent || null);
 const PTN = (size, moves) => `[Size "${size}"]\n\n${moves}`;
 
@@ -66,19 +61,19 @@ test('a stone cannot be placed on an occupied square', async({page}) => {
 });
 
 test('no walls in the first two plies, walls after', async({page}) => {
-	const reserveFlat = 'board.piece_objects.find((p) => !p.onsquare && !p.iscapstone && p.iswhitepiece)';
+	const reserveFlat = 'boardProbe.pieces().find((p) => !p.square && !p.cap && p.white).mesh';
 	// in the opening a second click on the lifted stone puts it back rather than standing it up
 	await clickAt(page, reserveFlat);
-	await clickAt(page, 'board.selected');
-	expect(await page.evaluate(() => board.selected?.isstanding ?? false)).toBe(false);
+	await clickAt(page, 'boardProbe.selected().mesh');
+	expect(await page.evaluate(() => boardProbe.selected()?.wall ?? false)).toBe(false);
 	await clickSquare(page, 'c3');
 	expect(await stackOn(page, 'c3')).toBe('p');
 
 	await load(page, PTN(5, '1. a1 e5'));
 	// the top of white's reserve, the stone the board itself hands out next
-	await clickAt(page, 'board.getfromstack(false, true)');
-	await clickAt(page, 'board.selected');
-	expect(await page.evaluate(() => board.selected?.isstanding)).toBe(true);
+	await clickAt(page, 'boardProbe.nextFromReserve(true).mesh');
+	await clickAt(page, 'boardProbe.selected().mesh');
+	expect(await page.evaluate(() => boardProbe.selected()?.wall)).toBe(true);
 	await clickSquare(page, 'c3');
 	expect(await stackOn(page, 'c3')).toBe('W');
 });
@@ -194,7 +189,7 @@ for(const [tps, ply, toMove] of [['x4,1/x5/x5/x5/2,x4 1 10', 18, 'white'], ['x4,
 		await load(page, tps);
 		expect(await plies(page)).toBe(ply);
 		expect(await page.locator('#alert-text').textContent()).toContain(`It is ${toMove}'s turn`);
-		expect(await page.evaluate(() => [board.game.ply, board.game.canPlace('wall')])).toEqual([ply, true]);
+		expect(await page.evaluate(() => [boardProbe.game.ply, boardProbe.game.canPlace('wall')])).toEqual([ply, true]);
 	});
 }
 

@@ -32,7 +32,7 @@ async function load(page, {storage = {}, width = 1280} = {}){
 		}, storage);
 	}
 	await page.goto('/');
-	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	await expect.poll(() => socket).toBeTruthy();
 }
 
@@ -117,7 +117,7 @@ test('sound off and on, kept for the next visit', async({page}) => {
 	expect(await showing(page)).not.toContain('soundon');
 	expect(await page.evaluate(() => ['move-sound', 'chime-sound', 'hurry-sound'].map((id) => document.getElementById(id).muted))).toEqual([true, true, true]);
 	await page.reload();
-	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	await expect.poll(() => showing(page)).toContain('soundoff');
 	expect(await page.evaluate(() => document.getElementById('move-sound').muted)).toBe(true);
 	await toBoard(page);

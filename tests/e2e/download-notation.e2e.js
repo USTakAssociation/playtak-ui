@@ -9,7 +9,7 @@ test('the download link carries the PTN and a file name', async({page}) => {
 	await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
 	await page.routeWebSocket(/.*/, () => {});
 	await page.goto('/');
-	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	await page.evaluate(() => downloadNotation('download_notation'));
 	const link = page.locator('#download_notation');
 	await expect(link).toHaveAttribute('download', /^.+ vs .+ \d{4}\.\d+\.\d+ \d+\.\d\d\.ptn$/);

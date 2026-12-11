@@ -25,7 +25,7 @@ for(const theme of ['light', 'dark']){
 				});
 			});
 			await page.goto('/');
-			await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+			await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 			await expect.poll(() => socket).toBeTruthy();
 			await page.evaluate(() => hideElement('landing'));
 			await page.evaluate(() => playtakSession.guestLogIn());
@@ -139,7 +139,7 @@ for(const theme of ['light', 'dark']){
 			reply('Game#8 OfferDraw');
 			await expect(page.locator('#undo')).toHaveClass('i-requested-undo');
 			await expect(page.locator('#draw')).toHaveClass('opp-offered-draw');
-			await page.evaluate(() => new Promise((done) => animation.whenComplete(done)));
+			await page.evaluate(() => boardProbe.whenIdle());
 			// bob's clock runs: held where it was recorded
 			await page.evaluate(() => {
 				if(playtakGame.stopClock){playtakGame.stopClock();}

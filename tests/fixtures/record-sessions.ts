@@ -35,7 +35,7 @@ async function open(role: string): Promise<Page>{
 		ws.on('framereceived', (f) => lines.push(String(f.payload).replace(/[\n\r]+$/, '')));
 	});
 	await page.goto(URL);
-	await page.waitForFunction('typeof server === "object" && typeof board === "object"');
+	await page.waitForFunction('typeof server === "object" && typeof boardProbe === "object"');
 	await page.evaluate("hideElement('landing')");
 	return page;
 }

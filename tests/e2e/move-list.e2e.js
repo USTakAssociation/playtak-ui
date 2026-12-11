@@ -14,7 +14,7 @@ test.beforeEach(async({page}) => {
 	await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
 	await page.routeWebSocket(/.*/, () => {});
 	await page.goto('/');
-	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	await page.evaluate(() => hideElement('landing'));
 });
 
@@ -27,7 +27,7 @@ async function load(page, text){
 		document.getElementById('loadptntext').value = t;
 		load();
 	}, text);
-	await page.evaluate(() => new Promise((done) => animation.whenComplete(done)));
+	await page.evaluate(() => boardProbe.whenIdle());
 }
 
 // each row's cells, "*" after the move on the board
@@ -71,7 +71,7 @@ test('undo takes moves off the list', async({page}) => {
 	const steps = [];
 	for(let i = 0; i < 3; i++){
 		await page.evaluate(() => undoButton());
-		await page.evaluate(() => new Promise((done) => animation.whenComplete(done)));
+		await page.evaluate(() => boardProbe.whenIdle());
 		steps.push([await shown(page), (await rows(page)).join(' / '), await ptnMoves(page)]);
 	}
 	expect(steps).toEqual([

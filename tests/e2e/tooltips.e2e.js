@@ -17,7 +17,7 @@ test.beforeEach(async({page}) => {
 		});
 	});
 	await page.goto('/');
-	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	await expect.poll(() => socket).toBeTruthy();
 	await page.evaluate(() => hideElement('landing'));
 	// moved away first, so that nothing starts out hovered

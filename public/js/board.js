@@ -3637,3 +3637,62 @@ function startAnimation(){
 	}
 	animate();
 }
+
+// The 3D board as tests/e2e see it. The tests read the board only through this, so they run unchanged on
+// the board that replaces this file. Squares are named as in PTN ('c3'); a piece is
+// {mesh, white, cap, wall, square, shadow, model}: square is null in the reserve, shadow its contact shadow,
+// model its uploaded 3D model.
+const boardProbe = {
+	get three(){
+		return {THREE, scene, camera, renderer, controls, canvas, sun: shadowLight, fill: board.hemisphereLight, top: board.pointLight,
+			table: board.table, overlay: board.overlay, boardShadow: boardContactShadow};
+	},
+	get sizes(){
+		return {square: sq_size, border: border_size, tableHeight: table_height, boardShadowMargin: boardContactShadowMargin, capHeight: capstone_height};
+	},
+	// the render loop's frame function, so a test can count frames
+	get loop(){return animate;},
+	toScreen(point){
+		const p = point.clone().project(camera), r = canvas.getBoundingClientRect();
+		return {x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height};
+	},
+	square(name){
+		return board.board_objects.find((s) => s.file === name.charCodeAt(0) - 97 && s.rank === Number(name.slice(1)) - 1);
+	},
+	piece(mesh){
+		const sq = mesh.onsquare;
+		return {mesh, white: mesh.iswhitepiece, cap: mesh.iscapstone, wall: mesh.isstanding,
+			square: sq ? String.fromCharCode(97 + sq.file) + (sq.rank + 1) : null, shadow: mesh.contactShadow, model: mesh.customModel ?? null};
+	},
+	pieces(){return board.piece_objects.map((m) => this.piece(m));},
+	// bottom first
+	stack(name){return board.get_stack(this.square(name)).map((m) => this.piece(m));},
+	// the reserve stone a click hands out next
+	nextFromReserve(white, cap = false){
+		const m = board.getfromstack(cap, white);
+		return m && this.piece(m);
+	},
+	selected(){return board.selected ? this.piece(board.selected) : null;},
+	lifted(){return board.selectedStack?.length ?? 0;},
+	// what is under the mouse: {square: 'c3'} or {piece}, or null
+	pick(){
+		const [kind, hit] = board.mousepick();
+		return kind === 'board' ? {square: String.fromCharCode(97 + hit.file) + (hit.rank + 1)} : kind === 'piece' ? {piece: this.piece(hit)} : null;
+	},
+	// every position of the game so far: a list of squares, each its stack bottom first
+	positions(){return board.board_history;},
+	get game(){return board.game;},
+	look(){
+		return {border: '#' + materials.borders[0].material.color.getHexString(), letter: '#' + materials.letter.color.getHexString(),
+			whitePieces: materials.white_piece_style_name, blackPieces: materials.black_piece_style_name, pieceSize: piece_size,
+			background: clearcolor};
+	},
+	lighting(){
+		return {brightness: lightBrightness, shadow: shadowStrength, angle: lightAngle, direction: lightDirection,
+			point: pointLightStrength, height: light_position[1], followsCamera: lightFollowsCamera, fillBase: board.hemisphereLightIntensity};
+	},
+	// bring the shadows up to date now rather than on the next frame
+	updateShadows(){placeShadowLight(); updateContactShadows();},
+	whenIdle(){return new Promise((done) => animation.whenComplete(done));}
+};
+window.boardProbe = boardProbe;

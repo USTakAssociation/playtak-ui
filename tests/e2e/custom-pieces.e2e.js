@@ -45,10 +45,11 @@ const fullSet = [
 	{name: 'cap', size: [1, 4, 1]}
 ];
 
-// Sizes of the drawn model and the built-in mesh of the first unplayed piece matching `which`, in world space.
+// Sizes of the drawn model and the built-in mesh of the first piece matching `which`, in world space.
 function measure(page, which){
 	return page.evaluate((src) => {
-		const piece = board.piece_objects.find(new Function('p', 'return ' + src));
+		const {mesh: piece, model} = boardProbe.pieces().find(new Function('p', 'return ' + src));
+		const {THREE} = boardProbe.three;
 		const round = (box) => ({
 			min: box.min.toArray().map(Math.round), max: box.max.toArray().map(Math.round)
 		});
@@ -56,14 +57,32 @@ function measure(page, which){
 		return {
 			layer: piece.layers.mask,
 			hitbox: round(new THREE.Box3().setFromBufferAttribute(piece.geometry.attributes.position).applyMatrix4(piece.matrixWorld)),
-			model: piece.customModel ? round(new THREE.Box3().setFromObject(piece.customModel)) : null
+			model: model ? round(new THREE.Box3().setFromObject(model)) : null
 		};
 	}, which);
 }
 
-const whiteFlat = '!p.onsquare && !p.iscapstone && p.iswhitepiece';
-const blackFlat = '!p.onsquare && !p.iscapstone && !p.iswhitepiece';
-const whiteCap = '!p.onsquare && p.iscapstone && p.iswhitepiece';
+const whiteFlat = '!p.square && !p.cap && p.white';
+const blackFlat = '!p.square && !p.cap && !p.white';
+const whiteCap = '!p.square && p.cap && p.white';
+const lifted = 'p.mesh === boardProbe.selected()?.mesh';
+
+// Past the opening, so walls are allowed, lift white's next reserve flat. Returns a right click, which turns it.
+async function liftWhiteFlat(page){
+	await page.evaluate(() => {
+		document.getElementById('loadptntext').value = '[Size "5"]\n\n1. a1 e5';
+		load();
+	});
+	await page.waitForTimeout(500);
+	const {x, y} = await page.evaluate(() => boardProbe.toScreen(boardProbe.nextFromReserve(true).mesh.position));
+	await page.mouse.click(x, y);
+	await expect.poll(() => page.evaluate(() => boardProbe.selected()?.white)).toBe(true);
+	await page.evaluate(() => boardProbe.whenIdle());
+	return async() => {
+		await page.mouse.click(x, y, {button: 'right'});
+		await page.evaluate(() => boardProbe.whenIdle());
+	};
+}
 
 test('a flat fills the built-in flat\'s box, and the other colour is unchanged', async({page}) => {
 	await upload(page, 'white', 'set.glb', fullSet);
@@ -91,41 +110,44 @@ test('a cap keeps its proportions, standing on the cap\'s base up to twice as ta
 test('clicking the part of a tall cap above the built-in cap picks the cap', async({page}) => {
 	await upload(page, 'white', 'set.glb', fullSet);
 	const point = await page.evaluate((src) => {
-		const cap = board.piece_objects.find(new Function('p', 'return ' + src));
-		const box = new THREE.Box3().setFromObject(cap.customModel);
+		const {mesh: cap, model} = boardProbe.pieces().find(new Function('p', 'return ' + src));
+		const {THREE} = boardProbe.three;
+		const box = new THREE.Box3().setFromObject(model);
 		// near the top of the model, well above the built-in cap
-		const p = new THREE.Vector3(cap.position.x, box.max.y - 10, cap.position.z).project(camera);
-		const r = canvas.getBoundingClientRect();
-		return {x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height, capTop: cap.position.y + capstone_height / 2, y3d: box.max.y - 10};
+		const y3d = box.max.y - 10;
+		return {...boardProbe.toScreen(new THREE.Vector3(cap.position.x, y3d, cap.position.z)), capTop: cap.position.y + boardProbe.sizes.capHeight / 2, y3d};
 	}, whiteCap);
 	expect(point.y3d).toBeGreaterThan(point.capTop);
 	await page.mouse.move(point.x, point.y);
 	expect(await page.evaluate((src) => {
-		const pick = board.mousepick();
-		return pick[0] === 'piece' && pick[1] === board.piece_objects.find(new Function('p', 'return ' + src));
+		return boardProbe.pick()?.piece?.mesh === boardProbe.pieces().find(new Function('p', 'return ' + src)).mesh;
 	}, whiteCap)).toBe(true);
 });
 
 test('a standing stone shows the wall model upright, and the flat model again when flattened', async({page}) => {
 	await upload(page, 'white', 'set.glb', fullSet);
 	// square to the axes, so the wall's thickness shows in its size
-	await page.evaluate(() => {diagonal_walls = false;});
-	const shape = () => page.evaluate((src) => {
-		const piece = board.piece_objects.find(new Function('p', 'return ' + src));
-		piece.updateMatrixWorld(true);
-		const size = new THREE.Box3().setFromObject(piece.customModel).getSize(new THREE.Vector3());
-		return size.toArray().map(Math.round);
-	}, whiteFlat);
-	await page.evaluate((src) => board.standup(board.piece_objects.find(new Function('p', 'return ' + src))), whiteFlat);
-	expect(await shape()).toEqual([60, 60, 15]);
-	await page.evaluate((src) => board.flatten(board.piece_objects.find(new Function('p', 'return ' + src))), whiteFlat);
-	expect(await shape()).toEqual([60, 15, 60]);
+	await page.evaluate(() => playtakSettings.set('diagonalWalls', false));
+	const shape = () => page.evaluate(() => {
+		const {mesh, model} = boardProbe.selected();
+		const {THREE} = boardProbe.three;
+		mesh.updateMatrixWorld(true);
+		return new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3()).toArray().map(Math.round);
+	});
+	const turn = await liftWhiteFlat(page);
+	await turn();
+	expect(await page.evaluate(() => boardProbe.selected().wall)).toBe(true);
+	await expect.poll(shape).toEqual([60, 60, 15]);
+	await turn();
+	expect(await page.evaluate(() => boardProbe.selected().wall)).toBe(false);
+	await expect.poll(shape).toEqual([60, 15, 60]);
 });
 
 test('without a wall model, the flat model is stood up like the built-in stone', async({page}) => {
 	await upload(page, 'white', 'flat.glb', [{name: 'flat', size: [4, 1, 4]}]);
-	await page.evaluate((src) => board.standup(board.piece_objects.find(new Function('p', 'return ' + src))), whiteFlat);
-	const wall = await measure(page, whiteFlat);
+	await (await liftWhiteFlat(page))();
+	expect(await page.evaluate(() => boardProbe.selected().wall)).toBe(true);
+	const wall = await measure(page, lifted);
 	expect(wall.model).toEqual(wall.hitbox);
 });
 
@@ -176,40 +198,41 @@ test('a piece texture that fails to load does not stop the others from applying'
 	await open(page);
 	await page.evaluate(() => document.getElementById('black_black_bloom_piece').click());
 	await expect.poll(() => page.evaluate(() => {
-		const flat = board.piece_objects.find((p) => !p.iscapstone && !p.iswhitepiece);
-		return flat.material === materials.black_piece;
-	})).toBe(true);
+		const flat = boardProbe.pieces().find((p) => !p.cap && !p.white);
+		return flat.mesh.material.map?.image?.src ?? '';
+	})).toMatch(/black_bloom\.webp$/);
 });
 
 test('pieces with a custom model get no contact shadow; their own shadow outlines them', async({page}) => {
 	await upload(page, 'white', 'cap.glb', [{name: 'cap', size: [1, 2, 1]}]);
 	expect(await page.evaluate(() => {
-		updateContactShadows();
-		const visible = (p) => p.contactShadow?.visible ?? false;
-		const cap = board.piece_objects.find((p) => p.iscapstone && p.iswhitepiece);
-		const otherCap = board.piece_objects.find((p) => p.iscapstone && !p.iswhitepiece);
+		boardProbe.updateShadows();
+		const visible = (p) => p.shadow?.visible ?? false;
+		const cap = boardProbe.pieces().find((p) => p.cap && p.white);
+		const otherCap = boardProbe.pieces().find((p) => p.cap && !p.white);
 		return [visible(cap), visible(otherCap)];
 	})).toEqual([false, true]);
 });
 
 test('loading a custom model leaves the lighting of the board and built-in pieces unchanged', async({page}) => {
-	const square = () => page.evaluate(() => {
+	const square = () => page.evaluate(async() => {
+		await boardProbe.whenIdle();
+		const {renderer, scene, camera} = boardProbe.three;
 		const gl = renderer.getContext();
-		updateContactShadows();
+		boardProbe.updateShadows();
 		renderer.render(scene, camera);
 		const px = new Uint8Array(4);
 		gl.readPixels(gl.drawingBufferWidth / 2, gl.drawingBufferHeight / 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
 		return [...px];
 	});
-	await page.evaluate(() => {dontanimate = true;});
 	const before = await square();
 	await upload(page, 'white', 'cap.glb', [{name: 'cap', size: [1, 2, 1]}]);
 	expect(await square()).toEqual(before);
 	expect(await page.evaluate(() => {
-		const cap = board.piece_objects.find((p) => p.iscapstone && p.iswhitepiece);
+		const cap = boardProbe.pieces().find((p) => p.cap && p.white);
 		let envMap = null;
-		cap.customModel.traverse((o) => {if(o.isMesh){envMap = o.material.envMap;}});
+		cap.model.traverse((o) => {if(o.isMesh){envMap = o.material.envMap;}});
 		// metal in the model still has something to reflect, without lighting the whole scene
-		return [scene.environment, envMap !== null];
+		return [boardProbe.three.scene.environment, envMap !== null];
 	})).toEqual([null, true]);
 });

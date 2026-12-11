@@ -9,7 +9,7 @@ test.beforeEach(async({page}) => {
 	await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
 	await page.routeWebSocket(/.*/, () => {});
 	await page.goto('/');
-	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 });
 
 // the tab marked, what it says of itself, and the panes shown

@@ -23,7 +23,7 @@ test.beforeEach(async({page}) => {
 	await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
 	await page.routeWebSocket(/.*/, () => {});
 	await page.goto('/');
-	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 });
 
 test(`${sample.length} real games come out the same on the 3D board`, async({page}) => {
@@ -36,7 +36,7 @@ test(`${sample.length} real games come out the same on the 3D board`, async({pag
 			// Observe id white black size time inc incScales komi pieces caps unrated tournament trigger amount opening
 			await server.msg(`Observe ${g.id} white black ${g.size} 600 0 0 ${g.komi} ${g.pieces} ${g.capstones} 0 0 0 0 ${opening}`);
 			for(const m of g.moves){await server.msg(`Game#${g.id} ${m}`);}
-			return board.board_history.map((pos) => pos.map((sq) => sq.join('')));
+			return boardProbe.positions().map((pos) => pos.map((sq) => sq.join('')));
 		}, {g, opening: g.opening === 'double black stack' ? 1 : 0});
 		expect(positions, `game ${g.id}`).toEqual(g.positions);
 	}

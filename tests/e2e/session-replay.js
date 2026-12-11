@@ -14,8 +14,8 @@ const SNAPSHOT = `(() => {
 		gameData: game,
 		myname: server.myname,
 		loggedin: server.loggedin,
-		plies: board.board_history.length,
-		position: board.board_history.at(-1) ?? null,
+		plies: boardProbe.positions().length,
+		position: boardProbe.positions().at(-1) ?? null,
 		notation: localStorage.getItem('currentGame'),
 		title: document.title,
 		alert: document.getElementById('alert-text')?.textContent ?? null,
@@ -106,7 +106,7 @@ export async function replaySession(page, url, lines){
 		ws.onMessage((m) => sent.push(String(m).trim()));
 	});
 	await page.goto(url);
-	await page.waitForFunction('typeof server === "object" && typeof board === "object"');
+	await page.waitForFunction('typeof server === "object" && typeof boardProbe === "object"');
 	for(let i = 0; !socket; i++){
 		if(i > 100){throw new Error('the client never opened a socket');}
 		await page.waitForTimeout(50);
@@ -120,7 +120,7 @@ export async function replaySession(page, url, lines){
 		// the client handles each message asynchronously; keep them in order
 		await page.waitForTimeout(15);
 		// a move lands on the board when its animation ends
-		await page.evaluate('new Promise((done) => animation.whenComplete(done))');
+		await page.evaluate(() => boardProbe.whenIdle());
 		const after = flatten(await page.evaluate(SNAPSHOT));
 		steps.push({line, ...Object.fromEntries(Object.entries(after).filter(([k, v]) => v !== before[k]))});
 		before = after;

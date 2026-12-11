@@ -9,8 +9,8 @@ test('dark mode on and off, the board background with it, kept for the next visi
 	await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
 	await page.routeWebSocket(/.*/, () => {});
 	await page.goto('/');
-	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
-	const look = () => page.evaluate(() => [document.body.classList.contains('dark-theme'), clearcolor.toString(16)]);
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
+	const look = () => page.evaluate(() => [document.body.classList.contains('dark-theme'), boardProbe.look().background.toString(16)]);
 	expect(await look()).toEqual([false, 'dddddd']);
 
 	await page.evaluate(() => (window.playtakSession ? playtakSession.hideLanding() : hideElement('landing')));
@@ -20,7 +20,7 @@ test('dark mode on and off, the board background with it, kept for the next visi
 	expect(await look()).toEqual([true, '453a3a']);
 
 	await page.reload();
-	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	expect(await look()).toEqual([true, '453a3a']);
 
 	await page.evaluate(() => (window.playtakSession ? playtakSession.hideLanding() : hideElement('landing')));

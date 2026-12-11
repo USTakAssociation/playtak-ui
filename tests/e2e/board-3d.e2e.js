@@ -52,7 +52,7 @@ for(const [name, ptn, settings]of cases){
 
 // the image the overlay is drawn from, and the part of it the board shows
 const overlay = (page) => page.evaluate(() => {
-	const map = board.overlay.material.map;
+	const map = boardProbe.three.overlay.material.map;
 	return {src: map.image.src, repeat: [map.repeat.x, map.repeat.y]};
 });
 // a 1 by 1 PNG, standing in for a player's own overlay

@@ -18,7 +18,7 @@ async function load(page, {width = 1280} = {}){
 		});
 	});
 	await page.goto('/');
-	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	await expect.poll(() => socket).toBeTruthy();
 	await page.evaluate(() => (window.playtakSession ? playtakSession.hideLanding() : hideElement('landing')));
 	await page.mouse.move(640, 790);
@@ -75,7 +75,7 @@ test('what was chosen is kept for the next visit', async({page}) => {
 	await load(page);
 	await page.locator('#chat-toggle-button').click();
 	await page.reload();
-	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	expect(await panels(page)).toEqual({...SHOWN, chat: false, chatArrow: true, chatTab: 0, chatWidth: 0});
 });
 
@@ -86,7 +86,7 @@ test('the chat\'s width moves its tab, and is kept', async({page}) => {
 	await page.locator('#chat-size-slider').fill('300');
 	expect(await panels(page)).toEqual({...SHOWN, chatTab: 312, chatWidth: 312});
 	await page.reload();
-	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	expect(await panels(page)).toEqual({...SHOWN, chatTab: 312, chatWidth: 312});
 });
 

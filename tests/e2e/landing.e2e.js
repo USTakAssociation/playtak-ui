@@ -48,7 +48,7 @@ async function load(page, {storage = {}, events = EVENTS} = {}){
 		}, storage);
 	}
 	await page.goto('/');
-	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 }
 
 test.afterEach(() => {

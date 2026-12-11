@@ -17,11 +17,11 @@ for(const path of ['/', '/no/such/page']){
 		const errors = [];
 		page.on('pageerror', (e) => errors.push(e.message));
 		await page.goto(`${path}?load=${encodeURIComponent(TPS)}`);
-		await page.waitForFunction(() => typeof board === 'object' && gameData.move_count === 4);
+		await page.waitForFunction(() => typeof boardProbe === 'object' && gameData.move_count === 4);
 		expect(new URL(page.url()).pathname).toBe('/');
 		expect(new URL(page.url()).searchParams.get('load')).toBe(TPS);
 		// the TPS's white flat on e5, so the position really came from the link
-		expect(await page.evaluate(() => board.get_stack(board.get_board_obj(4, 4)).length)).toBe(1);
+		expect(await page.evaluate(() => boardProbe.stack('e5').length)).toBe(1);
 		await expect(page.locator('#app')).toBeAttached();
 		expect(errors).toEqual([]);
 	});

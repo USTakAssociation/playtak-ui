@@ -32,7 +32,7 @@ test.beforeEach(async({page}) => {
 		});
 	});
 	await page.goto('/');
-	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	await expect.poll(() => socket).toBeTruthy();
 	await page.evaluate(() => hideElement('landing'));
 });
@@ -51,12 +51,7 @@ const OBSERVE = 'Observe 7 alice bob 5 600 10 0 0 21 1 0 0 0 0 0';
 const MOVES = ['Game#7 P A1', 'Game#7 P E5', 'Game#7 P B2'];
 
 async function clickSquare(page, file, rank){
-	const point = await page.evaluate(([file, rank]) => {
-		const s = board.board_objects.find((s) => s.file === file && s.rank === rank);
-		const p = s.position.clone().project(camera);
-		const r = canvas.getBoundingClientRect();
-		return {x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height};
-	}, [file, rank]);
+	const point = await page.evaluate((name) => boardProbe.toScreen(boardProbe.square(name).position), String.fromCharCode(97 + file) + (rank + 1));
 	await page.mouse.click(point.x, point.y);
 	// placements finish on mouseup and animate; give them a moment
 	await page.waitForTimeout(300);

@@ -55,10 +55,10 @@ try{
 	// no game server: every message comes from this script
 	await page.routeWebSocket(/.*/, () => {});
 	await page.goto(server.resolvedUrls!.local[0]);
-	// board and server are top-level consts of the old classic scripts: global, but not on window,
-	// so only an indirect eval can reach them
+	// server is a top-level const of the old classic scripts: global, but not on window,
+	// so only an indirect eval can reach it
 	// oxlint-disable-next-line no-eval
-	await page.waitForFunction(() => (0, eval)('typeof board === "object" && typeof server === "object"'));
+	await page.waitForFunction(() => (0, eval)('typeof boardProbe === "object" && typeof server === "object"'));
 
 	const recorded: RecordedGame[] = [];
 	for(const g of games){
@@ -66,11 +66,11 @@ try{
 		const opening = g.opening === 'double black stack' ? 'double black stack' : 'swap';
 		const positions = await page.evaluate(async({g, moves, openingCode}) => {
 			// oxlint-disable-next-line no-eval
-			const w = (0, eval)('({board, server})');
+			const w = (0, eval)('({boardProbe, server})');
 			// Observe id white black size time inc incScales komi pieces caps unrated tournament trigger amount opening
 			await w.server.msg(`Observe ${g.id} white black ${g.size} 600 0 0 ${g.komi} ${g.pieces} ${g.capstones} 0 0 0 0 ${openingCode}`);
 			for(const m of moves){await w.server.msg(`Game#${g.id} ${m}`);}
-			return w.board.board_history.map((pos: string[][]) => pos.map((sq) => sq.join('')));
+			return w.boardProbe.positions().map((pos: string[][]) => pos.map((sq) => sq.join('')));
 		}, {g, moves, openingCode: opening === 'swap' ? 0 : 1});
 		recorded.push({id: g.id, size: g.size, komi: g.komi, pieces: g.pieces, capstones: g.capstones, opening, result: g.result, moves, positions});
 	}

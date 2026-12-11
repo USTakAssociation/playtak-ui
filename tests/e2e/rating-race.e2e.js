@@ -20,7 +20,7 @@ test.beforeEach(async({page}) => {
 	await page.route(/\/v1\/ratings\//, (r) => {held.push(r);});
 	await page.routeWebSocket(/.*/, (ws) => {socket = ws;});
 	await page.goto('/');
-	await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	await expect.poll(() => socket).toBeTruthy();
 	reply('Welcome alice!');
 	await expect.poll(() => page.evaluate(() => server.loggedin)).toBe(true);
