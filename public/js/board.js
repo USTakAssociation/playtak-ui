@@ -269,7 +269,10 @@ function generateCamera(){
 	}
 
 	settingscounter = (settingscounter+1) & 15;
-	const cuttop = $('header').height() + BOARD_PADDING;
+	// the header's height inside its padding and border, as jQuery's .height() gave it
+	const header = document.querySelector('header');
+	const hs = getComputedStyle(header);
+	const cuttop = header.getBoundingClientRect().height - parseFloat(hs.paddingTop) - parseFloat(hs.paddingBottom) - parseFloat(hs.borderTopWidth) - parseFloat(hs.borderBottomWidth) + BOARD_PADDING;
 	const cutleft = getLeftPadding();
 	const cutright = getRightPadding();
 	const cutbottom = 0 + BOARD_PADDING;

@@ -291,8 +291,8 @@ var server = {
 		this.anotherlogin=false;
 		this.connect();
 		takConnection.whenOpen(() => {
-			const name = $('#login-username').val().replace(/\s/g,"");
-			const pass = $('#login-pwd').val();
+			const name = document.getElementById('login-username').value.replace(/\s/g,"");
+			const pass = document.getElementById('login-pwd').value;
 
 			server.sendClient();
 			this.send(TakProtocol.commands.login(name, pass));
@@ -323,9 +323,9 @@ var server = {
 		takConnection.whenOpen(() => {
 			hideElement("sign-up");
 			showElement("loading");
-			const name = $('#register-username').val();
-			const email = $('#register-email').val();
-			const retyped_email = $('#retype-register-email').val();
+			const name = document.getElementById('register-username').value;
+			const email = document.getElementById('register-email').value;
+			const retyped_email = document.getElementById('retype-register-email').value;
 
 			if(email !== retyped_email){
 				alert("danger","Email addresses don't match");
@@ -355,8 +355,8 @@ var server = {
 		takConnection.whenOpen(() => {
 			hideElement("send-token");
 			showElement('loading');
-			const name = $('#resettoken-username').val();
-			const email = $('#resettoken-email').val();
+			const name = document.getElementById('resettoken-username').value;
+			const email = document.getElementById('resettoken-email').value;
 			this.send(TakProtocol.commands.sendResetToken(name, email));
 		});
 	},
@@ -364,10 +364,10 @@ var server = {
 		this.anotherlogin=false;
 		this.connect();
 		takConnection.whenOpen(() => {
-			const name = $('#resetpwd-username').val();
-			const token = $('#resetpwd-token').val();
-			const npwd = $('#reset-new-pwd').val();
-			const rnpwd = $('#reset-retype-new-pwd').val();
+			const name = document.getElementById('resetpwd-username').value;
+			const token = document.getElementById('resetpwd-token').value;
+			const npwd = document.getElementById('reset-new-pwd').value;
+			const rnpwd = document.getElementById('reset-retype-new-pwd').value;
 			if(npwd !== rnpwd){
 				alert("danger","Passwords don't match");
 			}
@@ -626,7 +626,7 @@ var server = {
 
 			// Wait for animation to complete before showing game-over dialog
 			animation.whenComplete(function(){
-				$("#gameoveralert-text").html(msg);
+				document.getElementById("gameoveralert-text").innerHTML = msg;
 				showDialog('gameoveralert');
 				gameOver();
 			});
@@ -715,10 +715,10 @@ var server = {
 				this.send(TakProtocol.commands.observe(gameData.id));
 			}
 			this.updatePlayerRatingInfo(await getPlayersRating(this.myname));
-			const rem = $("#keeploggedin").is(":checked");
+			const rem = document.getElementById("keeploggedin").checked;
 			if(rem === true && !this.myname.startsWith("Guest")){
-				const name = $("#login-username").val();
-				const token = $("#login-pwd").val();
+				const name = document.getElementById('login-username').value;
+				const token = document.getElementById('login-pwd').value;
 
 				localStorage.setItem("keeploggedin", "true");
 				localStorage.setItem("usr", name);

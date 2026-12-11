@@ -684,7 +684,7 @@ function handleGameOverState(){
 		document.getElementById("rematch").style.display = "block";
 	}
 
-	$("#gameoveralert-text").html(msg);
+	document.getElementById("gameoveralert-text").innerHTML = msg;
 	showDialog('gameoveralert');
 	gameData.is_scratch = true;
 }

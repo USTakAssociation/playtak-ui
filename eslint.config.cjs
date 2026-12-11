@@ -5,7 +5,6 @@ module.exports = {
 		globals: {
 			server: 'readonly',
 			output: 'readonly',
-			$: 'readonly',
 			board: 'readonly',
 			stopTime: 'readonly',
 			getZero: 'readonly',

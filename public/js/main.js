@@ -3,7 +3,7 @@ const fullscreenIcon = `<svg class="navicon-20" viewBox="0 0 32 32" fill="none" 
 //  MLP Icon https://www.svgrepo.com/svg/503004/close
 
 // Evaluated at load rather than inside init(): prefers2DBoard() reads ismobile
-// from $(document).ready, which runs before init() does. Leaving it unset until
+// from the start-up below, which runs before init() does. Leaving it unset until
 // init() would make the two prefers2DBoard() call sites disagree.
 let ismobile = isMobileUserAgent();
 let isidevice = false;
@@ -497,7 +497,8 @@ function filterTable(category) {
 	});
 }
 
-$(document).ready(function () {
+// start-up, once every script has run, as jQuery's ready did
+setTimeout(function () {
 	if (prefers2DBoard()) {
 		is2DBoard = true;
 	}
