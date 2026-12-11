@@ -6,6 +6,7 @@ import {installChatBridge}from './legacy/chat-bridge.ts';
 import {installSettingsBridge}from './legacy/settings-bridge.ts';
 import {installLobbyBridge}from './legacy/lobby-bridge.ts';
 import {installGameBridge}from './legacy/game-bridge.ts';
+import {installSessionBridge}from './legacy/session-bridge.ts';
 import {installTooltips}from './shared/ui/tooltips.ts';
 
 const pinia = createPinia();
@@ -15,4 +16,5 @@ installSettingsBridge(pinia);
 installChatBridge(pinia);
 installLobbyBridge(pinia);
 installGameBridge(pinia);
+installSessionBridge(pinia);
 installTooltips();

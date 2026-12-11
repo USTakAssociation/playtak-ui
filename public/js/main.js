@@ -343,16 +343,7 @@ function resetToLoginState() {
 	hideElement("playerinfo");
 	showElement("login-button", "block");
 	hideElement("logout-button");
-	// Landing page reset
-	hideElement("sign-up");
-	hideElement("landing-login");
-	hideElement("forgot-password");
-	hideElement("play-button");
-	hideElement("close-events");
-	showElement("hero-actions");
-	showElement("signup-button");
-	showElement("landing-login-button");
-	showElement("action-links");
+	playtakSession.loggedOut();
 }
 
 function setLoggedInState() {
@@ -360,21 +351,11 @@ function setLoggedInState() {
 	hideElement("login-button");
 	showElement("logout-button", "block");
 	showElement("playerinfo");
-
-	//Landing
-	hideElement("signup-button");
-	hideElement("landing-login-button");
-	hideElement("action-links");
-	hideElement("landing-login");
-	showElement("play-button");
-	showElement("hero-actions");
-	showElement("close-events");
+	playtakSession.loggedIn();
 }
 
 function showEvents() {
-	showElement("landing");
-	const element = document.getElementById("events");
-	element.scrollIntoView();
+	playtakSession.showEvents();
 }
 
 function hideElement(element) {
@@ -383,118 +364,6 @@ function hideElement(element) {
 
 function showElement(element, type) {
 	document.getElementById(element).style.display = type || "flex";
-}
-
-// Landing functions
-async function fetchEvents() {
-	showElement("loading-events");
-	try {
-		let path = "/events";
-		let url = "https://api." + window.location.host;
-		if (
-			window.location.host.indexOf("localhost") > -1 ||
-			window.location.host.indexOf("127.0.0.1") > -1 ||
-			window.location.host.indexOf("192.168.") == 0
-		) {
-			url = "http://localhost:9998";
-		}
-		const results = await fetch(url + path, {
-			method: "GET",
-		});
-		// An error response is still JSON, so parsing it succeeds and the failure
-		// only surfaced once createEventTable read .categories off it. The events
-		// list comes from a Google Sheet the API reaches with a credential that
-		// contributors do not have, so a local API answers 500 as a matter of
-		// course — check the response here and report it once, rather than as a
-		// TypeError from the middle of rendering.
-		if (!results.ok) {
-			throw new Error(
-				`Events request failed: ${results.status} ${results.statusText}`,
-			);
-		}
-		const data = await results.json();
-		if (!data || !Array.isArray(data.categories) || !Array.isArray(data.data)) {
-			throw new Error("Events response is missing its categories/data lists");
-		}
-		createEventTable(data);
-		hideElement("loading-events");
-	} catch (error) {
-		hideElement("loading-events");
-		console.error(error);
-	}
-}
-
-function createEventTable(data) {
-	const filterButtons = document.getElementById("filter-buttons");
-	filterButtons.classList = "flex gap--8 flex-wrap";
-	// create the category buttons
-	for (let i = 0; i < data.categories.length; i++) {
-		const categoryClean = data.categories[i].toLowerCase().replace(" ", "-");
-		const filterButton = document.createElement("button");
-		filterButton.innerHTML = data.categories[i];
-		filterButton.id = `filter-${categoryClean}`;
-		filterButton.classList = "btn btn-pill btn--secondary";
-		if (categoryClean === "all") {
-			filterButton.classList = "btn btn-pill btn-primary";
-		}
-		filterButton.onclick = () => filterTable(categoryClean);
-		filterButtons.appendChild(filterButton);
-	}
-
-	const table = document.getElementById("event-data");
-	for (let i = 0; i < data.data.length; i++) {
-		const el = data.data[i];
-		const tr = table.insertRow(-1);
-		tr.id = el.category.toLowerCase().replace(" ", "-");
-		const name = tr.insertCell(-1);
-		name.innerHTML = `<b>${el.name}</b>`;
-		const dates = tr.insertCell(-1);
-		const range =
-			!el.start_date && !el.end_date
-				? "TBD"
-				: el.start_date && el.end_date
-					? `${el.start_date} - ${el.end_date}`
-					: `${el.start_date || el.end_date}`;
-		dates.innerHTML = range;
-		const details = tr.insertCell(-1);
-		details.innerHTML = el.details
-			? `<a href="${el.details}" target="_blank">Details</a>`
-			: "";
-		el.registration
-			? (details.innerHTML += ` | <a href="${el.registration}" target="_blank">Registration</a> `)
-			: "";
-		el.standings
-			? (details.innerHTML += ` | <a href="${el.standings}" target="_blank">Standings</a> `)
-			: "";
-	}
-}
-
-function filterTable(category) {
-	const table = document.getElementById("event-data");
-	const trs = table.childNodes;
-	const filterAll = document.getElementById("filter-all");
-	// loop through button and reset classes
-	const filterButtons = document.getElementById("filter-buttons");
-	filterButtons.childNodes.forEach((el) => {
-		el.classList = "btn btn-pill btn-secondary";
-	});
-	// reset styles for all filter
-	if (category === "all") {
-		filterAll.classList = "btn btn-pill btn-primary";
-		trs.forEach((el) => {
-			el.style.display = "";
-		});
-		return;
-	}
-	// set active button style
-	const button = document.getElementById(`filter-${category}`);
-	button.classList = "btn btn-pill btn-primary";
-	filterAll.classList = "btn btn-pill btn-secondary";
-
-	// loop through rows and set display style
-	trs.forEach((element) => {
-		element.style.display = element.id === category ? "" : "none";
-	});
 }
 
 // start-up, once every script has run, as jQuery's ready did
@@ -515,15 +384,10 @@ setTimeout(function () {
 		localStorage.getItem("usr") &&
 		playtakSettings.get('hideLanding')
 	) {
-		hideElement("landing");
+		playtakSession.hideLanding();
 	}
 	if (localStorage.getItem("isLoggedIn")) {
-		hideElement("signup-button");
-		hideElement("landing-login-button");
-		hideElement("action-links");
-		showElement("play-button");
+		playtakSession.remembered();
 	}
-	// get current game settings
-	fetchEvents();
 	init();
 });

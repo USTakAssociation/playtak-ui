@@ -19,7 +19,7 @@ async function messageHandler(event){
 				const text = decodeURIComponent(location.search.split('?load=')[1]);
 				document.getElementById("loadptntext").value = text;
 				document.title = "Tak Review";
-				hideElement("landing");
+				playtakSession.hideLanding();
 				load();
 			}
 		}

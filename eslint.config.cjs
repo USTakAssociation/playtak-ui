@@ -10,6 +10,7 @@ module.exports = {
 			getZero: 'readonly',
 			chathandler: 'readonly',
 			playtakSettings: 'readonly',
+			playtakSession: 'readonly',
 			startTime: 'readonly',
 			lastWt: 'writable',
 			lastBt: 'writable',

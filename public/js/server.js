@@ -262,7 +262,7 @@ var server = {
 	},
 	loginbutton: function(){
 		this.logout();
-		showElement('landing');
+		playtakSession.showLanding();
 	},
 	loginTimer: null,
 	startLoginTimer: function(){
@@ -321,16 +321,14 @@ var server = {
 		this.anotherlogin=false;
 		this.connect();
 		takConnection.whenOpen(() => {
-			hideElement("sign-up");
-			showElement("loading");
+			playtakSession.wait();
 			const name = document.getElementById('register-username').value;
 			const email = document.getElementById('register-email').value;
 			const retyped_email = document.getElementById('retype-register-email').value;
 
 			if(email !== retyped_email){
 				alert("danger","Email addresses don't match");
-				hideElement('loading');
-				showElement('sign-up');
+				playtakSession.show('signUp');
 				return;
 			}
 
@@ -353,8 +351,7 @@ var server = {
 		this.anotherlogin=false;
 		this.connect();
 		takConnection.whenOpen(() => {
-			hideElement("send-token");
-			showElement('loading');
+			playtakSession.wait();
 			const name = document.getElementById('resettoken-username').value;
 			const email = document.getElementById('resettoken-email').value;
 			this.send(TakProtocol.commands.sendResetToken(name, email));
@@ -653,35 +650,28 @@ var server = {
 		//Registered ...
 		else if(ev.type === "registered"){
 			alert("success", "You're registered! Check mail for password");
-			hideElement("loading");
-			hideElement("sign-up");
-			hideElement("hero-actions");
-			showElement("landing-login");
+			playtakSession.show('logIn');
 		}
 		// Registration Error
 		else if(ev.type === "registrationError"){
 			console.error("Registration Error: ", ev.text);
 			alert("danger", ev.text);
-			hideElement("loading");
-			hideElement("hero-actions");
-			showElement("sign-up");
+			playtakSession.show('signUp');
 		}
 		else if(ev.type === "resetTokenError"){
 			alert("danger", ev.text);
-			hideElement("loading");
-			hideElement("hero-actions");
-			showElement("send-token");
+			playtakSession.show('sendToken');
 		}
 		//Authentication failure
 		else if(ev.type === "authenticationFailure"){
 			localStorage.removeItem("keeploggedin");
 			localStorage.removeItem("usr");
 			localStorage.removeItem("token");
-			showElement("login-error");
+			playtakSession.loginFailed();
 			alert("danger", "Authentication failure");
 		}
 		else if(ev.type === "wrongPassword"){
-			showElement("login-error");
+			playtakSession.loginFailed();
 		}
 		//You're already logged in
 		else if(ev.type === "alreadyLoggedIn"){
@@ -691,18 +681,17 @@ var server = {
 		//Welcome kaka!
 		else if(ev.type === "welcome"){
 			this.tries = 0;
-			hideElement("loading");
 			setLoggedInState();
 			// Guest logging back in
 			if(localStorage.getItem("guesttoken") && !localStorage.getItem("usr")){
-				hideElement("landing");
+				playtakSession.hideLanding();
 			}
 			else if(localStorage.getItem("isLoggedIn")){
 				// Logged in user
 				setLoggedInState();
 			}
 			else{
-				hideElement("landing");
+				playtakSession.hideLanding();
 			}
 
 			this.myname = ev.name;
@@ -724,7 +713,6 @@ var server = {
 				localStorage.setItem("usr", name);
 				localStorage.setItem("token", token);
 			}
-			hideElement("login-error");
 			localStorage.setItem("isLoggedIn", true);
 		}
 		else if(ev.type === "passwordChanged"){
@@ -788,10 +776,7 @@ var server = {
 		}
 		//Reset token sent
 		else if(ev.type === "resetTokenSent"){
-			hideElement("loading");
-			showElement("forgot-password");
-			hideElement("send-token");
-			showElement("reset-password");
+			playtakSession.show('resetPassword');
 		}
 		//Wrong token
 		else if(ev.type === "wrongToken"){
@@ -800,9 +785,7 @@ var server = {
 		//Password is changed
 		else if(ev.type === "passwordReset"){
 			alert("danger", "Password changed. Login with your new password.");
-			hideElement("reset-password");
-			hideElement("forgot-password");
-			showElement("landing-login");
+			playtakSession.show('logIn');
 		}
 		else if(ev.type === "joinedRoom"){
 			const id = "room-" + ev.room;

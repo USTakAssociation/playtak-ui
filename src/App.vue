@@ -13,10 +13,12 @@ import JoinGameDialog from './features/lobby/JoinGameDialog.vue';
 import WatchGameDialog from './features/lobby/WatchGameDialog.vue';
 import OnlinePlayersDialog from './features/lobby/OnlinePlayersDialog.vue';
 import AlertBar from './shared/ui/AlertBar.vue';
+import LandingPage from './features/landing/LandingPage.vue';
 </script>
 
 <template>
 	<RouterView />
+	<LandingPage />
 	<GamePanel />
 	<ChatPanel />
 	<SettingsDrawer />
