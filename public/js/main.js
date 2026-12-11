@@ -309,9 +309,6 @@ setTimeout(function () {
 	if (prefers2DBoard()) {
 		is2DBoard = true;
 	}
-	if (!playtakSettings.get('sound')) {
-		turnsoundoff();
-	}
 	chathandler.init();
 	if (localStorage.getItem("keeploggedin") === "true" && !is2DBoard) {
 		server.connect();

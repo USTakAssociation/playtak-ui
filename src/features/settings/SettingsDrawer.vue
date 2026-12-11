@@ -6,6 +6,7 @@ import Field from '../../shared/ui/Field.vue';
 import Button from '../../shared/ui/Button.vue';
 import {computed, ref}from 'vue';
 import {useSettingsStore}from './store.ts';
+import {isDark}from './page.ts';
 import {board}from './drawer.ts';
 import {isMobileUserAgent}from './styles.ts';
 import BoardSettings from './BoardSettings.vue';
@@ -14,7 +15,7 @@ import Tabs from '../../shared/ui/Tabs.vue';
 const values = useSettingsStore().values;
 const tab = ref('board');
 const isMobile = isMobileUserAgent();
-const dark = computed(() => (values.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark');
+const dark = computed(() => isDark(values.theme));
 const password = ref({current: '', next: '', retyped: ''});
 const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 </script>

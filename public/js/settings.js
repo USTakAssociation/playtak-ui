@@ -1,29 +1,6 @@
 // What the settings do to the page and the boards. The settings drawer (src/features/settings) changes
 // them; here each change reaches the board in use, and each board takes every setting when it starts.
 
-// sound controls
-function turnsoundon(){
-	const movesound = document.getElementById("move-sound");
-	const chimesound = document.getElementById("chime-sound");
-	const hurrysound = document.getElementById("hurry-sound");
-	movesound.muted = false;
-	chimesound.muted = false;
-	hurrysound.muted = false;
-	movesound.currentTime=0;
-	movesound.play();
-	playtakSettings.set('sound', true);
-}
-
-function turnsoundoff(){
-	const movesound = document.getElementById("move-sound");
-	const chimesound = document.getElementById("chime-sound");
-	const hurrysound = document.getElementById("hurry-sound");
-	movesound.muted = true;
-	chimesound.muted = true;
-	hurrysound.muted = true;
-	playtakSettings.set('sound', false);
-}
-
 // Each lighting slider's effect, by its name in the lighting setting
 const lightingSettings = {
 	brightness: (v) => {lightBrightness = v / 100;},
@@ -80,18 +57,6 @@ function applyShadowQuality(value){
 		}
 	}
 	scenehash = NaN;
-}
-
-function isDarkTheme(){
-	return (playtakSettings.get('theme') ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? 'dark' : null)) === 'dark';
-}
-
-function applyTheme(){
-	const dark = isDarkTheme();
-	document.body.classList.toggle('dark-theme', dark);
-	if(!dark && playtakSettings.get('theme') === 'light'){document.body.classList.add('light-theme');}
-	// a background never chosen follows the theme
-	applyClearColor();
 }
 
 // the board's background in the current theme, when none is chosen
@@ -200,7 +165,8 @@ function apply2DTheme(){
 // Each setting's effect when it changes. The 3D ones change only in 3D, the 2D ones only in 2D:
 // the drawer shows the settings of the board in use.
 const settingEffects = {
-	theme: applyTheme,
+	// a background never chosen follows the theme (the dark-theme class: src/features/settings/page.ts)
+	theme: applyClearColor,
 	chatWidth(width){
 		chathandler.adjustChatWidth(width);
 		adjustBoardWidth();
@@ -486,7 +452,6 @@ function load3DSettings(){
 }
 
 function loadInterfaceSettings(){
-	if(isDarkTheme()){document.body.classList.add('dark-theme');}
 	applyClearColor();
 	chathandler.adjustChatWidth(playtakSettings.get('chatWidth'));
 	adjustsidemenu();

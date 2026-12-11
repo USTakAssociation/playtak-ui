@@ -7,16 +7,15 @@ import {showDialog}from '../../shared/ui/dialogs.ts';
 import {useLobbyStore}from '../lobby/store.ts';
 import {useSessionStore}from '../session/store.ts';
 import {useSettingsStore}from '../settings/store.ts';
+import {soundOn}from '../settings/page.ts';
 import {isMobileUserAgent}from '../settings/styles.ts';
 import {closeMenu, menuOpen}from './menu.ts';
 
 // the old scripts' globals, which a template cannot reach as page globals
 declare const server: {loginbutton(): void};
-declare function turnsoundon(): void;
-declare function turnsoundoff(): void;
 declare function toggleSettingsDrawer(): void;
 declare function togglefs(): void;
-const legacy = {get server(){return server;}, turnsoundon: () => turnsoundon(), turnsoundoff: () => turnsoundoff(), toggleSettingsDrawer: () => toggleSettingsDrawer(), togglefs: () => togglefs()};
+const legacy = {get server(){return server;}, toggleSettingsDrawer: () => toggleSettingsDrawer(), togglefs: () => togglefs()};
 
 const lobby = useLobbyStore();
 const session = useSessionStore();
@@ -58,7 +57,7 @@ async function showEvents(){
 				v-show="!settings.values.sound"
 				id="soundoff"
 				class="navitem"
-				@click="legacy.turnsoundon()"
+				@click="soundOn()"
 				data-toggle="tooltip"
 				data-placement="bottom"
 				title="Sound is off"
@@ -71,7 +70,7 @@ async function showEvents(){
 					</g>
 				</svg>
 			</button>
-			<button v-show="settings.values.sound" id="soundon" class="navitem" @click="legacy.turnsoundoff()" data-toggle="tooltip" data-placement="bottom" title="Sound is on">
+			<button v-show="settings.values.sound" id="soundon" class="navitem" @click="settings.values.sound = false" data-toggle="tooltip" data-placement="bottom" title="Sound is on">
 				<!-- MIT Icon https://www.svgrepo.com/svg/378708/sound-on -->
 				<svg class="action-icon" viewBox="0 0 24 24" fill="none">
 					<g fill="none" stroke="var(--primary-stroke-color)">

@@ -6,6 +6,7 @@ import Select from '../../shared/ui/Select.vue';
 import Button from '../../shared/ui/Button.vue';
 import {computed, ref}from 'vue';
 import {useSettingsStore}from './store.ts';
+import {isDark}from './page.ts';
 import {defaults, type LightName}from './schema.ts';
 import {board, drawer, type Color}from './drawer.ts';
 import {notify}from '../../shared/notify.ts';
@@ -119,7 +120,7 @@ function removeCustomOverlay(){
 	board.removeCustomOverlay();
 }
 
-const dark = computed(() => (values.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark');
+const dark = computed(() => isDark(values.theme));
 
 // the lighting sliders, in the order shown; the shadow light's only matter with shadows on
 interface Light{name: LightName; label: string; tip: string; min: number; max: number; step: number; unit: string}
