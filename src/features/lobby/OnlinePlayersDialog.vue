@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Table from '../../shared/ui/Table.vue';
 import Button from '../../shared/ui/Button.vue';
 import AppDialog from '../../shared/ui/AppDialog.vue';
 import {useLobbyStore}from './store.ts';
@@ -20,18 +21,16 @@ const lobby = useLobbyStore();
 			</svg>
 			Online Players
 		</template>
-		<table class="linestable">
-			<tbody id="online-list">
-				<template v-for="p in lobby.players" :key="p">
-					<tr v-if="p !== lobby.me">
-						<td><a :href="'ratings.html#' + p" target="_blank" data-toggle="tooltip" :title="'Click to see ' + p + '\'s rating'">{{ p }}</a></td>
-						<!-- shortcut: the buttons sit in the row outside any cell, as the old list's markup ended up; the dialog's look depends on it, so put them in the cell when that dialog is redesigned -->
-						<td></td>
-						<Button variant="transparent" data-toggle="tooltip" :title="'Challenge ' + p" @click="lobby.challenge(p)"><ChallengeIcon /></Button>
-						<Button variant="transparent" data-toggle="tooltip" :title="'Message ' + p" @click="lobby.message(p)"><MessageIcon /></Button>
-					</tr>
-				</template>
-			</tbody>
-		</table>
+		<Table body-id="online-list">
+			<template v-for="p in lobby.players" :key="p">
+				<tr v-if="p !== lobby.me">
+					<td><a :href="'ratings.html#' + p" target="_blank" data-toggle="tooltip" :title="'Click to see ' + p + '\'s rating'">{{ p }}</a></td>
+					<!-- shortcut: the buttons sit in the row outside any cell, as the old list's markup ended up; the dialog's look depends on it, so put them in the cell when that dialog is redesigned -->
+					<td></td>
+					<Button variant="transparent" data-toggle="tooltip" :title="'Challenge ' + p" @click="lobby.challenge(p)"><ChallengeIcon /></Button>
+					<Button variant="transparent" data-toggle="tooltip" :title="'Message ' + p" @click="lobby.message(p)"><MessageIcon /></Button>
+				</tr>
+			</template>
+		</Table>
 	</AppDialog>
 </template>

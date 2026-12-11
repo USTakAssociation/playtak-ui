@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Table from '../../shared/ui/Table.vue';
 import AppDialog from '../../shared/ui/AppDialog.vue';
 import SeekRows from './SeekRows.vue';
 import {useLobbyStore}from './store.ts';
@@ -25,38 +26,34 @@ const lobby = useLobbyStore();
 			Join Game
 		</template>
 		<h4>Available Player Games</h4>
-		<table class="linestable">
-			<thead>
-				<tr class="headerrow">
-					<td style="width: 56px"></td>
-					<td>Color</td>
-					<th>Player</th>
-					<td class="right">Rating</td>
-					<td class="right ">Board</td>
-					<td class="time-rule">Time</td>
-					<td class="rules-rule">Rules</td>
-					<td class="hide-sm">Type</td>
-					<td class="right hide-md" style="width: 40px"></td>
-				</tr>
-			</thead>
-			<tbody id="seeklist"><SeekRows :seeks="lobby.playerSeeks" none="No Player Games Currently Available" /></tbody>
-		</table>
+		<Table body-id="seeklist">
+			<template #head>
+				<td style="width: 56px"></td>
+				<td>Color</td>
+				<th>Player</th>
+				<td class="right">Rating</td>
+				<td class="right ">Board</td>
+				<td class="time-rule">Time</td>
+				<td class="rules-rule">Rules</td>
+				<td class="hide-sm">Type</td>
+				<td class="right hide-md" style="width: 40px"></td>
+			</template>
+			<SeekRows :seeks="lobby.playerSeeks" none="No Player Games Currently Available" />
+		</Table>
 		<h4>Available AI Games</h4>
-		<table class="linestable">
-			<thead>
-				<tr class="headerrow">
-					<td style="width: 56px;"></td>
-					<td>Color</td>
-					<th>AI</th>
-					<td class="right">Rating</td>
-					<td class="right">Board</td>
-					<td class="time-rule">Time</td>
-					<td class="rules-rule">Rules</td>
-					<td class="hide-sm">Type</td>
-					<td class="right hide-md" style="width: 40px"></td>
-				</tr>
-			</thead>
-			<tbody id="seeklistbot"><SeekRows :seeks="lobby.botSeeks" none="No Bot Games Currently Available" /></tbody>
-		</table>
+		<Table body-id="seeklistbot">
+			<template #head>
+				<td style="width: 56px;"></td>
+				<td>Color</td>
+				<th>AI</th>
+				<td class="right">Rating</td>
+				<td class="right">Board</td>
+				<td class="time-rule">Time</td>
+				<td class="rules-rule">Rules</td>
+				<td class="hide-sm">Type</td>
+				<td class="right hide-md" style="width: 40px"></td>
+			</template>
+			<SeekRows :seeks="lobby.botSeeks" none="No Bot Games Currently Available" />
+		</Table>
 	</AppDialog>
 </template>

@@ -177,24 +177,23 @@ test('the increment\'s help is a tooltip on its field', async({page}) => {
 
 test('the advanced options open and shut, and stay as left when the dialog opens again', async({page}) => {
 	const toggle = page.locator('#headingOne button');
-	const state = async() => {
-		// past the slide
-		await page.waitForTimeout(500);
-		return [await toggle.getAttribute('aria-expanded'), await page.locator('#triggerMove').isVisible()];
+	// waits out the slide, however long a busy machine takes
+	const shows = async(open) => {
+		await expect(toggle).toHaveAttribute('aria-expanded', String(open));
+		await (open ? expect(page.locator('#triggerMove')).toBeVisible() : expect(page.locator('#triggerMove')).toBeHidden());
 	};
 	await page.evaluate(() => showDialog('creategamemodal'));
 	await expect(page.locator('#creategamemodal.show')).toBeVisible();
-	const seen = [await state()];
+	await shows(false);
 	await toggle.click();
-	seen.push(await state());
+	await shows(true);
 	await toggle.click();
-	seen.push(await state());
+	await shows(false);
 	await toggle.click();
-	await state();
+	await shows(true);
 	await page.evaluate(() => hideDialog('creategamemodal'));
 	await expect(page.locator('#creategamemodal')).toBeHidden();
 	await page.evaluate(() => showDialog('creategamemodal'));
 	await expect(page.locator('#creategamemodal.show')).toBeVisible();
-	seen.push(await state());
-	expect(seen).toEqual([['false', false], ['true', true], ['false', false], ['true', true]]);
+	await shows(true);
 });

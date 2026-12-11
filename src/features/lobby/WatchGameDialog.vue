@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Table from '../../shared/ui/Table.vue';
 import Button from '../../shared/ui/Button.vue';
 import AppDialog from '../../shared/ui/AppDialog.vue';
 import {useLobbyStore}from './store.ts';
@@ -19,44 +20,40 @@ const lobby = useLobbyStore();
 			</svg>
 			Watch Game
 		</template>
-		<table class="linestable">
-			<thead>
-				<tr class="headerrow">
-					<td></td>
-					<td class="text-center">Players</td>
-					<td class="right">Board</td>
-					<td class="time-rule">Time</td>
-					<td class="rules-rule">Rules</td>
-					<td class="hide-sm">Type</td>
-					<td class="right hide-md" style="width: 40px"></td>
-				</tr>
-			</thead>
-			<tbody id="gamelist">
-				<tr v-for="g in lobby.games" :key="g.id" :class="'game' + g.id">
-					<td data-toggle="tooltip" title="Watch game" @click="lobby.observe(g)">
-						<Button variant="transparent"><WatchIcon /></Button>
-					</td>
-					<td class="watch-players" @click="lobby.observe(g)">
-						<!-- one .watch-player per player, each kept on one line; phones stack them and shorten long names -->
-						<Button variant="transparent" data-toggle="tooltip" title="Watch game"><span class="watch-player"><span data-toggle="tooltip" title="rating">{{ g.whiteRating || '' }}</span> <span class="playernamegame" :title="g.white">{{ g.white }}</span></span> <span class="watch-player">vs <span class="playernamegame" :title="g.black">{{ g.black }}</span> <span data-toggle="tooltip" title="rating">{{ g.blackRating || '' }}</span></span></Button>
-					</td>
-					<td><span class="badge">{{ g.size }}x{{ g.size }}</span></td>
-					<td class="time-rule" data-toggle="tooltip" :title="describe(g).timeTip">{{ describe(g).time }}<template v-if="describe(g).extra"><br>{{ describe(g).extra }}</template></td>
-					<td class="rules-col rules-rule" :data-toggle="describe(g).rules.tips.length ? 'tooltip' : undefined" :data-html="describe(g).rules.tips.length ? 'true' : undefined" :title="describe(g).rules.tips.join('<br>') || undefined"><template v-for="(line, i) in describe(g).rules.lines" :key="line"><br v-if="i">{{ line }}</template></td>
-					<td class="hide-sm" data-toggle="tooltip" :title="describe(g).type.tip">{{ describe(g).type.name }}</td>
-					<td class="right hide-md" style="width: 40px;" data-toggle="tooltip" data-placement="left" title="Game details">
-						<Menu :id="'game-' + g.id + '-menu'" :aria-labelledby="'game-' + g.id">
-							<template #toggle="toggle">
-								<Button :id="'game-' + g.id" variant="transparent" v-bind="toggle" class="dropdown-toggle"><EllipsisIcon /></Button>
-							</template>
-							<span class="dropdown-item time-rule-menu" style="display: none;"><strong>Time Control:</strong> {{ describe(g).time }}</span>
-							<span v-if="describe(g).extra" class="dropdown-item time-rule-menu" style="display: none;"><strong>Extra Time:</strong> {{ describe(g).extra }}</span>
-							<span v-for="[label, value] in describe(g).rules.menu" :key="label" class="dropdown-item rules-rule-menu" style="display: none;"><strong>{{ label }}</strong> {{ value }}</span>
-							<span class="dropdown-item"><strong>Game Type:</strong> {{ describe(g).type.tip }}</span>
-						</Menu>
-					</td>
-				</tr>
-			</tbody>
-		</table>
+		<Table body-id="gamelist">
+			<template #head>
+				<td></td>
+				<td class="text-center">Players</td>
+				<td class="right">Board</td>
+				<td class="time-rule">Time</td>
+				<td class="rules-rule">Rules</td>
+				<td class="hide-sm">Type</td>
+				<td class="right hide-md" style="width: 40px"></td>
+			</template>
+			<tr v-for="g in lobby.games" :key="g.id" :class="'game' + g.id">
+				<td data-toggle="tooltip" title="Watch game" @click="lobby.observe(g)">
+					<Button variant="transparent"><WatchIcon /></Button>
+				</td>
+				<td class="watch-players" @click="lobby.observe(g)">
+					<!-- one .watch-player per player, each kept on one line; phones stack them and shorten long names -->
+					<Button variant="transparent" data-toggle="tooltip" title="Watch game"><span class="watch-player"><span data-toggle="tooltip" title="rating">{{ g.whiteRating || '' }}</span> <span class="playernamegame" :title="g.white">{{ g.white }}</span></span> <span class="watch-player">vs <span class="playernamegame" :title="g.black">{{ g.black }}</span> <span data-toggle="tooltip" title="rating">{{ g.blackRating || '' }}</span></span></Button>
+				</td>
+				<td><span class="badge">{{ g.size }}x{{ g.size }}</span></td>
+				<td class="time-rule" data-toggle="tooltip" :title="describe(g).timeTip">{{ describe(g).time }}<template v-if="describe(g).extra"><br>{{ describe(g).extra }}</template></td>
+				<td class="rules-col rules-rule" :data-toggle="describe(g).rules.tips.length ? 'tooltip' : undefined" :data-html="describe(g).rules.tips.length ? 'true' : undefined" :title="describe(g).rules.tips.join('<br>') || undefined"><template v-for="(line, i) in describe(g).rules.lines" :key="line"><br v-if="i">{{ line }}</template></td>
+				<td class="hide-sm" data-toggle="tooltip" :title="describe(g).type.tip">{{ describe(g).type.name }}</td>
+				<td class="right hide-md" style="width: 40px;" data-toggle="tooltip" data-placement="left" title="Game details">
+					<Menu :id="'game-' + g.id + '-menu'" :aria-labelledby="'game-' + g.id">
+						<template #toggle="toggle">
+							<Button :id="'game-' + g.id" variant="transparent" v-bind="toggle" class="dropdown-toggle"><EllipsisIcon /></Button>
+						</template>
+						<span class="dropdown-item time-rule-menu" style="display: none;"><strong>Time Control:</strong> {{ describe(g).time }}</span>
+						<span v-if="describe(g).extra" class="dropdown-item time-rule-menu" style="display: none;"><strong>Extra Time:</strong> {{ describe(g).extra }}</span>
+						<span v-for="[label, value] in describe(g).rules.menu" :key="label" class="dropdown-item rules-rule-menu" style="display: none;"><strong>{{ label }}</strong> {{ value }}</span>
+						<span class="dropdown-item"><strong>Game Type:</strong> {{ describe(g).type.tip }}</span>
+					</Menu>
+				</td>
+			</tr>
+		</Table>
 	</AppDialog>
 </template>
