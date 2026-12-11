@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import Button from '../../shared/ui/Button.vue';
 import AppDialog from '../../shared/ui/AppDialog.vue';
 import {useLobbyStore}from './store.ts';
-import {challengeIcon, messageIcon}from '../../shared/icons.ts';
+import ChallengeIcon from '../../shared/icons/ChallengeIcon.vue';
+import MessageIcon from '../../shared/icons/MessageIcon.vue';
 
 const lobby = useLobbyStore();
 </script>
@@ -25,8 +27,8 @@ const lobby = useLobbyStore();
 						<td><a :href="'ratings.html#' + p" target="_blank" data-toggle="tooltip" :title="'Click to see ' + p + '\'s rating'">{{ p }}</a></td>
 						<!-- shortcut: the buttons sit in the row outside any cell, as the old list's markup ended up; the dialog's look depends on it, so put them in the cell when that dialog is redesigned -->
 						<td></td>
-						<button class="btn btn-transparent" data-toggle="tooltip" :title="'Challenge ' + p" @click="lobby.challenge(p)" v-html="challengeIcon"></button>
-						<button class="btn btn-transparent" data-toggle="tooltip" :title="'Message ' + p" @click="lobby.message(p)" v-html="messageIcon"></button>
+						<Button variant="transparent" data-toggle="tooltip" :title="'Challenge ' + p" @click="lobby.challenge(p)"><ChallengeIcon /></Button>
+						<Button variant="transparent" data-toggle="tooltip" :title="'Message ' + p" @click="lobby.message(p)"><MessageIcon /></Button>
 					</tr>
 				</template>
 			</tbody>

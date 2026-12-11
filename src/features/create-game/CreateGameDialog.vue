@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // New Game: a seek for others to accept, a scratch board, or a game loaded from PTN or TPS.
+import Button from '../../shared/ui/Button.vue';
 import {ref}from 'vue';
 import AppDialog from '../../shared/ui/AppDialog.vue';
 import Tabs from '../../shared/ui/Tabs.vue';
@@ -247,7 +248,7 @@ const advanced = ref(false);
 							<div class="card">
 								<div class="card-header" id="headingOne">
 									<h2 class="margin--0">
-										<button class="btn btn-link btn-block left btn-nav-accordion" type="button" :aria-expanded="advanced" aria-controls="collapseOne" @click="advanced = !advanced">
+										<Button variant="link" class="btn-block left btn-nav-accordion" type="button" :aria-expanded="advanced" aria-controls="collapseOne" @click="advanced = !advanced">
 											<!-- PD Icon https://www.svgrepo.com/svg/511422/arrow-right-336 -->
 											<svg class="verticle-align--middle fa-chevron-right fill-primary svg-small" viewBox="-4.5 0 20 20">
 												<g stroke-width="2" fill-rule="evenodd">
@@ -259,7 +260,7 @@ const advanced = ref(false);
 												</g>
 											</svg>
 											Advanced Options
-										</button>
+										</Button>
 									</h2>
 								</div>
 								<div id="collapseOne" class="collapse" :class="{show: advanced}" aria-labelledby="headingOne">
@@ -325,19 +326,19 @@ const advanced = ref(false);
 						</div>
 						<div class="flex flex-space-between flex-wrap gap--8 margin-top--8">
 							<div>
-								<button id="reset-game-settings" type="button" class="btn btn-pill btn-secondary" @click="resetForm()">
+								<Button pill id="reset-game-settings" type="button" @click="resetForm()">
 									Reset
-								</button>
+								</Button>
 							</div>
 							<div class="flex flex-end gap--8">
 								<div>
-									<button id="createSeek" type="button" class="btn btn-pill btn-primary" @click="create()">Create</button>
+									<Button variant="primary" pill id="createSeek" type="button" @click="create()">Create</Button>
 								</div>
 								<div>
-									<button type="button" class="btn btn-pill btn-secondary" @click="hideDialog('creategamemodal')">Cancel</button>
+									<Button pill type="button" @click="hideDialog('creategamemodal')">Cancel</Button>
 								</div>
 								<div>
-									<button id="removeSeek" type="button" class="btn btn-pill btn-secondary" hidden="true" @click="removeSeek()">Remove Seek</button>
+									<Button pill id="removeSeek" type="button" hidden="true" @click="removeSeek()">Remove Seek</Button>
 								</div>
 							</div>
 						</div>
@@ -388,11 +389,11 @@ const advanced = ref(false);
 				<div class="flex flex-end gap--8 margin-top--8">
 					<div>
 						<form role="form" @submit.prevent="playScratchBoard()">
-							<button type="submit" class="btn btn-pill btn-primary">Play Scratch</button>
+							<Button variant="primary" pill type="submit">Play Scratch</Button>
 						</form>
 					</div>
 					<div>
-						<button type="button" class="btn btn-pill btn-secondary" @click="hideDialog('creategamemodal')">Cancel</button>
+						<Button pill type="button" @click="hideDialog('creategamemodal')">Cancel</Button>
 					</div>
 				</div>
 			</div>
@@ -412,10 +413,10 @@ const advanced = ref(false);
 				</div>
 				<div class="flex flex-end gap--8 margin-top--8">
 					<div>
-						<button type="button" class="btn btn-pill btn-primary flex flex-center flex-align-center" @click="loadGame()">Load</button>
+						<Button variant="primary" pill type="button" class="flex flex-center flex-align-center" @click="loadGame()">Load</Button>
 					</div>
 					<div>
-						<button type="button" class="btn btn-pill btn-secondary" @click="hideDialog('creategamemodal')">Cancel</button>
+						<Button pill type="button" @click="hideDialog('creategamemodal')">Cancel</Button>
 					</div>
 				</div>
 			</div>

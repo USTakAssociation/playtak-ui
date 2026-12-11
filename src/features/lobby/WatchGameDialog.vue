@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import Button from '../../shared/ui/Button.vue';
 import AppDialog from '../../shared/ui/AppDialog.vue';
 import {useLobbyStore}from './store.ts';
 import {describe}from './format.ts';
-import {ellipsisIcon, watchIcon}from '../../shared/icons.ts';
+import EllipsisIcon from '../../shared/icons/EllipsisIcon.vue';
+import WatchIcon from '../../shared/icons/WatchIcon.vue';
 import Menu from '../../shared/ui/Menu.vue';
 
 const lobby = useLobbyStore();
@@ -32,11 +34,11 @@ const lobby = useLobbyStore();
 			<tbody id="gamelist">
 				<tr v-for="g in lobby.games" :key="g.id" :class="'game' + g.id">
 					<td data-toggle="tooltip" title="Watch game" @click="lobby.observe(g)">
-						<button class="btn btn-transparent" v-html="watchIcon"></button>
+						<Button variant="transparent"><WatchIcon /></Button>
 					</td>
 					<td class="watch-players" @click="lobby.observe(g)">
 						<!-- one .watch-player per player, each kept on one line; phones stack them and shorten long names -->
-						<button class="btn btn-transparent" data-toggle="tooltip" title="Watch game"><span class="watch-player"><span data-toggle="tooltip" title="rating">{{ g.whiteRating || '' }}</span> <span class="playernamegame" :title="g.white">{{ g.white }}</span></span> <span class="watch-player">vs <span class="playernamegame" :title="g.black">{{ g.black }}</span> <span data-toggle="tooltip" title="rating">{{ g.blackRating || '' }}</span></span></button>
+						<Button variant="transparent" data-toggle="tooltip" title="Watch game"><span class="watch-player"><span data-toggle="tooltip" title="rating">{{ g.whiteRating || '' }}</span> <span class="playernamegame" :title="g.white">{{ g.white }}</span></span> <span class="watch-player">vs <span class="playernamegame" :title="g.black">{{ g.black }}</span> <span data-toggle="tooltip" title="rating">{{ g.blackRating || '' }}</span></span></Button>
 					</td>
 					<td><span class="badge">{{ g.size }}x{{ g.size }}</span></td>
 					<td class="time-rule" data-toggle="tooltip" :title="describe(g).timeTip">{{ describe(g).time }}<template v-if="describe(g).extra"><br>{{ describe(g).extra }}</template></td>
@@ -45,7 +47,7 @@ const lobby = useLobbyStore();
 					<td class="right hide-md" style="width: 40px;" data-toggle="tooltip" data-placement="left" title="Game details">
 						<Menu :id="'game-' + g.id + '-menu'" :aria-labelledby="'game-' + g.id">
 							<template #toggle="toggle">
-								<button :id="'game-' + g.id" v-bind="toggle" class="btn btn-transparent dropdown-toggle" v-html="ellipsisIcon"></button>
+								<Button :id="'game-' + g.id" variant="transparent" v-bind="toggle" class="dropdown-toggle"><EllipsisIcon /></Button>
 							</template>
 							<span class="dropdown-item time-rule-menu" style="display: none;"><strong>Time Control:</strong> {{ describe(g).time }}</span>
 							<span v-if="describe(g).extra" class="dropdown-item time-rule-menu" style="display: none;"><strong>Extra Time:</strong> {{ describe(g).extra }}</span>

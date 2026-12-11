@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The result of the game just ended, and what to do with it. server.js and game-interface.js write
 // the result into #gameoveralert-text and enable the rematch button.
+import Button from '../../shared/ui/Button.vue';
 import AppDialog from '../../shared/ui/AppDialog.vue';
 
 // The old scripts' globals, through a binding: a template looks a bare name up on the component,
@@ -24,15 +25,15 @@ const legacy = window as unknown as {
 		</div>
 		<div class="flex flex-column gap--8 fullw">
 			<div class="flex flex-center flex-wrap gap--8">
-				<button @click="legacy.copyGameIdToClipboard()" data-toggle="tooltip" data-placement="top" title="Copy game ID to your clipboard" class="game-over-action-button btn btn-pill btn-secondary hidden">
+				<Button pill @click="legacy.copyGameIdToClipboard()" data-toggle="tooltip" data-placement="top" title="Copy game ID to your clipboard" class="game-over-action-button hidden">
 					<!-- MIT Icon https://www.svgrepo.com/svg/500354/copy -->
 					<svg viewBox="0 0 16 16">
 						<path d="M13.49 3 10.74.37A1.22 1.22 0 0 0 9.86 0h-4a1.25 1.25 0 0 0-1.22 1.25v11a1.25 1.25 0 0 0 1.25 1.25h6.72a1.25 1.25 0 0 0 1.25-1.25V3.88a1.22 1.22 0 0 0-.37-.88zm-.88 9.25H5.89v-11h2.72v2.63a1.25 1.25 0 0 0 1.25 1.25h2.75zm0-8.37H9.86V1.25l2.75 2.63z"/>
 						<path d="M10.11 14.75H3.39v-11H4V2.5h-.61a1.25 1.25 0 0 0-1.25 1.25v11A1.25 1.25 0 0 0 3.39 16h6.72a1.25 1.25 0 0 0 1.25-1.25v-.63h-1.25z"/>
 					</svg>
 					Copy Game ID
-				</button>
-				<button id="rematch" @click="legacy.server.rematch()" data-toggle="tooltip" data-placement="top" title="Request a rematch to the other player" class="game-over-action-button btn btn-pill btn-secondary">
+				</Button>
+				<Button pill id="rematch" @click="legacy.server.rematch()" data-toggle="tooltip" data-placement="top" title="Request a rematch to the other player" class="game-over-action-button">
 					<!-- Lucide Icons (ISC) - swords - https://lucide.dev/icons/swords -->
 					<svg class="navicon-20" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
 						<g fill="none" stroke="var(--primary-stroke-color)" stroke-width="2" >
@@ -47,18 +48,18 @@ const legacy = window as unknown as {
 						</g>
 					</svg>
 					Request Rematch
-				</button>
+				</Button>
 			</div>
 			<div class="flex flex-center flex-wrap gap--8">
-				<button @click="legacy.copyNotationToClipboard()" data-toggle="tooltip" data-placement="top" title="Copy PTN output of this game to your clipboard" class="game-over-action-button btn btn-pill btn-secondary">
+				<Button pill @click="legacy.copyNotationToClipboard()" data-toggle="tooltip" data-placement="top" title="Copy PTN output of this game to your clipboard" class="game-over-action-button">
 					<!-- MIT Icon https://www.svgrepo.com/svg/500354/copy -->
 					<svg viewBox="0 0 16 16">
 						<path d="M13.49 3 10.74.37A1.22 1.22 0 0 0 9.86 0h-4a1.25 1.25 0 0 0-1.22 1.25v11a1.25 1.25 0 0 0 1.25 1.25h6.72a1.25 1.25 0 0 0 1.25-1.25V3.88a1.22 1.22 0 0 0-.37-.88zm-.88 9.25H5.89v-11h2.72v2.63a1.25 1.25 0 0 0 1.25 1.25h2.75zm0-8.37H9.86V1.25l2.75 2.63z"/>
 						<path d="M10.11 14.75H3.39v-11H4V2.5h-.61a1.25 1.25 0 0 0-1.25 1.25v11A1.25 1.25 0 0 0 3.39 16h6.72a1.25 1.25 0 0 0 1.25-1.25v-.63h-1.25z"/>
 					</svg>
 					Copy PTN Text
-				</button>
-				<a href="#" @click="legacy.openInPtnNinja()" data-toggle="tooltip" data-placement="top" title="Open this game in PTN Ninja" class="game-over-action-button btn btn-pill btn-secondary">
+				</Button>
+				<Button pill href="#" @click="legacy.openInPtnNinja()" data-toggle="tooltip" data-placement="top" title="Open this game in PTN Ninja" class="game-over-action-button">
 					<!-- MIT Icon https://www.svgrepo.com/svg/326731/open-outline -->
 					<svg viewBox="0 0 512 512">
 						<g stroke="var(--primary-stroke-color)" stroke-width="40">
@@ -68,23 +69,23 @@ const legacy = window as unknown as {
 						</g>
 					</svg>
 					Open in PTN Ninja
-				</a>
+				</Button>
 			</div>
 			<div class="flex flex-wrap gap--8 flex-center">
-				<a id="download_notation_go" @click="legacy.downloadNotation('download_notation_go')" data-toggle="tooltip" data-placement="top" title="Download the game as a PTN file" href="#" class="game-over-action-button btn btn-pill btn-secondary">
+				<Button pill id="download_notation_go" @click="legacy.downloadNotation('download_notation_go')" data-toggle="tooltip" data-placement="top" title="Download the game as a PTN file" href="#" class="game-over-action-button">
 					<!-- PD Icon https://www.svgrepo.com/svg/381635/file-download -->
 					<svg viewBox="0 0 24 24">
 						<path fill-rule="evenodd" d="M15,3.41421356 L15,7 L18.5857864,7 L15,3.41421356 Z M19,9 L15,9 C13.8954305,9 13,8.1045695 13,7 L13,3 L5,3 L5,21 L19,21 L19,9 Z M5,1 L15.4142136,1 L21,6.58578644 L21,21 C21,22.1045695 20.1045695,23 19,23 L5,23 C3.8954305,23 3,22.1045695 3,21 L3,3 C3,1.8954305 3.8954305,1 5,1 Z M11,14.5857864 L11,10 L13,10 L13,14.5857864 L14.2928932,13.2928932 L15.7071068,14.7071068 L12,18.4142136 L8.29289322,14.7071068 L9.70710678,13.2928932 L11,14.5857864 Z"/>
 					</svg>
 					Download PTN
-				</a>
-				<button @click="legacy.copyNotationLink()" data-toggle="tooltip" data-placement="top" title="Copy play tak link to this game to your clipboard" class="game-over-action-button btn btn-pill btn-secondary">
+				</Button>
+				<Button pill @click="legacy.copyNotationLink()" data-toggle="tooltip" data-placement="top" title="Copy play tak link to this game to your clipboard" class="game-over-action-button">
 					<!-- MLP Icon https://www.svgrepo.com/svg/503047/link -->
 					<svg viewBox="0 0 24 24" fill="none">
 						<path fill-rule="evenodd" clip-rule="evenodd" d="M10.975 14.51a1.05 1.05 0 0 0 0-1.485 2.95 2.95 0 0 1 0-4.172l3.536-3.535a2.95 2.95 0 1 1 4.172 4.172l-1.093 1.092a1.05 1.05 0 0 0 1.485 1.485l1.093-1.092a5.05 5.05 0 0 0-7.142-7.142L9.49 7.368a5.05 5.05 0 0 0 0 7.142c.41.41 1.075.41 1.485 0zm2.05-5.02a1.05 1.05 0 0 0 0 1.485 2.95 2.95 0 0 1 0 4.172l-3.5 3.5a2.95 2.95 0 1 1-4.171-4.172l1.025-1.025a1.05 1.05 0 0 0-1.485-1.485L3.87 12.99a5.05 5.05 0 0 0 7.142 7.142l3.5-3.5a5.05 5.05 0 0 0 0-7.142 1.05 1.05 0 0 0-1.485 0z"/>
 					</svg>
 					Copy Play Tak Link
-				</button>
+				</Button>
 			</div>
 		</div>
 	</AppDialog>

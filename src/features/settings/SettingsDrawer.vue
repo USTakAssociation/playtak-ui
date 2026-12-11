@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The settings drawer: board, interface and account tabs. Drawn into the old page's #settings-drawer,
 // which the old scripts still show, hide and measure.
+import Button from '../../shared/ui/Button.vue';
 import {computed, ref}from 'vue';
 import {useSettingsStore}from './store.ts';
 import {board}from './drawer.ts';
@@ -21,12 +22,12 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 		<div class="settings-header">
 			<div class="flex flex-space-between">
 				<h4 class="padding-left--8">Settings</h4>
-				<button class="btn btn-link" aria-label="Close settings" @click="board.close()">
+				<Button variant="link" aria-label="Close settings" @click="board.close()">
 					<!-- MLP Icon https://www.svgrepo.com/svg/503004/close -->
 					<svg class="fill-primary">
 						<path fill-rule="evenodd" clip-rule="evenodd" d="M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z" />
 					</svg>
-				</button>
+				</Button>
 			</div>
 			<Tabs v-model="tab" :tabs="[{id: 'board', tip: 'Board and pieces styling', label: 'Board'}, {id: 'interface', tip: 'Interface settings', label: 'Interface'}, {id: 'account', tip: 'Account settings', label: 'Account'}]">
 				<template #board>
@@ -137,7 +138,7 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 							<input id="retype-new-pwd" v-model="password.retyped" type="password" class="form-control" autocomplete="new-password">
 						</label>
 					</div>
-					<button type="submit" class="btn btn-primary">Change Password</button>
+					<Button variant="primary" type="submit">Change Password</Button>
 				</form>
 			</div>
 		</div>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The board pane of the settings drawer: the 2D/3D switch, then the settings of the board in use.
 // Every control is a setting in the store; the old board scripts apply each change to the board.
+import Button from '../../shared/ui/Button.vue';
 import {computed, ref}from 'vue';
 import {useSettingsStore}from './store.ts';
 import {defaults, type LightName}from './schema.ts';
@@ -212,7 +213,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 					</div>
 					<div>
 						<input id="2d-custom-theme" v-model="customTheme" type="text" name="2d-custom" class="form-control">
-						<button class="btn btn-pill btn-secondary btn-slim margin-top--8" @click.prevent="setCustomTheme">Set Custom</button>
+						<Button pill slim class="margin-top--8" @click.prevent="setCustomTheme">Set Custom</Button>
 					</div>
 					<div>
 						<label>
@@ -306,7 +307,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 						<template v-for="color of colors" :key="color">
 							<div :id="`custom-pieces-${color}-saved`" class="flex flex-wrap gap--8" :style="{display: drawer.customPiecesFiles[color] ? 'flex' : 'none', alignItems: 'center'}">
 								{{ Color(color) }}: <span :id="`custom-pieces-${color}-name`">{{ drawer.customPiecesFiles[color] }}</span>
-								<button type="button" class="btn btn-pill btn-secondary" @click="board.removeCustomPieces(color)">Remove</button>
+								<Button pill type="button" @click="board.removeCustomPieces(color)">Remove</Button>
 							</div>
 							<label :id="`custom-pieces-${color}-upload`" :style="{display: drawer.customPiecesFiles[color] ? 'none' : 'block'}">
 								{{ Color(color) }}
@@ -344,7 +345,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 					<div class="flex flex-column gap--8">
 						Custom Board Overlay
 						<div id="remove-overlay" :style="{display: drawer.customOverlay ? 'inline-block' : 'none'}">
-							<button type="button" class="btn btn-pill btn-secondary" style="height: 3em" @click="removeCustomOverlay">Remove Custom Overlay</button>
+							<Button pill type="button" style="height: 3em" @click="removeCustomOverlay">Remove Custom Overlay</Button>
 						</div>
 						<div id="board-overlay-form" :style="{display: drawer.customOverlay ? 'none' : 'block'}">
 							<input id="board-overlay" type="file" accept="image/*" @change="board.uploadOverlay(target($event))">
@@ -445,7 +446,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 						</div>
 					</div>
 					<div>
-						<button type="button" class="btn btn-pill btn-secondary btn-slim" data-toggle="tooltip" data-placement="top" title="Put every lighting setting above back to its default." @click="resetLighting">Reset lighting</button>
+						<Button pill slim type="button" data-toggle="tooltip" data-placement="top" title="Put every lighting setting above back to its default." @click="resetLighting">Reset lighting</Button>
 					</div>
 				</div>
 			</details>
@@ -524,12 +525,12 @@ const target = (event: Event) => event.target as HTMLInputElement;
 		</div>
 	</form>
 	<div class="reset-all-settings">
-		<button type="button" class="btn btn-pill btn-secondary" data-toggle="tooltip" data-placement="top" title="Save all your settings to a file you can share, or keep as a backup." @click="exportSettings">Export settings</button>
+		<Button pill type="button" data-toggle="tooltip" data-placement="top" title="Save all your settings to a file you can share, or keep as a backup." @click="exportSettings">Export settings</Button>
 		<!-- a label, so clicking it opens the file picker of the hidden input inside it -->
-		<label class="btn btn-pill btn-secondary mb-0 d-inline-flex align-items-center" data-toggle="tooltip" data-placement="top" title="Load settings from an exported file. Replaces all your settings, but keeps your login, the game in progress and anything you uploaded.">
+		<Button tag="label" pill class="mb-0 d-inline-flex align-items-center" data-toggle="tooltip" data-placement="top" title="Load settings from an exported file. Replaces all your settings, but keeps your login, the game in progress and anything you uploaded.">
 			Import settings
 			<input id="import-settings-input" type="file" accept=".json,application/json" hidden @change="importSettings">
-		</label>
-		<button type="button" class="btn btn-pill btn-secondary" data-toggle="tooltip" data-placement="top" title="Put every setting back to its default and reload. Keeps your login, the game in progress and anything you uploaded." @click="resetAllSettings">Reset all settings</button>
+		</Button>
+		<Button pill type="button" data-toggle="tooltip" data-placement="top" title="Put every setting back to its default and reload. Keeps your login, the game in progress and anything you uploaded." @click="resetAllSettings">Reset all settings</Button>
 	</div>
 </template>

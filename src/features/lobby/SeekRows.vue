@@ -1,8 +1,11 @@
 <script setup lang="ts">
 // One table's seeks: accept one, or withdraw your own
+import Button from '../../shared/ui/Button.vue';
 import {useLobbyStore, type ListedSeek}from './store.ts';
 import {describe, ratingAgainst}from './format.ts';
-import {challengeIcon, deleteIcon, ellipsisIcon}from '../../shared/icons.ts';
+import ChallengeIcon from '../../shared/icons/ChallengeIcon.vue';
+import DeleteIcon from '../../shared/icons/DeleteIcon.vue';
+import EllipsisIcon from '../../shared/icons/EllipsisIcon.vue';
 import Menu from '../../shared/ui/Menu.vue';
 
 defineProps<{
@@ -41,13 +44,13 @@ function choose(s: ListedSeek){
 <template>
 	<tr v-for="s in seeks" :key="s.id" :class="['seek' + s.id, {privateseek: !!s.opponent}]">
 		<td data-toggle="tooltip" :title="mine(s) ? 'Remove seek' : 'Challenge ' + s.player" @click="choose(s)">
-			<button class="btn btn-transparent" v-html="mine(s) ? deleteIcon : challengeIcon"></button>
+			<Button variant="transparent"><DeleteIcon v-if="mine(s)" /><ChallengeIcon v-else /></Button>
 		</td>
 		<td data-toggle="tooltip" :title="'Your color will be ' + colors(s).yours">
 			<svg class="colourcircle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke-width="2" :fill="colors(s).left"></circle><clipPath id="g-clip"><rect height="16" width="8" x="8" y="0"></rect></clipPath><circle cx="8" cy="8" r="6" stroke-width="2" :fill="colors(s).right" clip-path="url(#g-clip)"></circle></svg>
 		</td>
 		<td class="seek-player" data-toggle="tooltip" :title="mine(s) ? 'Remove seek' : 'Challenge ' + s.player" @click="choose(s)">
-			<button class="btn btn-transparent seek-button"><span class="playername">{{ s.player }}</span></button>
+			<Button variant="transparent" class="seek-button"><span class="playername">{{ s.player }}</span></Button>
 		</td>
 		<td class="right" data-toggle="tooltip" :title="versus(s)?.text ?? ''"><span v-if="versus(s)" :class="'rating' + versus(s)!.mark">{{ ARROWS[versus(s)!.mark] }}</span> {{ s.rating || '' }}</td>
 		<td><span class="badge">{{ s.size }}x{{ s.size }}</span></td>
@@ -57,7 +60,7 @@ function choose(s: ListedSeek){
 		<td class="right hide-md" style="width: 40px;" data-toggle="tooltip" data-placement="left" title="Game details">
 			<Menu :id="'seek-' + s.id + '-menu'" :aria-labelledby="'seek-' + s.id">
 				<template #toggle="toggle">
-					<button :id="'seek-' + s.id" v-bind="toggle" class="btn btn-transparent dropdown-toggle" v-html="ellipsisIcon"></button>
+					<Button :id="'seek-' + s.id" variant="transparent" v-bind="toggle" class="dropdown-toggle"><EllipsisIcon /></Button>
 				</template>
 				<span class="dropdown-item time-rule-menu" style="display: none;"><strong>Time Control:</strong> {{ describe(s).time }}</span>
 				<span v-if="describe(s).extra" class="dropdown-item time-rule-menu" style="display: none;"><strong>Extra Time:</strong> {{ describe(s).extra }}</span>
