@@ -24,19 +24,6 @@ function prefers2DBoard() {
 	return playtakSettings.get("board2D") ?? ismobile;
 }
 
-function alert(type, msg) {
-	$("#alert-text").text(msg);
-	const $alert = $("#alert");
-	$alert.removeClass("alert-success alert-info alert-warning alert-danger");
-
-	$alert.addClass("alert-" + type);
-	$alert.removeAttr("style");
-	$alert.stop(true, true);
-	$alert.fadeTo(7000, 500).slideUp(500, function () {
-		$alert.css("display", "none");
-	});
-}
-
 function togglefs() {
 	if (fson) {
 		document.exitFullscreen();

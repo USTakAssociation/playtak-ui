@@ -12,6 +12,7 @@ import HelpDialog from './features/help/HelpDialog.vue';
 import JoinGameDialog from './features/lobby/JoinGameDialog.vue';
 import WatchGameDialog from './features/lobby/WatchGameDialog.vue';
 import OnlinePlayersDialog from './features/lobby/OnlinePlayersDialog.vue';
+import AlertBar from './shared/ui/AlertBar.vue';
 </script>
 
 <template>
@@ -27,4 +28,5 @@ import OnlinePlayersDialog from './features/lobby/OnlinePlayersDialog.vue';
 	<JoinGameDialog />
 	<WatchGameDialog />
 	<OnlinePlayersDialog />
+	<AlertBar />
 </template>

@@ -338,16 +338,8 @@
 		<!-- settings: src/features/settings/SettingsDrawer.vue -->
 		<div id="settings-drawer" hidden="true"></div>
 
-		<div id="alertbox">
-			<div class="alerts">
-				<div id="alert" class="alert alert-dismissible" role="alert" style="display: none;">
-					<button type="button" class="close" data-dismiss="alert" aria-label="Close">
-						<span aria-hidden="true">&times;</span>
-					</button>
-					<span id="alert-text">Text</span>
-				</div>
-			</div>
-		</div>
+		<!-- the alert bar: src/shared/ui/AlertBar.vue -->
+		<div id="alertbox"></div>
 
 		<div id="open-game-over" style="display: none;">
 			<button class="btn btn-pill btn-secondary" onclick="openGameOverModal()"><h4>Open Game Over Info</h4></button>
@@ -868,7 +860,6 @@
 		<script defer src="js/thirdparty/jquery.min.js"></script>
 		<script defer src="js/thirdparty/linkify.min.js"></script>
 		<script defer src="js/thirdparty/linkify-string.min.js"></script>
-		<script defer src="js/thirdparty/bootstrap.bundle.min.js"></script>
 
 		<script defer src="js/server.js"></script>
 		<script defer src="js/game-interface.js"></script>

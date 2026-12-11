@@ -6,6 +6,7 @@ import {IllegalMove, TakGame}from '../features/game/tak-game.ts';
 import {connection}from '../shared/connection/connection.ts';
 import {boardDefaults, isMobileUserAgent, overlaysMap, piecesMap, squaresMap}from '../features/settings/styles.ts';
 import {hideDialog, showDialog}from '../shared/ui/dialogs.ts';
+import {notify}from '../shared/notify.ts';
 
 declare global {
 	interface Window {
@@ -30,3 +31,5 @@ window.takConnection = connection;
 Object.assign(window, {boardDefaults, overlaysMap, squaresMap, piecesMap, isMobileUserAgent});
 // the dialogs (src/shared/ui/AppDialog.vue)
 Object.assign(window, {showDialog, hideDialog});
+// the old scripts' alert(type, message) is the alert bar (src/shared/notify.ts)
+window.alert = notify as unknown as typeof window.alert;

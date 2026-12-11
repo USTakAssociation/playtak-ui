@@ -70,8 +70,6 @@ function escape(event: KeyboardEvent){
 function step(event: KeyboardEvent){
 	if(event.key !== 'ArrowDown' && event.key !== 'ArrowUp'){return;}
 	event.preventDefault();
-	// Bootstrap's script, while it is still on the page, steps any .dropdown-menu its own way
-	event.stopPropagation();
 	if(!open.value){
 		anchor = (event.currentTarget as HTMLElement).querySelector('.dropdown-toggle');
 		if(anchor){show(null);}

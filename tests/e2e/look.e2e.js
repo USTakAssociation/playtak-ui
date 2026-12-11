@@ -172,7 +172,12 @@ for(const theme of ['light', 'dark']){
 			test('a style menu open', async({page}) => {
 				await page.locator('#white_piece_select').click();
 				await expect(page.locator('#white_piece_options')).toBeVisible();
-				await expect(page.locator('#settings-drawer')).toHaveScreenshot(`settings-piece-menu-${theme}.png`);
+				// off the button, so neither the help text around it nor its hover look is in the picture
+				await page.mouse.move(1000, 1000);
+				await expect(page.locator('.tooltip')).toHaveCount(0);
+				// the menu's blurred shadow over the button draws a shade, and a pixel or two, apart from run to
+				// run: 2 pixels of this 225 by 3200 picture
+				await expect(page.locator('#settings-drawer')).toHaveScreenshot(`settings-piece-menu-${theme}.png`, {threshold: 0.05, maxDiffPixelRatio: 0.000003});
 			});
 
 			test('2D board', async({page}) => {
