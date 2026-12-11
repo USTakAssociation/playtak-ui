@@ -3,11 +3,9 @@ import AppDialog from '../../shared/ui/AppDialog.vue';
 import {useLobbyStore}from './store.ts';
 import {describe}from './format.ts';
 import {ellipsisIcon, watchIcon}from '../../shared/icons.ts';
-import {useTooltips}from '../../shared/ui/tooltips.ts';
 import Menu from '../../shared/ui/Menu.vue';
 
 const lobby = useLobbyStore();
-useTooltips();
 </script>
 
 <template>

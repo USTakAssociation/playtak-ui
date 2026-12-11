@@ -6,6 +6,7 @@
 // follows what it drops from as the page scrolls. A click anywhere, Esc, another menu or a new window
 // size closes it, and the arrow keys step round its items.
 import {nextTick, onBeforeUnmount, ref}from 'vue';
+import {clamp, moveTo, room}from './place.ts';
 
 defineOptions({inheritAttrs: false});
 const {tag = 'div'} = defineProps<{tag?: string}>();
@@ -83,26 +84,6 @@ function step(event: KeyboardEvent){
 	items[next]?.focus();
 }
 
-const clamp = (value: number, least: number, most: number) => Math.max(least, Math.min(value, most));
-
-// the window, or the part of it the scrolling box the menu sits in takes up
-function room(box: HTMLElement){
-	const {clientWidth: width, clientHeight: height}= document.documentElement;
-	let edges = {top: 0, left: 0, bottom: height, right: width};
-	for(let parent = box.parentElement; parent && parent !== document.body; parent = parent.parentElement){
-		const {overflowX, overflowY}= getComputedStyle(parent);
-		if(overflowX === 'visible' && overflowY === 'visible'){continue;}
-		const at = parent.getBoundingClientRect();
-		edges = {
-			top: Math.max(0, at.top), left: Math.max(0, at.left),
-			bottom: Math.min(height, at.top + parent.clientTop + parent.clientHeight),
-			right: Math.min(width, at.left + parent.clientLeft + parent.clientWidth)
-		};
-		break;
-	}
-	return edges;
-}
-
 // scrolling the menu's own list leaves it where it is
 function follow(event: Event){
 	if(event.target !== menu.value){place();}
@@ -114,14 +95,10 @@ function place(){
 	const at = anchor.getBoundingClientRect();
 	const gap = parseFloat(getComputedStyle(box).marginTop) || 0;
 	const edges = room(box);
-	// where top and left of 0 put it, margin and all, whatever it is placed against
-	box.style.top = box.style.left = '0px';
-	const origin = box.getBoundingClientRect();
 	const below = edges.bottom - at.bottom - gap;
 	const above = at.top - gap - edges.top;
 	const top = below >= box.offsetHeight || below >= above ? at.bottom + gap : at.top - gap - box.offsetHeight;
-	box.style.top = `${clamp(top, edges.top, edges.bottom - box.offsetHeight) - origin.top}px`;
-	box.style.left = `${clamp(at.left, edges.left, edges.right - box.offsetWidth) - origin.left}px`;
+	moveTo(box, clamp(at.left, edges.left, edges.right - box.offsetWidth), clamp(top, edges.top, edges.bottom - box.offsetHeight));
 }
 
 onBeforeUnmount(close);

@@ -24,8 +24,6 @@ module.exports = {
 			playtakGame: 'readonly',
 			showDialog: 'readonly',
 			hideDialog: 'readonly',
-			refreshTooltips: 'readonly',
-			disposeTooltips: 'readonly',
 			TakGame: 'readonly',
 			IllegalMove: 'readonly',
 			loadCustomPieceStyles: 'readonly',

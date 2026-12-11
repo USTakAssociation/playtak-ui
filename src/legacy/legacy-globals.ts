@@ -6,7 +6,6 @@ import {IllegalMove, TakGame}from '../features/game/tak-game.ts';
 import {connection}from '../shared/connection/connection.ts';
 import {boardDefaults, isMobileUserAgent, overlaysMap, piecesMap, squaresMap}from '../features/settings/styles.ts';
 import {hideDialog, showDialog}from '../shared/ui/dialogs.ts';
-import {disposeTooltips, refreshTooltips}from '../shared/ui/tooltips.ts';
 
 declare global {
 	interface Window {
@@ -21,8 +20,6 @@ declare global {
 		isMobileUserAgent: typeof isMobileUserAgent;
 		showDialog: typeof showDialog;
 		hideDialog: typeof hideDialog;
-		refreshTooltips: typeof refreshTooltips;
-		disposeTooltips: typeof disposeTooltips;
 	}
 }
 
@@ -31,5 +28,5 @@ window.TakGame = TakGame;
 window.IllegalMove = IllegalMove;
 window.takConnection = connection;
 Object.assign(window, {boardDefaults, overlaysMap, squaresMap, piecesMap, isMobileUserAgent});
-// the dialogs (src/shared/ui/AppDialog.vue), and Bootstrap's tooltips placed so they show above one
-Object.assign(window, {showDialog, hideDialog, refreshTooltips, disposeTooltips});
+// the dialogs (src/shared/ui/AppDialog.vue)
+Object.assign(window, {showDialog, hideDialog});

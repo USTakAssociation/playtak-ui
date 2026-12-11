@@ -111,16 +111,6 @@ function applyClearColor(){
 	}
 }
 
-function applyHoverText(){
-	hovertext = playtakSettings.get('hoverText') ?? !ismobile;
-	if(hovertext){
-		refreshTooltips();
-	}
-	else{
-		disposeTooltips();
-	}
-}
-
 // not chosen: shown on a phone in the dark theme, hidden otherwise
 function applyShowTable(){
 	show_table = playtakSettings.get('showTable') ?? (ismobile && document.body.classList.contains('dark-theme'));
@@ -219,7 +209,6 @@ const settingEffects = {
 		chathandler.adjustChatWidth(width);
 		adjustBoardWidth();
 	},
-	hoverText: applyHoverText,
 
 	ninjaTheme: apply2DTheme,
 	ninjaCustomTheme: apply2DTheme,
@@ -505,5 +494,4 @@ function loadInterfaceSettings(){
 	applyClearColor();
 	chathandler.adjustChatWidth(playtakSettings.get('chatWidth'));
 	adjustsidemenu();
-	applyHoverText();
 }

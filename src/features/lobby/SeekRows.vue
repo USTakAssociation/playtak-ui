@@ -3,7 +3,6 @@
 import {useLobbyStore, type ListedSeek}from './store.ts';
 import {describe, ratingAgainst}from './format.ts';
 import {challengeIcon, deleteIcon, ellipsisIcon}from '../../shared/icons.ts';
-import {useTooltips}from '../../shared/ui/tooltips.ts';
 import Menu from '../../shared/ui/Menu.vue';
 
 defineProps<{
@@ -13,7 +12,6 @@ defineProps<{
 }>();
 
 const lobby = useLobbyStore();
-useTooltips();
 
 const ARROWS = {up: '↑', down: '↓', equal: '≈'};
 

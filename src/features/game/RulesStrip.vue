@@ -4,14 +4,12 @@
 import {computed}from 'vue';
 import {useGameStore}from './store.ts';
 import {extraTimeText, incrementText, incrementTip, komiText}from './format.ts';
-import {useTooltips}from '../../shared/ui/tooltips.ts';
 
 const game = useGameStore();
 const komi = computed(() => Number(game.data.komi));
 const increment = computed(() => Number(game.data.increment));
 const scales = computed(() => Boolean(game.data.incrementScales));
 const extraTime = computed(() => ({triggerMove: Number(game.data.triggerMove), timeAmount: Number(game.data.timeAmount)}));
-useTooltips();
 </script>
 
 <template>

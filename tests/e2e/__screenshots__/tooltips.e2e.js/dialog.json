@@ -1,0 +1,34 @@
+{
+	"Enter the name of another player to allow only that player to join": {
+		"side": "bs-tooltip-auto",
+		"in": "creategamemodal",
+		"title": "",
+		"at": [
+			9,
+			70,
+			200,
+			84
+		],
+		"arrow": [
+			94,
+			0
+		],
+		"html": "Enter the name of another player to allow only that player to join"
+	},
+	"Select your color, white will move first": {
+		"side": "bs-tooltip-auto",
+		"in": "creategamemodal",
+		"title": "",
+		"at": [
+			9,
+			70,
+			200,
+			63
+		],
+		"arrow": [
+			94,
+			0
+		],
+		"html": "Select your color, white will move first"
+	}
+}

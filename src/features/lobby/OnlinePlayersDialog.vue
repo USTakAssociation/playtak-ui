@@ -2,10 +2,8 @@
 import AppDialog from '../../shared/ui/AppDialog.vue';
 import {useLobbyStore}from './store.ts';
 import {challengeIcon, messageIcon}from '../../shared/icons.ts';
-import {useTooltips}from '../../shared/ui/tooltips.ts';
 
 const lobby = useLobbyStore();
-useTooltips();
 </script>
 
 <template>

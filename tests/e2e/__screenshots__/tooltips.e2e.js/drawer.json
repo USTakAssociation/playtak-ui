@@ -1,0 +1,34 @@
+{
+	"Interface settings": {
+		"side": "bs-tooltip-bottom",
+		"in": "BODY",
+		"title": "",
+		"at": [
+			-36,
+			42,
+			129,
+			42
+		],
+		"arrow": [
+			58,
+			0
+		],
+		"html": "Interface settings"
+	},
+	"Enable help texts like these": {
+		"side": "bs-tooltip-top",
+		"in": "BODY",
+		"title": "",
+		"at": [
+			8,
+			-42,
+			191,
+			42
+		],
+		"arrow": [
+			89,
+			35
+		],
+		"html": "Enable help texts like these"
+	}
+}

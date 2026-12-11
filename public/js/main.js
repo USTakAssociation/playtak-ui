@@ -9,7 +9,6 @@ let ismobile = isMobileUserAgent();
 let isidevice = false;
 let fixedcamera = false;
 let clickthrough = true;
-let hovertext = true;
 let pixelratio = 1;
 let rendererdone = false;
 let clearcolor = parseInt(boardDefaults.backgroundColor.replace("#", "0x"));

@@ -1,0 +1,98 @@
+{
+	"Sound is on": {
+		"side": "bs-tooltip-bottom",
+		"in": "BODY",
+		"title": "",
+		"at": [
+			-33,
+			36,
+			92,
+			42
+		],
+		"arrow": [
+			40,
+			0
+		],
+		"html": "Sound is on"
+	},
+	"Games in progress": {
+		"side": "bs-tooltip-auto",
+		"in": "BODY",
+		"title": "",
+		"at": [
+			566,
+			36,
+			137,
+			42
+		],
+		"arrow": [
+			62,
+			0
+		],
+		"html": "Games in progress"
+	},
+	"Click to show/hide notation": {
+		"side": "bs-tooltip-auto",
+		"in": "BODY",
+		"title": "",
+		"at": [
+			20,
+			6,
+			203,
+			29
+		],
+		"arrow": [
+			0,
+			8
+		],
+		"html": "Click to show/hide notation"
+	},
+	"Click to show/hide chat": {
+		"side": "bs-tooltip-auto",
+		"in": "BODY",
+		"title": "",
+		"at": [
+			-178,
+			6,
+			178,
+			29
+		],
+		"arrow": [
+			172,
+			8
+		],
+		"html": "Click to show/hide chat"
+	},
+	"Undo move - Only works if your opponent undoes as well": {
+		"side": "bs-tooltip-auto",
+		"in": "BODY",
+		"title": "",
+		"at": [
+			26,
+			-17,
+			213,
+			71
+		],
+		"arrow": [
+			0,
+			29
+		],
+		"html": "Undo move - Only works if your opponent undoes as well"
+	},
+	"Jump to the end of the game": {
+		"side": "bs-tooltip-auto",
+		"in": "BODY",
+		"title": "",
+		"at": [
+			26,
+			-7,
+			213,
+			50
+		],
+		"arrow": [
+			0,
+			19
+		],
+		"html": "Jump to the end of the game"
+	}
+}
