@@ -45,7 +45,7 @@ const until = (page: Page, js: string, timeout = 10000) => page.waitForFunction(
 async function login(page: Page, name: string, password = 'password'){
 	await run(page, 'server.connect()');
 	await until(page, 'server.connection && server.connection.readyState === 1');
-	await run(page, `$('#login-username').val('${name}'); $('#login-pwd').val('${password}'); $('#keeploggedin').prop('checked', true); server.login()`);
+	await run(page, `document.getElementById('login-username').value = '${name}'; document.getElementById('login-pwd').value = '${password}'; document.getElementById('keeploggedin').checked = true; server.login()`);
 }
 // a move as the player makes it: sent to the server, and played on their own board
 async function play(page: Page, move: string){

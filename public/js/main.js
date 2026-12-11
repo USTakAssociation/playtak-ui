@@ -246,7 +246,7 @@ function getNotation(id) {
 			date.getHours() +
 			"." +
 			getZero(date.getMinutes());
-		$(`#${id || "download_notation"}`).attr(
+		document.getElementById(id)?.setAttribute(
 			"download",
 			p1 + " vs " + p2 + " " + dt + ".ptn",
 		);
@@ -277,7 +277,7 @@ function getNotation(id) {
 }
 
 function downloadNotation(id) {
-	$(`#${id}`).attr(
+	document.getElementById(id)?.setAttribute(
 		"href",
 		"data:text/plain;charset=utf-8," + encodeURIComponent(getNotation(id)),
 	);
@@ -396,7 +396,7 @@ async function fetchEvents() {
 			window.location.host.indexOf("127.0.0.1") > -1 ||
 			window.location.host.indexOf("192.168.") == 0
 		) {
-			url = "http://localhost:3004";
+			url = "http://localhost:9998";
 		}
 		const results = await fetch(url + path, {
 			method: "GET",

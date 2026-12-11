@@ -116,7 +116,7 @@ async function getPlayersRating(playerName){
 	let url = '';
 	// if localhost, use the local server
 	if(window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"){
-		url = 'http://' + window.location.hostname + ':3004/v1/ratings/' + playerName;
+		url = 'http://' + window.location.hostname + ':9998/v1/ratings/' + playerName;
 	}
 	// if in beta use the beta api url
 	else if(window.location.host.indexOf("beta") > -1){
