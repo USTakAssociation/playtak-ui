@@ -7,6 +7,8 @@
 //   node tests/perf/measure.js --bytes --base <dir>   CI's check: no throttling, one run, compares the bytes
 //                                                      each route downloads instead of times (seconds, not minutes)
 //   --profiles slow-4g,slow-3g   --runs 5   --json results.json
+//   --parallel 4                                   pages loading at once (default 1). Each run's page and its
+//                                                  base load side by side, so sharing the CPU slows both alike
 //
 // Two routes, as in the modernization plan:
 //   landing  time until the landing page's scripts have run (DOMContentLoaded), logged out
@@ -34,7 +36,7 @@ const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 	'.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.glb': 'model/gltf-binary'};
 
 function args(){
-	const out = {dir: 'dist', runs: 5, profiles: Object.keys(PROFILES)};
+	const out = {dir: 'dist', runs: 5, parallel: 1, profiles: Object.keys(PROFILES)};
 	const a = process.argv.slice(2);
 	if(a.includes('--bytes')){
 		a.splice(a.indexOf('--bytes'), 1);
@@ -43,8 +45,11 @@ function args(){
 	for(let i = 0; i < a.length; i += 2){
 		const key = a[i].replace(/^--/, ''), value = a[i + 1];
 		if(value === undefined){throw new Error(`--${key} needs a value`);}
-		out[key] = key === 'runs' ? Number(value) : key === 'profiles' ? value.split(',') : value;
+		out[key] = key === 'runs' || key === 'parallel' ? Number(value) : key === 'profiles' ? value.split(',') : value;
 	}
+	if(!(out.parallel >= 1)){throw new Error('--parallel needs a number from 1 up');}
+	// the bytes are those asked for before the page is ready, which comes later when pages share the CPU
+	if(out.bytes && out.parallel > 1){throw new Error('--bytes measures one page at a time; leave out --parallel');}
 	for(const p of out.profiles){if(!PROFILES[p] && !out.bytes){throw new Error(`unknown profile ${p}; use ${Object.keys(PROFILES).join(', ')}`);}}
 	return out;
 }
@@ -118,6 +123,19 @@ async function measure(browser, url, route, profile){
 	return result;
 }
 
+// fn over every item, at most size at once, the results in the items' order
+async function pool(items, size, fn){
+	const out = [];
+	let next = 0;
+	await Promise.all(Array.from({length: Math.min(size, items.length)}, async() => {
+		while(next < items.length){
+			const i = next++;
+			out[i] = await fn(items[i]);
+		}
+	}));
+	return out;
+}
+
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const s = (ms) => (ms / 1000).toFixed(1) + ' s';
 const kb = (b) => Math.round(b / 1024) + ' KB';
@@ -140,11 +158,10 @@ const results = [];
 try{
 	for(const profile of opts.profiles){
 		for(const route of ROUTES){
-			const times = targets.map(() => []);
 			// alternate between targets so drift on the machine hits both alike
-			for(let run = 0; run < opts.runs; run++){
-				for(let t = 0; t < targets.length; t++){times[t].push(await measure(browser, targets[t].url, route, profile));}
-			}
+			const jobs = Array.from({length: opts.runs}, () => targets.map((_, t) => t)).flat();
+			const measured = await pool(jobs, opts.parallel, (t) => measure(browser, targets[t].url, route, profile));
+			const times = targets.map((_, t) => measured.filter((_, i) => jobs[i] === t));
 			const m = metric(opts), show = opts.bytes ? kb : s;
 			const row = {profile, route, value: mean(times[0].map((r) => r[m])), runs: times[0]};
 			if(opts.base){row.base = mean(times[1].map((r) => r[m])); row.baseRuns = times[1];}
