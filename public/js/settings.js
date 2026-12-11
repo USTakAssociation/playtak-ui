@@ -104,7 +104,7 @@ function letterColor(){
 	return playtakSettings.get('letterColor') || boardDefaults.letterColor;
 }
 
-// the overlay on the board: an uploaded one first, then the chosen preset
+// the overlay on the board: an uploaded one first, then the chosen preset, its image for this board size
 function applyOverlay(){
 	board.removeOverlay();
 	const id = playtakSettings.get('overlay');
@@ -112,7 +112,7 @@ function applyOverlay(){
 		board.addOverlay(localStorage.getItem('boardOverlay'));
 	}
 	else if(id !== 'none'){
-		board.addOverlay('images/board/overlays/' + overlaysMap[overlaysMap[id] ? id : boardDefaults.overlay].file);
+		board.addOverlay(`images/board/overlays/${overlaysMap[overlaysMap[id] ? id : boardDefaults.overlay].file}_${gameData.size}.webp`, true);
 	}
 	settingscounter = (settingscounter + 1) & 15;
 }

@@ -508,7 +508,7 @@ const materials = {
 	black_piece_style_name: boardDefaults.blackPieces,
 	white_cap_style_name: boardDefaults.whiteCaps,
 	black_cap_style_name: boardDefaults.blackCaps,
-	table_texture_path: 'images/wooden_table.png',
+	table_texture_path: 'images/wooden_table.webp',
 	boardOverlayPath: 'images/board/overlay.png',
 	borderColor: parseInt(boardDefaults.borderColor.replace('#', '0x')),
 	borders: [],
@@ -533,16 +533,16 @@ const materials = {
 	highlighter: new THREE.MeshBasicMaterial({color: 0xffffff}),
 	lastMoveHighlighter: new THREE.MeshBasicMaterial({color: 0x000000}),
 	getWhiteSquareTextureName: function(){
-		return this.board_texture_path + squaresMap[this.white_sqr_style_name].file + '.png';
+		return this.board_texture_path + squaresMap[this.white_sqr_style_name].file + '.webp';
 	},
 	getBlackSquareTextureName: function(){
-		return this.board_texture_path + squaresMap[this.black_sqr_style_name].file + '.png';
+		return this.board_texture_path + squaresMap[this.black_sqr_style_name].file + '.webp';
 	},
 	getWhitePieceTextureName: function(){
 		if(playtakSettings.get('customPieceWhite')){
 			return localStorage[playtakSettings.get('customPieceWhite')];
 		}
-		return `images/pieces/${piecesMap[this.white_piece_style_name].file}.png`;
+		return `images/pieces/${piecesMap[this.white_piece_style_name].file}.webp`;
 	},
 	getWhiteCapTextureName: function(){
 		if(playtakSettings.get('customPieceWhite')){
@@ -550,15 +550,15 @@ const materials = {
 		}
 		if(piecesMap[materials.white_cap_style_name].multi_file){
 			// load cap texture
-			return `images/pieces/${piecesMap[materials.white_cap_style_name].file.replace('pieces', 'caps')}.png`;
+			return `images/pieces/${piecesMap[materials.white_cap_style_name].file.replace('pieces', 'caps')}.webp`;
 		}
-		return `images/pieces/${piecesMap[materials.white_cap_style_name].file}.png`;
+		return `images/pieces/${piecesMap[materials.white_cap_style_name].file}.webp`;
 	},
 	getBlackPieceTextureName: function(){
 		if(playtakSettings.get('customPieceBlack')){
 			return localStorage[playtakSettings.get('customPieceBlack')];
 		}
-		return `images/pieces/${piecesMap[materials.black_piece_style_name].file}.png`;
+		return `images/pieces/${piecesMap[materials.black_piece_style_name].file}.webp`;
 	},
 	getBlackCapTextureName: function(){
 		if(playtakSettings.get('customPieceBlack')){
@@ -566,9 +566,9 @@ const materials = {
 		}
 		if(piecesMap[materials.black_cap_style_name].multi_file){
 			// load cap texture
-			return `images/pieces/${piecesMap[materials.black_cap_style_name].file.replace('pieces','caps')}.png`;
+			return `images/pieces/${piecesMap[materials.black_cap_style_name].file.replace('pieces','caps')}.webp`;
 		}
-		return `images/pieces/${piecesMap[materials.black_cap_style_name].file}.png`;
+		return `images/pieces/${piecesMap[materials.black_cap_style_name].file}.webp`;
 	},
 	// updateBoardMaterials after the user changes the board styles
 	updateBoardMaterials: function(){
@@ -1625,31 +1625,17 @@ const board = {
 		boardFactory.makeBorders(scene);
 		// draw the text around the board
 		boardFactory.makeBorderText(scene);
-		// Load overlay: custom overlay takes priority, then preset by ID, then default to aaron
-		if(localStorage.getItem('boardOverlay')){
-			// Custom uploaded overlay
-			this.addOverlay(localStorage.getItem('boardOverlay'));
-		}
-		else{
-			const overlayId = playtakSettings.get('overlay');
-			if(overlayId === 'none'){
-				// Explicitly set to no overlay
-			}
-			else if(overlayId && typeof overlaysMap !== 'undefined' && overlaysMap[overlayId]){
-				// Preset overlay by ID
-				this.addOverlay('images/board/overlays/' + overlaysMap[overlayId].file);
-			}
-			else if(boardDefaults.overlayFile){
-				// Default overlay from boardDefaults
-				this.addOverlay('images/board/overlays/' + boardDefaults.overlayFile);
-			}
-		}
+		// an uploaded overlay, else the chosen one (settings.js)
+		applyOverlay();
 	},
-	addOverlay: function(value){
+	// ownSize: an image of this board size's part alone; else every size in one image, as uploaded ones are
+	addOverlay: function(value, ownSize){
 		const overlay_texture = srgb(new THREE.TextureLoader().load(value ?? materials.boardOverlayPath));
 		overlay_texture.wrapS = overlay_texture.wrapT = THREE.ClampToEdgeWrapping;
-		overlay_texture.offset.set(materials.overlayMap[gameData.size].offset.x, materials.overlayMap[gameData.size].offset.y);
-		overlay_texture.repeat.set(materials.overlayMap[gameData.size].repeat.x, materials.overlayMap[gameData.size].repeat.y);
+		if(!ownSize){
+			overlay_texture.offset.set(materials.overlayMap[gameData.size].offset.x, materials.overlayMap[gameData.size].offset.y);
+			overlay_texture.repeat.set(materials.overlayMap[gameData.size].repeat.x, materials.overlayMap[gameData.size].repeat.y);
+		}
 		const overlay_material = new THREE.MeshLambertMaterial({map: overlay_texture});
 		overlay_texture.magFilter = THREE.LinearFilter;
 		overlay_texture.minFilter = THREE.LinearFilter;

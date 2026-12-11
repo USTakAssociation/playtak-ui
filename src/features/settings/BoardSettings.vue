@@ -67,7 +67,7 @@ function piecePicture(file: string, fixPosition: boolean){
 function pieceItems(color: Color): StyleItem[]{
 	return pieceStylesFor(color).map((p) => ({
 		id: p.id, elementId: `${color}_${p.id}_piece`, name: p.name, deletable: p.custom,
-		picture: piecePicture(p.custom ? p.image! : `images/pieces/${p.file}.png`, p.fix_position)
+		picture: piecePicture(p.custom ? p.image! : `images/pieces/${p.file}.webp`, p.fix_position)
 	}));
 }
 function pieceStyle(color: Color){
@@ -84,7 +84,7 @@ const squareItems = Object.values(squaresMap).sort((a, b) => a.order - b.order);
 function squareItemsFor(color: Color): StyleItem[]{
 	return squareItems.map((s) => {
 		// a see-through square shows its preview
-		const file = s.transparent ? `images/board/preview/${s.file}.png` : `images/board/${s.file}.png`;
+		const file = s.transparent ? `images/board/preview/${s.file}.webp` : `images/board/${s.file}.webp`;
 		return {
 			id: s.id, elementId: `${color}_${s.id}_square`, name: s.name,
 			picture: {backgroundImage: `url('${file}')`, backgroundSize: '50px', minWidth: '50px', maxWidth: '50px', height: '50px'}
@@ -100,7 +100,7 @@ const overlayItems: StyleItem[] = [
 	{id: 'none', elementId: 'none_overlay', name: 'None'},
 	...Object.values(overlaysMap).sort((a, b) => a.name.localeCompare(b.name)).map((o) => ({
 		id: o.id, elementId: `${o.id}_overlay`, name: o.name, picture: {
-			backgroundImage: `url('images/board/overlays/${o.file}')`, backgroundSize: 'cover', backgroundPosition: 'center',
+			backgroundImage: `url('images/board/overlays/${o.file}_5.webp')`, backgroundSize: 'cover', backgroundPosition: 'center',
 			minWidth: '50px', maxWidth: '50px', height: '50px', borderRadius: '4px'
 		}
 	}))

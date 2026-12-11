@@ -2,6 +2,8 @@
 // drawer lists them; the old board.js draws them (it reaches these as globals, see legacy-globals.ts).
 import {reactive}from 'vue';
 
+// file: the start of its images' names, one image per board size (file_5.webp for 5x5), each the part of the
+// overlay that board size shows (board.js materials.overlayMap); an uploaded overlay is all sizes in one image
 export interface Overlay{id: string; name: string; file: string; border: string; text: string; order: number}
 export interface SquareStyle{id: string; name: string; file: string; order: number; transparent?: boolean}
 export interface PieceStyle{
@@ -19,9 +21,9 @@ export interface PieceStyle{
 }
 
 export const overlaysMap: Record<string, Overlay> = {
-	aaron: {id: 'aaron', name: 'Aaron', file: 'board_overlay_aaron_181a19.jpg', border: '#181a19', text: '#888888', order: 1},
-	devi: {id: 'devi', name: 'Devi', file: 'board_overlay_devi_intersections_271a18.jpg', border: '#271a18', text: '#58332c', order: 2},
-	nok: {id: 'nok', name: 'Nok', file: 'board_overlay_nok.jpg', border: '#692106', text: '#dec087', order: 3}
+	aaron: {id: 'aaron', name: 'Aaron', file: 'board_overlay_aaron_181a19', border: '#181a19', text: '#888888', order: 1},
+	devi: {id: 'devi', name: 'Devi', file: 'board_overlay_devi_intersections_271a18', border: '#271a18', text: '#58332c', order: 2},
+	nok: {id: 'nok', name: 'Nok', file: 'board_overlay_nok', border: '#692106', text: '#dec087', order: 3}
 };
 
 export const boardDefaults = {
@@ -35,8 +37,7 @@ export const boardDefaults = {
 	backgroundColor: '#453a3a',
 	// derived from the overlay
 	get borderColor(){return overlaysMap[this.overlay]?.border || '#181a19';},
-	get letterColor(){return overlaysMap[this.overlay]?.text || '#888888';},
-	get overlayFile(){return overlaysMap[this.overlay]?.file || null;}
+	get letterColor(){return overlaysMap[this.overlay]?.text || '#888888';}
 };
 
 export const squaresMap: Record<string, SquareStyle> = {
