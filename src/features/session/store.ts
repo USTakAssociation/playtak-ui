@@ -1,6 +1,7 @@
-// The session as the landing page shows it: whether it is over the board, which of its parts shows,
-// whether a form waits on the server, and whether the player is logged in. The old scripts still log
-// in and read the forms; they tell this store what happened, through window.playtakSession.
+// The session as the landing page and the header show it: whether the landing page is over the
+// board, which of its parts shows, whether a form waits on the server, and whether the player is
+// logged in. The old scripts still log in and read the forms; they tell this store what happened,
+// through window.playtakSession.
 import {defineStore}from 'pinia';
 import {ref}from 'vue';
 
@@ -15,6 +16,8 @@ export const useSessionStore = defineStore('session', () => {
 	const loginError = ref(false);
 	// out; remembered from an earlier visit, before the server has said so; or in
 	const status = ref<'out' | 'remembered' | 'in'>('out');
+	// the header's Online entry: gone while the connection is down, back once the server lists who is on
+	const playersListed = ref(true);
 
 	function show(next: Panel){
 		waiting.value = false;
@@ -35,5 +38,5 @@ export const useSessionStore = defineStore('session', () => {
 		panel.value = 'actions';
 	}
 
-	return {landing, panel, waiting, loginError, status, show, wait, loggedIn, loggedOut};
+	return {landing, panel, waiting, loginError, status, playersListed, show, wait, loggedIn, loggedOut};
 });

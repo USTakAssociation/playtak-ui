@@ -313,7 +313,7 @@ test('the header\'s Events link opens the landing page at the events', async({pa
 	await page.locator('#action-links').getByText('Play Scratch').click();
 	expect(await showing(page)).toEqual([]);
 	await expect(page.locator('#events')).not.toBeInViewport();
-	await page.evaluate(() => showEvents());
+	await page.locator('#events-button').click();
 	expect(await showing(page)).toContain('landing');
 	await expect(page.locator('#events')).toBeInViewport();
 });

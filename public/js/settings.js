@@ -12,8 +12,6 @@ function turnsoundon(){
 	movesound.currentTime=0;
 	movesound.play();
 	playtakSettings.set('sound', true);
-	document.getElementById("soundoff").style.display="none";
-	document.getElementById("soundon").style.display="inline-block";
 }
 
 function turnsoundoff(){
@@ -24,8 +22,6 @@ function turnsoundoff(){
 	chimesound.muted = true;
 	hurrysound.muted = true;
 	playtakSettings.set('sound', false);
-	document.getElementById("soundoff").style.display="inline-block";
-	document.getElementById("soundon").style.display="none";
 }
 
 // Each lighting slider's effect, by its name in the lighting setting

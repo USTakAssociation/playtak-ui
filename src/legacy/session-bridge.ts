@@ -1,6 +1,5 @@
-// window.playtakSession: what the old scripts tell the session store as they log in and out, and
-// the landing page they show and hide. Deleted once logging in moves to Vue.
-import {nextTick}from 'vue';
+// window.playtakSession: what the old scripts tell the session store as they log in and out, the
+// landing page they show and hide, and whether the server has listed who is online. Deleted once logging in moves to Vue.
 import type {Pinia}from 'pinia';
 import {useSessionStore, type Panel}from '../features/session/store.ts';
 
@@ -24,11 +23,6 @@ function makeBridge(pinia: Pinia){
 		remembered(){session.status = 'remembered';},
 		showLanding(){session.landing = true;},
 		hideLanding(){session.landing = false;},
-		// the header's Events link
-		async showEvents(){
-			session.landing = true;
-			await nextTick();
-			document.getElementById('events')?.scrollIntoView();
-		}
+		playersListed(listed: boolean){session.playersListed = listed;}
 	};
 }

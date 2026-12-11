@@ -3,7 +3,6 @@
 // until the old markup around them is gone. The dialogs are Vue's own.
 import ChatPanel from './features/chat/ChatPanel.vue';
 import SettingsDrawer from './features/settings/SettingsDrawer.vue';
-import LobbyBadges from './features/lobby/LobbyBadges.vue';
 import GamePanel from './features/game/GamePanel.vue';
 import CreateGameDialog from './features/create-game/CreateGameDialog.vue';
 import GameOverDialog from './features/game/GameOverDialog.vue';
@@ -14,15 +13,16 @@ import WatchGameDialog from './features/lobby/WatchGameDialog.vue';
 import OnlinePlayersDialog from './features/lobby/OnlinePlayersDialog.vue';
 import AlertBar from './shared/ui/AlertBar.vue';
 import LandingPage from './features/landing/LandingPage.vue';
+import AppHeader from './features/header/AppHeader.vue';
 </script>
 
 <template>
 	<RouterView />
+	<AppHeader />
 	<LandingPage />
 	<GamePanel />
 	<ChatPanel />
 	<SettingsDrawer />
-	<LobbyBadges />
 	<CreateGameDialog />
 	<GameOverDialog />
 	<PrivacyDialog />

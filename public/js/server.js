@@ -63,7 +63,7 @@ takConnection.onClose(() => {
 	gotreply(); // no reply can come on a closed socket; stop the "Server unresponsive" alert
 	server.loggedin=false;
 	resetToLoginState();
-	document.getElementById("onlineplayers").style.display = "none";
+	playtakSession.playersListed(false);
 	if(gameData.id && !gameData.is_scratch && !gameData.is_game_end){
 		// keep the game on screen but locked until the server has it again (see Welcome)
 		gameData.awaiting_reconnect = true;
@@ -772,7 +772,7 @@ var server = {
 			server.endAwaitedGame("The game you were watching has ended");
 		}
 		else if(ev.type === "onlinePlayers"){
-			document.getElementById("onlineplayers").style.display = "block";
+			playtakSession.playersListed(true);
 		}
 		//Reset token sent
 		else if(ev.type === "resetTokenSent"){
@@ -801,17 +801,10 @@ var server = {
 	},
 	updateplayerinfo: function(){
 		playtakLobby.setMe(this.myname);
-		document.getElementById("player-name").innerText = this.myname || "";
-		// if myname starts with guest then return
-		if(this.myname && this.myname.startsWith("Guest")){
-			return;
-		}
-		document.getElementById("playerinfo").href="ratings.html"+(this.myname?"#"+this.myname:"");
 	},
 	updatePlayerRatingInfo: function(rating){
 		this.myRating = rating;
 		playtakLobby.setMyRating(rating);
-		document.getElementById("player-rating").innerText = `(${rating || 'ratings'})`;
 	},
 	messagePlayer: function(player){
 		hideDialog('online-players-modal');

@@ -32,7 +32,7 @@ function reply(...lines){
 
 async function open(page){
 	// the header's New Game button; its tooltip can cover it, so the click is dispatched
-	await page.locator('button[onclick*="creategamemodal"]').dispatchEvent('click');
+	await page.locator('#main-nav button', {hasText: 'New Game'}).dispatchEvent('click');
 	await expect(page.locator('#creategamemodal.show')).toBeVisible();
 }
 

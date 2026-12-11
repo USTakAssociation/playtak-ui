@@ -7,6 +7,7 @@ import {connection}from '../shared/connection/connection.ts';
 import {boardDefaults, isMobileUserAgent, overlaysMap, piecesMap, squaresMap}from '../features/settings/styles.ts';
 import {hideDialog, showDialog}from '../shared/ui/dialogs.ts';
 import {notify}from '../shared/notify.ts';
+import {closeMenu}from '../features/header/menu.ts';
 
 declare global {
 	interface Window {
@@ -21,6 +22,7 @@ declare global {
 		isMobileUserAgent: typeof isMobileUserAgent;
 		showDialog: typeof showDialog;
 		hideDialog: typeof hideDialog;
+		closeMobileMenu: () => void;
 	}
 }
 
@@ -33,3 +35,5 @@ Object.assign(window, {boardDefaults, overlaysMap, squaresMap, piecesMap, isMobi
 Object.assign(window, {showDialog, hideDialog});
 // the old scripts' alert(type, message) is the alert bar (src/shared/notify.ts)
 window.alert = notify as unknown as typeof window.alert;
+// board.js closes the header's menu when the window changes size
+window.closeMobileMenu = () => void closeMenu();

@@ -1,7 +1,3 @@
-// MIT Icon https://www.svgrepo.com/svg/343672/fullscreen-exit
-const fullscreenIcon = `<svg class="navicon-20" viewBox="0 0 32 32" fill="none" stroke="currentcolor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M4 12 L12 12 12 4 M20 4 L20 12 28 12 M4 20 L12 20 12 28 M28 20 L20 20 20 28" fill="none"/></svg>`;
-//  MLP Icon https://www.svgrepo.com/svg/503004/close
-
 // Evaluated at load rather than inside init(): prefers2DBoard() reads ismobile
 // from the start-up below, which runs before init() does. Leaving it unset until
 // init() would make the two prefers2DBoard() call sites disagree.
@@ -51,16 +47,6 @@ function init() {
 				};
 	}
 
-	if (ismobile && !isidevice) {
-		let fsbutton = document.createElement("button");
-		let li = document.createElement("li");
-		fsbutton.title = "Toggle Fullscreen";
-		fsbutton.className = "navitem";
-		fsbutton.innerHTML = fullscreenIcon;
-		fsbutton.onclick = togglefs;
-		li.appendChild(fsbutton);
-		document.getElementById("main-nav").appendChild(li);
-	}
 	clearStoredNotation();
 	loadInterfaceSettings();
 	const ninjaElement = document.getElementById("ninja");
@@ -181,34 +167,6 @@ function toggleSettingsDrawer() {
 		settingsToggle = false;
 	}
 	adjustBoardWidth();
-}
-
-let menuToggle = false;
-function toggleMobileMenu() {
-	const header = document.getElementById("header");
-	if (!menuToggle) {
-		header.style.height = "auto";
-		hideElement("mobile-open");
-		showElement("mobile-close", "block");
-		menuToggle = true;
-	} else {
-		header.style.height = "36px";
-		hideElement("mobile-close");
-		showElement("mobile-open", "block");
-		menuToggle = false;
-	}
-}
-
-function closeMobileMenu() {
-	if (!menuToggle) {
-		return;
-	}
-	const header = document.getElementById("header");
-	header.style.height = "36px";
-	hideElement("mobile-close");
-	showElement("mobile-open", "block");
-	menuToggle = false;
-	generateCamera();
 }
 
 function getHeader(key, val) {
@@ -339,23 +297,11 @@ function fastforward() {
 }
 
 function resetToLoginState() {
-	// header reset
-	hideElement("playerinfo");
-	showElement("login-button", "block");
-	hideElement("logout-button");
 	playtakSession.loggedOut();
 }
 
 function setLoggedInState() {
-	// header
-	hideElement("login-button");
-	showElement("logout-button", "block");
-	showElement("playerinfo");
 	playtakSession.loggedIn();
-}
-
-function showEvents() {
-	playtakSession.showEvents();
 }
 
 function hideElement(element) {
