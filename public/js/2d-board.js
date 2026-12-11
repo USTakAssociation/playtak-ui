@@ -140,9 +140,7 @@ function restore2DBoard(){
 		set2DPlayer(gameData.my_color === 'white' ? 1 : 2);
 	}
 	setDisable2DBoard(!(gameData.is_scratch || checkIfMyMove()));
-	if(lastTimeUpdate){
-		forward2DGameTime(lastWt, lastBt);
-	}
+	forward2DGameTime();
 }
 
 function init2DBoard(){

@@ -31,7 +31,7 @@ takConnection.onClose(() => {
 		gameData.id = 0;
 	}
 	document.title = "Play Tak";
-	stopTime();
+	playtakGame.stopClock();
 	if(is2DBoard){
 		set2DTimerLive(false);
 	}
@@ -43,21 +43,12 @@ function waitedtoolong(){
 	alert("danger","Server unresponsive");
 }
 
-function invarianttime(){
-	if(window.performance && performance.now){
-		return Math.floor(performance.now());
-	}
-	return +(new Date());
-}
-
 // Must use 'var' because inline HTML onclick handlers access this via window.server
 var server = {
 	timeoutvar: null,
 	// who you are, from the session store (src/features/session)
 	get myname(){return playtakSession.name;},
 	get loggedin(){return playtakSession.loggedIn;},
-	timervar: null,
-	lastTimeUpdate: null,
 	newSeek: false,
 
 	// a place or spread event from TakProtocol.parse
@@ -130,9 +121,9 @@ var server = {
 		// current, (re)start the clocks so they begin counting the new side's
 		// time right away. Skipped during the initial history burst, which ends
 		// when the first Time message clears loadingGameHistory.
-		if(!loadingGameHistory && lastTimeUpdate && !gameData.is_game_end){
-			startTime(true);
-			forward2DGameTime(lastWt, lastBt);
+		if(!loadingGameHistory && playtakGame.serverClock && !gameData.is_game_end){
+			playtakGame.runClock();
+			forward2DGameTime();
 		}
 	},
 
@@ -217,7 +208,7 @@ var server = {
 			document.title = "Tak: " + p1 + " vs " + p2;
 
 			const time = gameData.time;
-			settimers(time * 1000, time * 1000);
+			playtakGame.setClocks(time * 1000, time * 1000);
 
 			// Forward player names + initial clock values to the PTN Ninja iframe.
 			// Live ticking is enabled once the first Time message arrives.
@@ -280,7 +271,7 @@ var server = {
 			document.title = "Tak: " + p1 + " vs " + p2;
 			document.getElementById('rematch').style.display = "none";
 			const time = g.time;
-			settimers(time * 1000, time * 1000);
+			playtakGame.setClocks(time * 1000, time * 1000);
 
 			// Forward player names + initial clock values to the PTN Ninja iframe.
 			if(is2DBoard){
@@ -306,12 +297,8 @@ var server = {
 		}
 		else if(ev.type === "clock"){
 			loadingGameHistory = false;
-			lastWt = ev.white;
-			lastBt = ev.black;
-
-			lastTimeUpdate = invarianttime();
-			startTime(true);
-			forward2DGameTime(ev.white, ev.black);
+			playtakGame.clockFromServer(ev.white, ev.black);
+			forward2DGameTime();
 		}
 		else if(ev.type === "undoRequested"){
 			alert("info", "Your opponent requests to undo the last move");
@@ -353,7 +340,7 @@ var server = {
 				}
 				chathandler.insertMoveMarker(gameData.chatRoom, gameData.result);
 			}
-			stopTime();
+			playtakGame.stopClock();
 			if(is2DBoard){
 				set2DTimerLive(false);
 			}
@@ -391,7 +378,7 @@ var server = {
 				chathandler.insertMoveMarker(gameData.chatRoom, gameData.result);
 				chathandler.insertTimeMarker(gameData.chatRoom);
 			}
-			stopTime();
+			playtakGame.stopClock();
 			if(is2DBoard){
 				set2DTimerLive(false);
 			}

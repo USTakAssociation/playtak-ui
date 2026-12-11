@@ -13,14 +13,6 @@ const defaultPiecesAndCaps = {
 	7: [40, 2],
 	8: [50, 2]
 };
-let hasPlayedHurry = false;
-
-// The last clock values from the server and when they arrived (server.js sets them on each Time message).
-// Declared here so reading them before the first Time message, e.g. switching between 2D and 3D, doesn't throw.
-let lastTimeUpdate = null;
-let lastWt = 0;
-let lastBt = 0;
-
 // Board mode switching state
 let isSwitchingBoardMode = false;
 let pendingServerMoves = [];
@@ -269,22 +261,13 @@ function loadCurrentGameState(){
 	// clearNotationMenu() zeroed the clocks; restore them from the latest
 	// server-authoritative values so the built-in clocks don't display 00:00
 	// until the next Time message arrives.
-	if(lastTimeUpdate){
-		if(gameData.is_game_end){
-			settimers(lastWt, lastBt);
-		}
-		else{
-			startTime(true);
-		}
-		// Also forward the current clock state to the PTN Ninja iframe. This
-		// covers toggling the 2D board on mid-game (e.g. after refreshing the
-		// page with the 2D board disabled): the iframe was not receiving Time
-		// updates while hidden, so its clocks would otherwise stay unset until
-		// the next move.
-		if(is2DBoard){
-			forward2DGameTime(lastWt, lastBt);
-		}
-	}
+	playtakGame.runClock();
+	// Also forward the current clock state to the PTN Ninja iframe. This
+	// covers toggling the 2D board on mid-game (e.g. after refreshing the
+	// page with the 2D board disabled): the iframe was not receiving Time
+	// updates while hidden, so its clocks would otherwise stay unset until
+	// the next move.
+	forward2DGameTime();
 }
 
 function processPendingServerMoves(){
@@ -303,89 +286,16 @@ function adjustBoardWidth(){
 	generateCamera();
 }
 
-// time controls
-function startTime(fromFn){
-	if(typeof fromFn === 'undefined' && !server.timervar){return;}
-	// The clock only runs once the first move has been played. The server keeps
-	// both clocks fixed at the starting time and never ticks pre-game. Players
-	// don't receive a Time update before the game starts, but spectators get one
-	// on Observe, so without this guard their active clock would count down
-	// locally even though the game hasn't started.
-	if(gameData.move_count === 0){
-		settimers(lastWt, lastBt);
-		stopTime();
-		return;
-	}
-	const t = invarianttime();
-	const elapsed = t - lastTimeUpdate;
-	let t1;
-	const isMyMove = checkIfMyMove();
-	let t1f=lastWt;
-	let t2f=lastBt;
-
-	if(gameData.move_count%2 === 0){
-		t1f = Math.max(lastWt - elapsed, 0);
-		t1 = t1f;
-	}
-	else{
-		t2f = Math.max(lastBt - elapsed, 0);
-		t1 = t2f;
-	}
-	const nextUpdate = ((t1-1)%100)+1;
-	settimers(t1f,t2f);
-	if(t1<=10000 && isMyMove && !hasPlayedHurry){
-		hasPlayedHurry = true;
-		const hurrySound = document.getElementById("hurry-sound");
-		hurrySound.currentTime = 0;
-		hurrySound.play();
-	}
-	if(!isMyMove){
-		hasPlayedHurry = false;
-	}
-	clearTimeout(server.timervar);
-	server.timervar = setTimeout(startTime, nextUpdate);
-}
-
-function stopTime(){
-	clearTimeout(server.timervar);
-	server.timervar = null;
-}
-
-// Forward authoritative clock values from the PlayTak server to the PTN Ninja
-// iframe (when the 2D board is active). Enables live countdown on first call.
-// The caller passes the raw remaining-time values from the last authoritative
-// server Time update (lastWt/lastBt). Since the iframe stamps its reference
-// point to "now" (Date.now()) when the message arrives, we subtract the time
-// elapsed since lastTimeUpdate from the active side so the forwarded values
-// correspond to the current moment. Without this, toggling the board on
-// after a delay would freeze the iframe clock at the stale snapshot value.
-function forward2DGameTime(p1t, p2t){
-	if(!is2DBoard){return;}
-	// Mirror startTime(): the clock is not live until the first move is played.
-	const gameStarted = gameData.move_count > 0;
-	const timerTurn = (gameData.move_count % 2 === 0) ? 1 : 2;
-	let time1 = p1t;
-	let time2 = p2t;
-	if(gameStarted && lastTimeUpdate && !gameData.is_game_end){
-		const elapsed = Math.max(invarianttime() - lastTimeUpdate, 0);
-		if(timerTurn === 1){
-			time1 = Math.max(p1t - elapsed, 0);
-		}
-		else{
-			time2 = Math.max(p2t - elapsed, 0);
-		}
-	}
+// the clocks, counted down by the game store (src/features/game/store.ts), into the PTN Ninja iframe
+function forward2DGameTime(){
+	const now = playtakGame.clocksNow();
+	if(!is2DBoard || !now){return;}
 	set2DGameTime({
-		time1: time1,
-		time2: time2,
-		timerTurn: timerTurn
+		time1: now.white,
+		time2: now.black,
+		timerTurn: (gameData.move_count % 2 === 0) ? 1 : 2
 	});
-	set2DTimerLive(gameStarted && !gameData.is_game_end);
-}
-
-// white's clock, black's
-function settimers(p1t,p2t,noHurry){
-	playtakGame.setClocks(p1t, p2t, noHurry);
+	set2DTimerLive(gameData.move_count > 0 && !gameData.is_game_end);
 }
 
 function getZero(t){
@@ -396,7 +306,7 @@ function getZero(t){
 function clearNotationMenu(){
 	playtakGame.clearNotation();
 	playtakGame.draw = 'open';
-	stopTime();
+	playtakGame.stopClock();
 	if(is2DBoard){
 		set2DTimerLive(false);
 	}
@@ -404,7 +314,7 @@ function clearNotationMenu(){
 	// black at the bottom until a game says otherwise
 	playtakGame.setBottom('black');
 	playtakGame.setNames('You', 'You');
-	settimers(0, 0, true);
+	playtakGame.setClocks(0, 0, true);
 
 	hideDialog('gameoveralert');
 }
@@ -573,10 +483,7 @@ function undoMove(){
 }
 
 function checkIfMyMove(){
-	if(gameData.is_scratch){return true;}
-	if(gameData.observing || gameData.awaiting_reconnect){return false;}
-	const toMove = (gameData.move_count % 2 === 0) ? "white" : "black";
-	return toMove === gameData.my_color;
+	return playtakGame.myMove;
 }
 
 function isWhitePieceToMove(){

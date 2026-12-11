@@ -141,7 +141,11 @@ for(const theme of ['light', 'dark']){
 			await expect(page.locator('#draw')).toHaveClass('opp-offered-draw');
 			await page.evaluate(() => new Promise((done) => animation.whenComplete(done)));
 			// bob's clock runs: held where it was recorded
-			await page.evaluate(() => {stopTime(); settimers(600000, 599000);});
+			await page.evaluate(() => {
+				if(playtakGame.stopClock){playtakGame.stopClock();}
+				else{stopTime();}
+				playtakGame.setClocks(600000, 599000);
+			});
 			await panel(page, 'requests');
 		});
 

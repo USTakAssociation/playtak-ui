@@ -59,6 +59,13 @@ export function defaultGameData(): GameData{
 	};
 }
 
+// the clocks as the server last gave them, in milliseconds, and when (performance.now())
+export interface ServerClock{white: number; black: number; at: number}
+
+// the countdown's next tick, and whether the hurry sound has played for this low clock
+let ticking: ReturnType<typeof setTimeout> | null = null;
+let hurried = false;
+
 export const useGameStore = defineStore('game', {
 	state: () => ({
 		data: defaultGameData(),
@@ -67,6 +74,7 @@ export const useGameStore = defineStore('game', {
 		bottom: 'black' as Color,
 		// milliseconds left, as last drawn, and whether a low clock shows in red
 		clocks: {white: 0, black: 0} as Record<Color, number>,
+		serverClock: null as ServerClock | null,
 		hurry: {white: false, black: false} as Record<Color, boolean>,
 		// the move list: each ply as it was written, then the result once the game has ended
 		plies: [] as Ply[],
@@ -76,7 +84,13 @@ export const useGameStore = defineStore('game', {
 	}),
 	getters: {
 		toMove: (state): Color => state.data.move_count % 2 === 0 ? 'white' : 'black',
-		top: (state): Color => state.bottom === 'white' ? 'black' : 'white'
+		top: (state): Color => state.bottom === 'white' ? 'black' : 'white',
+		// whether you may move: always on a scratch board, never while watching or reconnecting
+		myMove(state): boolean{
+			if(state.data.is_scratch){return true;}
+			if(state.data.observing || state.data.awaiting_reconnect){return false;}
+			return this.toMove === state.data.my_color;
+		}
 	},
 	actions: {
 		// a new game: every field back to its default; returns the object the old scripts use
@@ -108,6 +122,49 @@ export const useGameStore = defineStore('game', {
 		setClocks(white: number, black: number, noHurry = false){
 			this.clocks = {white, black};
 			this.hurry = {white: !noHurry && white <= 10000, black: !noHurry && black <= 10000};
+		},
+		// a Time message: the server's clocks, counted down from now
+		clockFromServer(white: number, black: number){
+			this.serverClock = {white, black, at: performance.now()};
+			this.runClock();
+		},
+		// the server's clocks with the time since taken off the side to move, once the game is under way
+		clocksNow(): Record<Color, number> | null{
+			const last = this.serverClock;
+			if(!last){return null;}
+			const now = {white: last.white, black: last.black};
+			if(this.data.move_count > 0 && !this.data.is_game_end){
+				now[this.toMove] = Math.max(now[this.toMove] - (performance.now() - last.at), 0);
+			}
+			return now;
+		},
+		// draws the clocks, and ticks on as the side to move's next tenth of a second runs out;
+		// the server never runs them before the first move, nor after the end
+		runClock(){
+			const now = this.clocksNow();
+			if(!now){return;}
+			this.setClocks(now.white, now.black);
+			if(this.data.move_count === 0 || this.data.is_game_end){
+				this.stopClock();
+				return;
+			}
+			const left = now[this.toMove];
+			if(left <= 10000 && this.myMove && !hurried){
+				hurried = true;
+				const sound = document.getElementById('hurry-sound') as HTMLAudioElement | null;
+				if(sound){
+					sound.currentTime = 0;
+					void sound.play().catch(() => {});
+				}
+			}
+			if(!this.myMove){hurried = false;}
+			if(ticking !== null){clearTimeout(ticking);}
+			// at zero nothing changes until the server says
+			ticking = setTimeout(() => this.runClock(), left > 0 ? ((left - 1) % 100) + 1 : 100);
+		},
+		stopClock(){
+			if(ticking !== null){clearTimeout(ticking);}
+			ticking = null;
 		}
 	}
 });
