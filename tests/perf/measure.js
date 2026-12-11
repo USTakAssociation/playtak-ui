@@ -24,8 +24,7 @@ import path from 'node:path';
 const PROFILES = {
 	'slow-4g': {down: 1600, up: 750, rtt: 150},
 	'3g-good': {down: 1600, up: 768, rtt: 300},
-	'slow-3g': {down: 400, up: 400, rtt: 400},
-	'2g': {down: 280, up: 256, rtt: 800}
+	'slow-3g': {down: 400, up: 400, rtt: 400}
 };
 const ROUTES = ['landing', 'board'];
 const BOARD_IMAGES = /\/images\/(board|pieces)\/|\/images\/wooden_table/;
