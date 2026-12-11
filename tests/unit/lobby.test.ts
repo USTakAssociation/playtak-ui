@@ -1,6 +1,7 @@
 import {beforeEach, describe, expect, it}from 'vitest';
 import {createPinia, setActivePinia}from 'pinia';
 import {useLobbyStore}from '../../src/features/lobby/store.ts';
+import {useSessionStore}from '../../src/features/session/store.ts';
 import {extraTime, ratingAgainst, rules, timeControl}from '../../src/features/lobby/format.ts';
 import type {GameRules, Seek}from '../../src/shared/protocol/protocol.ts';
 
@@ -19,7 +20,7 @@ beforeEach(() => {
 		rating: (player) => new Promise((resolve) => answers.set(player, resolve)),
 		acceptSeek(){}, removeSeek(){}, observe(){}, challenge(){}, message(){}
 	});
-	lobby.me = 'me';
+	useSessionStore().name = 'me';
 });
 
 describe('the lobby', () => {

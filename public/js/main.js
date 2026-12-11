@@ -296,14 +296,6 @@ function fastforward() {
 	lastMove();
 }
 
-function resetToLoginState() {
-	playtakSession.loggedOut();
-}
-
-function setLoggedInState() {
-	playtakSession.loggedIn();
-}
-
 function hideElement(element) {
 	document.getElementById(element).style.display = "none";
 }

@@ -3,6 +3,7 @@
 import type {Pinia}from 'pinia';
 import {watch}from 'vue';
 import {useSettingsStore}from '../features/settings/store.ts';
+import {useSessionStore}from '../features/session/store.ts';
 import {connectBoard, drawer, type Color}from '../features/settings/drawer.ts';
 import type {LightName, SettingName, Settings}from '../features/settings/schema.ts';
 
@@ -15,7 +16,6 @@ declare function uploadCustomPieces(color: Color, input: HTMLInputElement): Prom
 declare function removeCustomPieces(color: Color): Promise<void>;
 declare function uploadOverlay(input: HTMLInputElement): void;
 declare function removeCustomOverlay(): void;
-declare const server: {changepassword(current: string, next: string, retyped: string): void};
 
 declare global{
 	interface Window{playtakSettings: ReturnType<typeof makeBridge>}
@@ -32,7 +32,7 @@ export function installSettingsBridge(pinia: Pinia){
 		removeCustomPieces: (color) => void removeCustomPieces(color),
 		uploadOverlay: (input) => uploadOverlay(input),
 		removeCustomOverlay: () => removeCustomOverlay(),
-		changePassword: (current, next, retyped) => server.changepassword(current, next, retyped)
+		changePassword: (current, next, retyped) => useSessionStore(pinia).changePassword(current, next, retyped)
 	});
 }
 

@@ -1,7 +1,7 @@
-// window.playtakSession: what the old scripts tell the session store as they log in and out, the
-// landing page they show and hide, and whether the server has listed who is online. Deleted once logging in moves to Vue.
+// window.playtakSession: the session store as the old scripts reach it: who you are, connecting,
+// logging out, and the landing page they show and hide. Deleted once the game and start-up move to Vue.
 import type {Pinia}from 'pinia';
-import {useSessionStore, type Panel}from '../features/session/store.ts';
+import {useSessionStore}from '../features/session/store.ts';
 
 declare global{
 	interface Window{playtakSession: ReturnType<typeof makeBridge>}
@@ -13,16 +13,18 @@ export function installSessionBridge(pinia: Pinia){
 
 function makeBridge(pinia: Pinia){
 	const session = useSessionStore(pinia);
+	session.listen();
 	return {
-		show: (panel: Panel) => session.show(panel),
-		wait: () => session.wait(),
-		loginFailed(){session.loginError = true;},
-		loggedIn: () => session.loggedIn(),
-		loggedOut: () => session.loggedOut(),
+		get name(){return session.name;},
+		get loggedIn(){return session.status === 'in';},
+		connect: () => session.connect(),
+		guestLogIn: () => session.guestLogIn(),
+		// for tests/fixtures/record-sessions.ts
+		logIn: (user: string, password: string, keep: boolean) => session.logIn(user, password, keep),
+		logOut: () => session.logOut(),
 		// logged in on an earlier visit: Play rather than the sign-up and log-in buttons, until the server says
 		remembered(){session.status = 'remembered';},
 		showLanding(){session.landing = true;},
-		hideLanding(){session.landing = false;},
-		playersListed(listed: boolean){session.playersListed = listed;}
+		hideLanding(){session.landing = false;}
 	};
 }

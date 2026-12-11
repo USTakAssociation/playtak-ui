@@ -78,7 +78,7 @@ test('a watched game stays locked while disconnected, and is observed again afte
 		if(line.startsWith('Login Guest')){reply('Welcome Guest1!', 'Online 2');}
 		if(line === 'Observe 7'){reply(OBSERVE, ...MOVES, 'Game#7 P C3');}
 	};
-	await page.evaluate(() => server.guestlogin());
+	await page.evaluate(() => playtakSession.guestLogIn());
 	await expect.poll(() => sent).toContain('Observe 7');
 	await expect.poll(() => game(page)).toEqual({id: 7, observing: true, scratch: false, moves: 4});
 });
@@ -93,7 +93,7 @@ test('a watched game that ended while disconnected frees the board and says so',
 		if(line.startsWith('Login Guest')){reply('Welcome Guest1!', 'Online 2');}
 		if(line === 'Observe 7'){reply('NOK');}
 	};
-	await page.evaluate(() => server.guestlogin());
+	await page.evaluate(() => playtakSession.guestLogIn());
 	await expect.poll(() => alertText(page)).toBe('The game you were watching has ended');
 	expect(await game(page)).toMatchObject({observing: false, scratch: true});
 	await clickSquare(page, 2, 2);
@@ -113,7 +113,7 @@ test('your own game stays locked while disconnected, and comes back with the ser
 	respond = (line) => {
 		if(line.startsWith('Login Guest')){reply(GAME_START, 'Game#7 Timems 600000 600000', 'Message Your game is resumed', 'Welcome me!', 'Online 2');}
 	};
-	await page.evaluate(() => server.guestlogin());
+	await page.evaluate(() => playtakSession.guestLogIn());
 	await expect.poll(() => page.evaluate(() => server.myname)).toBe('me');
 	// the board is rebuilt from the replay; a click before that is done is lost, so try until it takes
 	await expect(async() => {
@@ -132,7 +132,7 @@ test('your own game that ended while disconnected frees the board and says so', 
 	respond = (line) => {
 		if(line.startsWith('Login Guest')){reply('Welcome me!', 'Online 2');}
 	};
-	await page.evaluate(() => server.guestlogin());
+	await page.evaluate(() => playtakSession.guestLogIn());
 	await expect.poll(() => alertText(page)).toBe('Your game ended while you were disconnected');
 	expect(await game(page)).toMatchObject({scratch: true});
 	// as above: a click while the scratch board is being set up is lost

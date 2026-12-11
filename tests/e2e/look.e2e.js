@@ -28,7 +28,7 @@ for(const theme of ['light', 'dark']){
 			await page.waitForFunction(() => typeof server === 'object' && typeof board === 'object');
 			await expect.poll(() => socket).toBeTruthy();
 			await page.evaluate(() => hideElement('landing'));
-			await page.evaluate(() => server.guestlogin());
+			await page.evaluate(() => playtakSession.guestLogIn());
 			await expect.poll(() => page.evaluate(() => server.myname)).toBe('Guest1');
 		});
 

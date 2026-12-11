@@ -3,10 +3,12 @@ import Table from '../../shared/ui/Table.vue';
 import Button from '../../shared/ui/Button.vue';
 import AppDialog from '../../shared/ui/AppDialog.vue';
 import {useLobbyStore}from './store.ts';
+import {useSessionStore}from '../session/store.ts';
 import ChallengeIcon from '../../shared/icons/ChallengeIcon.vue';
 import MessageIcon from '../../shared/icons/MessageIcon.vue';
 
 const lobby = useLobbyStore();
+const session = useSessionStore();
 </script>
 
 <template>
@@ -23,7 +25,7 @@ const lobby = useLobbyStore();
 		</template>
 		<Table body-id="online-list">
 			<template v-for="p in lobby.players" :key="p">
-				<tr v-if="p !== lobby.me">
+				<tr v-if="p !== session.name">
 					<td><a :href="'ratings.html#' + p" target="_blank" data-toggle="tooltip" :title="'Click to see ' + p + '\'s rating'">{{ p }}</a></td>
 					<!-- shortcut: the buttons sit in the row outside any cell, as the old list's markup ended up; the dialog's look depends on it, so put them in the cell when that dialog is redesigned -->
 					<td></td>

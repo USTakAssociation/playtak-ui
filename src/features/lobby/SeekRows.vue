@@ -2,6 +2,7 @@
 // One table's seeks: accept one, or withdraw your own
 import Button from '../../shared/ui/Button.vue';
 import {useLobbyStore, type ListedSeek}from './store.ts';
+import {useSessionStore}from '../session/store.ts';
 import {describe, ratingAgainst}from './format.ts';
 import ChallengeIcon from '../../shared/icons/ChallengeIcon.vue';
 import DeleteIcon from '../../shared/icons/DeleteIcon.vue';
@@ -15,11 +16,12 @@ defineProps<{
 }>();
 
 const lobby = useLobbyStore();
+const session = useSessionStore();
 
 const ARROWS = {up: '↑', down: '↓', equal: '≈'};
 
 function mine(s: ListedSeek){
-	return s.player.toLowerCase() === lobby.me.toLowerCase();
+	return s.player.toLowerCase() === (session.name ?? '').toLowerCase();
 }
 
 // the circle's halves, and the color you would play
@@ -31,7 +33,7 @@ function colors(s: ListedSeek){
 
 // an arrow and a sentence against your rating, for another player's seek when you are not a guest
 function versus(s: ListedSeek){
-	if(!s.rating || mine(s) || lobby.me.startsWith('Guest')){return null;}
+	if(!s.rating || mine(s) || (session.name ?? '').startsWith('Guest')){return null;}
 	return ratingAgainst(s.rating, lobby.ratingToCompare);
 }
 

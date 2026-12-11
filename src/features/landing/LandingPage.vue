@@ -1,17 +1,21 @@
 <script setup lang="ts">
 // The landing page over the board: the PlayTak logo with the buttons to play, sign up or log in and
-// the forms for those, the link to learn Tak, the upcoming events and the footer. The old scripts
-// still send the forms, reading their fields by id; the session store says what shows.
+// the forms for those, the link to learn Tak, the upcoming events and the footer. The session store
+// sends the forms and says what shows.
 import Button from '../../shared/ui/Button.vue';
 import Field from '../../shared/ui/Field.vue';
 import Input from '../../shared/ui/Input.vue';
 import LandingEvents from './LandingEvents.vue';
+import {reactive}from 'vue';
 import {useSessionStore}from '../session/store.ts';
 
-// the old scripts' server object, which a template cannot reach as a page global
-declare const server: {guestlogin(): void; login(): void; register(): void; sendresettoken(): void; resetpwd(): void};
-const legacy = {get server(){return server;}};
 const session = useSessionStore();
+const form = reactive({
+	signUp: {name: '', email: '', retyped: ''},
+	logIn: {name: '', password: '', keep: false},
+	sendToken: {name: '', email: ''},
+	reset: {name: '', token: '', password: '', retyped: ''}
+});
 </script>
 
 <template>
@@ -112,7 +116,7 @@ const session = useSessionStore();
 							</Button>
 							<div v-show="session.status === 'out'" id="action-links" class="flex flex-space-between">
 								<div class="font-small padding--8">
-									<a href="#" @click.prevent="legacy.server.guestlogin()" data-toggle="tooltip" data-placement="auto" title="As guest you will be able to play, but you will not be rated or have a permanent user name">
+									<a href="#" @click.prevent="session.guestLogIn()" data-toggle="tooltip" data-placement="auto" title="As guest you will be able to play, but you will not be rated or have a permanent user name">
 										Play as Guest
 									</a>
 								</div>
@@ -127,16 +131,16 @@ const session = useSessionStore();
 						<div v-show="session.panel === 'signUp'" id="sign-up" class="fade-in--right flex flex-column">
 							<form role="form" @submit.prevent>
 								<Field label="Username" for="register-username" data-toggle="tooltip" data-placement="auto" title="4 to 16 characters, use numbers, letters and underscore">
-									<Input id="register-username" type="text" />
+									<Input id="register-username" v-model="form.signUp.name" type="text" />
 								</Field>
 								<Field label="Email address:" for="register-email">
-									<Input id="register-email" type="email" />
+									<Input id="register-email" v-model="form.signUp.email" type="email" />
 								</Field>
 								<Field label="Re-type Email address:" for="retype-register-email">
-									<Input id="retype-register-email" type="email" />
+									<Input id="retype-register-email" v-model="form.signUp.retyped" type="email" />
 								</Field>
 								<div class="flex flex-space-between">
-									<Button type="submit" variant="primary" pill class="flex flex-center flex-align-center" @click="legacy.server.register()">Sign up</Button>
+									<Button type="submit" variant="primary" pill class="flex flex-center flex-align-center" @click="session.register(form.signUp.name, form.signUp.email, form.signUp.retyped)">Sign up</Button>
 									<Button type="reset" pill class="flex flex-center flex-align-center" @click="session.show('actions')">Cancel</Button>
 								</div>
 							</form>
@@ -147,16 +151,16 @@ const session = useSessionStore();
 								<span v-show="session.loginError" id="login-error" class="text-error">
 									Incorrect username or password.
 								</span>
-								<form role="form" @submit.prevent="legacy.server.login()">
+								<form role="form" @submit.prevent="session.logIn(form.logIn.name, form.logIn.password, form.logIn.keep)">
 									<Field label="Username" for="login-username">
-										<Input id="login-username" type="text" />
+										<Input id="login-username" v-model="form.logIn.name" type="text" />
 									</Field>
 									<Field label="Password:" for="login-pwd">
-										<Input id="login-pwd" type="password" />
+										<Input id="login-pwd" v-model="form.logIn.password" type="password" />
 									</Field>
 									<div class="checkbox">
 										<label>
-											<input id="keeploggedin" type="checkbox" value="" />
+											<input id="keeploggedin" v-model="form.logIn.keep" type="checkbox" />
 											Keep me logged in
 										</label>
 									</div>
@@ -174,14 +178,14 @@ const session = useSessionStore();
 							<div v-show="session.panel === 'sendToken'" id="send-token" class="flex--1">
 								<form role="form" @submit.prevent>
 									<Field label="Username" for="resettoken-username">
-										<Input id="resettoken-username" type="text" />
+										<Input id="resettoken-username" v-model="form.sendToken.name" type="text" />
 									</Field>
 									<Field label="Email address:" for="resettoken-email">
-										<Input id="resettoken-email" type="email" />
+										<Input id="resettoken-email" v-model="form.sendToken.email" type="email" />
 									</Field>
 									<div id="token-error" style="display: none"></div>
 									<div class="flex flex-space-between flex-wrap gap--8">
-										<Button type="submit" variant="primary" pill class="flex flex-center flex-align-center" @click="legacy.server.sendresettoken()">Send token</Button>
+										<Button type="submit" variant="primary" pill class="flex flex-center flex-align-center" @click="session.sendResetToken(form.sendToken.name, form.sendToken.email)">Send token</Button>
 										<Button type="reset" pill class="flex flex-center flex-align-center" @click="session.show('logIn')">Cancel</Button>
 									</div>
 								</form>
@@ -189,18 +193,18 @@ const session = useSessionStore();
 							<div v-show="session.panel === 'resetPassword'" id="reset-password">
 								<div>
 									<p>Please check your email for the reset token.</p>
-									<form role="form" @submit.prevent="legacy.server.resetpwd()">
+									<form role="form" @submit.prevent="session.resetPassword(form.reset.name, form.reset.token, form.reset.password, form.reset.retyped)">
 										<Field label="Username" for="resetpwd-username">
-											<Input id="resetpwd-username" type="text" />
+											<Input id="resetpwd-username" v-model="form.reset.name" type="text" />
 										</Field>
 										<Field label="Token" for="resetpwd-token">
-											<Input id="resetpwd-token" type="text" />
+											<Input id="resetpwd-token" v-model="form.reset.token" type="text" />
 										</Field>
 										<Field label="New password:" for="reset-new-pwd">
-											<Input id="reset-new-pwd" type="password" />
+											<Input id="reset-new-pwd" v-model="form.reset.password" type="password" />
 										</Field>
 										<Field label="Retype New password:" for="reset-retype-new-pwd">
-											<Input id="reset-retype-new-pwd" type="password" />
+											<Input id="reset-retype-new-pwd" v-model="form.reset.retyped" type="password" />
 										</Field>
 										<Button type="submit" variant="primary" pill class="flex flex-center flex-align-center">Reset password</Button>
 									</form>

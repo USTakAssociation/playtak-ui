@@ -2,6 +2,7 @@
 // announces them. An entry is listed once its players' ratings have loaded.
 import {defineStore}from 'pinia';
 import type {Connection}from '../../shared/connection/connection.ts';
+import {useSessionStore}from '../session/store.ts';
 import type {GameInfo, Seek}from '../../shared/protocol/protocol.ts';
 
 export interface ListedSeek extends Seek{
@@ -37,14 +38,12 @@ export const useLobbyStore = defineStore('lobby', {
 		waitingSeeks: new Set<number>(),
 		waitingGames: new Set<number>(),
 		// when the seek list last changed, so a click on a row that just moved is not taken
-		seeksChangedAt: 0,
-		me: '',
-		myRating: 0
+		seeksChangedAt: 0
 	}),
 	getters: {
 		// players' seeks open to you, or yours, strongest first; then bots'
 		shownSeeks(state){
-			const me = lower(state.me);
+			const me = lower(useSessionStore().name);
 			const key = (s: ListedSeek) => `${s.player.toLowerCase()} ${s.player}`;
 			return state.seeks
 				.filter((s) => !s.opponent || lower(s.opponent) === me || s.player.toLowerCase() === me)
@@ -61,7 +60,10 @@ export const useLobbyStore = defineStore('lobby', {
 			return this.shownSeeks.some((s) => s.opponent);
 		},
 		// the rating others are compared with
-		ratingToCompare: (state) => (state.me && state.myRating) || 1000
+		ratingToCompare: () => {
+			const {name, rating}= useSessionStore();
+			return (name && rating) || 1000;
+		}
 	},
 	actions: {
 		connect(l: LobbyLink){

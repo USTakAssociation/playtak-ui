@@ -43,9 +43,7 @@ const run = (page: Page, js: string) => page.evaluate(js);
 const until = (page: Page, js: string, timeout = 10000) => page.waitForFunction(js, null, {timeout});
 
 async function login(page: Page, name: string, password = 'password'){
-	await run(page, 'server.connect()');
-	await until(page, 'server.connection && server.connection.readyState === 1');
-	await run(page, `document.getElementById('login-username').value = '${name}'; document.getElementById('login-pwd').value = '${password}'; document.getElementById('keeploggedin').checked = true; server.login()`);
+	await run(page, `playtakSession.logIn(${JSON.stringify(name)}, ${JSON.stringify(password)}, true)`);
 }
 // a move as the player makes it: sent to the server, and played on their own board
 async function play(page: Page, move: string){
@@ -70,7 +68,7 @@ try{
 	// a game left over from an earlier run would be resumed on login, and blocks a new seek
 	for(const p of [a, b]){await run(p, 'if(gameData.id && !gameData.is_scratch){server.resign()}');}
 	await sleep(1500);
-	await run(c, 'server.guestlogin()');
+	await run(c, 'playtakSession.guestLogIn()');
 	await until(c, 'server.loggedin');
 
 	await run(a, `server.chat('global', '', 'hello everyone')`);

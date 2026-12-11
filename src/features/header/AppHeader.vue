@@ -45,14 +45,14 @@ async function showEvents(){
 				v-show="session.status === 'in'"
 				id="playerinfo"
 				class="navitem flex"
-				:href="lobby.me && !lobby.me.startsWith('Guest') ? `ratings.html#${lobby.me}` : 'ratings.html'"
+				:href="session.name && !session.name.startsWith('Guest') ? `ratings.html#${session.name}` : 'ratings.html'"
 				target="_blank"
 				data-toggle="tooltip"
 				data-placement="bottom"
 				title="Your username and rating, click to see rating list"
 			>
-				<span id="player-name">{{ lobby.me }}</span> &nbsp;
-				<span id="player-rating">({{ lobby.myRating || 'ratings' }})</span>
+				<span id="player-name">{{ session.name }}</span> &nbsp;
+				<span id="player-rating">({{ session.rating || 'ratings' }})</span>
 			</a>
 			<button
 				v-show="!settings.values.sound"
