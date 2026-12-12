@@ -324,3 +324,15 @@ test('the loading icons move', async({page}) => {
 	const moving = await page.evaluate(() => ['#loading', '#loading-events'].map((id) => [...document.querySelectorAll(`${id} svg g`)].some((el) => getComputedStyle(el).animationName !== 'none')));
 	expect(moving).toEqual([true, true]);
 });
+
+test('in dark mode the page takes the dark colors, the logo and board pictures with it', async({page}) => {
+	await load(page, {storage: {theme: 'dark-theme'}});
+	await shot(page, 'hero-dark.png');
+	await page.locator('#landing-login-button').click();
+	await shot(page, 'login-dark.png');
+	await expect(page.locator('#event-data tr')).toHaveCount(3);
+	await page.locator('#events').scrollIntoViewIfNeeded();
+	await expect(page.locator('#events')).toHaveScreenshot('events-dark.png');
+	await page.locator('.landing__footer').scrollIntoViewIfNeeded();
+	await expect(page.locator('.landing__footer')).toHaveScreenshot('footer-dark.png');
+});

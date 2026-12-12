@@ -48,6 +48,10 @@
 	width: 90px;
 	height: 90px;
 }
+/* drawn in black: light lines on dark */
+.dark-theme .loading-icon svg {
+	filter: invert(.8);
+}
 /* each stone drops in its quarter of the loop, then waits */
 .loading-icon__stone-1 {animation: drop-1 2400ms linear infinite normal forwards}
 .loading-icon__stone-2 {animation: drop-2 2400ms linear infinite normal forwards}

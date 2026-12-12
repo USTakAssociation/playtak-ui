@@ -9,6 +9,8 @@ import {reactive}from 'vue';
 import {useSessionStore}from '../session/store.ts';
 
 const session = useSessionStore();
+// in the script: a '//' inside a component's attribute breaks the VS Code Vue plugin's (3.4.1) template checks
+const discordUrl = 'https://discord.gg/2xEt42X';
 const form = reactive({
 	signUp: {name: '', email: '', retyped: ''},
 	logIn: {name: '', password: '', keep: false},
@@ -69,7 +71,7 @@ const form = reactive({
 							<Button v-show="session.status !== 'out'" id="play-button" pill class="margin-bottom--8 display--flex justify-content--center align-items--center" @click="session.landing = false">Play</Button>
 							<Button v-show="session.status === 'out'" id="signup-button" variant="primary" pill class="margin-bottom--8 display--flex justify-content--center align-items--center" @click="session.show('signUp')">Sign Up</Button>
 							<Button v-show="session.status === 'out'" id="landing-login-button" pill class="margin-bottom--8 display--flex justify-content--center align-items--center" @click="session.show('logIn')">Log In</Button>
-							<Button variant="primary" pill class="margin-bottom--8 display--flex justify-content--center align-items--center" href="https://discord.gg/2xEt42X" target="_blank" rel="noopener noreferrer">
+							<Button variant="primary" pill class="margin-bottom--8 display--flex justify-content--center align-items--center" :href="discordUrl" target="_blank" rel="noopener noreferrer">
 								<!-- Apache Icon https://www.svgrepo.com/svg/504277/discord -->
 								<svg viewBox="0 0 192 192" fill="none">
 									<g fill="none" stroke="white">
@@ -226,24 +228,29 @@ const form = reactive({
 							inkscape:label="Board Trace"
 							style="display:inline">
 							<path
+							class="landing__usta-line"
 							style="display:inline;fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:7.19999981;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
 							d="M 5.5532787,216.57787 310.05806,4.6277322 611.7862,228.60997 301.72814,502.57172 Z"
 							inkscape:connector-curvature="0" />
 							<path
+							class="landing__usta-line"
 							style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:6.80000019;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
 							d="M 503.49727,148.08743 C 195.2903,396.13388 192.95054,396.66421 192.95054,396.66421"
 							inkscape:connector-curvature="0"
 							sodipodi:nodetypes="cc" />
 							<path
+							class="landing__usta-line"
 							style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:6.69999981;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
 							d="M 95.331284,302.65369 C 400.76161,74.969262 400.76161,74.043716 400.76161,74.043716"
 							inkscape:connector-curvature="0" />
 							<path
+							class="landing__usta-line"
 							style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:6.80000019;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
 							d="M 114.76776,139.75751 C 411.86817,402.6127 414.64481,406.31489 414.64481,406.31489"
 							inkscape:connector-curvature="0"
 							sodipodi:nodetypes="cc" />
 							<path
+							class="landing__usta-line"
 							style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:6.9000001;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
 							d="M 212.8716,71.267155 C 516.24124,315.03774 515.30779,314.10732 515.30779,314.10732"
 							inkscape:connector-curvature="0" />
@@ -409,11 +416,19 @@ const form = reactive({
 	overflow-y: scroll;
 	overflow-x: hidden;
 }
+/* dark mode: the site's dark colors; links a lighter blue, to read on them */
+.dark-theme .landing {
+	--primary-bg-color: #191f25;
+	--secondary-bg-color: #2f2e2e;
+	--primary-font-color: #c8c8c8;
+	--border-color: #343434;
+	--link-color: #8fa8f0;
+}
 
 /* The whole page's elements, the child components' included. :where() keeps each rule's weight below the
    site-wide rules it gave way to, now that this loads after main.css. */
 :where(.landing) :deep(a:not(.btn)) {
-	color: var(--primary-color);
+	color: var(--link-color, var(--primary-color));
 	text-decoration: none;
 }
 :where(.landing) :deep(a:hover) {
@@ -451,6 +466,13 @@ const form = reactive({
 	background-size: cover;
 	background-color: var(--primary-bg-color);
 }
+/* the board pictures drawn in the dark colors */
+.dark-theme .landing__header {
+	background-image: url(/images/board-top-dark.svg);
+}
+.dark-theme .landing__footer {
+	background-image: url(/images/board-bottom-dark.svg);
+}
 .landing__logo {
 	min-width: 0;
 	max-width: 100%;
@@ -461,6 +483,20 @@ const form = reactive({
 	max-width: 100%;
 	fill: inherit;
 	stroke: inherit;
+}
+/* the logo is drawn in black and white: in dark mode its black turns light and its white takes the background */
+.dark-theme .landing__logo svg {
+	fill: #ebebeb;
+}
+.dark-theme .landing__logo [stroke="#000"],
+.dark-theme .landing__logo [stroke="#020202"] {
+	stroke: #ebebeb;
+}
+.dark-theme .landing__logo [fill="#fff"] {
+	fill: var(--primary-bg-color);
+}
+.dark-theme .landing__logo [stroke="#fff"] {
+	stroke: var(--primary-bg-color);
 }
 .landing__hero {
 	margin: 8vh 0;
@@ -486,17 +522,23 @@ const form = reactive({
 	display: none;
 }
 .landing__parallax {
-	background-image: linear-gradient(0deg, rgb(53 68 136), rgb(255 255 255 / 30%)), url(/images/parallax.jpg);
+	background-image: linear-gradient(0deg, rgb(53 68 136), rgb(255 255 255 / 30%)), url(/images/parallax.webp);
 	background-position: center;
 	background-attachment: fixed;
 	background-repeat: no-repeat;
 	background-size: cover;
+}
+.dark-theme .landing__parallax {
+	background-image: linear-gradient(0deg, rgb(37 48 96), rgb(25 31 37 / 55%)), url(/images/parallax.webp);
 }
 .landing__parallax-inner {
 	min-height: 230px;
 }
 .landing__learn a {
 	color: var(--secondary-font-color);
+}
+.landing__learn svg {
+	fill: var(--secondary-font-color);
 }
 .landing__learn a span {
 	text-decoration: inherit;
@@ -514,6 +556,10 @@ const form = reactive({
 .landing__usta svg {
 	width: 60px;
 	height: 60px;
+}
+/* the board's outline, black in the picture, white on dark */
+.dark-theme .landing__usta-line {
+	stroke: #ffffff !important;
 }
 .landing__footer-banner {
 	height: 50px;
