@@ -29,11 +29,17 @@ export function soundOn(){
 }
 
 // The move sound through Web Audio: restarting the <audio> element costs an iPhone a long frame, jerking the
-// move. Decoded after load; a tap or key unlocks it (iOS). Until then the element plays.
+// move. Fetched and decoded at the first tap or key with sound on, which also unlocks it (iOS). Until then the
+// element plays.
 let audio: AudioContext | null = null;
 let moveBuffer: AudioBuffer | null = null;
 
-addEventListener('load', () => setTimeout(() => {
+function loadAudio(){
+	if(!useSettingsStore().values.sound){return;}
+	if(audio){
+		if(audio.state === 'suspended'){void audio.resume();}
+		return;
+	}
 	audio = new AudioContext();
 	const element = document.getElementById('move-sound') as HTMLAudioElement;
 	// the source the browser picked, mp3 or ogg
@@ -43,12 +49,8 @@ addEventListener('load', () => setTimeout(() => {
 		.then((buffer) => {moveBuffer = buffer;})
 		// the element still plays
 		.catch(() => {});
-}));
-
-function unlockAudio(){
-	if(audio?.state === 'suspended'){void audio.resume();}
 }
-for(const kind of ['pointerdown', 'keydown']){document.addEventListener(kind, unlockAudio, {capture: true});}
+for(const kind of ['pointerdown', 'keydown']){document.addEventListener(kind, loadAudio, {capture: true});}
 
 export function playMoveSound(){
 	if(!useSettingsStore().values.sound){return;}

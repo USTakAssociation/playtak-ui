@@ -32,7 +32,8 @@ async function load(page, {storage = {}, width = 1280} = {}){
 		}, storage);
 	}
 	await page.goto('/');
-	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
+	// a 2D page never fetches the 3D board, so has no boardProbe
+	await page.waitForFunction(() => typeof server === 'object' && (is2DBoard || typeof boardProbe === 'object'));
 	await expect.poll(() => socket).toBeTruthy();
 }
 

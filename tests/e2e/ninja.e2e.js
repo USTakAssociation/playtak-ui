@@ -31,7 +31,8 @@ test.beforeEach(async({page}) => {
 		if(!localStorage.getItem('playtak.settings')){localStorage.setItem('playtak.settings', JSON.stringify({version: 1, values: {board2D: true}}));}
 	});
 	await page.goto('/');
-	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
+	// a 2D page never fetches the 3D board, so has no boardProbe
+	await page.waitForFunction(() => typeof server === 'object' && (is2DBoard || typeof boardProbe === 'object'));
 });
 
 test.afterEach(() => {

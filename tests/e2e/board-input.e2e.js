@@ -339,8 +339,8 @@ test('switching back to 3D shows the game straight away, with one render loop', 
 	});
 	await page.waitForTimeout(500);
 	// the game is on the board as soon as the switch returns, not after a delay that shows an empty board first
-	expect(await page.evaluate(() => {
-		setBoardMode('3d');
+	expect(await page.evaluate(async() => {
+		await setBoardMode('3d');
 		return boardProbe.pieces().filter((p) => p.square).length;
 	})).toBe(4);
 	const framesPerSecond = await page.evaluate(() => new Promise((resolve) => {

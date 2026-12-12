@@ -34,12 +34,11 @@ describe('router', () => {
 		expect(stringifyQuery({load: '1. a1+', flag: null, a: ['1', '2'], gone: undefined})).toBe('load=1.%20a1%2B&flag&a=1&a=2');
 	});
 
-	it('mounts beside the old page, its dialogs closed, without drawing anything else yet', async() => {
+	it('lays out the page, with a place for each board, its dialogs closed', async() => {
 		const {app} = await open('/');
 		const dialogs = app.findAll('dialog');
 		expect(dialogs.map((d) => d.attributes('id'))).toContain('creategamemodal');
 		expect(dialogs.filter((d) => (d.element as HTMLDialogElement).open)).toEqual([]);
-		const outside = app.html().replace(/<dialog[\s\S]*?<\/dialog>/g, '').replace(/<[^>]*>/g, '');
-		expect(outside.trim()).toBe('');
+		expect(app.find('#gamecanvas').exists() && app.find('#ninja').exists()).toBe(true);
 	});
 });
