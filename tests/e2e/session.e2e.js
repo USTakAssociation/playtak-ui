@@ -142,10 +142,7 @@ test('logging out forgets everything kept, closes the connection, and frees the 
 	reply('Login or Register', 'Welcome bob!');
 	// the welcome done, rating and all
 	await expect.poll(() => page.evaluate(() => localStorage.isLoggedIn)).toBe('true');
-	await page.evaluate(() => {
-		document.getElementById('createSeek')?.setAttribute('disabled', '');
-		document.getElementById('removeSeek')?.setAttribute('disabled', '');
-	});
+	await page.evaluate(() => {Object.assign(gameStore, {createDisabled: true, removeSeekDisabled: true});});
 	await page.evaluate(() => server.logout());
 	expect(await page.evaluate(() => Object.fromEntries(['keeploggedin', 'usr', 'token', 'isLoggedIn', 'guesttoken', 'guesttokendecay'].map((k) => [k, localStorage.getItem(k)])))).toEqual({keeploggedin: null, usr: null, token: null, isLoggedIn: null, guesttoken: null, guesttokendecay: null});
 	await expect.poll(() => page.evaluate(() => takConnection.state)).toBe(3);
@@ -159,7 +156,7 @@ test('changing your password: mismatched, then sent, then done', async({page}) =
 	await load(page);
 	reply('Login or Register', 'Welcome bob!');
 	await expect.poll(() => page.evaluate(() => server.myname)).toBe('bob');
-	await page.evaluate(() => (window.playtakSession ? window.playtakSession.hideLanding() : hideElement('landing')));
+	await page.evaluate(() => playtakSession.hideLanding());
 	await page.evaluate(() => toggleSettingsDrawer());
 	await page.locator('#settings-drawer .nav-link[href="#account"]').click();
 	await page.locator('#cur-pwd').fill('old');

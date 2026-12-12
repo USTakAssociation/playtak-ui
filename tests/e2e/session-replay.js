@@ -9,7 +9,8 @@
 const SNAPSHOT = `(() => {
 	const game = {...gameData};
 	delete game.awaiting_reconnect;
-	const html = (id) => document.getElementById(id)?.innerHTML ?? null;
+	// Vue's placeholder comments and scoped-style attributes are not content
+	const html = (id) => document.getElementById(id)?.innerHTML.replace(/<!--[^]*?-->| data-v-\\w+=""/g, '') ?? null;
 	return {
 		gameData: game,
 		myname: server.myname,

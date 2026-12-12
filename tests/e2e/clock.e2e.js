@@ -18,7 +18,7 @@ test.beforeEach(async({page}) => {
 	await page.goto('/');
 	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	await expect.poll(() => socket).toBeTruthy();
-	await page.evaluate(() => hideElement('landing'));
+	await page.evaluate(() => playtakSession.hideLanding());
 	await page.evaluate(() => (window.playtakSession ? playtakSession.guestLogIn() : server.guestlogin()));
 	await expect.poll(() => page.evaluate(() => server.myname)).toBe('Guest1');
 });

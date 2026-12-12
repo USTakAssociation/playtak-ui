@@ -125,8 +125,8 @@ export const server = {
 	},
 	logout(){
 		window.playtakSession.logOut();
-		byId('removeSeek').removeAttribute('disabled');
-		byId('createSeek').removeAttribute('disabled');
+		game().removeSeekDisabled = false;
+		game().createDisabled = false;
 	},
 	loginbutton(){
 		server.logout();
@@ -161,10 +161,10 @@ export const server = {
 				clearNotationMenu();
 				localStorage.removeItem('current-game-data');
 				console.log('Game Start: ' + e);
-				byId('rematch').removeAttribute('disabled');
+				game().rematchDisabled = false;
 				game().gameOverButton = false;
-				byId('rematch').style.display = 'none';
-				byId('removeSeek').setAttribute('hidden', 'true');
+				game().rematchShown = false;
+				game().seekOut = false;
 				hideDialog('joingame-modal');
 				const {white, black} = ev.game;
 				const d = data();
@@ -188,8 +188,8 @@ export const server = {
 				const chime = byId('chime-sound') as HTMLAudioElement;
 				chime.currentTime = 0;
 				void chime.play();
-				byId('createSeek').setAttribute('disabled', 'disabled');
-				byId('removeSeek').setAttribute('disabled', 'disabled');
+				game().createDisabled = true;
+				game().removeSeekDisabled = true;
 				break;
 			}
 			case 'observe': {
@@ -207,7 +207,7 @@ export const server = {
 				if(is2D()){setDisable2DBoard(true);}
 				game().setNames(white, black);
 				document.title = 'Tak: ' + white + ' vs ' + black;
-				byId('rematch').style.display = 'none';
+				game().rematchShown = false;
 				startClocks(white, black);
 				break;
 			}
@@ -266,8 +266,8 @@ export const server = {
 					});
 				}
 				server.newSeek = false;
-				byId('createSeek').removeAttribute('disabled');
-				byId('removeSeek').setAttribute('hidden', 'true');
+				game().createDisabled = false;
+				game().seekOut = false;
 				break;
 			case 'abandoned': {
 				document.title = 'Play Tak';
@@ -280,7 +280,8 @@ export const server = {
 				game().stopClock();
 				if(is2D()){set2DTimerLive(false);}
 				legacy.animation.whenComplete(() => {
-					byId('gameoveralert-text').innerHTML = msg;
+					game().gameOverResult = null;
+					game().gameOverText = msg;
 					showDialog('gameoveralert');
 					gameOver();
 				});
@@ -377,15 +378,15 @@ export const server = {
 		server.send(commands.seek(request));
 		hideDialog('creategamemodal');
 		server.newSeek = true;
-		byId('createSeek').setAttribute('disabled', 'disabled');
-		byId('removeSeek').removeAttribute('hidden');
+		game().createDisabled = true;
+		game().seekOut = true;
 	},
 	removeseek(){
 		server.send(commands.removeSeek());
 		hideDialog('creategamemodal');
-		byId('createSeek').removeAttribute('disabled');
-		byId('rematch').removeAttribute('disabled');
-		byId('removeSeek').setAttribute('hidden', 'true');
+		game().createDisabled = false;
+		game().rematchDisabled = false;
+		game().seekOut = false;
 		server.newSeek = false;
 	},
 	draw(){
@@ -439,8 +440,8 @@ export const server = {
 		if(!skipDebounce && window.playtakLobby.seeksChangedAt + 800 > Date.now()){return;}
 		server.send(commands.accept(id));
 		hideDialog('joingame-modal');
-		byId('createSeek').removeAttribute('disabled');
-		byId('removeSeek').setAttribute('hidden', 'true');
+		game().createDisabled = false;
+		game().seekOut = false;
 		game().gameOverButton = false;
 	},
 	unobserve(){
@@ -450,7 +451,7 @@ export const server = {
 	observegame(watch: {id: number; white: string; black: string}){
 		const g = data();
 		game().gameOverButton = false;
-		byId('rematch').removeAttribute('disabled');
+		game().rematchDisabled = false;
 		hideDialog('watchgame-modal');
 		// not while playing another
 		if(g.observing === false && g.is_scratch === false){
@@ -485,9 +486,9 @@ export const server = {
 			komi: last.komi, pieces: last.pieces, capstones: last.capstones, unrated: !!last.unrated, tournament: !!last.tournament,
 			triggerMove: last.triggerMove, timeAmount: last.timeAmount, opening: last.opening, opponent: last.opponent
 		} as Parameters<typeof commands.rematch>[1]));
-		byId('rematch').setAttribute('disabled', 'disabled');
-		byId('createSeek').setAttribute('disabled', 'disabled');
-		byId('removeSeek').setAttribute('hidden', 'true');
+		game().rematchDisabled = true;
+		game().createDisabled = true;
+		game().seekOut = false;
 	}
 };
 
@@ -512,8 +513,8 @@ export function installServer(): void{
 		document.title = 'Play Tak';
 		game().stopClock();
 		if(is2D()){set2DTimerLive(false);}
-		byId('removeSeek').removeAttribute('disabled');
-		byId('createSeek').removeAttribute('disabled');
+		game().removeSeekDisabled = false;
+		game().createDisabled = false;
 	});
 	Object.assign(window, {server});
 }

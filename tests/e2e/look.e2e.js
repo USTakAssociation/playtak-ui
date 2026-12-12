@@ -27,7 +27,7 @@ for(const theme of ['light', 'dark']){
 			await page.goto('/');
 			await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 			await expect.poll(() => socket).toBeTruthy();
-			await page.evaluate(() => hideElement('landing'));
+			await page.evaluate(() => playtakSession.hideLanding());
 			await page.evaluate(() => playtakSession.guestLogIn());
 			await expect.poll(() => page.evaluate(() => server.myname)).toBe('Guest1');
 		});
@@ -241,8 +241,10 @@ for(const theme of ['light', 'dark']){
 
 		test('dialog gameoveralert', async({page}) => {
 			await page.evaluate(() => {
-				document.getElementById('gameoveralert-text').innerHTML = 'Game over <span class="font-weight--bold">0-1</span><br>You win by resignation or time';
-				showDialog('gameoveralert');
+				// a game you won as black, against a person: so with a rematch
+				localStorage.setItem('current-game-data', '{"bot": 0}');
+				Object.assign(gameData, {result: '0-1', my_color: 'black', observing: false});
+				handleGameOverState();
 			});
 			await expect(page.locator('#gameoveralert.show')).toBeVisible();
 			await expect(page.locator('#gameoveralert .modal-content')).toHaveScreenshot(`gameoveralert-${theme}.png`);

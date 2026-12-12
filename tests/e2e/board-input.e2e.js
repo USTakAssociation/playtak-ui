@@ -18,7 +18,7 @@ test.beforeEach(async({page}) => {
 	await page.goto('/');
 	await page.waitForLoadState('networkidle');
 	// the default page is a scratch board behind the landing panel
-	await page.evaluate(() => hideElement('landing'));
+	await page.evaluate(() => playtakSession.hideLanding());
 });
 
 test.afterEach(() => {
@@ -173,8 +173,7 @@ test('loading a position keeps the table and fill lights', async({page}) => {
 	});
 	const before = await scenery();
 	await page.evaluate(() => {
-		document.getElementById('loadptntext').value = 'x5/x5/x,1,12121,2,x/x5/x5 1 6';
-		load();
+		load('x5/x5/x,1,12121,2,x/x5/x5 1 6');
 	});
 	expect(await page.evaluate(() => boardProbe.stack('c3').length)).toBe(5);
 	expect(await scenery()).toEqual(before);
@@ -329,7 +328,7 @@ test('a page that starts on the 2D board, as phones do, switches to 3D', async({
 	await page.waitForLoadState('networkidle');
 	// the 3D board was never built, so nothing it sets up may be needed to tear the 2D one down
 	await page.evaluate(() => setBoardMode('3d'));
-	expect(await page.evaluate(() => [document.getElementById('gamecanvas').style.display, boardProbe.pieces().length])).toEqual(['block', 44]);
+	expect(await page.evaluate(() => [getComputedStyle(document.getElementById('gamecanvas')).display, boardProbe.pieces().length])).toEqual(['block', 44]);
 });
 
 test('switching back to 3D shows the game straight away, with one render loop', async({page}) => {

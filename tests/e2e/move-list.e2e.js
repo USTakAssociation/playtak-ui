@@ -15,7 +15,7 @@ test.beforeEach(async({page}) => {
 	await page.routeWebSocket(/.*/, () => {});
 	await page.goto('/');
 	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
-	await page.evaluate(() => hideElement('landing'));
+	await page.evaluate(() => playtakSession.hideLanding());
 });
 
 test.afterEach(() => {
@@ -24,8 +24,7 @@ test.afterEach(() => {
 
 async function load(page, text){
 	await page.evaluate((t) => {
-		document.getElementById('loadptntext').value = t;
-		load();
+		load(t);
 	}, text);
 	await page.evaluate(() => boardProbe.whenIdle());
 }

@@ -1,4 +1,5 @@
 // The 2D board: PTN Ninja in the #ninja iframe. Messages to it; replies are handled in board-bridge.ts.
+import {usePanelsStore}from '../layout/panels.ts';
 import {useSettingsStore}from '../settings/store.ts';
 
 const frame = () => document.getElementById('ninja') as HTMLIFrameElement;
@@ -35,8 +36,7 @@ export function set2DGameTime(payload: object): void{
 export function set2DBoardPadding(): void{
 	const notationWidth = document.getElementById('game-drawer')!.clientWidth;
 	const settingsWidth = document.getElementById('settings-drawer')!.clientWidth;
-	const chatHidden = document.getElementById('chat-drawer')!.hasAttribute('hidden');
 	const style = frame().style;
 	style.paddingLeft = (settingsWidth > 0 ? settingsWidth : notationWidth) + 'px';
-	style.paddingRight = (chatHidden ? 0 : useSettingsStore().values.chatWidth + 10) + 'px';
+	style.paddingRight = (usePanelsStore().chat ? useSettingsStore().values.chatWidth + 10 : 0) + 'px';
 }

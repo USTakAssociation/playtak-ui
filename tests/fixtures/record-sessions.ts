@@ -36,7 +36,7 @@ async function open(role: string): Promise<Page>{
 	});
 	await page.goto(URL);
 	await page.waitForFunction('typeof server === "object" && typeof boardProbe === "object"');
-	await page.evaluate("hideElement('landing')");
+	await page.evaluate("playtakSession.hideLanding()");
 	return page;
 }
 const run = (page: Page, js: string) => page.evaluate(js);

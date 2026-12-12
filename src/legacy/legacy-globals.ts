@@ -35,11 +35,10 @@ Object.assign(window, {boardDefaults, isMobileUserAgent});
 Object.assign(window, {send2DAction, set2DPlayer, goToPly, set2DBoard, appendPly, setDisable2DBoard, set2DGameTime, set2DGameTimerTurn, set2DTimerLive, set2DBoardPadding});
 // gameData, isSwitchingBoardMode and pendingServerMoves were globals the tests read by name
 Object.assign(window, play, notation, {fastrewind: play.firstMove, stepback: play.previousMove, stepforward: play.nextMove, fastforward: play.lastMove});
-// the tests take the landing page away with it
-Object.assign(window, {hideElement: (id: string) => {document.getElementById(id)!.style.display = 'none';}});
 Object.defineProperties(window, {
 	is2DBoard: {get: () => boardMode.is2D},
 	gameData: {get: () => useGameStore().data},
+	gameStore: {get: () => useGameStore()},
 	isSwitchingBoardMode: {get: () => play.boardSwitch.switching, set: (v: boolean) => {play.boardSwitch.switching = v;}},
 	pendingServerMoves: {get: () => play.boardSwitch.pending}
 });

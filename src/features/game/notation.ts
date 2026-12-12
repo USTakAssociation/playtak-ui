@@ -6,15 +6,12 @@ import {notify}from '../../shared/notify.ts';
 const tag = (key: string, value: unknown) => '[' + key + ' "' + value + '"]\r\n';
 const zero = (t: number) => (t < 10 ? '0' : '') + t;
 
-// the PTN with tags; with a link id, also names that link's download
-export function getNotation(id?: string): string{
+// the PTN with tags
+export function getNotation(): string{
 	const game = useGameStore(), g = game.data;
 	const {white, black} = game.names;
 	const date = new Date();
 	const day = date.getFullYear() + '.' + (date.getMonth() + 1) + '.' + date.getDate();
-	if(id){
-		document.getElementById(id)?.setAttribute('download', `${white} vs ${black} ${day} ${date.getHours()}.${zero(date.getMinutes())}.ptn`);
-	}
 	return tag('Site', 'PlayTak.com') + tag('Date', day) + tag('Player1', white) + tag('Player2', black) + tag('Size', g.size)
 		+ tag('Komi', g.komi / 2) + tag('Flats', g.pieces) + tag('Caps', g.capstones)
 		// PTN Ninja's tag, left out for the usual swap
@@ -22,8 +19,14 @@ export function getNotation(id?: string): string{
 		+ tag('Result', g.result) + '\r\n' + ptnMoves(game.plies, game.ended);
 }
 
-export function downloadNotation(id: string): void{
-	document.getElementById(id)?.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(getNotation(id)));
+// saved as "white vs black date hour.minute.ptn"
+export function downloadNotation(): void{
+	const {white, black} = useGameStore().names;
+	const date = new Date();
+	const link = document.createElement('a');
+	link.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(getNotation());
+	link.download = `${white} vs ${black} ${date.getFullYear()}.${date.getMonth() + 1}.${date.getDate()} ${date.getHours()}.${zero(date.getMinutes())}.ptn`;
+	link.click();
 }
 
 function copy(text: string, done: string, failed = 'Unable to copy!'){

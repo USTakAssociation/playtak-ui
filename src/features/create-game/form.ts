@@ -1,11 +1,14 @@
 // The New Game form: its values, the tournament presets that fill and lock it, and what's saved for next time.
-import {reactive}from 'vue';
+import {reactive, ref}from 'vue';
 import {STANDARD_PIECES}from '../game/tak-game.ts';
 import {hideDialog, showDialog}from '../../shared/ui/dialogs.ts';
 import type {Opening}from '../game/tak-game.ts';
 import type {SeekRequest}from '../../shared/protocol/protocol.ts';
 
 export const STORAGE_KEY = 'current-game-settings';
+
+// the Load Game box's PTN or TPS, not saved
+export const ptnText = ref('');
 
 // strings from selects, numbers after a preset or number field
 type Value = string | number;

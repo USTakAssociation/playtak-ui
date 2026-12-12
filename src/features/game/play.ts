@@ -7,6 +7,8 @@ import {commands, type ServerEvent}from '../../shared/protocol/protocol.ts';
 import {loadingGameHistory, server}from './server.ts';
 import {getNotation}from './notation.ts';
 import {boardMode}from '../board/mode.ts';
+import {ptnText}from '../create-game/form.ts';
+import {usePanelsStore}from '../layout/panels.ts';
 import {matchPTNMovement, matchPTNPlacement, parsePTN, parsePTNClock, parseTPS, type ParsedPTN}from '../../shared/ptn/ptn.ts';
 import {goToPly, send2DAction, set2DBoard, set2DBoardPadding, set2DGameTime, set2DGameTimerTurn, set2DPlayer, set2DTimerLive, setDisable2DBoard}
 	from '../board/ninja.ts';
@@ -122,7 +124,8 @@ function notatePlies(moves: string[]): void{
 }
 
 // the PTN or TPS in the New Game form's Load Game box
-export function load(): void{
+// the Load Game box's PTN or TPS, or the given text
+export function load(text = ptnText.value): void{
 	if(!data().is_scratch && !data().observing){
 		notify('warning', "TPS/PTN won't be displayed in the middle of an online game");
 		return;
@@ -134,8 +137,6 @@ export function load(): void{
 	hideDialog('creategamemodal');
 	server.unobserve();
 
-	const box = document.getElementById('loadptntext') as HTMLTextAreaElement;
-	const text = box.value;
 	const isTPS = /([,x12345678SC/]+)\s+(\d+)\s+(\d+|-)/.test(text);
 	const parsed = parsePTN(text);
 	const g = data();
@@ -181,7 +182,7 @@ export function load(): void{
 		else{legacy.board.loadtps(text);}
 		legacy.dontanimate = false;
 	}
-	box.value = '';
+	ptnText.value = '';
 }
 
 // the game as stored after each move, onto the board now in use
@@ -401,16 +402,15 @@ export function sendMove(move: string): void{
 	server.send(commands.move(data().id, move));
 }
 
-const hidden = (id: string) => document.getElementById(id)!.hasAttribute('hidden');
-
 // the 3D board's room beside the notation or the settings drawer
 export function getLeftPadding(): number{
-	return (hidden('game-drawer') && hidden('settings-drawer') ? 0 : 209) + BOARD_PADDING;
+	const panels = usePanelsStore();
+	return (panels.notation || panels.settingsOpen ? 209 : 0) + BOARD_PADDING;
 }
 
 // and beside the chat
 export function getRightPadding(): number{
-	return (hidden('chat-drawer') ? 0 : 24 + useSettingsStore().values.chatWidth) + BOARD_PADDING;
+	return (usePanelsStore().chat ? 24 + useSettingsStore().values.chatWidth : 0) + BOARD_PADDING;
 }
 
 export function gameOver(preMessage?: string): void{
@@ -426,7 +426,7 @@ export function gameOver(preMessage?: string): void{
 export function handleGameOverState(): void{
 	const g = data();
 	game().gameOverButton = true;
-	let msg = "Game over <span class='font-weight--bold'>" + g.result + '</span><br>';
+	let msg = '';
 	let type;
 	if(g.result === 'R-0' || g.result === '0-R'){
 		type = 'making a road';
@@ -435,7 +435,7 @@ export function handleGameOverState(): void{
 		if(!is2D()){g.flatCount = legacy.board.flatscore();}
 		let komi = '';
 		if(g.komi > 0){
-			komi = '+' + ((Math.floor(g.komi / 2) || (g.komi & 1 ? '' : '0')) + (g.komi & 1 ? '&frac12;' : ''));
+			komi = '+' + ((Math.floor(g.komi / 2) || (g.komi & 1 ? '' : '0')) + (g.komi & 1 ? '½' : ''));
 		}
 		type = 'having more top flats (' + g.flatCount![0] + ' to ' + g.flatCount![1] + komi + ')';
 	}
@@ -459,9 +459,10 @@ export function handleGameOverState(): void{
 	// a rematch, but not with a bot
 	const stored = JSON.parse(localStorage.getItem('current-game-data') as string);
 	if(!g.observing && stored && !stored.bot){
-		document.getElementById('rematch')!.style.display = 'block';
+		game().rematchShown = true;
 	}
-	document.getElementById('gameoveralert-text')!.innerHTML = msg;
+	game().gameOverResult = g.result;
+	game().gameOverText = msg;
 	showDialog('gameoveralert');
 	g.is_scratch = true;
 }

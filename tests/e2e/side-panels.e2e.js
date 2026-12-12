@@ -20,7 +20,7 @@ async function load(page, {width = 1280} = {}){
 	await page.goto('/');
 	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	await expect.poll(() => socket).toBeTruthy();
-	await page.evaluate(() => (window.playtakSession ? playtakSession.hideLanding() : hideElement('landing')));
+	await page.evaluate(() => playtakSession.hideLanding());
 	await page.mouse.move(640, 790);
 }
 

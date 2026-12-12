@@ -21,7 +21,7 @@ test.beforeEach(async({page}) => {
 	await page.goto('/');
 	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	await expect.poll(() => socket).toBeTruthy();
-	await page.evaluate(() => hideElement('landing'));
+	await page.evaluate(() => playtakSession.hideLanding());
 	await page.evaluate(() => playtakSession.guestLogIn());
 	await expect.poll(() => page.evaluate(() => server.myname)).toBe('Guest1');
 });
@@ -107,7 +107,7 @@ test('a seek\'s settings are there next time, and Reset clears them', async({pag
 	const values = () => page.evaluate(() => ['boardsize', 'piececount', 'capcount', 'komiselect', 'incselect', 'colorselect'].map((id) => document.getElementById(id).value));
 	expect(await values()).toEqual(['7', '40', '2', '4', '1*n', 'W']);
 
-	await page.evaluate(() => hideElement('landing'));
+	await page.evaluate(() => playtakSession.hideLanding());
 	await open(page);
 	await page.locator('#reset-game-settings').click();
 	expect(await values()).toEqual(['5', '21', '1', '0', '20', 'A']);

@@ -9,6 +9,8 @@
 		// TS files may import the plain-JS test helpers; their types come from JSDoc, unchecked
 		"allowJs": true,
 		"strict": true,
+		// oxlint cannot see what a .vue template uses, so vue-tsc checks for unused imports and locals
+		"noUnusedLocals": true,
 		"noEmit": true,
 		"skipLibCheck": true,
 		"isolatedModules": true,

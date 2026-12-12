@@ -10,7 +10,7 @@ test.beforeEach(async({page}) => {
 	await page.goto('/');
 	await page.waitForLoadState('networkidle');
 	await page.evaluate(() => {
-		hideElement('landing');
+		playtakSession.hideLanding();
 		toggleSettingsDrawer();
 	});
 });

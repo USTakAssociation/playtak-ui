@@ -34,7 +34,7 @@ test.beforeEach(async({page}) => {
 	await page.goto('/');
 	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	await expect.poll(() => socket).toBeTruthy();
-	await page.evaluate(() => hideElement('landing'));
+	await page.evaluate(() => playtakSession.hideLanding());
 });
 
 test.afterEach(() => {

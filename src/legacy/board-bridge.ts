@@ -1,5 +1,6 @@
 // The board globals: PTN Ninja's replies, the board settings' effects and uploads, and the switch between
 // 2D and 3D. The 3D board (board-3d.ts) is fetched only when used. main.ts runs start().
+import {ptnText}from '../features/create-game/form.ts';
 import type {Pinia}from 'pinia';
 import {watch}from 'vue';
 import type {GameData}from '../features/game/store.ts';
@@ -68,7 +69,7 @@ export function installBoardBridge(pinia: Pinia): () => Promise<void>{
 			whenNinjaLoads?.();
 			whenNinjaLoads = null;
 			if(location.search.startsWith('?load=')){
-				(document.getElementById('loadptntext') as HTMLTextAreaElement).value = decodeURIComponent(location.search.split('?load=')[1]);
+				ptnText.value = decodeURIComponent(location.search.split('?load=')[1]);
 				document.title = 'Tak Review';
 				legacy.playtakSession.hideLanding();
 				load();
@@ -236,8 +237,6 @@ export function installBoardBridge(pinia: Pinia): () => Promise<void>{
 			store.values.board2D = want2D;
 			boardMode.is2D = want2D;
 			settingsGlobals.updateBoardModeButtons();
-			document.getElementById('gamecanvas')!.style.display = want2D ? 'none' : 'block';
-			document.getElementById('ninja-wrapper')!.style.display = want2D ? 'block' : 'none';
 			const g = gameData();
 			if(want2D){
 				settingsGlobals.load2DSettings();
@@ -346,7 +345,6 @@ export function installBoardBridge(pinia: Pinia): () => Promise<void>{
 		}
 		clearStoredNotation();
 		if(boardMode.is2D){
-			document.getElementById('ninja-wrapper')!.style.display = 'block';
 			// connects once PTN Ninja is ready
 			init2DBoard();
 		}

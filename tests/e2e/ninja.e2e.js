@@ -54,7 +54,7 @@ async function loaded(page){
 	await expect.poll(() => ninja(page)?.evaluate(() => true)).toBe(true);
 	await post(page, 'GAME_STATE', {});
 	await expect.poll(() => socket).toBeTruthy();
-	await page.evaluate(() => hideElement('landing'));
+	await page.evaluate(() => playtakSession.hideLanding());
 }
 
 test('nothing counts until PTN Ninja first sends the game, and no other window counts at all', async({page}) => {

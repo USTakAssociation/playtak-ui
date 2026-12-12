@@ -5,17 +5,17 @@
  */
 
 import {test, expect}from '@playwright/test';
+import {readFile}from 'node:fs/promises';
 
 test.beforeEach(async({page}) => {
 	await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
 	await page.routeWebSocket(/.*/, () => {});
 	await page.goto('/');
 	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
-	await page.evaluate(() => hideElement('landing'));
+	await page.evaluate(() => playtakSession.hideLanding());
 	// a game three plies in, and each way out of the page recording instead of acting
 	await page.evaluate(() => {
-		document.getElementById('loadptntext').value = '[Size "5"][Player1 "alice"][Player2 "bob"]\n\n1. a1 e5 2. c3';
-		load();
+		load('[Size "5"][Player1 "alice"][Player2 "bob"]\n\n1. a1 e5 2. c3');
 		window.calls = [];
 		navigator.clipboard.writeText = (text) => {
 			calls.push('clipboard ' + text.slice(0, 20));
@@ -32,7 +32,11 @@ async function click(page, selector){
 	await page.locator(selector).dispatchEvent('click');
 	return page.evaluate(() => [calls.splice(0).join(', '), gameData.move_shown]);
 }
-const href = (page, id) => page.locator(`#${id}`).getAttribute('href');
+// the downloaded file's text
+async function downloaded(page, selector){
+	const [download] = await Promise.all([page.waitForEvent('download'), page.locator(selector).dispatchEvent('click')]);
+	return readFile(await download.path(), 'utf8');
+}
 
 test('the game panel', async({page}) => {
 	const button = (i) => `#game-drawer .game-panel__actions > * >> nth=${i}`;
@@ -48,8 +52,7 @@ test('the game panel', async({page}) => {
 	expect(await click(page, button(6))).toEqual(['', 1]);
 	expect(await click(page, button(5))).toEqual(['', 0]);
 	expect(await click(page, button(7))).toEqual(['', 3]);
-	await click(page, button(8));
-	expect(decodeURIComponent(await href(page, 'download_notation'))).toContain('1. a1 e5\r\n2. c3');
+	expect(await downloaded(page, button(8))).toContain('1. a1 e5\r\n2. c3');
 	expect(await click(page, button(9))).toEqual(['clipboard https://www.playtak.', 3]);
 });
 
@@ -60,8 +63,7 @@ test('the game over dialog', async({page}) => {
 	expect(await click(page, '#rematch')).toEqual(['server.rematch', 3]);
 	expect(await click(page, button(2))).toEqual(['clipboard [Site "PlayTak.com"]', 3]);
 	expect(await click(page, button(3))).toEqual(['open https://ptn.ninja/%5B', 3]);
-	await click(page, '#download_notation_go');
-	expect(decodeURIComponent(await href(page, 'download_notation_go'))).toContain('[Player1 "alice"]');
+	expect(await downloaded(page, '#download_notation_go')).toContain('[Player1 "alice"]');
 	expect(await click(page, button(5))).toEqual(['clipboard https://www.playtak.', 3]);
 });
 

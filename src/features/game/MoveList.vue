@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The moves of the game, a row per move, the one on the board marked; a click shows that move.
-import {computed, watch}from 'vue';
+import {computed}from 'vue';
 import {useGameStore}from './store.ts';
 import {moveRows}from './format.ts';
 import {showMove}from './play.ts';
@@ -9,11 +9,6 @@ const game = useGameStore();
 const rows = computed(() => moveRows(game.plies));
 // plies count from 0; move_shown is how many are on the board
 const shown = computed(() => game.data.move_shown - 1);
-
-// down to the newest move as each is written, once it is drawn
-watch(() => game.plies.length + (game.ended ? 1 : 0), (n, before) => {
-	if(n > before){document.getElementById('notationbar')?.scrollTo(0, 10000);}
-}, {flush: 'post'});
 </script>
 
 <template>

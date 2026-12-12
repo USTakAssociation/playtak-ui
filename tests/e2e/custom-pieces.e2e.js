@@ -23,7 +23,7 @@ test.afterEach(() => {
 async function open(page){
 	await page.goto('/');
 	await page.waitForLoadState('networkidle');
-	await page.evaluate(() => hideElement('landing'));
+	await page.evaluate(() => playtakSession.hideLanding());
 }
 
 function chooseFile(page, colour, name, objects){
@@ -70,8 +70,7 @@ const lifted = 'p.mesh === boardProbe.selected()?.mesh';
 // Past the opening, so walls are allowed, lift white's next reserve flat. Returns a right click, which turns it.
 async function liftWhiteFlat(page){
 	await page.evaluate(() => {
-		document.getElementById('loadptntext').value = '[Size "5"]\n\n1. a1 e5';
-		load();
+		load('[Size "5"]\n\n1. a1 e5');
 	});
 	await page.waitForTimeout(500);
 	const {x, y} = await page.evaluate(() => boardProbe.toScreen(boardProbe.nextFromReserve(true).mesh.position));

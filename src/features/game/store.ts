@@ -82,6 +82,16 @@ export const useGameStore = defineStore('game', {
 		ended: '',
 		// after a game, the button that brings back the game over box
 		gameOverButton: false,
+		// the game over box: the result, shown bold (null for none), and how the game ended
+		gameOverResult: null as string | null,
+		gameOverText: '',
+		// its Request Rematch: shown after a game against a person, off once asked
+		rematchShown: false,
+		rematchDisabled: false,
+		// the New Game dialog: Create is off while a seek is out or a game starts; Remove Seek shows while a seek is out
+		createDisabled: false,
+		seekOut: false,
+		removeSeekDisabled: false,
 		undo: '' as Request,
 		draw: '' as Request
 	}),

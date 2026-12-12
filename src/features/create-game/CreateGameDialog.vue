@@ -11,11 +11,12 @@ import {hideDialog}from '../../shared/ui/dialogs.ts';
 import {notify}from '../../shared/notify.ts';
 import {load, playScratch}from '../game/play.ts';
 import {server}from '../game/server.ts';
-import type {SeekRequest}from '../../shared/protocol/protocol.ts';
-import {chooseScratchSize, choosePreset, chooseSize, form, resetForm, restoreForm, scratch, seekFromForm}from './form.ts';
+import {chooseScratchSize, choosePreset, chooseSize, form, ptnText, resetForm, restoreForm, scratch, seekFromForm}from './form.ts';
+import {useGameStore}from '../game/store.ts';
+
+const game = useGameStore();
 
 const removeSeek = () => server.removeseek();
-// reads the PTN or TPS from #loadptntext
 const loadGame = () => load();
 
 restoreForm();
@@ -310,13 +311,13 @@ const advanced = ref(false);
 							</div>
 							<div class="display--flex justify-content--end gap--8">
 								<div>
-									<Button variant="primary" pill id="createSeek" type="button" @click="create()">Create</Button>
+									<Button variant="primary" pill id="createSeek" type="button" :disabled="game.createDisabled" @click="create()">Create</Button>
 								</div>
 								<div>
 									<Button pill type="button" @click="hideDialog('creategamemodal')">Cancel</Button>
 								</div>
 								<div>
-									<Button pill id="removeSeek" type="button" hidden="true" @click="removeSeek()">Remove Seek</Button>
+									<Button pill id="removeSeek" type="button" :hidden="!game.seekOut" :disabled="game.removeSeekDisabled" @click="removeSeek()">Remove Seek</Button>
 								</div>
 							</div>
 						</div>
@@ -380,7 +381,7 @@ const advanced = ref(false);
 				<div>
 					<form role="form">
 						<Field label="Paste PTN/TPS:" for="loadptntext">
-							<Input multiline type="text" id="loadptntext" />
+							<Input v-model="ptnText" multiline type="text" id="loadptntext" />
 						</Field>
 					</form>
 				</div>

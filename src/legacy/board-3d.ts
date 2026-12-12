@@ -1,5 +1,6 @@
 // The 3D board: three.js, the ECS world and its systems, as the globals the game calls (board, animation,
 // boardProbe). A module of its own, so a player on the 2D board never downloads it; board-bridge.ts loads it.
+import {ptnText}from '../features/create-game/form.ts';
 import {watch}from 'vue';
 import * as THREE from 'three';
 import {IllegalMove, TakGame, type Opening}from '../features/game/tak-game.ts';
@@ -515,7 +516,7 @@ export function install3D(store: ReturnType<typeof useSettingsStore>){
 		void scene.customPieces.load();
 		requestAnimationFrame(loop);
 		if(location.search.startsWith('?load=')){
-			(document.getElementById('loadptntext') as HTMLTextAreaElement).value = decodeURIComponent(location.search.split('?load=')[1]);
+			ptnText.value = decodeURIComponent(location.search.split('?load=')[1]);
 			document.title = 'Tak Review';
 			legacy.playtakSession.hideLanding();
 			load();

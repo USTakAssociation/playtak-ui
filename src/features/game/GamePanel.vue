@@ -11,9 +11,15 @@ import type {Request}from './store.ts';
 import {firstMove, lastMove, nextMove, previousMove, undoButton}from './play.ts';
 import {downloadNotation, copyNotationLink}from './notation.ts';
 import {server}from './server.ts';
+import {ref, watch}from 'vue';
 
 const game = useGameStore();
 const panels = usePanelsStore();
+const moves = ref<HTMLElement>();
+// down to the newest move as each is written, once it is drawn
+watch(() => game.plies.length + (game.ended ? 1 : 0), (n, before) => {
+	if(n > before){moves.value?.scrollTo(0, 10000);}
+}, {flush: 'post'});
 // asked by me or of me; no class when there's nothing to ask (:class would leave an empty one)
 const looks = (request: Request) => request ? {class: ['game-panel__request', {open: '', mine: 'game-panel__request--mine', theirs: 'game-panel__request--theirs'}[request]]} : {};
 </script>
@@ -73,7 +79,7 @@ const looks = (request: Request) => request ? {class: ['game-panel__request', {o
 				</button>
 			</div>
 
-			<div id="notationbar" class="game-panel__moves flex--1">
+			<div id="notationbar" ref="moves" class="game-panel__moves flex--1">
 				<MoveList />
 			</div>
 
@@ -117,7 +123,7 @@ const looks = (request: Request) => request ? {class: ['game-panel__request', {o
 				<a
 					id="download_notation"
 					class="bare-button bare-button--link game-panel__download"
-					@click="downloadNotation('download_notation')"
+					@click.prevent="downloadNotation()"
 					data-toggle="tooltip" data-placement="auto" title="Download the game as a PTN-file"
 					href="#"
 				>

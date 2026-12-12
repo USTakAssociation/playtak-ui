@@ -13,6 +13,7 @@ import OnlinePlayersDialog from './features/lobby/OnlinePlayersDialog.vue';
 import AlertBar from './shared/ui/AlertBar.vue';
 import LandingPage from './features/landing/LandingPage.vue';
 import AppHeader from './features/header/AppHeader.vue';
+import {boardMode}from './features/board/mode.ts';
 </script>
 
 <template>
@@ -24,10 +25,10 @@ import AppHeader from './features/header/AppHeader.vue';
 	<GameOverDialog />
 	<LandingPage />
 	<!-- the 2D board, PTN Ninja (src/features/board/ninja.ts), shown in place of the 3D one -->
-	<div id="ninja-wrapper" class="display--flex justify-content--center align-items--center" style="height: 100vh; display: none;">
+	<div id="ninja-wrapper" class="display--flex justify-content--center align-items--center" :style="{height: '100vh', display: boardMode.is2D ? 'block' : 'none'}">
 		<iframe id="ninja" width="100vw" height="100vh" style="width: 100%; height: 100vh; max-height: 100vh; padding-top: 36px;" frameborder="0"></iframe>
 	</div>
-	<canvas id="gamecanvas" class="game-canvas"></canvas>
+	<canvas v-show="!boardMode.is2D" id="gamecanvas" class="game-canvas"></canvas>
 	<RouterView />
 	<CreateGameDialog />
 	<PrivacyDialog />

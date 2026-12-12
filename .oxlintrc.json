@@ -8,7 +8,9 @@
   "categories": {
     "correctness": "error"
   },
-  "rules": {},
+  "rules": {
+    "no-unused-vars": "error"
+  },
   "env": {
     "builtin": true
   }
