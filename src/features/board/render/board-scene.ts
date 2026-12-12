@@ -1,6 +1,5 @@
-// The 3D board's scene, as board.js drew it: the table, the lights and their shadows, the squares, border,
-// letters and overlay, and the rings that light a square. The pieces come from the board's world: the
-// render system gives each piece entity a mesh and draws it at its pose.
+// The 3D board's scene: table, lights, shadows, squares, border, overlay and rings. The render system
+// gives each piece entity a mesh at its pose.
 import {
 	AmbientLight, BoxGeometry, CanvasTexture, Color as ThreeColor, DirectionalLight, HemisphereLight, LinearFilter, ClampToEdgeWrapping,
 	Mesh, MeshBasicMaterial, MeshLambertMaterial, PCFShadowMap, PlaneGeometry, PointLight, Raycaster, Scene, ShadowMaterial, TextureLoader,
@@ -23,11 +22,8 @@ import {burredBox, capGeometry, pieceGeometry}from './geometry.ts';
 import {frameCamera, turnAround}from './camera.ts';
 import type {OrbitControlsR110}from './controls.ts';
 
-// Light intensities. r155+ lighting no longer multiplies by π, so the old r110 values are scaled by π to keep the look;
-// the point light's distance falloff also changed shape and 0.55 is the old/new ratio across the board at its place.
-// With shadows on, the shadow light is the main light and point and hemisphere are a low fill, so piece sides and shadows
-// have contrast; the main light is set so tops of pieces and squares keep the brightness they had before real shadows.
-// Ambient replaces all three when shadows are off.
+// r155+ dropped lighting's π factor, so r110 values are scaled by π; 0.55 matches the old point-light falloff.
+// With shadows on the shadow light leads and the rest are a low fill; ambient replaces them all when off.
 export const LIGHT = {
 	point: 1.8 * Math.PI * 0.55 * 0.06,
 	// ×3 lightens the sides of pieces, which only the fill lights reach, tuned by eye
@@ -48,8 +44,7 @@ const OVERLAY_MAP: Record<number, {size: number; offset: [number, number]; repea
 	7: {size: 630, offset: [0.5333, 0.6111], repeat: [0.4667, 0.3889]},
 	8: {size: 720, offset: [0.0007, 0.5556], repeat: [0.5333, 0.4444]}
 };
-// The shadow light is overhead, so a piece resting on the board hides its own shadow. A soft dark patch around its
-// base shows where it touches; lifted, the patch hides and the real shadow shows. The board's fades over a wider margin.
+// The overhead light hides a resting piece's shadow, so a soft patch marks where it touches.
 const CONTACT_MARGIN = 8;
 const BOARD_CONTACT_MARGIN = 20;
 
@@ -101,7 +96,7 @@ export class BoardScene{
 	private changes = 0;
 	private lastHash = NaN;
 	private lastDrawn = 0;
-	// the square a click would act on, in the color of the player to move, and the last move's
+	// the hovered square, in the mover's color, and the last move's
 	hover: {square: Square; white: boolean} | null = null;
 	lastMove: {square: Square; white: boolean} | null = null;
 
@@ -117,7 +112,7 @@ export class BoardScene{
 			const d = this.world.dims;
 			return {pieceSize: d.pieceSize, pieceHeight: d.pieceHeight, capRadius: capRadius(d), capHeight: capHeight(d)};
 		}, () => this.renderSystem(true));
-		// pieces showing a custom model hide their built-in mesh on layer 1, which is not drawn but can still be clicked
+		// a custom model's piece keeps its mesh on layer 1: hidden, still clickable
 		this.raycaster.layers.enable(1);
 		const ring = new TorusGeometry(90 / 2 + 5, 3, 16, 100);
 		this.highlighter = new Mesh(ring, this.materials.highlighter);
@@ -127,7 +122,7 @@ export class BoardScene{
 		this.shadowLight.position.set(0, SHADOW_LIGHT_DISTANCE, 0);
 		this.shadowLight.castShadow = true;
 		this.shadowLight.shadow.bias = -0.001;
-		// pieces also receive shadows; pushing the lookup out along the surface normal keeps them from shadowing themselves
+		// normalBias stops pieces shadowing themselves
 		this.shadowLight.shadow.normalBias = 0.5;
 		this.boardShadow.rotation.x = -Math.PI / 2;
 		this.applyRenderer();
@@ -407,8 +402,7 @@ export class BoardScene{
 		return this.world.get(e, 'piece')!.cap ? 'cap' : this.world.isWall(e) ? 'wall' : 'flat';
 	}
 
-	// Gives every piece a mesh in its color's material and draws it at its pose. full: the piece size or
-	// styles changed too, so every mesh takes new geometry and its custom model again.
+	// Meshes every piece at its pose. full: size or styles changed, so new geometry and models too.
 	renderSystem(full = false): void{
 		const w = this.world, d = w.dims;
 		// one geometry per color and kind, shared by its pieces, made when first needed
@@ -489,13 +483,12 @@ export class BoardScene{
 		this.fitShadowCamera();
 	}
 
-	// The shadow light's view, the only area that gets shadows, fitted around the table area from wherever the light
-	// shines: turned or tilted, a box sized for the table no longer covers the table's corners.
+	// The shadow camera, fitted to the table from wherever the light shines, so a tilted light still covers the corners.
 	private fitShadowCamera(): void{
 		if(!this.world){return;}
 		const d = this.world.dims;
 		const reach = d.size * d.square / 2 + d.border + d.reserveGap + d.pieceSize * 2;
-		// up to the tallest stack's top: a piece size above its top piece's centre covers any piece shape
+		// a piece size above the top piece covers any piece shape
 		const top = [...this.meshes.values()].reduce((t, p) => Math.max(t, p.position.y + d.pieceSize), d.pieceSize);
 		const cam = this.shadowLight.shadow.camera;
 		cam.position.copy(this.shadowLight.position);
@@ -513,7 +506,7 @@ export class BoardScene{
 		cam.top = max.y;
 		// the camera looks down its -z; an orthographic camera can start behind its position
 		cam.near = -max.z;
-		// a tall stack's shadow lands far beyond the table area: reach as far as the light travels from its top down to the table
+		// a tall stack's shadow lands past the table: reach as far as the light travels from its top
 		cam.far = -min.z + (top + TABLE.height) * this.shadowLight.position.length() / this.shadowLight.position.y;
 		cam.updateProjectionMatrix();
 	}
@@ -546,11 +539,11 @@ export class BoardScene{
 		return material;
 	}
 
-	// a contact shadow under the board and under every piece whose base rests on the board or table, hidden otherwise
+	// contact shadows under the board and every piece resting on it or the table
 	updateContactShadows(): void{
 		const w = this.world, d = w.dims;
 		const shadows = this.page.settings().shadows;
-		// in shadow only the fill light is left, so the shadow light's share of the light on a top surface is how dark a shadow is
+		// a shadow's darkness is the shadow light's share of the light
 		const fill = this.pointLight.intensity + this.hemisphereLight.intensity;
 		const opacity = this.shadowLight.intensity / (this.shadowLight.intensity + fill);
 		const boardWidth = halfBoard(d) * 2;
@@ -570,9 +563,9 @@ export class BoardScene{
 				: kind === 'wall' ? [d.pieceSize / 2, d.pieceSize, d.pieceHeight] : [d.pieceHeight / 2, d.pieceSize, d.pieceSize];
 			const base = piece.position.y - half;
 			const on = w.get(e, 'on'), inHand = w.has(e, 'hand');
-			// pieces on a square rest on the board only at the bottom of the stack; unplayed pieces rest on the table
+			// only a stack's bottom piece rests on the board; reserves rest on the table
 			const surface = on || inHand ? d.squareHeight / 2 : -d.squareHeight / 2;
-			// a custom model's own shadow outlines it; a patch the size of the built-in piece would be a dark blob around it
+			// a custom model casts its own; the built-in patch would be a blob around it
 			const resting = !this.models.has(e) && Math.abs(base - surface) < 0.5 && !inHand && (!on || on.level === 0);
 			let patch = this.contactShadows.get(e);
 			if(!patch){
@@ -589,7 +582,7 @@ export class BoardScene{
 			(patch.material as MeshBasicMaterial).opacity = opacity;
 			patch.scale.set(width + CONTACT_MARGIN * 2, depth + CONTACT_MARGIN * 2, 1);
 			patch.position.set(piece.position.x, on ? boardTop : surface, piece.position.z);
-			// turn with the piece: its local x is the long side of a wall, whichever way it was stood up
+			// turns with the piece: local x is a wall's long side
 			axis.set(1, 0, 0).applyQuaternion(piece.quaternion);
 			patch.rotation.y = Math.atan2(-axis.z, axis.x);
 		}
@@ -650,7 +643,7 @@ export class BoardScene{
 		return hash;
 	}
 
-	// once a frame: draws when anything changed, and once a second anyway (textures arriving, lights)
+	// draws on change, and once a second anyway (textures arriving, lights)
 	draw(now: number): void{
 		this.controls.update();
 		const showLast = this.page.settings().showLastMove;

@@ -1,6 +1,5 @@
-// The session: logging in, as a player or a guest, registering, resetting and changing a password,
-// staying logged in across visits and reconnecting when the connection drops, and logging out; who
-// you are and your rating; and what the landing page and the header show of it.
+// The session: log in (player or guest), register, passwords, staying logged in, reconnecting, log out,
+// and your name and rating.
 import {defineStore}from 'pinia';
 import {ref}from 'vue';
 import {connection}from '../../shared/connection/connection.ts';
@@ -31,19 +30,19 @@ export const useSessionStore = defineStore('session', () => {
 	const panel = ref<Panel | null>('actions');
 	const waiting = ref(false);
 	const loginError = ref(false);
-	// out; remembered from an earlier visit, before the server has said so; or in
+	// out; remembered from a past visit (not yet confirmed); or in
 	const status = ref<'out' | 'remembered' | 'in'>('out');
-	// the header's Online entry: gone while the connection is down, back once the server lists who is on
+	// hidden while disconnected, back once the server lists players
 	const playersListed = ref(true);
 	const name = ref<string | null>(null);
 	const rating = ref(0);
 
-	// logged in from another window: no connecting again until a log-in is asked for
+	// logged in elsewhere: don't reconnect until asked
 	let anotherWindow = false;
 	// times a kept log-in was sent since the last welcome
 	let tries = 0;
 	let retry: ReturnType<typeof setTimeout> | null = null;
-	// what the log-in form sent, kept if it asked to be once the server lets it in
+	// the log-in form's details, kept if asked once the server accepts them
 	let asked: {name: string; password: string; keep: boolean} | null = null;
 
 	function show(next: Panel){
@@ -161,7 +160,7 @@ export const useSessionStore = defineStore('session', () => {
 	async function welcome(you: string){
 		tries = 0;
 		loggedIn();
-		// a player who has been in before stays on the landing page; a guest coming back, or anyone new, goes to the board
+		// returning players stay on the landing page; guests and new visitors go to the board
 		const returningGuest = localStorage.getItem('guesttoken') && !localStorage.getItem('usr');
 		if(returningGuest || !localStorage.getItem('isLoggedIn')){landing.value = false;}
 		name.value = you;
@@ -179,8 +178,7 @@ export const useSessionStore = defineStore('session', () => {
 		localStorage.setItem('isLoggedIn', 'true');
 	}
 
-	// as the page opens: one who has been in before skips the landing page if they chose to, and sees
-	// Play rather than the log-in buttons until the server says
+	// on load: a returning player skips the landing page if they chose to, and sees Play until the server answers
 	function start(){
 		if(localStorage.getItem('usr') && useSettingsStore().values.hideLanding){landing.value = false;}
 		if(localStorage.getItem('isLoggedIn')){status.value = 'remembered';}

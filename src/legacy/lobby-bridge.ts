@@ -1,5 +1,4 @@
-// window.playtakLobby: what the server (src/features/game/server.ts) still needs from the lobby store, and what it tells it.
-// Deleted once accepting, watching and logging in move to Vue.
+// window.playtakLobby: the lobby store for server.ts, and its actions wired to the server.
 import type {Pinia}from 'pinia';
 import {useLobbyStore}from '../features/lobby/store.ts';
 import {useSessionStore}from '../features/session/store.ts';

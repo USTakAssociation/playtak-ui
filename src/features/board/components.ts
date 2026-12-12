@@ -1,5 +1,5 @@
-// The components a piece can have. A piece's place is only ever where it logically is (a reserve slot,
-// a square, or carried over one); the layout system works out where that is in 3D.
+// A piece's components. Its place is only ever logical (reserve slot, square, or carried); the layout system
+// works out the 3D position.
 import type {Quaternion, Vector3}from 'three';
 import type {Color}from '../game/tak-game.ts';
 
@@ -8,7 +8,7 @@ export interface Pose {position: Vector3; quaternion: Quaternion}
 
 export interface Components {
 	piece: {color: Color; cap: boolean; num: number};
-	// its reserve slot; white: on white's side of the board, where the first stones swap to
+	// reserve slot; white: on white's side, where first stones swap to
 	home: {white: boolean; column: number; level: number};
 	wall: true;
 	on: Square & {level: number};
@@ -18,7 +18,7 @@ export interface Components {
 	lifted: true;
 	// hidden while a right click shows one stack alone
 	hidden: true;
-	// where the layout system puts it, and where it is drawn: the animation system moves pose towards target
+	// target is set by layout, pose by animation, which moves pose towards target
 	target: Pose;
 	pose: Pose;
 }

@@ -1,6 +1,5 @@
-// The alert bar at the foot of the page: a message in a Bootstrap alert color such as 'danger', shown
-// for seven seconds and then slid away, or closed with its ×. A new message takes the place of the
-// one showing and starts the time again. The old scripts call it as alert(type, message).
+// The alert bar: a message in a Bootstrap alert color ('danger'…), for seven seconds or until closed.
+// A new message replaces the current one and restarts the timer.
 import {reactive}from 'vue';
 
 const SHOWN_FOR = 7000;

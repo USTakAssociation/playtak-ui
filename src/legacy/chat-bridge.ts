@@ -1,6 +1,4 @@
-// window.chathandler: what the old scripts still call to drive chat, now the chat store.
-// The server (src/features/game/server.ts) feeds it messages and game rooms and shows the panel, the board bridge's start-up starts it.
-// Deleted once those move to Vue.
+// window.chathandler: chat for server.ts and the board bridge's start-up, on the chat store.
 import type {Pinia}from 'pinia';
 import {useChatStore, type RoomKind}from '../features/chat/store.ts';
 import {challenge}from '../features/create-game/form.ts';

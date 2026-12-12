@@ -1,8 +1,6 @@
 <script setup lang="ts">
-// A strip of tabs, the Bootstrap markup and looks without its script. v-model is the id of the
-// pane shown; each tab's contents come from the slot named after it. The panes stay with their
-// callers, as the settings drawer's sit apart from its strip: each is shown with
-// :class="{'show active': tab === id}".
+// A tab strip in Bootstrap's markup, no script. v-model is the shown pane's id; panes stay with the caller,
+// each shown with :class="{'show active': tab === id}".
 defineProps<{tabs: {id: string; tip?: string; label?: string}[]}>();
 const shown = defineModel<string>({required: true});
 </script>

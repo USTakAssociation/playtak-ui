@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// A modal dialog on the native <dialog>: Escape, focus and the backdrop come from the browser.
-// It keeps Bootstrap's modal classes and markup inside, so it looks and moves as the old ones did.
+// A modal on the native <dialog> (Escape, focus, backdrop), with Bootstrap's modal markup inside.
 import {onBeforeUnmount, ref, watch}from 'vue';
 import {hideDialog, openDialogs}from './dialogs.ts';
 
@@ -24,7 +23,7 @@ watch(() => openDialogs.has(props.id), (open) => {
 	if(open){
 		if(!el.open){
 			el.showModal();
-			// the dialog takes focus, not its first button, which would show a focus ring
+			// focus the dialog, not its first button, to avoid a focus ring
 			el.focus();
 		}
 		// from the hidden look, so the change to "show" is animated
@@ -44,7 +43,7 @@ function onCancel(event: Event){
 	hideDialog(props.id);
 }
 
-// a click on the dialog itself, not inside its content, is a click on the backdrop beside it
+// a click outside the content is a backdrop click
 let pressedOutside = false;
 function onMouseDown(event: MouseEvent){
 	pressedOutside = event.target === dialog.value;
@@ -53,8 +52,7 @@ function onClick(event: MouseEvent){
 	if(pressedOutside && event.target === dialog.value){hideDialog(props.id);}
 }
 
-// closed some other way (a second Escape the browser does not let us delay); the event comes a
-// moment after close(), so by then it may have been opened again
+// closed another way (a second Escape); the event lags close(), so it may be open again by now
 function onClose(){
 	if(dialog.value!.open){return;}
 	hideDialog(props.id);

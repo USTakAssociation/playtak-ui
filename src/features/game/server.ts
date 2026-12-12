@@ -1,6 +1,5 @@
-// What the server says, sent where it belongs: a game starting, its moves, clocks and end onto the board
-// (./play.ts), chat to the chat, and the game's own commands back: seeks, draw, undo, resign, rematch.
-// Logging in and the lobby's lists are the session and lobby stores' own. It replaces the old server.js.
+// Server events to the board, the game store and chat, and the game's commands back: seeks, draw, undo,
+// resign, rematch. Login and the lobby lists belong to the session and lobby stores.
 import {connection}from '../../shared/connection/connection.ts';
 import {commands, parse, type GameInfo, type SeekRequest, type ServerEvent}from '../../shared/protocol/protocol.ts';
 import {notify}from '../../shared/notify.ts';
@@ -13,7 +12,7 @@ import {appendPly, set2DBoard, set2DGameTime, set2DTimerLive, setDisable2DBoard}
 import {boardSwitch, checkIfMyMove, clearNotationMenu, clearStoredNotation, forward2DGameTime, gameOver, handleGameOverState, incrementMoveCounter,
 	initBoard, is2D, notate, PTN_NINJA_ANIMATION_DURATION, resetGameDataToDefault, SOUND_OFFSET_BEFORE_ANIMATION_END, storeNotation, undoMove}from './play.ts';
 
-// shortcut: the 3D board, from src/legacy/board-bridge.ts, until it is imported
+// shortcut: the 3D board's globals, until board-bridge.ts is imported
 interface Legacy {
 	board: {
 		serverPmove(file: string, rank: number, stone: string | undefined, history: boolean): void;
@@ -23,7 +22,7 @@ interface Legacy {
 }
 const legacy = window as unknown as Legacy;
 
-// true from a game's start until its first clock: the server is replaying the moves so far
+// from game start to its first clock, while the server replays the moves so far
 export let loadingGameHistory = false;
 
 const game = () => useGameStore();
@@ -53,7 +52,7 @@ function setRules(g: GameData, info: GameInfo){
 		unrated: +info.unrated, tournament: +info.tournament});
 }
 
-// both clocks at the game's time, on PTN Ninja too, where they run once the first clock comes
+// PTN Ninja's clocks run from the first clock update
 function startClocks(white: string, black: string){
 	const g = data(), time = g.time!;
 	game().setClocks(time * 1000, time * 1000);
@@ -114,8 +113,7 @@ export const server = {
 		else{
 			legacy.board.serverMmove(move.from.charAt(0), Number(move.from.charAt(1)), move.to.charAt(0), Number(move.to.charAt(1)), move.drops, loadingGameHistory);
 		}
-		// The server sends the time just before the move, while the clock was still stopped, so it starts
-		// again here for the side now to move. Not while the game so far is replayed: its first clock ends that.
+		// The time arrives just before the move, with the clock stopped, so restart it here. Not during a replay.
 		if(!loadingGameHistory && game().serverClock && !data().is_game_end){
 			game().runClock();
 			forward2DGameTime();
@@ -172,7 +170,7 @@ export const server = {
 				const d = data();
 				setRules(d, ev.game);
 				Object.assign(d, {opponent: white === server.myname ? black : white, my_color: ev.myColor, bot: +ev.bot, is_scratch: false, observing: false});
-				// with the names: switching board rebuilds the game from this, and before the first move it is all there is
+				// switching board rebuilds the game from this
 				storeNotation(header(d, white, black));
 				initBoard();
 				loadingGameHistory = true;
@@ -293,7 +291,7 @@ export const server = {
 				server.timeoutvar = setInterval(server.keepalive, 10000);
 				break;
 			case 'welcome':
-				// your own game is replayed by the server on login; a watched one has to be asked for
+				// the server replays your own game on login; a watched one must be asked for
 				if(g.awaiting_reconnect && g.observing){server.send(commands.observe(g.id));}
 				break;
 			case 'message':
@@ -325,8 +323,8 @@ export const server = {
 				notify('info', 'Rematch seek created!');
 				break;
 			case 'online':
-				// the servers replay a returning player's game before the Online count, so it is gone
-				// shortcut: on Java an Online broadcast could slip in between Welcome and the replay; check the game id with the server if that shows up
+				// the server replays a returning player's game before Online, so it has ended
+				// shortcut: on Java an Online could arrive between Welcome and the replay; check the game id if that shows up
 				if(server.loggedin && g.awaiting_reconnect && !g.observing){server.endAwaitedGame('Your game ended while you were disconnected');}
 				break;
 			case 'nok':
@@ -344,7 +342,7 @@ export const server = {
 				window.chathandler.createRoom('admin-admin');
 				break;
 			default:
-				// logging in, registering and passwords: the session store has these (src/features/session)
+				// the session store handles these
 				if(!SESSION_EVENTS.includes(ev.type)){console.error('Unknown message from server: ' + e);}
 		}
 	},
@@ -493,7 +491,7 @@ export const server = {
 	}
 };
 
-// after the stores have listened, as the old server.js did: every line from the server, and the socket closing
+// after the stores' listeners, as before
 export function installServer(): void{
 	connection.onEvent((ev, line) => {
 		gotReply();
@@ -504,7 +502,7 @@ export function installServer(): void{
 		gotReply();
 		const g = data();
 		if(g.id && !g.is_scratch && !g.is_game_end){
-			// the game stays on screen, locked until the server has it again (see welcome)
+			// locked until the server has the game again (see welcome)
 			g.awaiting_reconnect = true;
 			if(is2D()){setDisable2DBoard(true);}
 		}

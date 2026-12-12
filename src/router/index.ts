@@ -1,7 +1,7 @@
 import {defineComponent}from 'vue';
 import {createRouter, createWebHistory, type LocationQuery, type LocationQueryRaw, type RouteRecordRaw}from 'vue-router';
 
-// The page is still the old one; each screen gets its route as it moves to Vue.
+// Screens get routes as they move to Vue.
 const routes: RouteRecordRaw[] = [
 	{path: '/', name: 'home', component: defineComponent({render: () => null})},
 	// unknown paths land on the home screen; the query stays, as ?load= opens a game
@@ -12,9 +12,7 @@ export function makeRouter(history = createWebHistory(import.meta.env.BASE_URL))
 	return createRouter({history, routes, parseQuery, stringifyQuery});
 }
 
-// Queries are read and written as the site's share links are: encodeURIComponent, where + is a plus
-// (as in a PTN move like a1+), not a space. The router rewrites the address when it starts, and the
-// old page reads ?load= with decodeURIComponent, so both must agree on what the text means.
+// Queries use encodeURIComponent, where + is a plus (PTN's a1+), not a space, matching share links and ?load=.
 export function parseQuery(search: string): LocationQuery{
 	const query: LocationQuery = {};
 	for(const part of search.replace(/^\?/, '').split('&')){

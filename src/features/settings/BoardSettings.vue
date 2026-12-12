@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// The board pane of the settings drawer: the 2D/3D switch, then the settings of the board in use.
-// Every control is a setting in the store; the old board scripts apply each change to the board.
+// The drawer's board pane: the 2D/3D switch, then the settings of the board in use.
 import Input from '../../shared/ui/Input.vue';
 import Select from '../../shared/ui/Select.vue';
 import Button from '../../shared/ui/Button.vue';
@@ -122,7 +121,7 @@ function removeCustomOverlay(){
 
 const dark = computed(() => isDark(values.theme));
 
-// the lighting sliders, in the order shown; the shadow light's only matter with shadows on
+// lighting sliders, in order; the shadow light's only matter with shadows on
 interface Light{name: LightName; label: string; tip: string; min: number; max: number; step: number; unit: string}
 const light = (name: LightName, label: string, tip: string, min: number, max: number, step: number, unit: string): Light =>
 	({name, label, tip, min, max, step, unit});
@@ -160,7 +159,7 @@ function exportSettings(){
 	URL.revokeObjectURL(link.href);
 }
 
-// Replaces every setting with the ones in an exported file, from this version or an older one, and reloads.
+// Replaces every setting from an exported file (any version) and reloads.
 async function importSettings(event: Event){
 	const input = event.target as HTMLInputElement;
 	const file = input.files?.[0];

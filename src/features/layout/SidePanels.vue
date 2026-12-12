@@ -1,6 +1,5 @@
 <script setup lang="ts">
 // The tabs that show and hide the game panel and chat, and the chat panel's frame at the chosen width.
-// The old scripts' boards make room for what is shown, reading #rmenu, #cmenu and #settings-drawer.
 import {watch}from 'vue';
 import ArrowIcon from '../../shared/icons/ArrowIcon.vue';
 import {usePanelsStore}from './panels.ts';

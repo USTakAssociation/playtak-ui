@@ -1,5 +1,4 @@
-// The upcoming events, from the API: a Google Sheet behind it, which a local API cannot reach
-// without a credential contributors do not have, so locally it answers 500 as a matter of course.
+// Upcoming events from the API (a Google Sheet behind it). Locally it returns 500: contributors lack the credential.
 
 export interface TakEvent{
 	name: string;

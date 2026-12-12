@@ -1,7 +1,7 @@
 // How the game panel writes clocks and rules.
 import type {GameData}from './store.ts';
 
-// A clock: "m:ss" from a minute up, else seconds and tenths ("09" and "1"), the tenths drawn small
+// "m:ss" from a minute up, else seconds and small tenths
 export function clockText(ms: number): {main: string; tenths?: string}{
 	const pad = (n: number) => String(n).padStart(2, '0');
 	if(ms > 59900){
@@ -17,7 +17,7 @@ export function komiText(komi: number){
 	return '+' + (Math.floor(komi / 2) || (komi & 1 ? '' : '0')) + (komi & 1 ? '½' : '');
 }
 
-// "+n" / "+2n" when it scales with the move number, else as the clock writes it, "+:15" or "+1:00"
+// "+n" / "+2n" when it scales with the move, else "+:15" or "+1:00"
 export function incrementText(increment: number, scales: boolean){
 	if(scales){return '+' + (increment === 1 ? 'n' : increment + 'n');}
 	const seconds = increment % 60;
@@ -53,7 +53,7 @@ export function moveRows(plies: Ply[]): MoveRow[]{
 	return rows;
 }
 
-// the moves of a PTN, a line per row as the list shows it, "--" where a game starts on black's ply
+// a PTN's moves, a line per row, "--" when a game starts on black's ply
 export function ptnMoves(plies: Ply[], ended: string){
 	const lines = moveRows(plies).map((r) => [r.number + '.', r.white?.text ?? (r.black ? '--' : ''), r.black?.text ?? ''].filter(Boolean).join(' '));
 	if(ended){lines.push(ended);}

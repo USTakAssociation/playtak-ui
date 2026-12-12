@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// The header: your name and rating, sound, settings, logging in and out, and the menu of dialogs,
-// links and events, which folds away behind a button on a narrow screen.
+// The header: name and rating, sound, settings, log in/out, and the menu, folded behind a button when narrow.
 import {nextTick}from 'vue';
 import Button from '../../shared/ui/Button.vue';
 import {showDialog}from '../../shared/ui/dialogs.ts';

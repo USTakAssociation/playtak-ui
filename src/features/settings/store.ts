@@ -2,28 +2,26 @@ import {defineStore}from 'pinia';
 import {reactive, watch}from 'vue';
 import {defaults, migrate, validate, type Settings}from './schema.ts';
 
-// Saved as {version, values}, with only the values that differ from their defaults, so a default
-// changed in a later release still reaches everyone who never chose otherwise.
+// Saved as {version, values}, only non-defaults, so a changed default reaches everyone who never chose.
 export const STORAGE_KEY = 'playtak.settings';
 const VERSION = 1;
 
 export const useSettingsStore = defineStore('settings', () => {
 	const values = reactive(load()) as Settings;
-	// straight away, not at the next tick: the page may reload right after a change
+	// now, not next tick: the page may reload right after
 	watch(values, () => save(values), {deep: true, flush: 'sync'});
 
 	function resetAll(){
 		Object.assign(values, defaults());
 	}
 
-	// every setting, defaults too, so a shared file shows each value there is to change
+	// every setting, defaults too, so the file shows everything there is to change
 	function exportFile(): string{
 		const sorted = Object.fromEntries(Object.entries(values).sort(([a], [b]) => a.localeCompare(b)));
 		return JSON.stringify({version: VERSION, values: sorted}, null, 2);
 	}
 
-	// Replaces every setting with those in an exported file, from this version or from before it.
-	// Returns false, changing nothing, if the text is not a settings file.
+	// Replaces every setting from an exported file (any version). Returns false, changing nothing, if invalid.
 	function importFile(text: string): boolean{
 		let file: unknown;
 		try{
@@ -51,8 +49,7 @@ function load(): Settings{
 			return defaults();
 		}
 	}
-	// the first visit since version 1: the settings come from the keys they were saved under before
-	// (which are left as they are, so an older build still finds them)
+	// first visit since v1: read the pre-v1 keys (left in place for older builds)
 	const old = Object.fromEntries(Object.keys(localStorage).map((key) => [key, localStorage.getItem(key)]));
 	const values = {...defaults(), ...migrate(old)};
 	save(values);

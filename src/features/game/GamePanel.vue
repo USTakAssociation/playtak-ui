@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// The game panel beside the board: the players, the rules, the moves and the controls. The panels
-// store shows and hides it.
+// The game panel: players, rules, moves and controls.
 import PlayerBox from './PlayerBox.vue';
 import RulesStrip from './RulesStrip.vue';
 import MoveList from './MoveList.vue';
@@ -14,8 +13,7 @@ import {server}from './server.ts';
 
 const game = useGameStore();
 const panels = usePanelsStore();
-// red while you ask, the main color while they do; no class at all while there is nothing to ask,
-// as :class would leave an empty one
+// no class when there's nothing to ask (:class would leave an empty one)
 const looks = (request: Request, open: string, mine: string, theirs: string) => request ? {class: {open, mine, theirs}[request]} : {};
 </script>
 

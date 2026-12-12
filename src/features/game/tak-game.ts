@@ -1,22 +1,21 @@
-// The rules of Tak, with no DOM, three.js or network: the old client's board.js mixed these
-// with drawing and input. Moves come in the server's format ("P A1 W", "M A1 A3 1 1").
+// The rules of Tak, no DOM or network. Moves are in server format ("P A1 W", "M A1 A3 1 1").
 
 export type Color = 'white' | 'black';
 export type Stone = 'flat' | 'wall' | 'cap';
 export type Opening = 'swap' | 'double black stack';
 export interface Piece {color: Color; stone: Stone}
-// R-0 road, F-0 flats, 1/2-1/2 draw; the server adds 1-0 / 0-1 for resignation, time and abandonment
+// R-0 road, F-0 flats, 1/2-1/2 draw; the server adds 1-0 / 0-1 for resign, time and abandon
 export type Result = 'R-0' | '0-R' | 'F-0' | '0-F' | '1/2-1/2';
 
 export interface GameOptions {
 	size: number;
 	// in half flats, as the server sends it: 4 means black gets 2 flats
 	komi?: number;
-	// flats and capstones per player; the size's defaults when missing, as the server does
+	// per player; the size's defaults when missing
 	pieces?: number;
 	capstones?: number;
 	opening?: Opening;
-	// a game picked up part way, as from a TPS: the position (as position() writes it) and the ply it is at
+	// a game started part way (from a TPS): the position and its ply
 	start?: {position: string[]; ply: number};
 }
 
@@ -38,7 +37,7 @@ export class TakGame {
 	result: Result | null = null;
 	// one entry per ply played, so undo can step back
 	private history: Snapshot[] = [];
-	// plies before this game object took over, for a game started from a position
+	// plies before this object took over
 	private readonly startPly: number;
 
 	constructor(options: GameOptions){
@@ -47,7 +46,7 @@ export class TakGame {
 		this.size = size;
 		this.komi = options.komi ?? 0;
 		this.opening = options.opening ?? 'swap';
-		// same overrides as the old client: fewer than 10 flats means "use the default"
+		// as the old client: under 10 flats means the default
 		const flats = options.pieces !== undefined && options.pieces >= 10 ? options.pieces : STANDARD_PIECES[size][0];
 		const caps = options.capstones !== undefined && options.capstones >= 0 ? options.capstones : STANDARD_PIECES[size][1];
 		this.board = Array.from({length: size}, () => Array.from({length: size}, () => []));
@@ -75,7 +74,7 @@ export class TakGame {
 	// PTN of every ply played so far, written the way the old client writes it
 	get moves(): string[]{return this.history.map((s) => s.ptn);}
 
-	// Plays one ply in the server's format. Throws IllegalMove and changes nothing if it is not legal.
+	// Plays one server-format ply. Throws IllegalMove, changing nothing, if illegal.
 	play(move: string): void{
 		if(this.result){throw new IllegalMove(`the game is over (${this.result})`);}
 		const parts = move.trim().split(/\s+/);
@@ -111,7 +110,7 @@ export class TakGame {
 		return true;
 	}
 
-	// Whether the player to move may lift the stack on a square ("C3") to move it.
+	// Whether the player to move may lift the stack on a square ("C3").
 	canPickUp(square: string): boolean{
 		if(this.result || this.ply < 2){return false;}
 		const [file, rank] = this.square(square);
@@ -119,7 +118,7 @@ export class TakGame {
 		return stack.length > 0 && stack[stack.length - 1].color === this.toMove;
 	}
 
-	// Whether the player to move has this kind of stone to place somewhere, whatever the square.
+	// Whether the player to move has this kind of stone left.
 	canPlace(stone: Stone): boolean{
 		if(this.result){return false;}
 		const opening = this.ply < 2;
@@ -128,8 +127,7 @@ export class TakGame {
 		return stone === 'cap' ? reserve.caps > 0 : reserve.flats > 0;
 	}
 
-	// One string per square, bottom piece first: P/p flat, W/w wall, C/c cap, upper case white.
-	// Ordered file by file (a1, a2, ... b1, ...), the same as the old client's board_history.
+	// One string per square, bottom first: P/p flat, W/w wall, C/c cap, upper case white. Ordered a1, a2, ... b1.
 	position(): string[]{
 		return this.board.flatMap((file) => file.map((stack) => stack.map(letter).join('')));
 	}
@@ -273,8 +271,7 @@ function pieceOf(l: string): Piece{
 	return {color: l === l.toUpperCase() ? 'white' : 'black', stone};
 }
 
-// Written as the old client's calculateMoveNotation does, including its one quirk:
-// a single piece leaving a taller stack keeps its count ("1a1>"), where PTN would write "a1>".
+// As the old client wrote it, quirk included: one piece off a taller stack keeps its count ("1a1>").
 function moveNotation(from: [number, number], df: number, dr: number, drops: number[], carried: number, left: number): string{
 	const dir = dr > 0 ? '+' : dr < 0 ? '-' : df > 0 ? '>' : '<';
 	const count = carried === 1 && left === 0 ? '' : String(carried);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// A drop-down list of looks to choose from, each with a picture, in Bootstrap's dropdown looks.
+// A drop-down of looks, each with a picture.
 import Button from '../../shared/ui/Button.vue';
 import type {StyleValue}from 'vue';
 import Menu from '../../shared/ui/Menu.vue';

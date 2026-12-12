@@ -1,4 +1,4 @@
-// A player's rating from the API: 0 for a guest, no name or no rating, null when it cannot be had.
+// A player's rating from the API: 0 for a guest or no rating, null on failure.
 
 function ratingsUrl(name: string){
 	const {hostname, host}= window.location;

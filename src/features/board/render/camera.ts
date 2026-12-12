@@ -1,12 +1,11 @@
-// The camera, framed as board.js framed it: everything that can be on the table (the board, the reserves
-// and a tall stack) fits the part of the window the side panels leave, seen from the direction the player
-// last turned the view to. Perspective 0 is an orthographic view.
+// Frames the board, reserves and a tall stack in the space the side panels leave, from the player's last
+// view direction. Perspective 0 is orthographic.
 import {OrthographicCamera, PerspectiveCamera, Vector3, type Camera}from 'three';
 import {OrbitControlsR110}from './controls.ts';
 import type {Dimensions}from '../resources.ts';
 
 export interface Frame {
-	// the window, and how much of it the header, the side panels and padding cover, in CSS pixels
+	// the window and its covered edges (header, panels, padding), in CSS pixels
 	width: number;
 	height: number;
 	cut: {top: number; left: number; right: number; bottom: number};
@@ -30,7 +29,7 @@ function combineFrustumVectors(a: Vector3, b: Vector3): Vector3{
 
 const frustumProjection = (invcam: Vector3, fv: Vector3) => fv.dot(fv) / fv.dot(invcam);
 
-// looking: the direction from the view's centre to the camera to keep, or none for the default
+// the view direction to keep, or none for the default
 export function frameCamera(d: Dimensions, f: Frame, dom: HTMLElement, looking?: Vector3): {camera: PerspectiveCamera | OrthographicCamera; controls: OrbitControlsR110}{
 	const {cut} = f;
 	const pointlist: Vector3[] = [];

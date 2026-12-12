@@ -1,5 +1,4 @@
-// What the settings drawer shows that is not a setting, and what it asks of the boards. The old scripts
-// fill both in through the settings bridge until the boards move here.
+// What the settings drawer shows that isn't a setting, and what it asks of the boards.
 import {reactive}from 'vue';
 
 export type Color = 'white' | 'black';
@@ -14,7 +13,7 @@ export const drawer = reactive({
 
 export interface BoardActions{
 	setBoardMode(mode: '2d' | '3d'): void;
-	// uploads take their file input, which they clear when the file will not do
+	// uploads clear their file input when the file won't do
 	uploadPieceTexture(input: HTMLInputElement): void;
 	deleteCustomPiece(id: string): void;
 	uploadCustomPieces(color: Color, input: HTMLInputElement): void;

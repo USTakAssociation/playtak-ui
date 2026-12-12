@@ -1,10 +1,7 @@
 <script setup lang="ts">
-// A drop-down menu: Bootstrap's markup and looks, without its script. It drops from a button, which
-// the toggle slot gets the props for, or from anything else clicked, by toggle(event), as a player's
-// name in chat does. The default slot is its items; attributes go to the menu. It opens below, or
-// above if there is more room there, never past the window or the scrolling box it sits in, and
-// follows what it drops from as the page scrolls. A click anywhere, Esc, another menu or a new window
-// size closes it, and the arrow keys step round its items.
+// A drop-down menu in Bootstrap's markup, no script. Opens from its toggle slot or toggle(event), below or
+// above (whichever has room), and follows its anchor on scroll. Outside clicks, Esc, another menu or a
+// resize close it; arrow keys move through items.
 import {nextTick, onBeforeUnmount, ref}from 'vue';
 import {clamp, moveTo, room}from './place.ts';
 
@@ -15,7 +12,7 @@ const open = ref(false);
 const menu = ref<HTMLElement>();
 // what it drops from
 let anchor: HTMLElement | null = null;
-// the click that opened it, which must not close it again on its way up to the page
+// the opening click, so it doesn't close the menu on its way up
 let opener: Event | null = null;
 
 // the same thing clicked again closes it; another moves it there
@@ -27,7 +24,7 @@ function toggle(event: MouseEvent){
 	}
 	anchor = from;
 	show(event);
-	// what cannot take the focus hands it to the menu, so that the keys reach it
+	// unfocusable targets hand focus to the menu, so keys reach it
 	if(document.activeElement !== anchor){nextTick(() => menu.value?.focus());}
 }
 
@@ -38,7 +35,7 @@ function show(event: Event | null){
 	document.addEventListener('keydown', escape, true);
 	// rather than follow what it drops from to wherever the new size puts it
 	addEventListener('resize', close);
-	// any box scrolling, the page or one inside it; scroll does not bubble, so this listens on the way down
+	// scroll doesn't bubble: capture it from any scrolling box
 	document.addEventListener('scroll', follow, true);
 	nextTick(place);
 }

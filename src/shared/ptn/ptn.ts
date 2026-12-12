@@ -1,9 +1,7 @@
-// Portable Tak Notation (PTN) and Tak Positional System (TPS): reading a saved game or position, and
-// converting moves between PTN and the server's notation ("P A1 W", "M A1 A3 1 1"). No DOM or network.
+// PTN and TPS: reading saved games and positions, and converting moves to and from server notation.
 
-// A PTN tag: [Name "value"]. The value may be empty: a game still in progress is stored carrying
-// [Result ""], and the header and the body-stripping pass have to agree on what a tag is. A flagged
-// copy is built per use so the two don't share a lastIndex.
+// A PTN tag: [Name "value"]; the value may be empty ([Result ""] mid-game). Shared by header and body
+// parsing; each builds its own flagged copy so they don't share lastIndex.
 const PTN_TAG_RE = /\[(\S+)\s+"([^"]*)"\]/;
 
 export interface ParsedPTN {
@@ -25,15 +23,13 @@ export function parsePTNHeader(header: string): Record<string, string>{
 	return tags;
 }
 
-// the plies, without move numbers or the empty tokens either end of the body splits into
+// the plies, without move numbers or empty tokens
 export function parsePTNMoves(body: string): string[]{
 	return body.split(/\s+/).filter((tok) => tok !== '' && !/\d+\./.test(tok));
 }
 
-// A ply is a placement ("a1", "Sc3", "Cd4") or a movement ("3c3>111", "a1+"). Ranks and drop counts
-// are 1-8: rank 0 would index off the grid and a drop of 0 moves nothing. The count and drop list are
-// optional, implied when absent: "a1+" moves one piece to a2, "3a1+" drops all three on a2. The caller
-// fills those in. Both return the match, with its groups, or null.
+// Placement ("a1", "Sc3") or movement ("3c3>111", "a1+"). Ranks and drops are 1-8. Count and drops are
+// optional ("a1+" moves one, "3a1+" drops all three); the caller fills them in.
 const PTN_PLACEMENT_RE = /^([SFC]?)([a-h])([1-8])$/;
 const PTN_MOVEMENT_RE = /^([1-9]?)([a-h])([1-8])([><+-])([1-8]*)$/;
 
@@ -45,7 +41,7 @@ export function matchPTNMovement(move: string): RegExpExecArray | null{
 	return PTN_MOVEMENT_RE.exec(move);
 }
 
-// "3:0:0", "10:0" and "30": hours:minutes:seconds, minutes:seconds and seconds
+// "3:0:0", "10:0", "30": h:m:s, m:s, s
 function ptnDurationToSeconds(text: string): number{
 	return text.split(':').reduce((total, part) => total * 60 + (parseInt(part, 10) || 0), 0);
 }
@@ -58,9 +54,8 @@ export interface PTNClock {
 	timeAmount: number;
 }
 
-// The Clock tag is a time control, not a remaining time: a base duration, an optional increment (with a
-// trailing "n" when it scales with the move number), and an optional "@move +duration" bonus, e.g.
-// "10:0 +20 @35 +10:0". Null when it does not start with a duration, so callers keep their defaults.
+// The Clock tag is a time control: base, optional increment ("n" scales it by move), optional "@move +time"
+// bonus, e.g. "10:0 +20 @35 +10:0". Null without a base, so callers keep their defaults.
 export function parsePTNClock(clock: string | undefined): PTNClock | null{
 	if(!clock){return null;}
 	const match = String(clock).trim().match(/^(\d+(?::\d+){0,2})(?:\s*\+(\d+)(n)?)?(?:\s*@(\d+)\s*\+(\d+(?::\d+){0,2}))?/i);
@@ -74,7 +69,7 @@ export function parsePTNClock(clock: string | undefined): PTNClock | null{
 	};
 }
 
-// The server's notation to PTN, plies separated by commas in and spaces out.
+// Server notation (comma-separated) to PTN (space-separated).
 // From https://gist.github.com/gruppler/031b8863b9439700d5ab30694aab0b9d
 export function toPTN(notation: string): string{
 	return notation.split(',').map((ply) => ply
@@ -90,7 +85,7 @@ export function toPTN(notation: string): string{
 		})).join(' ');
 }
 
-// PTN to the server's notation, plies separated by spaces in and commas out
+// PTN (space-separated) to server notation (comma-separated)
 export function fromPTN(notation: string): string{
 	const atoi = (coord: string) => ['ABCDEFGH'.indexOf(coord[0]), parseInt(coord[1], 10) - 1];
 	const itoa = ([x, y]: number[]) => 'ABCDEFGH'[x] + (y + 1);

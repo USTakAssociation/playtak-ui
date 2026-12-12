@@ -1,5 +1,4 @@
-// The page's globals, as the old classic scripts made them: the e2e tests (tests/e2e) still drive the page
-// through these names, and the bridges in this folder reach each other through some of them.
+// Page globals the e2e tests drive, and that the bridges here use to reach each other.
 import {commands, parse}from '../shared/protocol/protocol.ts';
 import {TakGame}from '../features/game/tak-game.ts';
 import {connection}from '../shared/connection/connection.ts';
@@ -34,8 +33,7 @@ window.takConnection = connection;
 Object.assign(window, {boardDefaults, isMobileUserAgent});
 // the 2D board's messages (src/features/board/ninja.ts)
 Object.assign(window, {send2DAction, set2DPlayer, goToPly, set2DBoard, appendPly, setDisable2DBoard, set2DGameTime, set2DGameTimerTurn, set2DTimerLive, set2DBoardPadding});
-// the game (src/features/game/play.ts); gameData, isSwitchingBoardMode and pendingServerMoves were
-// game-interface.js's top-level lets, which the tests read by name
+// gameData, isSwitchingBoardMode and pendingServerMoves were globals the tests read by name
 Object.assign(window, play, notation, {fastrewind: play.firstMove, stepback: play.previousMove, stepforward: play.nextMove, fastforward: play.lastMove});
 // the tests take the landing page away with it
 Object.assign(window, {hideElement: (id: string) => {document.getElementById(id)!.style.display = 'none';}});
@@ -51,7 +49,7 @@ Object.assign(window, {parsePTN, parsePTNClock, parseTPS, matchPTNPlacement, mat
 Object.assign(window, {playMoveSound});
 // the dialogs (src/shared/ui/AppDialog.vue)
 Object.assign(window, {showDialog, hideDialog});
-// the old scripts' alert(type, message) is the alert bar (src/shared/notify.ts)
+// alert(type, message) is the alert bar
 window.alert = notify as unknown as typeof window.alert;
 // the header's settings button, and tests
 window.toggleSettingsDrawer = () => {

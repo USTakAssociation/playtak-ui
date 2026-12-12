@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The landing page's upcoming events, filtered by kind. The close button shows once logged in.
+// Upcoming events, filtered by kind. The close button shows once logged in.
 import {computed, onMounted, ref}from 'vue';
 import Button from '../../shared/ui/Button.vue';
 import LoadingIcon from '../../shared/ui/LoadingIcon.vue';

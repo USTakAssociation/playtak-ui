@@ -31,7 +31,7 @@ function colors(s: ListedSeek){
 	return {left: seeker || 'white', right: seeker || 'black', yours};
 }
 
-// an arrow and a sentence against your rating, for another player's seek when you are not a guest
+// rating comparison, for others' seeks when you're not a guest
 function versus(s: ListedSeek){
 	if(!s.rating || mine(s) || (session.name ?? '').startsWith('Guest')){return null;}
 	return ratingAgainst(s.rating, lobby.ratingToCompare);

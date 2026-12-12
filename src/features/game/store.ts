@@ -1,10 +1,9 @@
-// The game on the board, as the game panel shows it. `data` is the old scripts' gameData: they still
-// write it (window.gameData is this object, see src/legacy/game-bridge.ts), and the panel follows.
+// The game on the board, as the panel shows it. `data` is window.gameData, which the bridges still write.
 import {defineStore}from 'pinia';
 import type {Color, Opening}from './tak-game.ts';
 import type {Ply}from './format.ts';
 
-// where an undo or a draw stands: nothing to ask yet, open to ask, asked by you, or by them
+// an undo or draw: none yet, open, asked by you, or by them
 export type Request = '' | 'open' | 'mine' | 'theirs';
 
 export interface GameData{
@@ -31,18 +30,18 @@ export interface GameData{
 	bot: number;
 	is_scratch: boolean;
 	observing: boolean;
-	// plies played, the first one of this game (a TPS can start later), and the one on the board
+	// plies played, the first (a TPS can start later), and the one shown
 	move_count: number;
 	move_start: number;
 	move_shown: number;
 	result: string;
-	// the top flats at the end, white then black, without komi: set by ./play.ts and the 2D board
+	// final top flats, white then black, without komi
 	flatCount?: [number, number];
 	// the game has ended and play cannot continue
 	is_game_end: boolean;
-	// the connection dropped mid-game: locked until the server has the game again
+	// connection lost mid-game: locked until the server has it again
 	awaiting_reconnect: boolean;
-	// the chat room of this game, the latest move's label, and the last one written into chat
+	// this game's chat room, its latest move label, and the last one written to chat
 	chatRoom: string | null;
 	lastMoveLabel: string | null;
 	lastShownMoveLabel: string | null;
@@ -61,10 +60,10 @@ export function defaultGameData(): GameData{
 	};
 }
 
-// the clocks as the server last gave them, in milliseconds, and when (performance.now())
+// the server's last clocks in ms, and when (performance.now())
 export interface ServerClock{white: number; black: number; at: number}
 
-// the countdown's next tick, and whether the hurry sound has played for this low clock
+// the next tick, and whether the hurry sound played
 let ticking: ReturnType<typeof setTimeout> | null = null;
 let hurried = false;
 
@@ -72,13 +71,13 @@ export const useGameStore = defineStore('game', {
 	state: () => ({
 		data: defaultGameData(),
 		names: {white: 'You', black: 'You'} as Record<Color, string>,
-		// whose box is at the bottom of the panel: yours in your own game, black otherwise
+		// yours in your own game, black otherwise
 		bottom: 'black' as Color,
 		// milliseconds left, as last drawn, and whether a low clock shows in red
 		clocks: {white: 0, black: 0} as Record<Color, number>,
 		serverClock: null as ServerClock | null,
 		hurry: {white: false, black: false} as Record<Color, boolean>,
-		// the move list: each ply as it was written, then the result once the game has ended
+		// each ply as written, then the result
 		plies: [] as Ply[],
 		ended: '',
 		// after a game, the button that brings back the game over box
@@ -89,7 +88,7 @@ export const useGameStore = defineStore('game', {
 	getters: {
 		toMove: (state): Color => state.data.move_count % 2 === 0 ? 'white' : 'black',
 		top: (state): Color => state.bottom === 'white' ? 'black' : 'white',
-		// whether you may move: always on a scratch board, never while watching or reconnecting
+		// always on a scratch board, never while watching or reconnecting
 		myMove(state): boolean{
 			if(state.data.is_scratch){return true;}
 			if(state.data.observing || state.data.awaiting_reconnect){return false;}
@@ -97,7 +96,7 @@ export const useGameStore = defineStore('game', {
 		}
 	},
 	actions: {
-		// a new game: every field back to its default; returns the object the old scripts use
+		// resets every field; returns the object window.gameData is
 		resetData(){
 			this.data = defaultGameData();
 			return this.data;
@@ -107,11 +106,11 @@ export const useGameStore = defineStore('game', {
 			if(white !== undefined){this.names.white = white;}
 			if(black !== undefined){this.names.black = black;}
 		},
-		// `ply` counts from 0; a position loaded from TPS is written "load", at the ply before it
+		// `ply` counts from 0; a TPS start is written "load" at the ply before it
 		notate(ply: number, text: string){
 			this.plies.push({ply, text});
 		},
-		// the last ply off the list, and the result if there was one; says whether there was
+		// removes the last ply and any result; returns whether there was one
 		unnotate(){
 			const ended = Boolean(this.ended);
 			this.ended = '';
@@ -132,7 +131,7 @@ export const useGameStore = defineStore('game', {
 			this.serverClock = {white, black, at: performance.now()};
 			this.runClock();
 		},
-		// the server's clocks with the time since taken off the side to move, once the game is under way
+		// the server's clocks, less the time since on the side to move
 		clocksNow(): Record<Color, number> | null{
 			const last = this.serverClock;
 			if(!last){return null;}
@@ -142,8 +141,7 @@ export const useGameStore = defineStore('game', {
 			}
 			return now;
 		},
-		// draws the clocks, and ticks on as the side to move's next tenth of a second runs out;
-		// the server never runs them before the first move, nor after the end
+		// draws the clocks and ticks on; the server runs them only between the first move and the end
 		runClock(){
 			const now = this.clocksNow();
 			if(!now){return;}

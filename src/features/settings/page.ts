@@ -1,5 +1,4 @@
-// What the settings do to the page itself, from the start and as they change: the dark theme and the
-// sounds. The boards' settings take effect in src/legacy/board-bridge.ts.
+// The settings' effect on the page: dark theme and sounds. Board settings apply in board-bridge.ts.
 import type {Pinia}from 'pinia';
 import {watch}from 'vue';
 import {useSettingsStore}from './store.ts';
@@ -14,7 +13,7 @@ export function isDark(theme: Settings['theme']){
 
 export function installPageSettings(pinia: Pinia){
 	const {values} = useSettingsStore(pinia);
-	// sync: the board's background, which follows the theme, reads the class as the theme changes
+	// sync: the board's background reads the class as the theme changes
 	watch(() => values.theme, (theme) => {
 		document.body.classList.toggle('dark-theme', isDark(theme));
 	}, {immediate: true, flush: 'sync'});
@@ -29,10 +28,8 @@ export function soundOn(){
 	playMoveSound();
 }
 
-// The move sound through Web Audio, decoded once: restarting the <audio> element costs an iPhone a long
-// frame, which made a move jump to its end, since the sound starts just before a move lands. iOS starts
-// audio only from a tap: the sound is decoded once the page has loaded, and a tap or key press lets the
-// context play. Until both have happened the element plays.
+// The move sound through Web Audio: restarting the <audio> element costs an iPhone a long frame, jerking the
+// move. Decoded after load; a tap or key unlocks it (iOS). Until then the element plays.
 let audio: AudioContext | null = null;
 let moveBuffer: AudioBuffer | null = null;
 

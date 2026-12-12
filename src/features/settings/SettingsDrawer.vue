@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The settings drawer: board, interface and account tabs. The old scripts' boards measure it to make room.
+// The settings drawer: board, interface and account tabs.
 import Input from '../../shared/ui/Input.vue';
 import Field from '../../shared/ui/Field.vue';
 import Button from '../../shared/ui/Button.vue';

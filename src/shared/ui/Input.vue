@@ -1,7 +1,6 @@
 <script setup lang="ts">
-// A text box in the site's looks, or with multiline a textarea; type, id and other attributes go on
-// the element. Bound with v-model it gives numbers for type="number" or .number, as v-model on an
-// input does; or a caller can bind :value and @input itself, as the color pickers do.
+// A text box, or a textarea with multiline. v-model gives numbers for type="number" or .number;
+// callers may bind :value and @input instead.
 import {useAttrs}from 'vue';
 
 const {multiline = false} = defineProps<{multiline?: boolean}>();

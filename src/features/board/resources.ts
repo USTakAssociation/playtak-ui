@@ -19,7 +19,7 @@ export interface Dimensions {
 	// from the board's edge to the reserves
 	reserveGap: number;
 	diagonalWalls: boolean;
-	// black's reserves laid out as white's, mirrored, for a board that does not turn for black
+	// black's reserves mirrored, for a board that doesn't turn for black
 	mirrorBlack: boolean;
 }
 

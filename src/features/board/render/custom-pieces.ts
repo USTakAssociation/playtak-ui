@@ -1,5 +1,5 @@
-// Uploaded 3D pieces: a glTF binary (.glb) file per color holding objects named "flat", "wall" and "cap".
-// Any of them may be missing; that piece keeps the built-in look. Files are kept in IndexedDB as they are.
+// Uploaded 3D pieces: a .glb per color with objects named "flat", "wall" and "cap", any of them optional.
+// Stored in IndexedDB as uploaded.
 import {Box3, Group, Mesh, PMREMGenerator, ShaderChunk, Vector3, type Material, type Object3D, type Texture, type WebGLRenderer}from 'three';
 import {GLTFLoader}from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
@@ -13,8 +13,7 @@ export type Name = typeof NAMES[number];
 type Parsed = Partial<Record<Name, Object3D>>;
 const MAX_BYTES = 10 * 1024 * 1024;
 
-// Scale a model uniformly to fit a w×h×d box, centred on its footprint with its base at y = 0.
-// The model is wrapped in a group so its own transform is kept.
+// Scales a model to fit a w×h×d box, base at y = 0, inside a group so its own transform is kept.
 export function fitModel(model: Object3D, w: number, h: number, d: number): Group{
 	model.updateMatrixWorld(true);
 	const box = new Box3().setFromObject(model);
@@ -29,15 +28,14 @@ export function fitModel(model: Object3D, w: number, h: number, d: number): Grou
 	return fitted;
 }
 
-// Each piece a standalone copy of its object in the file. Throws with a message fit to show the player.
+// Copies of each piece's object. Throws a message fit for the player.
 export async function parse(buffer: ArrayBuffer): Promise<Parsed>{
 	if(buffer.byteLength > MAX_BYTES){
 		throw new Error(`the file is ${(buffer.byteLength / 1048576).toFixed(1)} MB; the limit is ${MAX_BYTES / 1048576} MB`);
 	}
 	const gltf = await new GLTFLoader().parseAsync(buffer, '');
 	gltf.scene.updateMatrixWorld(true);
-	// Objects by their name in the file, not counting the scene: Blender may name the scene "cap" too,
-	// and the loader then renames the cap object "cap_1" to keep names unique.
+	// by name, skipping the scene: Blender may name it "cap" too, and the loader renames the object "cap_1"
 	const objects: Object3D[] = [];
 	const nameOf = (o: Object3D): string => o.userData.name ?? o.name;
 	gltf.scene.traverse((o) => {if(o !== gltf.scene && nameOf(o)){objects.push(o);}});
@@ -72,17 +70,14 @@ function store<T>(mode: IDBTransactionMode, action: (s: IDBObjectStore) => IDBRe
 	});
 }
 
-// glTF materials are physically based: metal shows its surroundings and renders black without any.
-// The environment goes on these materials only: scene.environment would also light the board's Lambert materials
-// from every side, washing out their shading and shadows. Its all-round light is not blocked by anything, so at
-// full strength it lifts the models' shadows on themselves until they barely show: they get a quarter of it,
-// chosen by eye on a model with overhangs, and its full reflections.
+// Metal renders black without surroundings, so these materials get an environment (not scene-wide, which
+// would wash out the board). A quarter strength keeps self-shadowing visible; reflections stay full.
 const ENV_LIGHT = 0.25;
 export const ENV_LIGHT_LINE = 'iblIrradiance += getIBLIrradiance( geometryNormal );';
 
 export interface Slots {pieceSize: number; pieceHeight: number; capRadius: number; capHeight: number}
 
-// the box a model is fitted to: the built-in piece's, walls standing; capstones are always on top of a stack, so they may stand twice as tall
+// the built-in piece's box, walls standing; caps top a stack, so may be twice as tall
 export function slot(name: Name, s: Slots): [number, number, number]{
 	return name === 'flat' ? [s.pieceSize, s.pieceHeight, s.pieceSize]
 		: name === 'wall' ? [s.pieceSize, s.pieceSize, s.pieceHeight]
@@ -102,7 +97,7 @@ export class CustomPieces{
 		if(!m.isMeshStandardMaterial || m.envMap){return;}
 		this.envMap ??= new PMREMGenerator(this.renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 		m.envMap = this.envMap;
-		// the board's own lights already light these models; the environment only needs to give metal something to reflect
+		// the board's lights light the models; the environment is only for reflections
 		m.envMapIntensity = 0.5;
 		m.onBeforeCompile = (shader) => {
 			const lights = ShaderChunk.lights_fragment_maps.replace(ENV_LIGHT_LINE, `iblIrradiance += ${ENV_LIGHT.toFixed(2)} * getIBLIrradiance( geometryNormal );`);
@@ -111,7 +106,7 @@ export class CustomPieces{
 		m.needsUpdate = true;
 	}
 
-	// A model fitted to the built-in piece's box and placed in its mesh's frame, which is centred on the origin.
+	// A model fitted to the built-in piece's box, in its mesh's frame.
 	private template(source: Object3D, name: Name): Group{
 		const s = this.slots();
 		const fitted = fitModel(SkeletonUtils.clone(source), ...slot(name, s));
@@ -120,7 +115,7 @@ export class CustomPieces{
 		if(name === 'flat'){fitted.position.y = -s.pieceHeight / 2;}
 		else if(name === 'cap'){fitted.position.y = -s.capHeight / 2;}
 		else{
-			// a wall piece is a flat turned -90° about x to stand it up; undo that turn
+			// walls are flats turned -90° about x; undo that
 			fitted.position.y = -s.pieceSize / 2;
 			holder.rotation.x = Math.PI / 2;
 		}
@@ -142,7 +137,7 @@ export class CustomPieces{
 		this.changed();
 	}
 
-	// the model a piece shows, or null for the built-in mesh; without a wall model, the flat model is stood up
+	// a piece's model, or null for built-in; with no wall model the flat stands up
 	modelFor(side: Side, cap: boolean, wall: boolean): Group | null{
 		const templates = this.templates[side];
 		const name: Name = cap ? 'cap' : wall && templates?.wall ? 'wall' : 'flat';

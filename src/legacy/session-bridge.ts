@@ -1,5 +1,4 @@
-// window.playtakSession: the session store as the old scripts reach it: who you are, connecting,
-// logging out, and the landing page they show and hide. Deleted once the game and start-up move to Vue.
+// window.playtakSession: the session store for server.ts, the bridges and tests.
 import type {Pinia}from 'pinia';
 import {useSessionStore}from '../features/session/store.ts';
 

@@ -1,5 +1,4 @@
-// The 2D board: PTN Ninja in the #ninja iframe, driven by messages. These are the messages the page sends
-// it; what it sends back is handled in src/legacy/board-bridge.ts until the game moves to Vue.
+// The 2D board: PTN Ninja in the #ninja iframe. Messages to it; replies are handled in board-bridge.ts.
 import {useSettingsStore}from '../settings/store.ts';
 
 const frame = () => document.getElementById('ninja') as HTMLIFrameElement;
@@ -27,12 +26,12 @@ export const setDisable2DBoard = (disabled: boolean) => send2DAction('SET_UI', {
 export const set2DGameTimerTurn = (turn: number) => send2DAction('SET_GAME_TIMER_TURN', turn);
 export const set2DTimerLive = (live: unknown) => send2DAction('SET_TIMER_LIVE', Boolean(live));
 
-// {time1, time2, timerTurn}; the time it was sent lets PTN Ninja allow for the message's delay
+// {time1, time2, timerTurn}; the send time lets PTN Ninja allow for delay
 export function set2DGameTime(payload: object): void{
 	send2DAction('SET_GAME_TIME', {lastTimeUpdateWall: Date.now(), ...payload});
 }
 
-// keeps the board clear of the side panels: the settings drawer or the notation on the left, the chat on the right
+// clears the side panels: drawer or notation left, chat right
 export function set2DBoardPadding(): void{
 	const notationWidth = document.getElementById('rmenu')!.clientWidth;
 	const settingsWidth = document.getElementById('settings-drawer')!.clientWidth;

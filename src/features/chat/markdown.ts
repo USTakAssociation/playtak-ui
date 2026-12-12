@@ -1,5 +1,5 @@
-// Chat's inline formatting: **bold**, *italic*, __underline__, ~~strikethrough~~, `code`,
-// [links](url) and bare URLs. The text is escaped first, so a message cannot inject markup.
+// Chat formatting: **bold**, *italic*, __underline__, ~~strike~~, `code`, [links](url), bare URLs.
+// Text is escaped first, so messages can't inject markup.
 
 export function escapeHtml(text: string): string{
 	return text
@@ -23,8 +23,8 @@ export function inlineMarkdown(text: string): string{
 		.replace(/\n/g, '<br>');
 }
 
-// A message as chat shows it: formatted, with your own name picked out, unless the name only
-// shows up inside a link (formatting a link writes the address twice, so the counts differ).
+// A formatted message with your name highlighted, unless it appears only in a link (which writes the
+// address twice, so the counts differ).
 export function messageHtml(text: string, myName: string): string{
 	const html = inlineMarkdown(text);
 	if(!myName){return html;}

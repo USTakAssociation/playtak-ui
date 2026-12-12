@@ -1,6 +1,4 @@
-// Playing a game on the page: starting a board, loading a PTN or TPS, the move counter and the move list,
-// stepping through the moves, undo, and the game's end. Either board: the 3D one (src/legacy/board-bridge.ts)
-// or PTN Ninja (./../board/ninja.ts). It replaces the old game-interface.js.
+// Playing a game on either board: starting it, loading PTN or TPS, the move list, stepping, undo and game over.
 import {useGameStore}from './store.ts';
 import {useSettingsStore}from '../settings/store.ts';
 import {notify}from '../../shared/notify.ts';
@@ -13,7 +11,7 @@ import {matchPTNMovement, matchPTNPlacement, parsePTN, parsePTNClock, parseTPS, 
 import {goToPly, send2DAction, set2DBoard, set2DBoardPadding, set2DGameTime, set2DGameTimerTurn, set2DPlayer, set2DTimerLive, setDisable2DBoard}
 	from '../board/ninja.ts';
 
-// shortcut: what the 3D board (src/legacy/board-bridge.ts) still owns, reached as globals until they move too
+// shortcut: the 3D board's globals, until board-bridge.ts is imported
 interface Legacy {
 	board: {
 		clear(): void; create(size: number, pieces: number, capstones: number): void; initEmpty(): void; showmove(no: number, override?: boolean): void;
@@ -32,7 +30,7 @@ const legacy = window as unknown as Legacy;
 export const is2D = (): boolean => boardMode.is2D;
 
 const BOARD_PADDING = 10;
-// PTN Ninja's fixed animation, and how long before its end the move sound plays
+// PTN Ninja's fixed animation, and how early the move sound plays before it ends
 export const PTN_NINJA_ANIMATION_DURATION = 300;
 export const SOUND_OFFSET_BEFORE_ANIMATION_END = 100;
 const STANDARD: Record<number, [number, number]> = {3: [10, 0], 4: [15, 0], 5: [21, 1], 6: [30, 1], 7: [40, 2], 8: [50, 2]};
@@ -42,7 +40,7 @@ const game = () => useGameStore();
 // the game store's: the game panel shows what is written here
 const data = () => game().data;
 
-// switching between the boards: server moves wait until the new board is ready
+// server moves wait while the board switches
 export const boardSwitch = {switching: false, pending: [] as Extract<ServerEvent, {type: 'place' | 'spread'}>[]};
 
 export function resetGameDataToDefault(): void{
@@ -104,15 +102,14 @@ export function incrementMoveCounter(): void{
 	// in a scratch game you play both colors
 	if(g.is_scratch){g.my_color = g.my_color === 'white' ? 'black' : 'white';}
 	game().undo = 'open';
-	// PTN Ninja's clock follows the turn between the server's time updates, except while replaying a game's history
+	// PTN Ninja's clock follows the turn, except while replaying history
 	if(is2D() && !loadingGameHistory){set2DGameTimerTurn(g.move_count % 2 === 0 ? 1 : 2);}
 }
 
 // the plies of a PTN onto the move list, as PTN Ninja is given them
 function notatePlies(moves: string[]): void{
 	for(const ply of moves){
-		// Double Black Stack: white's opening "2a1" is a stack of two black flats, which neither pattern matches.
-		// Keyed off move_count, so a ply skipped below cannot shift which ply is the opening.
+		// Double Black Stack opens "2a1", which neither pattern matches. Keyed off move_count so a skipped ply can't shift it.
 		const g = data();
 		const dbsOpen = g.move_count === 0 && g.opening === 'double black stack' && /^2[a-h][1-8]$/.test(ply);
 		if(!dbsOpen && matchPTNPlacement(ply) === null && matchPTNMovement(ply) === null){
@@ -149,7 +146,7 @@ export function load(): void{
 			return;
 		}
 		game().setNames(tags.Player1, tags.Player2);
-		// the Clock tag is a time control: its base starts both clocks, the rest goes in the rules row
+		// Clock is a time control: its base starts both clocks, the rest is rules
 		const clock = parsePTNClock(tags.Clock);
 		if(clock){
 			Object.assign(g, {time: clock.time, increment: clock.increment, incrementScales: clock.incrementScales,
@@ -157,11 +154,11 @@ export function load(): void{
 			game().setClocks(clock.time * 1000, clock.time * 1000, true);
 		}
 		g.size = Number(tags.Size);
-		// komi is kept doubled everywhere, as the server sends it; the tag holds the whole value
+		// komi is kept doubled, as the server sends it
 		g.komi = (Number(tags.Komi) || 0) * 2;
 		g.pieces = Number(tags.Flats) || STANDARD[g.size][0];
 		g.capstones = Number(tags.Caps) || STANDARD[g.size][1];
-		// how white's first ply is written depends on it, so it is set before any ply is read
+		// set before any ply is read: it changes how white's first ply is written
 		g.opening = (tags.Opening || 'swap').trim().toLowerCase();
 	}
 
@@ -196,7 +193,7 @@ export function loadCurrentGameState(): void{
 	}
 	const parsed = parsePTN(currentGame);
 	const g = data();
-	// only when the tag is there, so a live game's opening is never overwritten
+	// only if tagged, so a live game's opening is kept
 	if(parsed.tags.Opening){g.opening = parsed.tags.Opening.trim().toLowerCase();}
 	clearNotationMenu();
 	initCounters(0);
@@ -212,7 +209,7 @@ export function loadCurrentGameState(): void{
 		legacy.dontanimate = false;
 	}
 	game().setNames(parsed.tags.Player1 || 'You', parsed.tags.Player2 || 'You');
-	// clearNotationMenu zeroed the clocks: back to the server's last time, on both boards
+	// clearNotationMenu zeroed the clocks: restore the server's last time
 	game().runClock();
 	forward2DGameTime();
 }
@@ -347,7 +344,7 @@ export function showMove(moveId: number): void{
 	}
 }
 
-// the undo button: straight away on a scratch board, asked of the opponent in a game
+// scratch: undo now; online: ask the opponent
 export function undoButton(): void{
 	if(data().is_scratch){undoMove();}
 	else{server.undo();}
@@ -364,7 +361,7 @@ export function undoMove(): void{
 	}
 	const wasViewingHistory = g.move_shown !== g.move_count;
 	const oldViewPos = g.move_shown;
-	// the ply goes before PTN Ninja is sent to the end, or it may announce a game over
+	// delete first, or PTN Ninja may announce a game over at the end
 	if(is2D()){send2DAction('DELETE_PLY', g.move_count - 1);}
 	lastMove();
 	g.move_count--;
@@ -380,9 +377,9 @@ export function undoMove(): void{
 	if(game().unnotate()){g.is_game_end = false;}
 	storeNotation();
 	if(is2D()){
-		// the clock back to the undone side; the server's next time update corrects the times
+		// the server's next time update corrects the times
 		set2DGameTimerTurn(g.move_count % 2 === 0 ? 1 : 2);
-		// PTN Ninja no longer echoes the page's own DELETE_PLY, so the board comes back here
+		// PTN Ninja no longer echoes our DELETE_PLY
 		if(!g.observing && checkIfMyMove()){setDisable2DBoard(false);}
 	}
 }

@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// The Tak loading icon: three stones dropping onto a stack, one after another, over "Loading...".
-// Attributes such as id and v-show go on its outer element.
+// The Tak loading icon over "Loading...". Attributes (id, v-show) go on its root.
 </script>
 
 <template>

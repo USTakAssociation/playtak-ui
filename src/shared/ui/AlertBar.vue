@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The alert bar at the foot of the page, drawn into the old page's #alertbox; notify.ts says what it shows.
+// The alert bar in #alertbox; notify.ts says what it shows.
 import {alertBar, dismiss}from '../notify.ts';
 
 let sliding: Animation | null = null;

@@ -1,10 +1,6 @@
-// The help texts: an element with data-toggle="tooltip" shows its title in a tooltip while hovered,
-// in Bootstrap's markup and looks, placed as its script placed them: on the side data-placement asks
-// for (top when it does not say), the opposite one when that has no room, or for "auto" the side with
-// the most room; against the element, its arrow at the element's middle, inside the box it scrolls
-// in. One inside a dialog goes in the dialog, which sits above the whole page. One listener on the
-// page serves them all, so what is drawn later needs nothing done. The Help texts setting turns them
-// off, and the browser's own tooltip never shows in their place.
+// Help texts: an element with data-toggle="tooltip" shows its title on hover, in Bootstrap's markup and
+// placed as Popper placed it: data-placement's side (default top), flipped when out of room, or the
+// roomiest for "auto". One page listener serves all; inside a dialog it goes in the dialog.
 import {useSettingsStore}from '../../features/settings/store.ts';
 import {isMobileUserAgent}from '../../features/settings/styles.ts';
 import {clamp, room}from './place.ts';
@@ -17,7 +13,7 @@ const PAD = 5;
 // Bootstrap's fade
 const FADE = 150;
 
-// the element hovered, the title taken from it, and its tooltip if one shows
+// the hovered element, its taken title, and its tooltip
 let shown: {el: HTMLElement; title: string; tip: HTMLElement | null} | null = null;
 let made = 0;
 
@@ -60,7 +56,7 @@ function hide(){
 	setTimeout(() => tip.remove(), FADE);
 }
 
-// The side the most room is on, as Popper chose for "auto": of those the tooltip fits, the largest.
+// "auto", as Popper chose: the largest side the tooltip fits
 function roomiest(at: Rect, width: number, height: number): Side{
 	const {clientWidth: w, clientHeight: h}= document.documentElement;
 	const sides: [Side, number, number][] = [
@@ -73,8 +69,7 @@ function roomiest(at: Rect, width: number, height: number): Side{
 	return (byArea.find(([, x, y]) => x >= width && y >= height) ?? byArea[0])[0];
 }
 
-// Popper's rounding across: a pixel left first when the element's and the tooltip's widths are both
-// odd, then down when, above or below, their widths differ in parity, else to the nearest
+// Popper's rounding: left a pixel when both widths are odd, down when above/below widths differ in parity
 function popperRound(element: number, tooltip: number, beside: boolean){
 	const [a, b] = [Math.round(element) % 2, Math.round(tooltip) % 2];
 	return (x: number) => (beside || a === b ? Math.round : Math.floor)(a && b ? x - 1 : x);
@@ -90,7 +85,7 @@ function overflows(side: Side, at: Rect, width: number, height: number){
 }
 
 function place(el: HTMLElement, tip: HTMLElement, asked: string){
-	// the element as Popper measured it: its box, less a scrollbar if it has one
+	// the box as Popper measured it, less any scrollbar
 	const box = el.getBoundingClientRect();
 	const style = getComputedStyle(el);
 	const across0 = el.offsetWidth - (el.clientWidth || box.width) - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth);
@@ -98,12 +93,11 @@ function place(el: HTMLElement, tip: HTMLElement, asked: string){
 	const [width0, height0] = across0 || down0 ? [box.width - across0, box.height - down0] : [box.width, box.height];
 	const at = {left: box.left, top: box.top, width: width0, height: height0, right: box.left + width0, bottom: box.top + height0};
 	const auto = asked === 'auto';
-	// measured before it has a side, as Popper did
-	// whole pixels, as Popper measured it
+	// measured before it has a side, in whole pixels, as Popper did
 	const size = () => ({width: tip.offsetWidth, height: tip.offsetHeight});
 	let side: Side = auto ? roomiest(at, size().width, size().height) : asked as Side;
 	const sided = (s: Side) => {
-		// "auto" keeps its class and says the side in x-placement, which Bootstrap's styles read
+		// "auto" keeps its class; Bootstrap's styles read x-placement
 		tip.className = `tooltip fade bs-tooltip-${auto ? 'auto' : s}`;
 		tip.setAttribute('x-placement', s);
 	};
@@ -115,7 +109,7 @@ function place(el: HTMLElement, tip: HTMLElement, asked: string){
 
 	const {width, height}= size();
 	const across = side === 'top' || side === 'bottom';
-	// worked out against what it is placed in, as Popper did, so that it rounds the same
+	// relative to its container, as Popper did, so it rounds the same
 	tip.style.top = tip.style.left = '0px';
 	const origin = tip.getBoundingClientRect();
 	const ref = {left: at.left - origin.left, top: at.top - origin.top, width: at.width, height: at.height};

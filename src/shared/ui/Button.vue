@@ -1,8 +1,6 @@
 <script setup lang="ts">
-// A button in the site's looks: variant picks the color, or null none (a pill keeps its border); pill
-// rounds its ends and slim makes it shorter. Given an href it is a link that looks like a button, and
-// tag draws it as another element, such as the label of a file picker. Other attributes and classes
-// go on the element as written.
+// A site button: variant sets the color (null for none), pill rounds it, slim shortens it. With href it's a
+// link; tag renders another element (e.g. a file picker's label).
 const {variant = 'secondary', pill = false, slim = false, href, tag} = defineProps<{
 	variant?: 'primary' | 'secondary' | 'transparent' | 'link' | null;
 	pill?: boolean;

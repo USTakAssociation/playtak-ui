@@ -20,7 +20,7 @@ const loadGame = () => load();
 
 restoreForm();
 const formElement = ref<HTMLFormElement>();
-// a preset decides everything but your color and the opponent, whom it asks for
+// a preset sets everything but your color and the opponent
 const locked = () => form.preset !== 'none';
 
 function create(){

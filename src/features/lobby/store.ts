@@ -1,5 +1,4 @@
-// The lobby: the seeks you can accept, the games you can watch and who is online, as the server
-// announces them. An entry is listed once its players' ratings have loaded.
+// The lobby: seeks, games to watch and who's online, as the server announces them. Listed once ratings load.
 import {defineStore}from 'pinia';
 import type {Connection}from '../../shared/connection/connection.ts';
 import {useSessionStore}from '../session/store.ts';
@@ -34,10 +33,10 @@ export const useLobbyStore = defineStore('lobby', {
 		seeks: [] as ListedSeek[],
 		games: [] as ListedGame[],
 		players: [] as string[],
-		// ids announced whose ratings are still loading; dropped when removed meanwhile
+		// announced ids whose ratings are loading; dropped if removed meanwhile
 		waitingSeeks: new Set<number>(),
 		waitingGames: new Set<number>(),
-		// when the seek list last changed, so a click on a row that just moved is not taken
+		// so a click on a row that just moved is ignored
 		seeksChangedAt: 0
 	}),
 	getters: {

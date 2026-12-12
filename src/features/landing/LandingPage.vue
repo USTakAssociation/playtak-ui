@@ -1,7 +1,5 @@
 <script setup lang="ts">
-// The landing page over the board: the PlayTak logo with the buttons to play, sign up or log in and
-// the forms for those, the link to learn Tak, the upcoming events and the footer. The session store
-// sends the forms and says what shows.
+// The landing page over the board: logo, play/sign-up/log-in buttons and forms, learn Tak, events, footer.
 import Button from '../../shared/ui/Button.vue';
 import Field from '../../shared/ui/Field.vue';
 import Input from '../../shared/ui/Input.vue';

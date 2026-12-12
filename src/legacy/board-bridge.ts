@@ -1,8 +1,5 @@
-// The 3D board as the old scripts call it: the board, animation and boardProbe globals, and the board
-// settings' effects and uploads, all on the ECS board (src/features/board). They replace the old board.js,
-// settings.js and custom-pieces.js.
-// The game (src/features/game) calls board.*; main.ts starts it; the settings drawer's actions land here.
-// It also answers the 2D board, PTN Ninja, which replaces the old 2d-board.js. The game itself is src/features/game/play.ts.
+// The 3D board (src/features/board) and PTN Ninja's replies, as globals: board, animation, boardProbe,
+// and the board settings' effects and uploads. The game calls board.*; main.ts runs start().
 import type {Pinia}from 'pinia';
 import {watch}from 'vue';
 import * as THREE from 'three';
@@ -33,7 +30,7 @@ import {commands}from '../shared/protocol/protocol.ts';
 import {boardMode, prefers2DBoard}from '../features/board/mode.ts';
 import {onNinjaMessage, send2DAction, set2DBoard, set2DBoardPadding, set2DPlayer, set2DUI, setDisable2DBoard}from '../features/board/ninja.ts';
 
-// what the old scripts define that the board calls: function declarations in classic scripts are window properties
+// window properties the board calls
 interface Legacy {
 	playtakGame: {data: GameData; myMove: boolean};
 	dontanimate?: boolean;
@@ -59,7 +56,7 @@ export function installBoardBridge(pinia: Pinia): () => void{
 	let input: InputSystem | null = null;
 	let game: TakGame;
 	let flats = 0, caps = 0;
-	// the position after each ply, as TakGame.position() writes it, each square a list of pieces bottom first
+	// the position after each ply, each square's pieces bottom first
 	let history: string[][][] = [];
 	// the square each ply ended on, for the last move's ring
 	let lastMoved: Square[] = [];
@@ -95,7 +92,7 @@ export function installBoardBridge(pinia: Pinia): () => void{
 		incrementMoveCounter();
 	};
 
-	// plays a move the board has just shown, in the server's notation, and writes it down
+	// plays and notates a move the board has just shown, in server notation
 	const recordMove = (move: string) => {
 		try{
 			game.play(move);
@@ -103,7 +100,7 @@ export function installBoardBridge(pinia: Pinia): () => void{
 		}
 		catch(e){
 			if(!(e instanceof IllegalMove)){throw e;}
-			// the server has the last word: follow the pieces rather than lock the player out
+			// the server wins a disagreement: follow its pieces
 			console.error(`The rules disagree with the board about "${move}": ${e.message}`);
 			startGame({position: positionFromPieces(), ply: game.ply + 1});
 			notate(toPTN(move));
@@ -111,7 +108,7 @@ export function installBoardBridge(pinia: Pinia): () => void{
 		storeNotation();
 	};
 
-	// the practice board ends its own games; online the server says when a game is over
+	// online the server says when a game is over
 	const checkGameEnd = (): boolean => {
 		const result = game.result;
 		if(!result){return false;}
@@ -239,8 +236,7 @@ export function installBoardBridge(pinia: Pinia): () => void{
 			if(g.move_count <= g.move_start || no > g.move_count || no < g.move_start || (g.move_shown === no && !override)){return;}
 			setShownMove(no);
 			const position = history[no - g.move_start].map((sq) => sq.join(''));
-			// Already showing it, with nothing picked up: keep the pieces where they are, but end any move still
-			// animating, as board.js did by rebuilding them. A burst of server moves then plays only the last.
+			// Already shown with nothing lifted: end any animation, so a burst of server moves plays only the last.
 			const shown = positionFromPieces().every((sq, i) => sq === position[i]) && input!.selected === null && !world!.hand().length;
 			if(shown){animation!.stop();}
 			else{showPosition(position);}
@@ -258,7 +254,7 @@ export function installBoardBridge(pinia: Pinia): () => void{
 			}
 			catch(e){
 				if(!(e instanceof IllegalMove)){throw e;}
-				// the game was picked up from the pieces after a disagreement, and has no further history
+				// rebuilt from the pieces after a disagreement, so no history
 				startGame({position: positionFromPieces(), ply: g.move_count});
 			}
 			lastMoved.pop();
@@ -336,7 +332,7 @@ export function installBoardBridge(pinia: Pinia): () => void{
 			}
 			else{g.result = '';}
 		},
-		// Any valid TPS, with some liberties: a row cut short is empty to its end, the TPS tag name and the player and move are optional
+		// lenient: a short row is empty to its end; the TPS tag, player and move are optional
 		loadtps(tps: string){
 			const parsed = parseTPS(tps);
 			const g = gameData();
@@ -402,7 +398,7 @@ export function installBoardBridge(pinia: Pinia): () => void{
 				play = "It is black's turn to place the first white piece";
 			}
 			else{
-				// at least one of each on the board: at least twice as many plies as one player has pieces
+				// at least twice as many plies as one player has pieces
 				const least = Math.max(whites, blacks) * 2 + (player === 2 ? 1 : 0);
 				if(assumed < least){info = 'Initializing move number to correpond with the number of pieces on the board.';}
 				initCounters(Math.max(assumed, least));
@@ -532,7 +528,7 @@ export function installBoardBridge(pinia: Pinia): () => void{
 		}
 	}
 
-	// ---- the 2D board: what PTN Ninja tells the page (src/features/board/ninja.ts) ----
+	// ---- the 2D board: PTN Ninja's messages ----
 
 	let ninjaHasLoaded = false;
 	// whether PTN Ninja has said READY since this page loaded
@@ -578,8 +574,7 @@ export function installBoardBridge(pinia: Pinia): () => void{
 					server.send(commands.move(g.id, fromPTN(value)));
 					setDisable2DBoard(true);
 				}
-				// Double Black Stack: white's first ply is "2a1", but PTN Ninja sends "a1". The server's move
-				// above is the same either way: fromPTN ignores a placement's count.
+				// Double Black Stack: white's first ply is "2a1"; PTN Ninja sends "a1" (fromPTN ignores the count)
 				const ply = g.opening === 'double black stack' && g.move_count === 0 && !value.startsWith('2') ? '2' + value : value;
 				notate(ply);
 				incrementMoveCounter();
@@ -590,12 +585,11 @@ export function installBoardBridge(pinia: Pinia): () => void{
 				break;
 			}
 			case 'DELETE_PLY':
-				// only from a PTN Ninja that still echoes the page's commands; undoMove does this itself now
+				// only from older PTN Ninjas that echo our commands
 				if(!g.observing && checkIfMyMove()){setDisable2DBoard(false);}
 				break;
 			case 'READY':
-				// PTN Ninja says READY each time it loads: the first is this page's own load, another means it
-				// reloaded itself, as after one of its releases, and lost its settings and game
+				// a second READY means PTN Ninja reloaded itself and lost its settings and game
 				if(ninjaWasReady){restore2DBoard();}
 				ninjaWasReady = true;
 				break;
@@ -605,7 +599,7 @@ export function installBoardBridge(pinia: Pinia): () => void{
 		}
 	}
 
-	// a PTN Ninja that has just reloaded gets its settings, the game as it stands, and whose move it is
+	// gives a reloaded PTN Ninja its settings, the game and whose move it is
 	function restore2DBoard(){
 		if(!is2D()){return;}
 		const g = gameData();
@@ -733,7 +727,7 @@ export function installBoardBridge(pinia: Pinia): () => void{
 		},
 		// the board reads its settings as it goes; nothing to load ahead
 		load3DSettings(){},
-		// every 2D setting to PTN Ninja; one never chosen leaves PTN Ninja's own default
+		// unset settings keep PTN Ninja's defaults
 		load2DSettings(){
 			apply2DTheme();
 			for(const name of ['ninjaBoard3D', 'ninjaOrthographic', 'ninjaPerspective', 'ninjaAnimations', 'ninjaAxisLabels', 'ninjaAxisLabelsSmall', 'ninjaHighlightSquares'] as const){
@@ -775,7 +769,7 @@ export function installBoardBridge(pinia: Pinia): () => void{
 				}, 400);
 			}
 			else{
-				// straight away, so the empty board init3DBoard built is replaced before it is ever drawn
+				// now, so init3DBoard's empty board is never drawn
 				if(localStorage.getItem('currentGame')){loadCurrentGameState();}
 				processPendingServerMoves();
 			}
@@ -788,7 +782,7 @@ export function installBoardBridge(pinia: Pinia): () => void{
 				notify('danger', 'File name cannot contain spaces, please rename the file and try again');
 				return;
 			}
-			// a file that is not an image never loads as a texture, which stops every piece texture from updating
+			// a non-image never loads, which stalls every piece texture
 			if(!file.type.startsWith('image/')){
 				notify('danger', `${file.name} is not an image; 3D models (.glb) go in Custom 3D Pieces`);
 				input.value = '';
@@ -903,7 +897,7 @@ export function installBoardBridge(pinia: Pinia): () => void{
 	};
 
 	Object.assign(window, {
-		// canvas: null until the 3D board starts; removeEventListeners (src/features/game/play.ts) reads it from a 2D start
+		// canvas: null until the 3D board starts (play.ts's removeEventListeners reads it)
 		board, animation: animationGlobal, boardProbe, dontanimate: false, canvas: null, generateCamera, init3DBoard,
 		onWindowResize, onDocumentMouseDown, onDocumentMouseUp, onDocumentMouseMove, init2DBoard, removeBoardMessageHandler, ...settingsGlobals
 	});
@@ -929,7 +923,7 @@ export function installBoardBridge(pinia: Pinia): () => void{
 		const host = location.host;
 		const next = host.includes('localhost') || host.includes('127.0.0.1') || host.startsWith('192.168.') || host.includes('beta.playtak.com');
 		(document.getElementById('ninja') as HTMLIFrameElement).src = (next ? 'https://next.ptn.ninja/' : 'https://ptn.ninja/') + params;
-		// three.js needs WebGL2; without it (iOS 14 and older, blocklisted GPUs) the 2D board
+		// no WebGL2 (iOS 14 and older, blocklisted GPUs): the 2D board
 		if(boardMode.is2D || !document.createElement('canvas').getContext('webgl2')){
 			document.getElementById('ninja-wrapper')!.style.display = 'block';
 			boardMode.is2D = true;

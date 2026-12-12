@@ -1,6 +1,4 @@
-// The layout system: every piece's target pose, from where it logically is. The old board.js moved
-// pieces by hand (position.y += ...) in a score of places; here a place is only ever derived, so it
-// cannot drift. Sizes and offsets are board.js's.
+// Every piece's target pose, derived from its logical place so it can't drift. Sizes are board.js's.
 import {Quaternion, Vector3}from 'three';
 import type {Entity}from './world.ts';
 import type {Pose, Square}from './components.ts';
@@ -16,7 +14,7 @@ export function squareCentre(d: Dimensions, {file, rank}: Square): Vector3{
 	return new Vector3(start + file * d.square, 0, start + (d.size - 1 - rank) * d.square);
 }
 
-// the gap between reserve columns: as wide as a piece, closer when the columns would outgrow the board
+// reserve column gap: a piece wide, less if the columns would outgrow the board
 function columnGap(d: Dimensions): number{
 	const columns = Math.ceil(d.flats / 10 + d.caps);
 	return Math.min((d.border * 2 + d.square * d.size - columns * d.pieceSize) / Math.max(columns - 1, 1), d.pieceSize);
@@ -33,7 +31,7 @@ function stackY(d: Dimensions, k: Kind, level: number): number{
 
 function wallTurn(white: boolean, diagonal: boolean): Quaternion{
 	const q = new Quaternion();
-	// black walls are turned a quarter first, then stood up, then turned to the diagonal
+	// black walls: quarter turn, stand up, then turn to the diagonal
 	if(!white){q.multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2));}
 	q.multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2));
 	if(diagonal){q.multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), -Math.PI / 4));}

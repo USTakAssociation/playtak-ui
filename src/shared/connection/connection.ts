@@ -1,11 +1,10 @@
-// The WebSocket to the Tak server. Each line the server sends becomes a typed event for whoever
-// listens; nothing here touches the page. Lines out go as the protocol's commands write them.
+// The WebSocket to the Tak server: each line in becomes a typed event for listeners; no page access.
 import {parse, type ServerEvent}from '../protocol/protocol.ts';
 
 export type EventListener = (event: ServerEvent, line: string) => void;
 export type CloseListener = (event: CloseEvent) => void;
 
-// The server's address: this host's /ws, or port 9999 of a local or LAN server in development
+// this host's /ws, or port 9999 of a local or LAN server in development
 export function serverUrl(location: {host: string; hostname: string}): string{
 	const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname.startsWith('192.168.');
 	return local ? `ws://${location.hostname}:9999/ws` : `wss://${location.host}/ws`;
@@ -15,7 +14,7 @@ export class Connection{
 	private socket: WebSocket | null = null;
 	private listeners = new Set<EventListener>();
 	private closeListeners = new Set<CloseListener>();
-	// what to do once the socket being opened is open; a later wish replaces an earlier one
+	// what to do once the opening socket opens; the latest wish wins
 	private pending: (() => void) | null = null;
 	private decoder = new TextDecoder();
 

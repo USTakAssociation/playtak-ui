@@ -1,11 +1,10 @@
 <script setup lang="ts">
-// One player in the game panel: whose move it is, their color, clock and name. A box of its own,
-// so the clock ticking redraws only this.
+// One player in the game panel: turn, color, clock, name. Its own component so clock ticks redraw only this.
 import {computed}from 'vue';
 import {useGameStore}from './store.ts';
 import {clockText}from './format.ts';
 
-// `opp` is the box at the top, `me` the one at the bottom, whoever is in them
+// `opp` is the top box, `me` the bottom
 const props = defineProps<{who: 'opp' | 'me'}>();
 const game = useGameStore();
 const color = computed(() => props.who === 'me' ? game.bottom : game.top);

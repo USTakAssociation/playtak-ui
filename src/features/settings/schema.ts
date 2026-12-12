@@ -1,13 +1,11 @@
-// Every setting: its type, its default, and how the key it was saved under before version 1
-// reads into it. null means "not chosen": the page then works the value out (from the device,
-// the theme or the board's own default), as it did before.
+// Every setting: type, default, and how its pre-v1 key reads. null means not chosen: the page works it out.
 
 type Kind = 'boolean' | 'number' | 'string' | 'record';
 
 interface Definition<T>{
 	kind: Kind;
 	default: T;
-	// the key it was saved under before version 1, and how that text reads; undefined if it does not
+	// the pre-v1 key and how its text reads; undefined if it doesn't
 	old?: string;
 	parse?: (text: string) => T | undefined;
 }
@@ -35,12 +33,12 @@ export const definitions = {
 	chatWidth: setting('number', 180, 'chat_size', num),
 	// null: on unless on a phone
 	hoverText: setting<boolean | null>('boolean', null, 'hovertext', bool),
-	// whether chat and the move list are open, on a wide screen and on a tall one; null: open if the window is wide enough
+	// chat and move list open, wide and tall screens; null: open if the window is wide enough
 	chatShownWide: setting<boolean | null>('boolean', null, 'showchath', shown),
 	chatShownTall: setting<boolean | null>('boolean', null, 'showchatv', shown),
 	notationShownWide: setting<boolean | null>('boolean', null, 'shownotationh', shown),
 	notationShownTall: setting<boolean | null>('boolean', null, 'shownotationv', shown),
-	// which groups of the settings drawer are open, by name; read from settings_group_<name>
+	// open drawer groups, by name; from settings_group_<name>
 	settingsGroups: setting<Record<string, boolean>>('record', {}),
 	// null: the 2D board on a phone, 3D elsewhere
 	board2D: setting<boolean | null>('boolean', null, '2d_board', bool),
@@ -69,7 +67,7 @@ export const definitions = {
 	}),
 	toneMapping: setting('string', 'NoToneMapping', 'tone_mapping', str),
 	shadowMapSize: setting('number', 2048, 'shadow_map_size', num),
-	// null: the theme's background. Either theme's own background was saved as if chosen, so it reads as not chosen.
+	// null: the theme's background. A saved theme background reads as not chosen.
 	clearColor: setting<string | null>('string', null, 'clearcolor', (t) => ['#dddddd', '#453a3a'].includes(t.toLowerCase()) ? undefined : color(t)),
 	diagonalWalls: setting('boolean', true, 'diagonal_walls', bool),
 	pieceSize: setting('number', 60, 'piece_size', num),
@@ -108,8 +106,7 @@ export function defaults(): Settings{
 	return Object.fromEntries(Object.entries(definitions).map(([name, d]) => [name, structuredClone(d.default)])) as Settings;
 }
 
-// Settings from the keys they were saved under before version 1: the browser's saved values,
-// or a settings file exported then. Only what reads as a setting is taken.
+// Settings from their pre-v1 keys, saved or in an old export. Only valid values are taken.
 export function migrate(old: Record<string, unknown>): Partial<Settings>{
 	const text = (key: string) => typeof old[key] === 'string' ? old[key] as string : undefined;
 	const values: Record<string, unknown> = {};
@@ -131,8 +128,7 @@ export function migrate(old: Record<string, unknown>): Partial<Settings>{
 	return values as Partial<Settings>;
 }
 
-// The settings in a version 1 file or save, keeping only known names whose value has the right type:
-// a file may come from anyone.
+// A v1 file or save, keeping known names with the right type: a file may come from anyone.
 export function validate(values: unknown): Partial<Settings>{
 	if(!isObject(values)){return {};}
 	const valid: Record<string, unknown> = {};

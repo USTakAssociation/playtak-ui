@@ -1,6 +1,5 @@
-// The panels beside the board: the game panel on the left, chat on the right, and the settings drawer.
-// The two side panels show on a wide window and hide on a narrow one until chosen; the choice is kept,
-// apart for a portrait and a landscape screen.
+// The side panels and settings drawer. Side panels show on wide windows and hide on narrow ones until
+// chosen; the choice is kept separately for portrait and landscape.
 import {defineStore}from 'pinia';
 import {computed, ref}from 'vue';
 import {useSettingsStore}from '../settings/store.ts';

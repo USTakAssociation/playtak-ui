@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// The rules row beneath the top player: komi, stone count, increment and extra time, each shown
-// when the game has it. Follows the game's rules only, so a clock tick does not redraw it.
+// The rules row: komi, stones, increment and extra time, when set. Rules only, so clock ticks don't redraw it.
 import {computed}from 'vue';
 import {useGameStore}from './store.ts';
 import {extraTimeText, incrementText, incrementTip, komiText}from './format.ts';

@@ -1,4 +1,4 @@
-// The game as PTN, out of the page: downloaded, copied, as a link, or opened in PTN Ninja.
+// The game as PTN: download, copy, link, or PTN Ninja.
 import {useGameStore}from './store.ts';
 import {ptnMoves}from './format.ts';
 import {notify}from '../../shared/notify.ts';
@@ -6,7 +6,7 @@ import {notify}from '../../shared/notify.ts';
 const tag = (key: string, value: unknown) => '[' + key + ' "' + value + '"]\r\n';
 const zero = (t: number) => (t < 10 ? '0' : '') + t;
 
-// the game so far, with its tags; given a link's id, the link downloads it under the players' names and the time
+// the PTN with tags; with a link id, also names that link's download
 export function getNotation(id?: string): string{
 	const game = useGameStore(), g = game.data;
 	const {white, black} = game.names;

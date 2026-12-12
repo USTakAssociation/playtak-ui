@@ -1,7 +1,5 @@
 <script setup lang="ts">
-// The result of the game just ended, and what to do with it. The game (./server.ts, ./play.ts) writes
-// the result into #gameoveralert-text and enable the rematch button; the button that brings the box
-// back after it is closed shows while the game store says.
+// The ended game's result and what to do next. server.ts and play.ts write #gameoveralert-text.
 import Button from '../../shared/ui/Button.vue';
 import AppDialog from '../../shared/ui/AppDialog.vue';
 import {showDialog}from '../../shared/ui/dialogs.ts';

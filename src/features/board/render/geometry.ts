@@ -1,9 +1,7 @@
-// The hand-built shapes of the 3D board, as board.js built them: a flat stone and a capstone mapped onto
-// their texture sheet, and the table's box with bevelled edges. tests/unit/board-geometry.test.js pins
-// their triangles, texture coordinates and normals.
+// The board's hand-built shapes: flat stone, capstone, and the bevelled table box. Pinned by board-geometry.test.js.
 import {BoxGeometry, BufferGeometry, CylinderGeometry, Float32BufferAttribute, Vector2, Vector3}from 'three';
 
-// A flat stone. A single texture sheet holds every face; a multi-file style has a sheet per kind of piece.
+// A flat stone. One texture sheet holds every face; multi-file styles have one per piece kind.
 export function pieceGeometry(size: number, height: number, multiFile: boolean): BoxGeometry{
 	const geometry = new BoxGeometry(size, height, size);
 	if(!multiFile){
@@ -25,7 +23,7 @@ export function pieceGeometry(size: number, height: number, multiFile: boolean):
 export function capGeometry(radius: number, height: number, multiFile: boolean): CylinderGeometry{
 	const geometry = new CylinderGeometry(radius, radius, height, 30);
 	const uv = geometry.attributes.uv;
-	// CylinderGeometry lists the side vertices first: (radialSegments + 1) * (heightSegments + 1); the cap vertices follow
+	// side vertices come first: (radialSegments + 1) * (heightSegments + 1), then the caps
 	const sideVertices = (30 + 1) * (1 + 1);
 	for(let i = 0; i < uv.count; i++){
 		const x = uv.getX(i), y = uv.getY(i);
@@ -43,7 +41,7 @@ export function capGeometry(radius: number, height: number, multiFile: boolean):
 	return geometry;
 }
 
-// A box with bevelled edges and corners, its texture stretched over the top and wrapped down the sides
+// A bevelled box, its texture over the top and down the sides
 export function burredBox(width: number, height: number, depth: number, burringDepth: number, burringHeight: number, burringVertical: number): BufferGeometry{
 	const relBurWidth = burringDepth / width;
 	const relativeSideHeight = (height - burringHeight * 2) / width;

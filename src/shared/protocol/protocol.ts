@@ -1,9 +1,5 @@
-/**
- * Today's PlayTak text protocol (version 4), in one place: `parse` turns a line
- * from the server into a typed event, and `commands` builds the lines the client
- * sends. Nothing here touches the DOM, the board or the socket, so the JSON
- * protocol can replace this module without the rest of the client noticing.
- */
+// PlayTak's text protocol (v4): `parse` turns a server line into a typed event, `commands` builds the
+// lines we send. No DOM or socket, so the JSON protocol can replace it.
 
 import type {Color, Opening} from '../../features/game/tak-game.ts';
 
@@ -107,7 +103,7 @@ const OPENINGS: Opening[] = ['swap', 'double black stack'];
 const openingName = (code: string | undefined): Opening => OPENINGS[Number(code)] ?? 'swap';
 const openingCode = (name: Opening) => Math.max(OPENINGS.indexOf(name), 0);
 const flag = (b: boolean) => (b ? 1 : 0);
-// a missing field (an older protocol, or a short line) reads as 0, as the old client's +(x || 0) did
+// a missing field reads as 0, as the old client did
 const num = (s: string | undefined) => Number(s ?? 0) || 0;
 
 // size time increment incrementScales komi pieces capstones unrated tournament triggerMove timeAmount, from `at`
@@ -141,7 +137,7 @@ function gameEvent(line: string): ServerEvent {
 	switch(f[1]){
 		case 'P': return {type: 'place', gameId, square: f[2], stone: STONES[f[3]] ?? 'flat'};
 		case 'M': return {type: 'spread', gameId, from: f[2], to: f[3], drops: f.slice(4).map(Number)};
-		// "Time" is in seconds (protocol 0), "Timems" in milliseconds; a clock below zero shows 0
+		// "Time" is seconds, "Timems" milliseconds; below zero shows 0
 		case 'Time': return {type: 'clock', gameId, white: Math.max(num(f[2]), 0) * 1000, black: Math.max(num(f[3]), 0) * 1000};
 		case 'Timems': return {type: 'clock', gameId, white: Math.max(num(f[2]), 0), black: Math.max(num(f[3]), 0)};
 		case 'RequestUndo': return {type: 'undoRequested', gameId};

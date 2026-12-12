@@ -1,4 +1,4 @@
-// Which dialogs are open, by id. A dialog opens and closes itself to match; anything may ask.
+// Which dialogs are open, by id; each dialog follows it.
 import {reactive}from 'vue';
 
 export const openDialogs = reactive(new Set<string>());

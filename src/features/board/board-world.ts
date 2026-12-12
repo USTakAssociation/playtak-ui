@@ -1,6 +1,5 @@
-// The board's world: its resources, the pieces as entities, and the queries and commands on them
-// (place a stone, move a stack, show a position). After every command the layout system lays the
-// pieces out again; the caller asks the animation system to move those that should.
+// The board's world: resources, piece entities, and commands (place, move, show a position). Each command
+// re-runs the layout system; the caller animates what moved.
 import {World, type Entity}from './world.ts';
 import type {Components, Square}from './components.ts';
 import type {Dimensions, Setup}from './resources.ts';
@@ -13,10 +12,9 @@ export class BoardWorld extends World<Components>{
 		layoutSystem(this);
 	}
 
-	// Reserve slots as board.js laid them out: flats in columns of ten, the highest numbered handed out first.
-	// The first stone each player plays is the other's color, so it waits on the other side. In Double Black
-	// Stack white's first move is two black flats, so a second black flat waits on top of the first, and the
-	// white flat that sat on black's reserves drops into the gap it leaves.
+	// Reserves: flats in columns of ten, highest numbered first. Each player's first stone is the other's color,
+	// so it waits on the other side. In Double Black Stack a second black flat waits on top, and the white flat
+	// on black's reserves drops into its gap.
 	private spawnPieces(): void{
 		const {flats, caps, opening} = this.setup;
 		const first = flats - 1;
@@ -76,7 +74,7 @@ export class BoardWorld extends World<Components>{
 		return left.at(-1) ?? null;
 	}
 
-	// the first stone a player places: the other color's, waiting on their side
+	// a player's first stone: the other color's, from their side
 	swappedFirst(whitePlayer: boolean): Entity | null{
 		return this.pieces().find((e) => {
 			const p = this.get(e, 'piece')!;
@@ -84,7 +82,7 @@ export class BoardWorld extends World<Components>{
 		}) ?? null;
 	}
 
-	// Double Black Stack: the second black flat that goes down with white's first stone
+	// Double Black Stack: the second black flat of white's first move
 	companion(ply: number): Entity | null{
 		if(this.setup.opening !== 'double black stack' || ply !== 0){return null;}
 		return this.pieces().find((e) => {
@@ -100,7 +98,7 @@ export class BoardWorld extends World<Components>{
 		else{this.remove(e, 'wall');}
 	}
 
-	// puts a piece on top of a square's stack; a cap flattens a wall there, which is returned
+	// puts a piece on a stack; a cap flattens a wall, which is returned
 	push(sq: Square, e: Entity): Entity | null{
 		const stack = this.stack(sq);
 		const top = stack.at(-1);
@@ -115,7 +113,7 @@ export class BoardWorld extends World<Components>{
 		return flattened;
 	}
 
-	// a stone from the reserve onto a square, as the server or a PTN plays it; returns the pieces that moved
+	// a reserve stone onto a square; returns the pieces that moved
 	place(sq: Square, white: boolean, stone: 'flat' | 'wall' | 'cap', ply: number): Entity[]{
 		const e = this.fromReserve(white, stone === 'cap');
 		if(e === null){return [];}
@@ -127,7 +125,7 @@ export class BoardWorld extends World<Components>{
 		return companion === null ? [e] : [e, companion];
 	}
 
-	// a stack moved as "M A1 A3 1 1" says; returns the pieces that moved, and any wall a cap flattened
+	// moves a stack as "M A1 A3 1 1" says; returns what moved and any flattened wall
 	move(from: Square, to: Square, drops: number[]): Entity[]{
 		const df = Math.sign(to.file - from.file), dr = Math.sign(to.rank - from.rank);
 		const carried = this.stack(from).slice(-drops.reduce((a, b) => a + b, 0));
@@ -152,7 +150,7 @@ export class BoardWorld extends World<Components>{
 		}
 	}
 
-	// shows a position, as TakGame.position() writes it: square by square, file by file, each stack bottom first
+	// shows a position as TakGame.position() writes it
 	show(position: string[]): void{
 		this.reset();
 		position.forEach((stack, i) => {

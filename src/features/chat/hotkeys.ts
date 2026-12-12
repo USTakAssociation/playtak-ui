@@ -1,5 +1,5 @@
-// Formatting shortcuts in the chat box, as on Discord: Ctrl (or Cmd) with B bold, I italic,
-// U underline, E code, Shift+X strikethrough; pasting a URL over selected text makes a link.
+// Discord-style shortcuts: Ctrl/Cmd+B bold, I italic, U underline, E code, Shift+X strikethrough;
+// pasting a URL over selected text makes a link.
 
 const marks: Record<string, string> = {b: '**', i: '*', u: '__', e: '`'};
 
@@ -21,7 +21,7 @@ export function onPasteLink(e: ClipboardEvent){
 	replace(box, `[${selected}](${url})`);
 }
 
-// marks around the selection, keeping it selected; with nothing selected, the caret goes between them
+// wraps the selection, keeping it selected; with none, the caret goes between
 function wrap(box: HTMLInputElement, mark: string){
 	const start = box.selectionStart ?? 0, end = box.selectionEnd ?? 0;
 	box.value = box.value.substring(0, start) + mark + box.value.substring(start, end) + mark + box.value.substring(end);

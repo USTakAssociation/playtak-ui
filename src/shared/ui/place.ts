@@ -1,4 +1,4 @@
-// Where something drawn over the page, a menu or a tooltip, has room, and putting it there.
+// Room for a menu or tooltip, and placing it there.
 
 export const clamp = (value: number, least: number, most: number) => Math.max(least, Math.min(value, most));
 
@@ -9,8 +9,7 @@ export interface Edges{
 	right: number;
 }
 
-// The window, or the part of it taken by the nearest box around el that keeps its contents in:
-// by default one that scrolls or clips, or, with scrolls only, one that scrolls.
+// The window, or the nearest box around el that scrolls or clips (scrolls only, with `scrolls`).
 export function room(el: Element, scrollsOnly = false): Edges{
 	const {clientWidth: width, clientHeight: height}= document.documentElement;
 	const keeps = scrollsOnly ? /auto|scroll|overlay/ : /auto|scroll|overlay|hidden|clip/;
@@ -27,8 +26,7 @@ export function room(el: Element, scrollsOnly = false): Edges{
 	return {top: 0, left: 0, bottom: height, right: width};
 }
 
-// Puts box, positioned absolutely against whatever it is, with its top left corner at (x, y) on
-// screen, to whole pixels.
+// Puts an absolutely positioned box's top left at screen (x, y), to whole pixels.
 export function moveTo(box: HTMLElement, x: number, y: number){
 	box.style.top = box.style.left = '0px';
 	// where 0 puts it, margins and all

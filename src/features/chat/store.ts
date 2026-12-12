@@ -11,13 +11,13 @@ export type Entry =
 	| {kind: 'message'; name: string; html: string};
 
 export interface Room{
-	// "global-", "room-<name>", "priv-<player>" or "admin-admin", as the server's messages name them
+	// "global-", "room-<name>", "priv-<player>" or "admin-admin", as the server names them
 	id: string;
 	kind: RoomKind;
 	name: string;
 	entries: Entry[];
 	unread: boolean;
-	// the time last written in the room, so a time is written only when it changes
+	// the last time written, so it's written only when it changes
 	lastTime: string;
 	// the last game a separator was written for
 	lastGameId: number | string | null;
@@ -71,9 +71,8 @@ export const useChatStore = defineStore('chat', {
 			if(this.current === id){this.selectRoom('global-');}
 			if(room.kind === 'room'){connection.send(commands.leaveRoom(room.name));}
 		},
-		// A chat line from the server. A private message from someone new opens their room. moveLabel is
-		// the game's last move, written first when this is the game's room and the move is new.
-		// Returns whether the message was shown, and so whether moveLabel was written.
+		// A chat line from the server; a new private sender opens a room. moveLabel (the game's latest move) goes
+		// first in the game's room. Returns whether the message showed, and so whether moveLabel was written.
 		received(kind: RoomKind, roomName: string, name: string, text: string, moveLabel = ''): boolean{
 			const id = `${kind}-${roomName}`;
 			if(id !== this.current){
@@ -103,7 +102,7 @@ export const useChatStore = defineStore('chat', {
 			room.entries.push({kind: 'move', text: label});
 			this.revision++;
 		},
-		// a line between one game and the next in a room, once per game and never at the top
+		// a separator between games, once per game, never at the top
 		insertGameSeparator(id: string, gameId: number | string | null){
 			const room = this.room(id);
 			if(!room || (gameId && room.lastGameId === gameId)){return;}

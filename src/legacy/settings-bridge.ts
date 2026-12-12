@@ -1,5 +1,4 @@
-// window.playtakSettings: the settings store as the old scripts reach it, in place of reading and
-// writing localStorage, and the settings drawer's link to the boards they still draw. Deleted with them.
+// window.playtakSettings: the settings store for the bridges and tests, and the drawer's link to the boards.
 import type {Pinia}from 'pinia';
 import {watch}from 'vue';
 import {useSettingsStore}from '../features/settings/store.ts';
@@ -44,7 +43,7 @@ function makeBridge(pinia: Pinia){
 		setLight(name: LightName, value: number){
 			settings.values.lighting[name] = value;
 		},
-		// Calls back with the new value each time a setting changes, at once, as the old handlers ran
+		// calls back with each new value, at once
 		onChange<K extends SettingName>(name: K, callback: (value: Settings[K], old: Settings[K]) => void){
 			watch(() => settings.values[name], callback, {deep: true, flush: 'sync'});
 		},

@@ -1,5 +1,4 @@
-// The 3D board's materials: squares, pieces and capstones in the chosen styles, the border, the letters and
-// the highlight rings. A new style's textures load before they replace the old ones, so nothing shows untextured.
+// The board's materials. New textures load before replacing the old, so nothing shows untextured.
 import {Color as ThreeColor, MeshBasicMaterial, MeshLambertMaterial, SRGBColorSpace, TextureLoader, type Texture}from 'three';
 import type {Settings}from '../../settings/schema.ts';
 import {boardDefaults, piecesMap, squaresMap}from '../../settings/styles.ts';
@@ -29,7 +28,7 @@ export class Materials{
 
 	constructor(private settings: () => Settings, private changed: () => void){}
 
-	// a color's style: the chosen one while it is still on offer, otherwise the default
+	// the chosen style if still offered, else the default
 	pieceStyle(side: Side): string{
 		const id = this.settings()[side === 'white' ? 'pieceStyleWhite' : 'pieceStyleBlack'];
 		return id && piecesMap[id] ? id : boardDefaults[`${side}Pieces`];
@@ -65,7 +64,7 @@ export class Materials{
 		return texture;
 	}
 
-	// loads all four piece textures, then calls back to put them on the pieces; one that fails still counts
+	// loads all four piece textures, then calls back; a failure still counts
 	updatePieces(applied: () => void): void{
 		let loaded = 0;
 		const done = () => {
@@ -92,7 +91,7 @@ export class Materials{
 		const next = {white_sqr: make('white'), black_sqr: make('black')};
 	}
 
-	// a border texture saved by an old version of the site, else the border color
+	// an old version's saved border texture, else the border color
 	updateBorder(): void{
 		const texture = localStorage.getItem('borderTexture');
 		if(texture){

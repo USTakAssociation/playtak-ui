@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// The chat panel: its rooms, the open room's messages, the box to write in, and the menu on a
-// player's name. Drawn into the old page's #cmenu, which the old scripts still size and show.
+// The chat panel: rooms, messages, the input, and the player-name menu. Drawn into #cmenu.
 import Input from '../../shared/ui/Input.vue';
 import Button from '../../shared/ui/Button.vue';
 import {nextTick, ref, watch}from 'vue';
@@ -35,7 +34,7 @@ function openMenu(e: MouseEvent, name: string){
 	const pastGames = {label: 'Past Games', action: () => {
 		window.open(`https://www.playtak.com/games/search?player_white=${name.replace(/[^a-zA-Z0-9_]/g, '')}&mirror=true`);
 	}};
-	// nobody chats with or challenges themselves, but their past games are worth a look
+	// no chatting with or challenging yourself, but your games are worth a look
 	items.value = chat.isMe(name) ? [pastGames] : [
 		{label: 'Private chat', action: () => {
 			chat.createRoom(`priv-${name}`);

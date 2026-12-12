@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// A table in the site's looks, rows between lines: the head slot fills the header row, the default
-// slot the body. Attributes, such as the body's id, go on the table.
+// A site table: the head slot is the header row, the default slot the body.
 defineSlots<{head?(): unknown; default(): unknown}>();
 defineProps<{bodyId?: string}>();
 </script>

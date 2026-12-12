@@ -1,9 +1,6 @@
-// The input system: turns clicks on the 3D board into moves, as board.js did. Pointer events come in
-// (what is under the mouse); changes to the pieces' components and finished moves go out. What it keeps
-// itself belongs to the click in progress, not to any piece. A left click on a reserve
-// stone lifts it and a second one stands it up; a click on a square places a stone or lifts a stack,
-// and further clicks drop the carried pieces one at a time. A right click stands up a stone, or shows
-// a stack alone while held. The rules (TakGame) decide what each click may do.
+// Turns clicks on the 3D board into moves; TakGame decides what each click may do. Left click: lift a
+// reserve stone (again: stand it up), place it, or lift a stack and drop its pieces one by one. Right
+// click: stand a stone up, or show a held stack alone.
 import type {TakGame}from '../game/tak-game.ts';
 import type {Entity}from './world.ts';
 import {sameSquare as same, squareName, type Square}from './components.ts';
@@ -17,27 +14,27 @@ export type Pick = {square: Square} | {piece: Entity} | null;
 export interface Host {
 	// the rules of the game shown
 	game(): TakGame;
-	// the player may move now: their turn, the latest position shown, and the game not over
+	// your turn, the latest position shown, the game not over
 	canMove(): boolean;
 	// a move made on the board, in the server's notation, ending on a square
 	play(move: string, end: Square): void;
 	// the move sound
 	sound(): void;
-	// put everything back as the game stands, when there is nothing to undo by hand
+	// resets to the game's position when there's nothing to undo by hand
 	redraw(): void;
 }
 
 export class InputSystem{
-	// a reserve stone picked up to place, and in Double Black Stack the black flat that goes with it
+	// a lifted reserve stone, plus the black flat it carries in Double Black Stack
 	selected: Entity | null = null;
 	private companion: Entity | null = null;
-	// a stack being moved: where it started and each square a piece went to, the start first
+	// a moving stack: its start, then each square a piece went to
 	private start: Square | null = null;
 	private path: Square[] = [];
 	private carried: Entity[] = [];
-	// a placement waits for the mouse to come up, so a drag that turns the view places nothing
+	// placed on mouse-up, so a drag that turns the view places nothing
 	private pending: {sq: Square; piece: Entity; wasSelected: boolean} | null = null;
-	// a click that lifted or stood up a stone does not also cancel it on the way up
+	// so the click that lifted a stone doesn't also cancel it
 	private handled = false;
 	// the square a click would act on, lit in the color of the player to move
 	hover: Square | null = null;
@@ -47,14 +44,14 @@ export class InputSystem{
 	constructor(private world: BoardWorld, private animation: AnimationSystem, private host: Host){}
 
 	private get game(){return this.host.game();}
-	// the color of the stone the player to move places: in the first two plies, the other player's
+	// the first two plies place the other player's color
 	private get whiteStone(){return this.game.ply === 0 ? false : this.game.ply === 1 ? true : this.game.ply % 2 === 0;}
 	private placeMove(sq: Square, e: Entity): string{
 		const cap = this.world.get(e, 'piece')!.cap;
 		return 'P ' + squareName(sq).toUpperCase() + (cap ? ' C' : this.world.isWall(e) ? ' W' : '');
 	}
 
-	// a drop on sq is allowed when the move so far, with every carried piece dropped there too, is legal
+	// legal if the move so far, with every carried piece dropped on sq, is legal
 	canDrop(sq: Square): boolean{
 		const start = this.start!;
 		const path = this.path.slice(1).filter((s) => !same(s, start));
@@ -175,7 +172,7 @@ export class InputSystem{
 		}
 		const p = this.world.get(e, 'piece')!;
 		let piece: Entity | null = null;
-		// the first stone is the other player's, waiting on this side; no capstone yet
+		// the other player's stone first; no capstone yet
 		if(this.game.ply < 2){
 			if(!p.cap){piece = this.world.swappedFirst(this.game.ply % 2 === 0);}
 		}
@@ -222,7 +219,7 @@ export class InputSystem{
 		this.host.play(move, sq);
 	}
 
-	// lifts as much of the stack as a player may carry: as many pieces as the board is wide
+	// at most the board's width
 	private lift(sq: Square): void{
 		this.carried = this.world.stack(sq).slice(-this.world.setup.size);
 		this.carried.forEach((e, order) => {
@@ -257,7 +254,7 @@ export class InputSystem{
 		this.finishMove(sq);
 	}
 
-	// a stack's move once every piece is down, unless they all went back where they started
+	// the move once every piece is down, unless all went back
 	private finishMove(end: Square): void{
 		const start = this.start!;
 		const drops: number[] = [];

@@ -1,5 +1,4 @@
-// A small typed entity-component store: an entity is a number, each component kind a map from entity
-// to its data. The board has a couple of hundred entities, so plain maps and scans are fast enough.
+// A small typed entity-component store. A few hundred entities, so plain maps and scans are fast enough.
 export type Entity = number;
 
 export class World<C extends object>{

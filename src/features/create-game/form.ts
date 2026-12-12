@@ -1,5 +1,4 @@
-// The New Game form: what it holds, the tournament presets that fill and lock it, and the
-// settings kept for next time under the key the old form used.
+// The New Game form: its values, the tournament presets that fill and lock it, and what's saved for next time.
 import {reactive}from 'vue';
 import {STANDARD_PIECES}from '../game/tak-game.ts';
 import {hideDialog, showDialog}from '../../shared/ui/dialogs.ts';
@@ -8,7 +7,7 @@ import type {SeekRequest}from '../../shared/protocol/protocol.ts';
 
 export const STORAGE_KEY = 'current-game-settings';
 
-// as the selects hold them: strings, or numbers after a preset or a number field
+// strings from selects, numbers after a preset or number field
 type Value = string | number;
 
 export interface GameSettings{
@@ -86,7 +85,7 @@ function fill(values: Partial<GameSettings>){
 	form.opening = values.opening || 'swap';
 }
 
-// Choosing a preset keeps what was there, to bring back when None is chosen again
+// a preset keeps the old values, restored when None is chosen again
 export function choosePreset(name: string){
 	form.preset = name;
 	const preset = PRESETS[name];
@@ -151,7 +150,7 @@ export function chooseScratchSize(size: Value){
 	if(standard){[scratch.pieces, scratch.capstones] = standard;}
 }
 
-// A challenge to a player: the form, with them as the only one who may accept
+// a challenge: the form, with only them allowed to accept
 export function challenge(player: string){
 	hideDialog('online-players-modal');
 	form.opponent = player;

@@ -1,5 +1,4 @@
-// window.playtakGame: the game store as the old scripts use it. Their gameData is `data`, so what
-// they write the panel shows. Deleted once the game itself moves to Vue.
+// window.playtakGame: the game store for the bridges and tests.
 import type {Pinia}from 'pinia';
 import {useGameStore}from '../features/game/store.ts';
 import type {Color}from '../features/game/tak-game.ts';

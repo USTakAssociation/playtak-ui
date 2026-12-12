@@ -1,7 +1,5 @@
-// The animation system: moves pieces' drawn pose towards their target, a frame at a time, as board.js did: a frame
-// slides ("move") or hops ("jump") its pieces, and frames play one after another. A frame starts from
-// wherever its pieces are drawn when it begins, so quick clicks chain instead of snapping. Pieces in no
-// frame are drawn at their target.
+// Moves pieces' drawn pose towards their target. Frames slide or hop their pieces, one after another, each
+// starting from where its pieces are drawn, so quick clicks chain. Other pieces sit at their target.
 import type {Entity}from './world.ts';
 import type {Pose}from './components.ts';
 import type {BoardWorld}from './board-world.ts';
@@ -42,8 +40,7 @@ export class AnimationSystem{
 		this.queue.push({entities: [...entities], to: entities.map((e) => clone(this.world.get(e, 'target')!)), motion, duration: duration / speed});
 	}
 
-	// done (the move sound) runs near the end of the last frame; when something is already playing,
-	// right away, as board.js did
+	// done (the move sound) runs near the last frame's end; at once if something is already playing
 	play(done?: () => void): void{
 		if(!this.enabled){
 			this.finish();
@@ -83,8 +80,7 @@ export class AnimationSystem{
 		waiting.forEach((cb) => cb());
 	}
 
-	// Runs every frame, so poses are written in place: new objects for every piece each frame make a
-	// phone's garbage collector pause mid-move.
+	// Writes poses in place: allocating per frame makes a phone's GC pause mid-move.
 	private snap(moving: Set<Entity>): void{
 		for(const e of this.world.query('target')){
 			if(!moving.has(e)){this.setPose(e, this.world.get(e, 'target')!);}
