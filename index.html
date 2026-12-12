@@ -94,8 +94,7 @@
 		<div id="app"></div>
 
 
-		<!-- Module and deferred scripts run in document order, so window.THREE exists before the app scripts below. -->
-		<script type="module" src="/src/legacy/three-global.js"></script>
+		<!-- Module and deferred scripts run in document order, so the globals exist before the app scripts below. -->
 		<script type="module" src="/src/legacy/legacy-globals.ts"></script>
 		<script type="module" src="/src/main.ts"></script>
 		<script defer src="js/thirdparty/linkify.min.js"></script>
@@ -103,11 +102,8 @@
 
 		<script defer src="js/server.js"></script>
 		<script defer src="js/game-interface.js"></script>
-		<script defer src="js/custom-pieces.js"></script>
-		<script defer src="js/board.js"></script>
 		<script defer src="js/2d-board.js"></script>
 		<script defer src="js/ptn.js"></script>
-		<script defer src="js/settings.js"></script>
 		<script defer src="js/main.js"></script>
 
 		<!-- Google tag (gtag.js) -->

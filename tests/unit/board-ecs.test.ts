@@ -203,9 +203,9 @@ describe('animation', () => {
 });
 
 describe('clicks into moves', () => {
-	function play(s = setup5, moves: string[] = []){
+	function play(s = setup5, moves: string[] = [], start?: {position: string[]; ply: number}){
 		const b = board(s);
-		const game = new TakGame({size: s.size, pieces: s.flats, capstones: s.caps, opening: s.opening});
+		const game = new TakGame({size: s.size, pieces: s.flats, capstones: s.caps, opening: s.opening, start});
 		for(const m of moves){game.play(m);}
 		b.model.show(game.position());
 		const played: string[] = [];
@@ -273,6 +273,23 @@ describe('clicks into moves', () => {
 		expect(played).toEqual([]);
 		expect(model.stack(parseSquare('c4'))).toEqual(before);
 		expect(model.hand()).toEqual([]);
+	});
+
+	it('a stack spread unevenly and then put back keeps its order', () => {
+		// c3 (square 12) holds four stones, white on top
+		const position = Array.from({length: 25}, (_, i) => i === 12 ? 'pPpP' : '');
+		const {mb, model, played, click} = play(setup5, [], {position, ply: 4});
+		const before = model.stack(parseSquare('c3'));
+		click('c3');
+		// two down on c2, one on c1, one still carried
+		click('c2');
+		click('c2');
+		click('c1');
+		mb.leftDown(null);
+		mb.leftUp(null, true);
+		expect(played).toEqual([]);
+		expect(model.stack(parseSquare('c3'))).toEqual(before);
+		expect([model.stack(parseSquare('c2')), model.stack(parseSquare('c1')), model.hand()]).toEqual([[], [], []]);
 	});
 
 	it('Double Black Stack: white\'s first stone takes the second black flat with it', () => {

@@ -21,4 +21,4 @@ installLobbyBridge(pinia);
 installGameBridge(pinia);
 installSessionBridge(pinia);
 installTooltips();
-if(import.meta.env.VITE_BOARD === 'ecs'){installBoardBridge(pinia);}
+installBoardBridge(pinia);

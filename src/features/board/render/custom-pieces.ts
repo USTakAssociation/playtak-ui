@@ -9,13 +9,13 @@ import {drawer}from '../../settings/drawer.ts';
 import type {Side}from './materials.ts';
 
 const NAMES = ['flat', 'wall', 'cap'] as const;
-type Name = typeof NAMES[number];
+export type Name = typeof NAMES[number];
 type Parsed = Partial<Record<Name, Object3D>>;
 const MAX_BYTES = 10 * 1024 * 1024;
 
 // Scale a model uniformly to fit a w×h×d box, centred on its footprint with its base at y = 0.
 // The model is wrapped in a group so its own transform is kept.
-function fitModel(model: Object3D, w: number, h: number, d: number): Group{
+export function fitModel(model: Object3D, w: number, h: number, d: number): Group{
 	model.updateMatrixWorld(true);
 	const box = new Box3().setFromObject(model);
 	const size = box.getSize(new Vector3());
@@ -30,7 +30,7 @@ function fitModel(model: Object3D, w: number, h: number, d: number): Group{
 }
 
 // Each piece a standalone copy of its object in the file. Throws with a message fit to show the player.
-async function parse(buffer: ArrayBuffer): Promise<Parsed>{
+export async function parse(buffer: ArrayBuffer): Promise<Parsed>{
 	if(buffer.byteLength > MAX_BYTES){
 		throw new Error(`the file is ${(buffer.byteLength / 1048576).toFixed(1)} MB; the limit is ${MAX_BYTES / 1048576} MB`);
 	}
@@ -78,9 +78,16 @@ function store<T>(mode: IDBTransactionMode, action: (s: IDBObjectStore) => IDBRe
 // full strength it lifts the models' shadows on themselves until they barely show: they get a quarter of it,
 // chosen by eye on a model with overhangs, and its full reflections.
 const ENV_LIGHT = 0.25;
-const ENV_LIGHT_LINE = 'iblIrradiance += getIBLIrradiance( geometryNormal );';
+export const ENV_LIGHT_LINE = 'iblIrradiance += getIBLIrradiance( geometryNormal );';
 
 export interface Slots {pieceSize: number; pieceHeight: number; capRadius: number; capHeight: number}
+
+// the box a model is fitted to: the built-in piece's, walls standing; capstones are always on top of a stack, so they may stand twice as tall
+export function slot(name: Name, s: Slots): [number, number, number]{
+	return name === 'flat' ? [s.pieceSize, s.pieceHeight, s.pieceSize]
+		: name === 'wall' ? [s.pieceSize, s.pieceSize, s.pieceHeight]
+		: [s.capRadius * 2, s.capHeight * 2, s.capRadius * 2];
+}
 
 export class CustomPieces{
 	private parsed: Record<Side, Parsed | null> = {white: null, black: null};
@@ -105,15 +112,9 @@ export class CustomPieces{
 	}
 
 	// A model fitted to the built-in piece's box and placed in its mesh's frame, which is centred on the origin.
-	// Walls are modelled standing; capstones are always on top of a stack, so they may stand twice as tall.
 	private template(source: Object3D, name: Name): Group{
 		const s = this.slots();
-		const box: Record<Name, [number, number, number]> = {
-			flat: [s.pieceSize, s.pieceHeight, s.pieceSize],
-			wall: [s.pieceSize, s.pieceSize, s.pieceHeight],
-			cap: [s.capRadius * 2, s.capHeight * 2, s.capRadius * 2]
-		};
-		const fitted = fitModel(SkeletonUtils.clone(source), ...box[name]);
+		const fitted = fitModel(SkeletonUtils.clone(source), ...slot(name, s));
 		const holder = new Group();
 		holder.add(fitted);
 		if(name === 'flat'){fitted.position.y = -s.pieceHeight / 2;}

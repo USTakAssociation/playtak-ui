@@ -1,9 +1,9 @@
 // The looks the board can take: piece and square styles, overlays and PTN Ninja's themes. The settings
-// drawer lists them; the old board.js draws them (it reaches these as globals, see legacy-globals.ts).
+// drawer lists them; the 3D board draws them (src/features/board/render/materials.ts).
 import {reactive}from 'vue';
 
 // file: the start of its images' names, one image per board size (file_5.webp for 5x5), each the part of the
-// overlay that board size shows (board.js materials.overlayMap); an uploaded overlay is all sizes in one image
+// overlay that board size shows (OVERLAY_MAP in src/features/board/render/board-scene.ts); an uploaded overlay is all sizes in one image
 export interface Overlay{id: string; name: string; file: string; border: string; text: string; order: number}
 export interface SquareStyle{id: string; name: string; file: string; order: number; transparent?: boolean}
 export interface PieceStyle{

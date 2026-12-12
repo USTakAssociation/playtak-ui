@@ -1,5 +1,6 @@
-// The 3D board as the old scripts call it: the board, animation and boardProbe globals board.js gave them,
-// and the settings effects and uploads settings.js gave them, all on the ECS board (src/features/board).
+// The 3D board as the old scripts call it: the board, animation and boardProbe globals, and the board
+// settings' effects and uploads, all on the ECS board (src/features/board). They replace the old board.js,
+// settings.js and custom-pieces.js.
 // game-interface.js and server.js call board.*; main.js starts it; the settings drawer's actions land here.
 import type {Pinia}from 'pinia';
 import {watch}from 'vue';
@@ -11,6 +12,7 @@ import type {SettingName, Settings}from '../features/settings/schema.ts';
 import {drawer, type Color}from '../features/settings/drawer.ts';
 import {piecesMap, themeBackground}from '../features/settings/styles.ts';
 import {notify}from '../shared/notify.ts';
+import {closeMenu}from '../features/header/menu.ts';
 import {playMoveSound}from '../features/settings/page.ts';
 import {BoardWorld}from '../features/board/board-world.ts';
 import {AnimationSystem}from '../features/board/animation-system.ts';
@@ -37,7 +39,6 @@ interface Legacy {
 	isWhitePieceToMove(): boolean;
 	getLeftPadding(): number;
 	getRightPadding(): number;
-	closeMobileMenu(): void;
 	onKeyUp(e: KeyboardEvent): void;
 	initBoard(): void;
 	toPTN(move: string): string;
@@ -491,7 +492,7 @@ export function installBoardBridge(pinia: Pinia): void{
 	function onWindowResize(){
 		if(!scene){return;}
 		scene.resize();
-		legacy.closeMobileMenu();
+		void closeMenu();
 		setTimeout(generateCamera, 100);
 	}
 	const noMenu = (e: Event) => e.preventDefault();

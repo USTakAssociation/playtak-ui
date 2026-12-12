@@ -1,5 +1,5 @@
 // What the settings do to the page itself, from the start and as they change: the dark theme and the
-// sounds. The boards' settings are still the old scripts' (public/js/settings.js).
+// sounds. The boards' settings take effect in src/legacy/board-bridge.ts.
 import type {Pinia}from 'pinia';
 import {watch}from 'vue';
 import {useSettingsStore}from './store.ts';
