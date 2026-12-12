@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The game panel: players, rules, moves and controls.
 import PlayerBox from './PlayerBox.vue';
+import SidePanel from '../../shared/ui/SidePanel.vue';
 import RulesStrip from './RulesStrip.vue';
 import MoveList from './MoveList.vue';
 import {useGameStore}from './store.ts';
@@ -19,7 +20,10 @@ const looks = (request: Request, open: string, mine: string, theirs: string) => 
 
 <template>
 	<Teleport to="#floating">
-		<div id="rmenu" class="flex flex-column" :hidden="!panels.notation">
+		<SidePanel
+			id="rmenu" v-model="panels.notation" side="left" :width="200" class="flex flex-column"
+			:tab="{id: 'notation-toggle-text', arrowId: 'notation-arrow', title: 'Click to show/hide notation'}"
+		>
 			<div class="center player-box"><PlayerBox who="opp" /></div>
 			<div id="variablerules" class="flex flex-center flex-align-center"><RulesStrip /></div>
 
@@ -134,6 +138,6 @@ const looks = (request: Request, open: string, mine: string, theirs: string) => 
 			</div>
 
 			<div class="center player-box"><PlayerBox who="me" /></div>
-		</div>
+		</SidePanel>
 	</Teleport>
 </template>

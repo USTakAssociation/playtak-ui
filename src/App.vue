@@ -14,14 +14,12 @@ import OnlinePlayersDialog from './features/lobby/OnlinePlayersDialog.vue';
 import AlertBar from './shared/ui/AlertBar.vue';
 import LandingPage from './features/landing/LandingPage.vue';
 import AppHeader from './features/header/AppHeader.vue';
-import SidePanels from './features/layout/SidePanels.vue';
 </script>
 
 <template>
 	<RouterView />
 	<AppHeader />
 	<LandingPage />
-	<SidePanels />
 	<GamePanel />
 	<ChatPanel />
 	<SettingsDrawer />

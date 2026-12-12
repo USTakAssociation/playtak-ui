@@ -189,14 +189,12 @@ a.navitem, div.navitem{
 	transform: rotate(180deg);
 }
 
-.notation-toggle{
-	left: 200px;
+.toggle-left{
 	border-top-right-radius: 6px;
 	border-bottom-right-radius: 6px;
 }
 
-.chat-toggle{
-	right: 200px;
+.toggle-right{
 	border-top-left-radius: 6px;
 	border-bottom-left-radius: 6px;
 }

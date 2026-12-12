@@ -11,6 +11,7 @@ import {usePanelsStore}from '../layout/panels.ts';
 import {isMobileUserAgent}from './styles.ts';
 import BoardSettings from './BoardSettings.vue';
 import Tabs from '../../shared/ui/Tabs.vue';
+import SidePanel from '../../shared/ui/SidePanel.vue';
 
 const values = useSettingsStore().values;
 const panels = usePanelsStore();
@@ -23,7 +24,7 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 
 <template>
 	<Teleport to="#settings-slot">
-		<div id="settings-drawer" :hidden="!panels.settingsOpen">
+		<SidePanel id="settings-drawer" v-model="panels.settingsOpen" side="left">
 		<div class="settings-header">
 			<div class="flex flex-space-between">
 				<h4 class="padding-left--8">Settings</h4>
@@ -138,6 +139,6 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 				</form>
 			</div>
 		</div>
-		</div>
+		</SidePanel>
 	</Teleport>
 </template>
