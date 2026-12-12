@@ -35,8 +35,8 @@ async function click(page, selector){
 const href = (page, id) => page.locator(`#${id}`).getAttribute('href');
 
 test('the game panel', async({page}) => {
-	const button = (i) => `#rmenu .optlist > * >> nth=${i}`;
-	expect(await page.locator('#rmenu .optlist > *').count()).toBe(10);
+	const button = (i) => `#game-drawer .optlist > * >> nth=${i}`;
+	expect(await page.locator('#game-drawer .optlist > *').count()).toBe(10);
 	// your undo is the opponent's to grant, in a game against someone
 	await page.evaluate(() => {gameData.is_scratch = false;});
 	expect(await click(page, button(0))).toEqual(['server.undo', 3]);

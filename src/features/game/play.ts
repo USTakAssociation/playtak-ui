@@ -405,12 +405,12 @@ const hidden = (id: string) => document.getElementById(id)!.hasAttribute('hidden
 
 // the 3D board's room beside the notation or the settings drawer
 export function getLeftPadding(): number{
-	return (hidden('rmenu') && hidden('settings-drawer') ? 0 : 209) + BOARD_PADDING;
+	return (hidden('game-drawer') && hidden('settings-drawer') ? 0 : 209) + BOARD_PADDING;
 }
 
 // and beside the chat
 export function getRightPadding(): number{
-	return (hidden('cmenu') ? 0 : 24 + useSettingsStore().values.chatWidth) + BOARD_PADDING;
+	return (hidden('chat-drawer') ? 0 : 24 + useSettingsStore().values.chatWidth) + BOARD_PADDING;
 }
 
 export function gameOver(preMessage?: string): void{

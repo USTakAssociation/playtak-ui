@@ -41,7 +41,7 @@ for(const theme of ['light', 'dark']){
 			);
 			await expect(page.locator('#room_divs')).toContainText('see you');
 			await page.evaluate(() => chathandler.selectRoom('global-'));
-			await expect(page.locator('#cmenu')).toHaveScreenshot(`chat-${theme}.png`);
+			await expect(page.locator('#chat-drawer')).toHaveScreenshot(`chat-${theme}.png`);
 
 			await page.locator('#room_divs .context-player').first().click();
 			await expect(page.getByRole('menu')).toHaveScreenshot(`chat-menu-${theme}.png`);
@@ -101,7 +101,7 @@ for(const theme of ['light', 'dark']){
 			const panel = async(page, name) => {
 				await page.mouse.move(0, 0);
 				await expect(page.locator('.tooltip')).toHaveCount(0);
-				await expect(page.locator('#rmenu')).toHaveScreenshot(`panel-${name}-${theme}.png`);
+				await expect(page.locator('#game-drawer')).toHaveScreenshot(`panel-${name}-${theme}.png`);
 			};
 
 			test('a scratch board', async({page}) => {

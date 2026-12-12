@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The chat panel: rooms, messages, the input, and the player-name menu. Drawn into #cmenu.
+// The chat panel: rooms, messages, the input, and the player-name menu. Drawn into #chat-drawer.
 import Input from '../../shared/ui/Input.vue';
 import Button from '../../shared/ui/Button.vue';
 import {nextTick, ref, watch}from 'vue';
@@ -56,9 +56,9 @@ const players = (room: Room) => room.kind === 'room' ? room.name.split('-') : []
 </script>
 
 <template>
-	<Teleport to="#chat">
+	<div id="chat">
 		<SidePanel
-			id="cmenu" v-model="panels.chat" side="right" :width="settings.values.chatWidth + EDGES" class="flex flex-column"
+			id="chat-drawer" v-model="panels.chat" side="right" :width="settings.values.chatWidth + EDGES" class="flex flex-column"
 			:style="{width: `${settings.values.chatWidth + EDGES}px`}"
 			:tab="{id: 'chat-toggle-button', arrowId: 'chat-arrow', title: 'Click to show/hide chat'}"
 		>
@@ -120,7 +120,7 @@ const players = (room: Room) => room.kind === 'room' ? room.name.split('-') : []
 				</form>
 			</div>
 		</SidePanel>
-	</Teleport>
+	</div>
 	<!-- on the page, as the chat panel clips what overflows it -->
 	<Teleport to="body">
 		<Menu ref="nameMenu" tag="ul" role="menu">

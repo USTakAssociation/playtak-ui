@@ -19,9 +19,9 @@ const looks = (request: Request, open: string, mine: string, theirs: string) => 
 </script>
 
 <template>
-	<Teleport to="#floating">
+	<div id="floating">
 		<SidePanel
-			id="rmenu" v-model="panels.notation" side="left" :width="200" class="flex flex-column"
+			id="game-drawer" v-model="panels.notation" side="left" :width="200" class="flex flex-column"
 			:tab="{id: 'notation-toggle-text', arrowId: 'notation-arrow', title: 'Click to show/hide notation'}"
 		>
 			<div class="center player-box"><PlayerBox who="opp" /></div>
@@ -139,5 +139,5 @@ const looks = (request: Request, open: string, mine: string, theirs: string) => 
 
 			<div class="center player-box"><PlayerBox who="me" /></div>
 		</SidePanel>
-	</Teleport>
+	</div>
 </template>

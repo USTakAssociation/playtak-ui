@@ -33,13 +33,13 @@ const panels = (page) => page.evaluate(() => {
 	const box = (id) => document.getElementById(id).getBoundingClientRect();
 	const turned = (id) => document.getElementById(id).classList.contains('rotate-arrow');
 	return {
-		notation: !document.getElementById('rmenu').hasAttribute('hidden'),
+		notation: !document.getElementById('game-drawer').hasAttribute('hidden'),
 		notationArrow: turned('notation-arrow'),
 		notationTab: Math.round(box('notation-toggle-text').left),
-		chat: !document.getElementById('cmenu').hasAttribute('hidden'),
+		chat: !document.getElementById('chat-drawer').hasAttribute('hidden'),
 		chatArrow: turned('chat-arrow'),
 		chatTab: Math.round(innerWidth - box('chat-toggle-button').right),
-		chatWidth: Math.round(box('cmenu').width)
+		chatWidth: Math.round(box('chat-drawer').width)
 	};
 });
 const SHOWN = {notation: true, notationArrow: true, notationTab: 200, chat: true, chatArrow: false, chatTab: 192, chatWidth: 192};

@@ -42,7 +42,6 @@ async function showEvents(){
 </script>
 
 <template>
-	<Teleport to="#header-slot">
 	<header id="header" class="singleline flex flex-space-between flex-row-reverse flex-align-start flex-wrap" :style="{height: menuOpen ? 'auto' : undefined}">
 		<div class="right-nav flex flex-end">
 			<a
@@ -276,5 +275,4 @@ async function showEvents(){
 			</ul>
 		</nav>
 	</header>
-	</Teleport>
 </template>

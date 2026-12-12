@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// Mounted beside the old page: features render into its regions with <Teleport>
-// until the old markup around them is gone. The dialogs are Vue's own.
+// The page, in order: header, side panels, alert bar, landing page, then the 2D and 3D boards and the dialogs.
 import ChatPanel from './features/chat/ChatPanel.vue';
 import SettingsDrawer from './features/settings/SettingsDrawer.vue';
 import GamePanel from './features/game/GamePanel.vue';
@@ -17,18 +16,23 @@ import AppHeader from './features/header/AppHeader.vue';
 </script>
 
 <template>
-	<RouterView />
 	<AppHeader />
-	<LandingPage />
 	<GamePanel />
 	<ChatPanel />
 	<SettingsDrawer />
-	<CreateGameDialog />
+	<AlertBar />
 	<GameOverDialog />
+	<LandingPage />
+	<!-- the 2D board, PTN Ninja (src/features/board/ninja.ts), shown in place of the 3D one -->
+	<div id="ninja-wrapper" class="flex flex-center flex-align-center" style="height: 100vh; display: none;">
+		<iframe id="ninja" width="100vw" height="100vh" style="width: 100%; height: 100vh; max-height: 100vh; padding-top: 36px;" frameborder="0"></iframe>
+	</div>
+	<canvas id="gamecanvas"></canvas>
+	<RouterView />
+	<CreateGameDialog />
 	<PrivacyDialog />
 	<HelpDialog />
 	<JoinGameDialog />
 	<WatchGameDialog />
 	<OnlinePlayersDialog />
-	<AlertBar />
 </template>

@@ -23,7 +23,7 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 </script>
 
 <template>
-	<Teleport to="#settings-slot">
+	<div id="settings-slot">
 		<SidePanel id="settings-drawer" v-model="panels.settingsOpen" side="left">
 		<div class="settings-header">
 			<div class="flex flex-space-between">
@@ -140,5 +140,5 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 			</div>
 		</div>
 		</SidePanel>
-	</Teleport>
+	</div>
 </template>

@@ -27,7 +27,7 @@ function stay(el: Element){
 </script>
 
 <template>
-	<Teleport to="#alertbox">
+	<div id="alertbox">
 		<div class="alerts">
 			<Transition :css="false" @leave="slide" @leave-cancelled="stay">
 				<div v-show="alertBar.shown" id="alert" class="alert alert-dismissible" :class="alertBar.type && `alert-${alertBar.type}`" role="alert">
@@ -38,5 +38,5 @@ function stay(el: Element){
 				</div>
 			</Transition>
 		</div>
-	</Teleport>
+	</div>
 </template>

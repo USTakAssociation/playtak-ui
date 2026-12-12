@@ -11,11 +11,9 @@ const game = useGameStore();
 </script>
 
 <template>
-	<Teleport to="#open-game-over-slot">
-		<div v-show="game.gameOverButton" id="open-game-over" class="flex">
-			<button class="btn btn-pill btn-secondary" @click="showDialog('gameoveralert')"><h4>Open Game Over Info</h4></button>
-		</div>
-	</Teleport>
+	<div v-show="game.gameOverButton" id="open-game-over" class="flex">
+		<button class="btn btn-pill btn-secondary" @click="showDialog('gameoveralert')"><h4>Open Game Over Info</h4></button>
+	</div>
 	<AppDialog id="gameoveralert" size="md">
 		<template #title>Game Over</template>
 		<div class="flex margin-bottom--8">

@@ -18,7 +18,6 @@ const form = reactive({
 </script>
 
 <template>
-	<Teleport to="#landing-slot">
 <div v-show="session.landing" id="landing" class="landing">
 	<div class="landing-wrapper flex flex-column flex-space-between">
 		<div class="wrapper">
@@ -390,5 +389,4 @@ const form = reactive({
 		</div>
 	</div>
 </div>
-	</Teleport>
 </template>

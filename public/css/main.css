@@ -207,7 +207,7 @@ a.navitem, div.navitem{
 	bottom: 0;
 }
 
-#rmenu {
+#game-drawer {
 	border: 1px solid var(--primary-border-color);
 	width: 200px;
 	text-align: left;
@@ -358,7 +358,7 @@ a.navitem, div.navitem{
 	z-index: 10;
 }
 
-#cmenu {
+#chat-drawer {
 	border: 1px solid var(--primary-border-color);
 	padding: 5px;
 	text-align: left;
@@ -487,8 +487,8 @@ a.navitem, div.navitem{
 }
 
 /* || Settings */
-/* the drawer's place in the page (src/features/settings/SettingsDrawer.vue): its height passes through */
-#settings-slot {
+/* the drawer's height passes down from body */
+#app, #settings-slot {
 	height: inherit;
 }
 
@@ -498,7 +498,7 @@ a.navitem, div.navitem{
 	background-color: var(--primary-bg-color);
 	border-right: 1px solid var(--primary-border-color);
 	width: 225px;
-	height: inherit;
+	height: 100vh;
 	overflow-y: scroll;
 	overflow-x: hidden;
 }

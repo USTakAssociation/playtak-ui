@@ -33,9 +33,9 @@ export function set2DGameTime(payload: object): void{
 
 // clears the side panels: drawer or notation left, chat right
 export function set2DBoardPadding(): void{
-	const notationWidth = document.getElementById('rmenu')!.clientWidth;
+	const notationWidth = document.getElementById('game-drawer')!.clientWidth;
 	const settingsWidth = document.getElementById('settings-drawer')!.clientWidth;
-	const chatHidden = document.getElementById('cmenu')!.hasAttribute('hidden');
+	const chatHidden = document.getElementById('chat-drawer')!.hasAttribute('hidden');
 	const style = frame().style;
 	style.paddingLeft = (settingsWidth > 0 ? settingsWidth : notationWidth) + 'px';
 	style.paddingRight = (chatHidden ? 0 : useSettingsStore().values.chatWidth + 10) + 'px';
