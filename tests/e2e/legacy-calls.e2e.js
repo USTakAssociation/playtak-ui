@@ -35,8 +35,8 @@ async function click(page, selector){
 const href = (page, id) => page.locator(`#${id}`).getAttribute('href');
 
 test('the game panel', async({page}) => {
-	const button = (i) => `#game-drawer .optlist > * >> nth=${i}`;
-	expect(await page.locator('#game-drawer .optlist > *').count()).toBe(10);
+	const button = (i) => `#game-drawer .game-panel__actions > * >> nth=${i}`;
+	expect(await page.locator('#game-drawer .game-panel__actions > *').count()).toBe(10);
 	// your undo is the opponent's to grant, in a game against someone
 	await page.evaluate(() => {gameData.is_scratch = false;});
 	expect(await click(page, button(0))).toEqual(['server.undo', 3]);
@@ -54,7 +54,7 @@ test('the game panel', async({page}) => {
 });
 
 test('the game over dialog', async({page}) => {
-	const button = (i) => `#gameoveralert .game-over-action-button >> nth=${i}`;
+	const button = (i) => `#gameoveralert .game-over__action >> nth=${i}`;
 	// a game loaded from PTN has no id
 	expect(await click(page, button(0))).toEqual(['clipboard ', 3]);
 	expect(await click(page, '#rematch')).toEqual(['server.rematch', 3]);

@@ -31,7 +31,7 @@ async function load(page, text){
 }
 
 // each row's cells, "*" after the move on the board
-const rows = (page) => page.evaluate(() => [...document.querySelectorAll('#moveslist tr')].map((tr) => [...tr.cells].map((td) => td.textContent + (td.querySelector('.curmove') ? '*' : '')).join(' | ')));
+const rows = (page) => page.evaluate(() => [...document.querySelectorAll('#moveslist tr')].map((tr) => [...tr.cells].map((td) => td.textContent + (td.querySelector('.move-list__move--current') ? '*' : '')).join(' | ')));
 const shown = (page) => page.evaluate(() => gameData.move_shown);
 // the moves part of the PTN written for this game
 const ptnMoves = (page) => page.evaluate(() => getNotation().split('\r\n\r\n')[1]);

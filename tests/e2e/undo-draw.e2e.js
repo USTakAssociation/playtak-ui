@@ -51,28 +51,28 @@ test('your own undo and draw requests', async({page}) => {
 	reply(START);
 	expect(await steps(page, ['undoButton()', 'server.draw()', 'Game#8 P A1', 'undoButton()', 'undoButton()', 'server.draw()', 'server.draw()'])).toEqual([
 		// nothing to undo before the first move
-		['undoButton()', null, 'offer-draw', ''],
-		['server.draw()', null, 'i-offered-draw', 'Game#8 OfferDraw'],
-		['Game#8 P A1', 'request-undo', 'i-offered-draw', ''],
-		['undoButton()', 'i-requested-undo', 'i-offered-draw', 'Game#8 RequestUndo'],
-		['undoButton()', 'request-undo', 'i-offered-draw', 'Game#8 RemoveUndo'],
-		['server.draw()', 'request-undo', 'offer-draw', 'Game#8 RemoveDraw'],
-		['server.draw()', 'request-undo', 'i-offered-draw', 'Game#8 OfferDraw']
+		['undoButton()', null, 'game-panel__request', ''],
+		['server.draw()', null, 'game-panel__request game-panel__request--mine', 'Game#8 OfferDraw'],
+		['Game#8 P A1', 'game-panel__request', 'game-panel__request game-panel__request--mine', ''],
+		['undoButton()', 'game-panel__request game-panel__request--mine', 'game-panel__request game-panel__request--mine', 'Game#8 RequestUndo'],
+		['undoButton()', 'game-panel__request', 'game-panel__request game-panel__request--mine', 'Game#8 RemoveUndo'],
+		['server.draw()', 'game-panel__request', 'game-panel__request', 'Game#8 RemoveDraw'],
+		['server.draw()', 'game-panel__request', 'game-panel__request game-panel__request--mine', 'Game#8 OfferDraw']
 	]);
 });
 
 test('the opponent\'s requests, accepted', async({page}) => {
 	reply(START, 'Game#8 P A1');
 	expect(await steps(page, ['Game#8 RequestUndo', 'Game#8 RemoveUndo', 'Game#8 RequestUndo', 'undoButton()', 'Game#8 Undo', 'Game#8 OfferDraw', 'Game#8 RemoveDraw', 'Game#8 OfferDraw', 'server.draw()'])).toEqual([
-		['Game#8 RequestUndo', 'opp-requested-undo', 'offer-draw', ''],
-		['Game#8 RemoveUndo', 'request-undo', 'offer-draw', ''],
-		['Game#8 RequestUndo', 'opp-requested-undo', 'offer-draw', ''],
-		['undoButton()', 'request-undo', 'offer-draw', 'Game#8 RequestUndo'],
-		['Game#8 Undo', 'request-undo', 'offer-draw', ''],
-		['Game#8 OfferDraw', 'request-undo', 'opp-offered-draw', ''],
-		['Game#8 RemoveDraw', 'request-undo', 'offer-draw', ''],
-		['Game#8 OfferDraw', 'request-undo', 'opp-offered-draw', ''],
-		['server.draw()', 'request-undo', 'offer-draw', 'Game#8 OfferDraw']
+		['Game#8 RequestUndo', 'game-panel__request game-panel__request--theirs', 'game-panel__request', ''],
+		['Game#8 RemoveUndo', 'game-panel__request', 'game-panel__request', ''],
+		['Game#8 RequestUndo', 'game-panel__request game-panel__request--theirs', 'game-panel__request', ''],
+		['undoButton()', 'game-panel__request', 'game-panel__request', 'Game#8 RequestUndo'],
+		['Game#8 Undo', 'game-panel__request', 'game-panel__request', ''],
+		['Game#8 OfferDraw', 'game-panel__request', 'game-panel__request game-panel__request--theirs', ''],
+		['Game#8 RemoveDraw', 'game-panel__request', 'game-panel__request', ''],
+		['Game#8 OfferDraw', 'game-panel__request', 'game-panel__request game-panel__request--theirs', ''],
+		['server.draw()', 'game-panel__request', 'game-panel__request', 'Game#8 OfferDraw']
 	]);
 });
 
@@ -81,12 +81,12 @@ test('the opponent\'s requests, accepted', async({page}) => {
 test('both asking at once', async({page}) => {
 	reply(START, 'Game#8 P A1');
 	expect(await steps(page, ['undoButton()', 'Game#8 RequestUndo', 'undoButton()', 'server.draw()', 'Game#8 OfferDraw', 'server.draw()'])).toEqual([
-		['undoButton()', 'i-requested-undo', 'offer-draw', 'Game#8 RequestUndo'],
-		['Game#8 RequestUndo', 'opp-requested-undo', 'offer-draw', ''],
-		['undoButton()', 'request-undo', 'offer-draw', 'Game#8 RequestUndo'],
-		['server.draw()', 'request-undo', 'i-offered-draw', 'Game#8 OfferDraw'],
-		['Game#8 OfferDraw', 'request-undo', 'opp-offered-draw', ''],
-		['server.draw()', 'request-undo', 'offer-draw', 'Game#8 OfferDraw']
+		['undoButton()', 'game-panel__request game-panel__request--mine', 'game-panel__request', 'Game#8 RequestUndo'],
+		['Game#8 RequestUndo', 'game-panel__request game-panel__request--theirs', 'game-panel__request', ''],
+		['undoButton()', 'game-panel__request', 'game-panel__request', 'Game#8 RequestUndo'],
+		['server.draw()', 'game-panel__request', 'game-panel__request game-panel__request--mine', 'Game#8 OfferDraw'],
+		['Game#8 OfferDraw', 'game-panel__request', 'game-panel__request game-panel__request--theirs', ''],
+		['server.draw()', 'game-panel__request', 'game-panel__request', 'Game#8 OfferDraw']
 	]);
 });
 
@@ -94,29 +94,29 @@ test('both asking at once', async({page}) => {
 test('a game ending with a draw offered', async({page}) => {
 	reply(START, 'Game#8 P A1');
 	expect(await steps(page, ['Game#8 OfferDraw', 'Game#8 Over 0-R', 'server.draw()', START])).toEqual([
-		['Game#8 OfferDraw', 'request-undo', 'opp-offered-draw', ''],
-		['Game#8 Over 0-R', 'request-undo', null, ''],
-		['server.draw()', 'request-undo', null, ''],
-		[START, 'request-undo', 'offer-draw', '']
+		['Game#8 OfferDraw', 'game-panel__request', 'game-panel__request game-panel__request--theirs', ''],
+		['Game#8 Over 0-R', 'game-panel__request', null, ''],
+		['server.draw()', 'game-panel__request', null, ''],
+		[START, 'game-panel__request', 'game-panel__request', '']
 	]);
 });
 
 test('watching: the buttons send nothing', async({page}) => {
 	reply('Observe 9 carol dave 5 600 15 0 0 21 1 0 0 0 0 0', 'Game#9 P A1');
 	expect(await steps(page, ['undoButton()', 'server.draw()', 'server.resign()', 'server.giveTime()', 'Game#9 OfferDraw'])).toEqual([
-		['undoButton()', 'request-undo', 'offer-draw', ''],
-		['server.draw()', 'request-undo', 'offer-draw', ''],
-		['server.resign()', 'request-undo', 'offer-draw', ''],
-		['server.giveTime()', 'request-undo', 'offer-draw', ''],
-		['Game#9 OfferDraw', 'request-undo', 'opp-offered-draw', '']
+		['undoButton()', 'game-panel__request', 'game-panel__request', ''],
+		['server.draw()', 'game-panel__request', 'game-panel__request', ''],
+		['server.resign()', 'game-panel__request', 'game-panel__request', ''],
+		['server.giveTime()', 'game-panel__request', 'game-panel__request', ''],
+		['Game#9 OfferDraw', 'game-panel__request', 'game-panel__request game-panel__request--theirs', '']
 	]);
 });
 
 test('resign and give time', async({page}) => {
 	reply(START);
 	expect(await steps(page, ['server.giveTime()', 'server.resign()'])).toEqual([
-		['server.giveTime()', null, 'offer-draw', 'Game#8 GiveTime'],
-		['server.resign()', null, 'offer-draw', 'Game#8 Resign']
+		['server.giveTime()', null, 'game-panel__request', 'Game#8 GiveTime'],
+		['server.resign()', null, 'game-panel__request', 'Game#8 Resign']
 	]);
 });
 

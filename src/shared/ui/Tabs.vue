@@ -21,3 +21,13 @@ const shown = defineModel<string>({required: true});
 		</li>
 	</ul>
 </template>
+
+<style scoped>
+/* the shown tab's icon, from the caller's slot */
+.nav-link.active :deep(svg) {
+	fill: var(--dark-fill-color);
+}
+.nav-link.active :deep(.stroke--primary) {
+	stroke: var(--dark-fill-color);
+}
+</style>

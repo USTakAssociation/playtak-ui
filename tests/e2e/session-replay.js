@@ -19,9 +19,9 @@ const SNAPSHOT = `(() => {
 		notation: localStorage.getItem('currentGame'),
 		title: document.title,
 		alert: document.getElementById('alert-text')?.textContent ?? null,
-		names: [document.querySelector('.player1-name')?.textContent ?? '', document.querySelector('.player2-name')?.textContent ?? ''],
+		names: [document.querySelector('.player__name--white')?.textContent ?? '', document.querySelector('.player__name--black')?.textContent ?? ''],
 		panel: panel(),
-		moves: [...document.querySelectorAll('#moveslist tr')].map((tr) => [...tr.cells].map((td) => td.textContent + (td.querySelector('.curmove') ? '*' : '')).join(' | ')),
+		moves: [...document.querySelectorAll('#moveslist tr')].map((tr) => [...tr.cells].map((td) => td.textContent + (td.querySelector('.move-list__move--current') ? '*' : '')).join(' | ')),
 		undo: document.getElementById('undo')?.getAttribute('class') ?? undefined,
 		draw: document.getElementById('draw')?.getAttribute('class') ?? undefined,
 		chat: chat(),
@@ -33,7 +33,7 @@ const SNAPSHOT = `(() => {
 	function panel(){
 		const tip = (el) => el.getAttribute('data-original-title') || el.getAttribute('title') || '';
 		const box = (who) => [
-			document.getElementById('player-' + who).classList.contains('selectplayer') ? 'to move' : '',
+			document.getElementById('player-' + who).classList.contains('player--to-move') ? 'to move' : '',
 			document.getElementById('player-' + who + '-img').getAttribute('class'),
 			document.getElementById('player-' + who + '-name').getAttribute('class'),
 			document.getElementById('player-' + who + '-time').getAttribute('class'),
@@ -54,24 +54,24 @@ const SNAPSHOT = `(() => {
 	// chat as it reads, not its markup: the rooms in order, then each room's lines,
 	// a message being its name and its rendered text
 	function chat(){
-		const rooms = [...document.querySelectorAll('#roomslist .roomheader')].map((h) => ({
+		const rooms = [...document.querySelectorAll('#roomslist .chat__room')].map((h) => ({
 			name: h.textContent.trim(),
-			selected: h.classList.contains('selected'),
-			unread: h.classList.contains('newmessages'),
-			closable: Boolean(h.querySelector('.chatclose'))
+			selected: h.classList.contains('chat__room--selected'),
+			unread: h.classList.contains('chat__room--unread'),
+			closable: Boolean(h.querySelector('.chat__close'))
 		}));
-		const bodies = [...document.querySelectorAll('#room_divs .roombody')].map((b) => {
+		const bodies = [...document.querySelectorAll('#room_divs .chat__body')].map((b) => {
 			const lines = [];
 			for(const node of b.childNodes){
 				const cls = node.classList;
 				if(node.nodeType === Node.COMMENT_NODE || node.nodeName === 'BR'){continue;}
-				if(cls?.contains('chattime')){lines.push('time ' + node.textContent + (node.hidden ? ' (hidden)' : ''));}
-				else if(cls?.contains('chat-move-marker')){lines.push('move ' + node.textContent);}
-				else if(cls?.contains('chat-game-separator')){lines.push('----');}
-				else if(cls?.contains('chatname')){lines.push(node.textContent);}
-				else{lines[lines.length - 1] += node.nodeType === Node.TEXT_NODE ? node.textContent : cls?.contains('chattext') ? node.innerHTML : node.outerHTML;}
+				if(cls?.contains('chat__time')){lines.push('time ' + node.textContent + (node.hidden ? ' (hidden)' : ''));}
+				else if(cls?.contains('chat__move')){lines.push('move ' + node.textContent);}
+				else if(cls?.contains('chat__separator')){lines.push('----');}
+				else if(cls?.contains('chat__name')){lines.push(node.textContent);}
+				else{lines[lines.length - 1] += node.nodeType === Node.TEXT_NODE ? node.textContent : cls?.contains('chat__text') ? node.innerHTML : node.outerHTML;}
 			}
-			return {selected: b.classList.contains('selected'), lines: lines.map((l) => l.replace(/\\s+/g, ' ').trim())};
+			return {selected: b.classList.contains('chat__body--selected'), lines: lines.map((l) => l.replace(/\\s+/g, ' ').trim())};
 		});
 		return {rooms, bodies};
 	}

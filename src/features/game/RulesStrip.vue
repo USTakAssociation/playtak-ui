@@ -15,14 +15,14 @@ const extraTime = computed(() => ({triggerMove: Number(game.data.triggerMove), t
 	<template v-if="komi > 0">
 		<span
 			id="komirule"
-			class="rulebox"
+			class="rules-strip__rule"
 			data-toggle="tooltip" data-placement="auto" title="Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined"
 		>{{ komiText(komi) }}</span>
 		<span id="komirule-separator">|</span>
 	</template>
 	<span
 		id="piecerule"
-		class="rulebox"
+		class="rules-strip__rule"
 		data-toggle="tooltip" data-placement="auto" title="Stone count - The number of stones/capstones that each player has in this game"
 	>{{ game.data.pieces }}/{{ game.data.capstones }}</span>
 	<template v-if="increment > 0">
@@ -31,7 +31,7 @@ const extraTime = computed(() => ({triggerMove: Number(game.data.triggerMove), t
 		<span
 			id="time-increment-rule"
 			:key="incrementTip(increment, scales)"
-			class="rulebox"
+			class="rules-strip__rule"
 			data-toggle="tooltip" data-placement="auto" :title="incrementTip(increment, scales)"
 		>{{ incrementText(increment, scales) }}</span>
 	</template>
@@ -39,8 +39,14 @@ const extraTime = computed(() => ({triggerMove: Number(game.data.triggerMove), t
 		<span id="extra-time">|</span>
 		<span
 			id="extra-time-rule"
-			class="rulebox"
+			class="rules-strip__rule"
 			data-toggle="tooltip" data-placement="auto" title="Extra Time - The trigger move the player must reach and the amount of extra time to add"
 		>{{ extraTimeText(extraTime) }}</span>
 	</template>
 </template>
+
+<style scoped>
+.rules-strip__rule {
+	padding: 8px;
+}
+</style>

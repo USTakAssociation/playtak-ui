@@ -43,7 +43,7 @@ for(const theme of ['light', 'dark']){
 			await page.evaluate(() => chathandler.selectRoom('global-'));
 			await expect(page.locator('#chat-drawer')).toHaveScreenshot(`chat-${theme}.png`);
 
-			await page.locator('#room_divs .context-player').first().click();
+			await page.locator('#room_divs .chat__name').first().click();
 			await expect(page.getByRole('menu')).toHaveScreenshot(`chat-menu-${theme}.png`);
 		});
 
@@ -81,7 +81,7 @@ for(const theme of ['light', 'dark']){
 			test('counts in the header', async({page}) => {
 				// players' seeks, then bots'; the badge is marked while a seek is aimed at you
 				await expect(page.locator('#seekcount')).toHaveText('5');
-				await expect(page.locator('#seekcount')).toHaveClass('seekbadge seek-badge');
+				await expect(page.locator('#seekcount')).toHaveClass('app-header__count app-header__count--players app-header__count--private');
 				await expect(page.locator('#seekcountbot')).toHaveText('1');
 				await expect(page.locator('#gamecount')).toHaveText('2');
 				await expect(page.locator('#onlineplayersbadge')).toHaveText('4');
@@ -128,17 +128,17 @@ for(const theme of ['light', 'dark']){
 			await expect(page.locator('#gameoveralert.show')).toBeVisible();
 			await page.evaluate(() => {hideDialog('gameoveralert'); stepback(); stepback();});
 			await expect(page.locator('#gameoveralert')).not.toHaveAttribute('open');
-			await expect(page.locator('#moveslist .curmove')).toHaveText('b1');
+			await expect(page.locator('#moveslist .move-list__move--current')).toHaveText('b1');
 			await panel(page, 'game-over');
 		});
 
 		test('your undo request and their draw offer', async({page}) => {
 			reply('Game Start 8 Guest1 vs bob white 5 600 20 0 0 21 1 0 0 0 0 0 0', 'Game#8 Time 600 600', 'Game#8 P A1');
-			await expect(page.locator('#undo')).toHaveClass('request-undo');
+			await expect(page.locator('#undo')).toHaveClass('game-panel__request');
 			await page.evaluate(() => undoButton());
 			reply('Game#8 OfferDraw');
-			await expect(page.locator('#undo')).toHaveClass('i-requested-undo');
-			await expect(page.locator('#draw')).toHaveClass('opp-offered-draw');
+			await expect(page.locator('#undo')).toHaveClass('game-panel__request game-panel__request--mine');
+			await expect(page.locator('#draw')).toHaveClass('game-panel__request game-panel__request--theirs');
 			await page.evaluate(() => boardProbe.whenIdle());
 			// bob's clock runs: held where it was recorded
 			await page.evaluate(() => {
@@ -168,7 +168,7 @@ for(const theme of ['light', 'dark']){
 
 			test('3D board, every group open', async({page}) => {
 				await page.evaluate(() => {
-					for(const group of document.querySelectorAll('.settings-group')){group.open = true;}
+					for(const group of document.querySelectorAll('.board-settings__group')){group.open = true;}
 				});
 				await expect(page.locator('#settings-drawer')).toHaveScreenshot(`settings-3d-${theme}.png`);
 			});
@@ -241,7 +241,7 @@ for(const theme of ['light', 'dark']){
 
 		test('dialog gameoveralert', async({page}) => {
 			await page.evaluate(() => {
-				document.getElementById('gameoveralert-text').innerHTML = 'Game over <span class="bold">0-1</span><br>You win by resignation or time';
+				document.getElementById('gameoveralert-text').innerHTML = 'Game over <span class="font-weight--bold">0-1</span><br>You win by resignation or time';
 				showDialog('gameoveralert');
 			});
 			await expect(page.locator('#gameoveralert.show')).toBeVisible();

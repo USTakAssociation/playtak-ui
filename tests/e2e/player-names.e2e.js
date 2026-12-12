@@ -27,7 +27,7 @@ test.afterEach(() => {
 
 // the client reads every message as a Blob, as the real server sends them
 const receive = (text) => server.send(Buffer.from(text));
-const names = (page) => page.evaluate(() => [document.querySelector('.player1-name')?.textContent ?? '', document.querySelector('.player2-name')?.textContent ?? '']);
+const names = (page) => page.evaluate(() => [document.querySelector('.player__name--white')?.textContent ?? '', document.querySelector('.player__name--black')?.textContent ?? '']);
 
 for(const [what, start] of [
 	// Game Start id white vs black yourColor size time inc incScales komi pieces caps unrated tournament trigger amount bot opening

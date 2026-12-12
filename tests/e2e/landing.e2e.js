@@ -72,9 +72,9 @@ async function showing(page){
 const lines = (prefix) => sent.filter((l) => l.startsWith(prefix));
 const alertText = (page) => page.evaluate(() => document.querySelector('#alert-text')?.textContent ?? '');
 // the hero, with the mouse on the logo so that no help text shows
-const hero = (page) => page.locator('.hero');
+const hero = (page) => page.locator('.landing__hero');
 async function shot(page, name){
-	await page.locator('.playtak-logo').hover();
+	await page.locator('.landing__logo').hover();
 	await expect(page.locator('.tooltip')).toHaveCount(0);
 	await expect(hero(page)).toHaveScreenshot(name);
 }

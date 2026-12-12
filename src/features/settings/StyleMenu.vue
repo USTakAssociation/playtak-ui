@@ -27,15 +27,15 @@ const emit = defineEmits<{choose: [id: string]; delete: [id: string]}>();
 </script>
 
 <template>
-	<Menu :id="listId" tag="ul" class="settings-drop-down">
+	<Menu :id="listId" tag="ul">
 		<template #toggle="toggle">
-			<Button :id="buttonId" v-bind="toggle" class="select dropdown-toggle form-control left">{{ label }}</Button>
+			<Button :id="buttonId" v-bind="toggle" class="select dropdown-toggle form-control text-align--left">{{ label }}</Button>
 		</template>
-		<li v-for="item of items" :key="item.id">
+		<li v-for="item of items" :key="item.id" class="style-menu__option">
 			<Button variant="transparent"
 				:id="item.elementId"
 				class="dropdown-item"
-				:class="{'flex gap--8 flex-align-center': !plain, active: item.id === chosen}"
+				:class="{'display--flex gap--8 align-items--center': !plain, 'style-menu__item--active': item.id === chosen}"
 				@click.prevent="emit('choose', item.id)"
 			>
 				<template v-if="item.picture">
@@ -50,3 +50,12 @@ const emit = defineEmits<{choose: [id: string]; delete: [id: string]}>();
 		</li>
 	</Menu>
 </template>
+
+<style scoped>
+.style-menu__option {
+	display: flex;
+}
+.style-menu__item--active {
+	background-color: var(--highlight-bg-color);
+}
+</style>

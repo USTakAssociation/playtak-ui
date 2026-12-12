@@ -1,4 +1,8 @@
-/* || General styles */
+/* The site's global styles: elements, blocks shared by several components, Bootstrap overrides and
+   utilities. A component's own styles live in its <style scoped>. Classes follow BEM
+   (block__element--modifier); utilities are {property}--{value}, and come last so they win ties. */
+
+/* || Elements */
 body {
 	margin: 0px;
 	padding: 0px;
@@ -28,72 +32,13 @@ h4 {
 	margin-bottom: 10px;
 }
 
-.fill-primary {
-	fill: var(--primary-fill-color);
-}
-.stroke-primary {
-	stroke: var(--primary-fill-color);
-}
-.svg-small {
-	width: 15px;
-	height: 15px;
-}
-.action-icon{
-	height: 24px;
-	width: 24px;
-	vertical-align: center;
-}
-#gamecanvas{
-	display: block;
-	position: fixed;
-	left: 0px;
-	top: 0px;
+/* the mount point; the settings drawer's height passes down from body */
+.app {
+	height: inherit;
 }
 
-/* || Header and Main Navigation */
-header{
-	width: 100vw;
-	height: 36px;
-	position: absolute;
-	z-index: 22;
-	background-color: var(--primary-bg-color);
-	font: 14px/24px arial;
-	overflow: hidden;
-	border-bottom: 1px solid var(--primary-border-color);
-	box-shadow: 0px 0px 3px var(--box-shadow-color);
-}
-
-.singleline {
-	min-height: 36px;
-	height: 36px;
-}
-
-.menu {
-	list-style-type: none;
-	margin: 0;
-	padding: 0;
-}
-
-.menu>li {
-	margin: 0 .5rem;
-	overflow: hidden;
-}
-
-.menu-button-container {
-	display: none;
-	height: 100%;
-	width: 30px;
-	cursor: pointer;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-}
-
-#menu-toggle {
-	display: none;
-}
-
-.navitem{
+/* || Bare button: no border or background, the header's height. Header, menu and game panel. */
+.bare-button {
 	border: none;
 	padding: 0 1px;
 	margin: 0 5px;
@@ -101,63 +46,149 @@ header{
 	height: 36px;
 	vertical-align: middle;
 }
-
-nav button {
-	display: flex;
-	align-items: center;
-	gap: 4px;
-	justify-content: center;
-	color : var(--primary-font-color)
-}
-
-a.navitem, div.navitem{
+/* a link or text shown as one */
+.bare-button--link,
+.bare-button--link:hover {
 	line-height: 36px;
 	text-decoration: none;
 	color: var(--primary-font-color);
 }
 
-.navicon {
-	height: 16px;
-	width: 16px;
+/* || Data table: the lobby lists and online players */
+.data-table {
+	width: 100%;
 }
-.navicon-20 {
-	height: 20px;
-	width: 20px;
+.data-table tr {
+	border-top: 1px solid var(--primary-border-color);
+	border-bottom: 1px solid var(--primary-border-color);
 }
-.usta-nav {
-	width: 25px;
-	height: 25px;
+.data-table .data-table__head-row {
+	border-top: 2px solid var(--primary-border-color);
+	border-bottom: 2px solid var(--primary-border-color);
+}
+/* every column left-aligned, as on the games database; beats .text-align--right */
+.data-table td,
+.data-table th {
+	padding: 8px 4px;
+	text-align: left;
 }
 
-.dark-theme .inverse-line {
-	stroke: var(--primary-font-color-50) !important;
+/* || Lobby: the Join Game and Watch Games dialogs and their rows */
+/* beats AppDialog's dialog.app-dialog */
+.app-dialog.lobby-dialog {
+	overflow-x: auto;
 }
-
-.navitemlogin{
+.lobby-table__row--private {
+	background-color: var(--highlight-bg-color);
+}
+.lobby-table__color circle {
+	stroke: var(--primary-stroke-color);
+}
+.lobby-table__seek-button {
+	padding: 6px 0px;
+}
+.lobby-table__name {
+	font-weight: bold;
+}
+.lobby-table__rating--equal {
+	color: var(--primary-fill-color);
+}
+.lobby-table__rating--up {
+	color: var(--alert-color);
+}
+.lobby-table__rating--down {
+	color: var(--success-color);
+}
+.lobby-table__player {
 	white-space: nowrap;
-	width: 80px;
-	margin: 3px 4px;
-	padding: 4px;
+}
+.lobby-table__player-name {
+	font-weight: bold;
+	word-wrap: break-word;
+	max-width: 100px;
+}
+/* "Double Black Stack" wraps rather than widening the column */
+.lobby-table__rules {
+	white-space: normal;
 }
 
-.loggedin{
-	background-color: transparent;
-	border-color: var(--primary-border-color);
-	color: var(--primary-font-color);
+/* below Bootstrap's large breakpoint the dialogs are capped at 500px; use the screen width instead, keeping the 1.75rem side margin */
+@media (min-width: 576px) and (max-width: 991px) {
+	.lobby-dialog .modal-dialog {
+		max-width: calc(100% - 3.5rem);
+	}
+}
+/* phones and tablets: the player column takes the space left over and long names end in "…" (a tooltip has the full name) */
+@media (max-width: 991px) {
+	.lobby-table__seeker, .lobby-table__players {
+		width: 100%;
+		max-width: 0;
+	}
+	/* the player column would otherwise squeeze these to a word per line */
+	.lobby-table__time {
+		white-space: nowrap;
+	}
+	.lobby-table__rules {
+		min-width: 6.5em;
+	}
+	.lobby-table__seek-button {
+		display: block;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.lobby-table__watch-button {
+		display: block;
+		width: 100%;
+	}
+	/* each player on their own line; only the name shrinks, so the rating stays visible */
+	.lobby-table__player {
+		display: flex;
+		justify-content: center;
+		gap: 0.3em;
+	}
+	.lobby-table__player-name {
+		min-width: 0;
+		max-width: none;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+}
+@media (max-width: 400px) {
+	.lobby-dialog .modal-body {
+		padding: 0.5rem;
+	}
+	.lobby-dialog .data-table td, .lobby-dialog .data-table th {
+		padding: 6px 2px;
+	}
+	/* the join list's action column has a fixed 56px set inline */
+	.lobby-dialog--join .data-table td:first-child {
+		width: auto !important;
+	}
+	.lobby-dialog .data-table .btn:not(.lobby-table__seek-button) {
+		padding: 4px;
+	}
+}
+/* max width 700: the Rules column folds into the details menu; wider and it leaves player names no room */
+@media (max-width: 700px) {
+	.lobby-table__rules {
+		display: none;
+	}
+	.lobby-table__rules-menu {
+		display: block !important;
+	}
+}
+/* max width 430: so does the Time column */
+@media (max-width: 430px) {
+	.lobby-table__time {
+		display: none;
+	}
+	.lobby-table__time-menu {
+		display: block !important;
+	}
 }
 
-#seekcount, #seekcountbot {
-	padding: 7px 7px;
-}
-
-#seekcount {
-	outline: 1px solid var(--primary-font-color-50);
-}
-.seek-badge {
-	background-color: #d52929;
-	outline: 1px solid #d52929 !important;
-}
-
+/* || Bootstrap overrides: its own class names, and the site's btn-pill, btn-slim and btn-transparent */
 .badge {
 	color: var(--light);
 	background-color: var(--secondary);
@@ -170,435 +201,15 @@ a.navitem, div.navitem{
 	overflow: hidden;
 }
 
-.toggle-wrapper {
-	position: absolute;
-	top: 25vh;
-	border-radius: 2px;
-	text-align: center;
-	background-color: var(--secondary-bg-color);
-	width: 20px;
-	cursor: pointer;
-	height: 40px;
-}
-
-.toggle-wrapper svg{
-	fill: var(--primary-fill-color);
-}
-
-.rotate-arrow{
-	transform: rotate(180deg);
-}
-
-.toggle-left{
-	border-top-right-radius: 6px;
-	border-bottom-right-radius: 6px;
-}
-
-.toggle-right{
-	border-top-left-radius: 6px;
-	border-bottom-left-radius: 6px;
-}
-
-/* || Notation */
-#floating {
-	position: fixed;
-	top: 35px;
-	z-index: 10;
-	bottom: 0;
-}
-
-#game-drawer {
-	border: 1px solid var(--primary-border-color);
-	width: 200px;
-	text-align: left;
-	overflow: hidden;
-	background-color: var(--secondary-bg-color);
-	top: 0;
-	bottom: 0;
-	left: 0;
-	position: absolute;
-}
-
-.section-title{
-	padding: 8px 0 8px 0;
-}
-
-.player-box{
-	padding: 0px;
-}
-
-.rulebox{
-	padding: 8px;
-}
-
-#komirule{
-	text-align: right;
-}
-
-#piecerule{
-	text-align: left;
-}
-
-.optlist svg {
-	fill: var(--primary-fill-color);
-}
-
-.i-requested-undo, .i-offered-draw {
-	fill: var(--alert-color);
-}
-
-.opp-requested-undo, .opp-offered-draw {
-	fill: var(--primary-color);
-}
-
-.hurrytime {
-	color: var(--alert-color);
-}
-
-.optlist a {
-	margin-top: 2px;
-	margin-bottom: 2px;
-	margin-left: 10px;
-	margin-right: 10px;
-	padding: 0px;
-}
-
-#notationbar {
-	border-top: 1px solid var(--secondary-border-color);
-	border-bottom: 1px solid var(--secondary-border-color);
-	background-color: var(--primary-bg-color);
-	overflow: auto;
-}
-
-#moveslist {
-	display: table;
-	width: 150px;
-}
-
-#moveslist a {
-	color: inherit;
-	text-decoration: none;
-}
-
-#moveslist tbody tr td + td {
-	display: inline-block;
-	height: 100%;
-	width: 40%;
-}
-
-#moveslist tbody tr td {
-	display: inline-block;
-	height: 100%;
-	width: 20%;
-}
-
-#moveslist tbody tr td a {
-	display: block;
-	height: 100%;
-	width: 100%;
-}
-
-#moveslist tbody tr td a span {
-	display: block;
-	height: 100%;
-	width: 100%;
-	word-wrap: break-word;
-}
-
-#moveslist tbody tr td a span:hover {
-	background-color: var(--highlight-bg-color);
-}
-
-.curmove {
-	background-color: var(--highlight-bg-color);
-}
-
-/* Player styles */
-.playerimg{
-	height: 24px;
-	width: 24px;
-}
-
-#player-opp-img.iswhite, #player-me-img.iswhite {
-	fill: var(--secondary-fill-color);
-	stroke: var(--primary-stroke-color);
-	stroke-width: 70px;
-}
-
-#player-opp-img.isblack, #player-me-img.isblack {
-	fill: var(--dark-fill-color);
-	stroke: var(--dark-stroke-color);
-	stroke-width: 70px;
-}
-
-#player-me, #player-opp {
-	padding: 8px 0px;
-	margin: 8px;
-	border-radius: 8px;
-}
-
-.player1-name, .player2-name {
-	color: var(--primary-font-color);
-}
-
-#player-me-time, #player-opp-time {
-	font-size: x-large;
-}
-
-.selectplayer {
-	background-color: var(--highlight-bg-color);
-}
-
-/* || Chat */
-#chat {
-	position: fixed;
-	right: 0px;
-	top: 36px;
-	bottom: 0px;
-	z-index: 10;
-}
-
-#chat-drawer {
-	border: 1px solid var(--primary-border-color);
-	padding: 5px;
-	text-align: left;
-	overflow: hidden;
-	background-color: var(--secondary-bg-color);
-	top: 0;
-	bottom: 0;
-	right: 0;
-	position: absolute;
-	width: 180px;
-	user-select: text;
-}
-
-#room_divs{
-	flex :1;
-	overflow: auto;
-}
-
-.roomheader{
-	cursor: pointer;
-	padding: 4px 8px;
-	border: 1px solid var(--primary-border-color);
-	border-radius: 30px;
-	background-color: var(--primary-bg-color);
-	word-wrap: break-word;
-	margin-bottom: 2px;
-}
-
-.roomheader.selected{
-	background-color: var(--highlight-bg-color);
-}
-
-.chat-bubble {
-	content: " ";
-	position: absolute;
-	background-color: var(--alert-color);
-	width: 15px;
-	height: 15px;
-	border-radius: 13px;
-	margin-top: -8px;
-	left: 0px;
-}
-
-.chatclose{
-	border: none;
-	background: none;
-	text-align: center;
-	line-height: 0px;
-	color: var(--primary-font-color);
-	font-size: 16px;
-	font-weight: bold;
-	padding: 0;
-}
-
-.roombody{
-	display: none;
-	padding: 3px;
-	word-wrap: break-word;
-}
-
-.roombody.selected{
-	display: block;
-}
-
-.chatname{
-	font-weight: bold;
-}
-
-.context-player {
-	cursor: pointer;
-}
-
-.chattime {
-	text-align: center;
-	font-size: 0.75em;
-	opacity: 0.6;
-	margin: 2px 0;
-	padding-top: 2px;
-}
-
-.chattime[hidden] {
-	display: none !important;
-}
-
-.chat-move-marker {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	text-align: center;
-	font-size: 0.75em;
-	opacity: 0.6;
-	margin: 2px 0;
-	padding-top: 2px;
-	white-space: nowrap;
-	overflow: hidden;
-}
-
-.chat-move-marker::before,
-.chat-move-marker::after {
-	content: '';
-	flex: 1;
-	border-bottom: 1px solid currentColor;
-	opacity: 0.4;
-}
-
-.chat-move-marker::before {
-	margin-right: 0.5em;
-}
-
-.chat-move-marker::after {
-	margin-left: 0.5em;
-}
-
-.chat-game-separator {
-	border: none;
-	border-top: 1px solid currentColor;
-	margin: 6px 0;
-	opacity: 0.4;
-}
-
-.roombody code {
-	background: rgba(128,128,128,0.2);
-	padding: 1px 3px;
-	border-radius: 3px;
-	font-size: 0.9em;
-}
-
-/* || Settings */
-/* the drawer's height passes down from body */
-#app, #settings-slot {
-	height: inherit;
-}
-
-#settings-drawer {
-	position: absolute;
-	z-index: 30;
-	background-color: var(--primary-bg-color);
-	border-right: 1px solid var(--primary-border-color);
-	width: 225px;
-	height: 100vh;
-	overflow-y: scroll;
-	overflow-x: hidden;
-}
-
-.settings-header {
-	position: fixed;
-	width: inherit;
-	background-color: var(--primary-bg-color);
-}
-
-.settings-pane {
-	padding: 0 8px 16px 8px;
-}
-
-.settings-drop-down li .active {
-	background-color: var(--highlight-bg-color);
-}
-.settings-drop-down > li {
-	display: flex;
-}
-
-/* Segmented 2D / 3D board-mode switch at the top of the Board settings pane.
-   Light theme needs a grey trough so the white active button still reads;
-   dark theme matches the sidebar so the trough looks transparent. */
-.board-mode-toggle {
-	display: flex;
-	width: 100%;
-	padding: 3px;
-	gap: 3px;
-	border: 1px solid var(--secondary-border-color);
-	border-radius: 999px;
-	background-color: #d3d3d3;
-}
-.dark-theme .board-mode-toggle {
-	background-color: var(--primary-bg-color);
-}
-
-.board-mode-option {
-	flex: 1 1 0;
-	min-width: 0;
-	height: 28px;
-	padding: 0;
-	border: none;
-	border-radius: 999px;
-	background-color: transparent;
-	color: #8a8a8a;
-	font-size: 14px;
-	font-weight: 600;
-	line-height: 28px;
-	cursor: pointer;
-}
-/* Hovering the active button is a no-op; only the inactive label brightens. */
-.board-mode-option:not(.active):hover {
-	color: #000000;
-}
-.dark-theme .board-mode-option:not(.active):hover {
-	color: #ffffff;
-}
-
-.board-mode-option.active {
-	background-color: #ffffff;
-	color: #000000;
-	box-shadow: 0px 1px 4px rgba(20, 20, 20, 0.06);
-	cursor: default;
-}
-
-.board-mode-credit {
-	margin: 2px 0 16px 0;
-	font-size: 12px;
-	color: #8a8a8a;
-}
-
-/* In 3D mode the toggle is followed straight away by the first checkbox, so the
-   breathing room the credit line provides in 2D mode has to come from here.
-   Written as an attribute selector because a CSS id selector may not start with
-   a digit — "#3d-settings" is a parse error and the whole rule gets dropped. */
-[id="3d-settings"] {
-	margin-top: 16px;
-}
-
-/* || Modals */
 .modal {
 	text-align: center;
 }
-
 .modal-dialog {
 	text-align: left;
 }
-
-.modal-auto-width {
-	width: auto !important;
-}
-
-.modal-content{
+.modal-content {
 	background-color: var(--primary-bg-color);
 }
-.modal-footer{
-	border-top: 1px solid var(--primary-border-color);
-}
-
 .close {
 	text-shadow: none;
 	opacity: 1;
@@ -607,72 +218,26 @@ a.navitem, div.navitem{
 .close:hover {
 	color: var(--primary-font-color);
 }
-
-#watchgame-modal, #joingame-modal{
-	overflow-x: auto;
+@media (min-width: 576px) {
+	.modal-dialog-centered {
+		min-height: calc(100vh - 3.5rem);
+	}
 }
 
-#help-modal ul li ul {
-	font-weight: bold;
-}
-
-#help-modal ul li ul li {
-	font-weight: normal;
-}
-
-#help-modal .tab-content {
-	user-select: text;
-}
-
-#settings-modal ul li ul {
-	font-weight: bold;
-}
-
-#settings-modal ul li ul li {
-	font-weight: normal;
-}
-
-.playername {
-	font-weight: bold;
-}
-
-.ratingequal{
-	color: var(--primary-fill-color);
-}
-
-.ratingup{
-	color: var(--alert-color);
-}
-
-.ratingdown{
-	color: var(--success-color);
-}
-
-.privateseek{
-	background-color: var(--highlight-bg-color);
-}
-
-.playernamegame {
-	font-weight: bold;
-	word-wrap: break-word;
-	max-width: 100px;
-}
-
-.col-sm-6-custom{
-	position: relative;
-	padding-right: 15px;
-	padding-left: 15px;
-	float: left;
-	width: 100%;
-}
-
-/* || Forms */
-.form-control{
+.form-control {
 	background-color: var(--primary-bg-color);
 	color: var(--primary-font-color);
 	border: 1px solid var(--secondary-border-color);
 }
-
+.form-control:focus {
+	color: var(--primary-font-color);
+	background-color: var(--primary-bg-color);
+}
+.form-control:disabled, .form-control[readonly] {
+	background-color: var(--primary-bg-color);
+	opacity: .4;
+	cursor: not-allowed;
+}
 input[type=range] {
 	vertical-align: middle;
 	margin: 0px;
@@ -680,31 +245,9 @@ input[type=range] {
 	background: transparent;
 	width: 50%;
 }
-
 input:invalid {
 	border: 1px solid var(--alert-color);
 }
-
-.radio-list-item {
-	display: inline-block;
-	margin: 0;
-	width: auto;
-}
-
-.radio-list-item input[type=radio] {
-	display: none;
-}
-
-.radio-list-img {
-	margin: 0;
-	border: 2px solid var(--primary-bg-color);
-	cursor: pointer;
-}
-
-.radio-list-item input[type=radio]:checked + .radio-list-img {
-	border: 2px solid var(--primary-color);
-}
-
 select, .select.dropdown-toggle {
 	-webkit-appearance: none;
 	-moz-appearance: none;
@@ -721,271 +264,6 @@ select, .select.dropdown-toggle {
 	background-repeat: no-repeat;
 }
 
-#clearcolorbox {
-	width: 95px;
-	display: inline-block;
-}
-
-#open-game-over {
-	top: 70px;
-	position: absolute;
-	z-index: 9;
-	left: 0;
-	right: 0;
-	margin-left: auto;
-	margin-right: auto;
-	width: 214px;
-}
-
-#open-game-over button {
-	height: auto;
-	background-color: var(--secondary-bg-color);
-}
-
-.game-over-action-button {
-	display: inline-flex;
-	justify-content: center;
-	align-items: center;
-	gap: 8px;
-}
-
-/* || Alerts */
-#alertbox {
-	position: absolute;
-	bottom: 30px;
-	z-index: 999;
-	left: 20%;
-	right: 20%
-}
-
-.alert {
-	margin: 0px;
-}
-
-.text-error{
-	color: var(--alert-color);
-}
-
-/* || Table */
-.linestable{
-	width: 100%;
-}
-.table-overflow {
-	max-height: 300px;
-	min-height: 200px;
-	overflow-y: scroll;
-}
-.linestable tr.headerrow{
-	border-top: 2px solid var(--primary-border-color);
-	border-bottom: 2px solid var(--primary-border-color);
-}
-
-.linestable tr{
-	border-top: 1px solid var(--primary-border-color);
-	border-bottom: 1px solid var(--primary-border-color);
-}
-
-/* Left-align all columns to match the playtak-games table. This overrides the
-   generic .right utility (lower specificity than .linestable td/th). */
-.linestable td{
-	padding: 8px 4px;
-	text-align: left;
-}
-
-.linestable th{
-	padding: 8px 4px;
-	text-align: left;
-}
-
-/* Rules column: allow "Double Black Stack" to wrap rather than forcing a wide column. */
-.rules-col{
-	white-space: normal;
-}
-
-.colourcircle circle{
-	stroke: var(--primary-stroke-color);
-}
-
-/* || Tabs */
-a.active svg {
-	fill: var(--dark-fill-color);
-}
-
-/* || UTILITIES */
-
-/* FLEX */
-.flex {
-	display: flex;
-}
-
-.inline-flex {
-	display: inline-flex;
-}
-
-.flex-wrap {
-	flex-wrap: wrap;
-}
-
-.flex-column {
-	flex-direction: column;
-}
-
-.flex-row-reverse {
-	flex-direction: row-reverse;
-}
-
-.flex-space-between {
-	justify-content: space-between;
-}
-
-.flex-center {
-	justify-content: center;
-}
-.flex-end {
-	justify-content: end;
-}
-
-.flex-align-center {
-	align-items: center;
-}
-
-.flex-align-start {
-	align-items: start;
-}
-
-.flex--1 {
-	flex: 1;
-}
-
-.flex--20 {
-	flex: 20%
-}
-.flex--80{
-	flex: 80%
-}
-
-.gap--8 {
-	gap: 8px;
-}
-.gap--16 {
-	gap: 16px;
-}
-.gap--32 {
-	gap: 32px;
-}
-
-.verticle-align--middle {
-	vertical-align: middle;
-}
-
-.verticle-align--bottom {
-	vertical-align: bottom;
-}
-
-.display--inline-block {
-	display: inline-block;
-}
-.bold {
-	font-weight: bold;
-}
-
-.fullw {
-	width: 100%;
-}
-
-.width-full {
-	margin: 0 auto;
-	width: 100%;
-}
-
-.height-full {
-	margin: 0 auto;
-	height: 100%;
-}
-
-.height-auto {
-	height: auto;
-}
-
-.center {
-	text-align: center;
-}
-
-.left {
-	text-align: left;
-}
-
-.right {
-	text-align: right;
-}
-
-.vertical-text {
-	transform-origin: bottom right;
-	transform: rotate(-90deg);
-	float: left;
-}
-
-.border {
-	border-radius: 20px;
-	padding: 5px;
-	margin: 2px;
-	border: 1px solid var(--primary-border-color);
-}
-.border-none {
-	border: none;
-}
-
-.fa-chevron-right {
-	transition: all 0.3s ease;
- }
-.btn-nav-accordion[aria-expanded="true"] .fa-chevron-right {
-	transform: rotate(90deg);
-}
-
-.margin--0 {
-	margin: 0px;
-}
-.margin-top--8{
-	margin-top: 8px;
-}
-.margin-top--16 {
-	margin-top: 16px;
-}
-.margin-top--32 {
-	margin-top: 32px;
-}
-.margin-right--8{
-	margin-right: 8px;
-}
-.margin-bottom--8{
-	margin-bottom: 8px;
-}
-.margin-bottom--16{
-	margin-bottom: 16px;
-}
-.margin-bottom--32 {
-	margin-bottom: 32px;
-}
-
-.padding-0 {
-	padding: 0px;
-}
-.padding--8 {
-	padding: 8px;
-}
-.padding-top--32{
-	padding-top: 32px;
-}
-.padding-left--8{
-	padding-left: 8px;
-}
-
-.icon-40{
-	width: 40px;
-	height: 40px;
-}
-
-/* || Button CSS */
 .btn.focus,
 .btn:focus,
 .btn:hover {
@@ -999,11 +277,6 @@ a.active svg {
 	border-radius: 30px;
 	height: 40px;
 	padding: 0 16px;
-}
-
-.btn-default {
-	color: var(--primary-font-color);
-	background-color: var(--secondary-bg-color);
 }
 .btn {
 	color: var(--primary-font-color);
@@ -1030,10 +303,10 @@ a.btn.btn-primary {
 	background-color: var(--secondary-color-300);
 	cursor: pointer;
 }
-.btn-secondary{
+.btn-secondary {
 	border-color: var(--secondary-border-color);
 }
-.btn-secondary:hover{
+.btn-secondary:hover {
 	color: var(--primary-font-color);
 	background-color: var(--secondary-bg-color);
 }
@@ -1041,302 +314,17 @@ a.btn.btn-primary {
 	background-color: transparent;
 	border: none;
 }
-.btn-error {
-	border-color: var(--alert-color);
-}
-.btn-error:hover{
-	background-color: rgba(255, 0, 0, 0.5);
-}
 .btn-slim {
 	height: 30px;
 }
-
 .btn.disabled, .btn[disabled], fieldset[disabled] .btn {
 	cursor: not-allowed !important;
 	opacity: 0.45;
 }
 
-.seek-button {
-	padding: 6px 0px;
-}
-
-.watch-player {
-	white-space: nowrap;
-}
-
-/* || Lighting settings: name and value on one line, the slider full width under them */
-.light-row {
-	display: grid;
-	grid-template-columns: 1fr auto;
-	align-items: center;
-	column-gap: 8px;
-}
-.light-row label {
-	margin: 0;
-}
-.light-row input {
-	grid-column: 1 / -1;
-	grid-row: 2;
-	width: 100%;
-}
-.light-row span {
-	font-variant-numeric: tabular-nums;
-}
-.light-row select {
-	width: auto;
-}
-/* || Settings groups that open and close */
-.settings-group {
-	border-bottom: 1px solid var(--primary-border-color);
-}
-.settings-group > summary {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	padding: 10px 0;
-	font-weight: bold;
-	cursor: pointer;
-	list-style: none;
-}
-.settings-group > summary::-webkit-details-marker {
-	display: none;
-}
-/* a chevron that points down when open */
-.settings-group > summary::after {
-	content: "";
-	width: 8px;
-	height: 8px;
-	margin-right: 4px;
-	border-right: 2px solid currentColor;
-	border-bottom: 2px solid currentColor;
-	transform: rotate(-45deg);
-	transition: transform 0.15s;
-}
-.settings-group[open] > summary::after {
-	transform: rotate(45deg);
-}
-.settings-group-body {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	padding-bottom: 12px;
-}
-
-/* the last settings group's bottom border already separates it */
-.reset-all-settings {
-	margin-top: 16px;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-}
-/* the settings that belong to the Shadows checkbox, indented under it */
-.shadow-light-settings {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	margin-left: 6px;
-	padding-left: 12px;
-	border-left: 2px solid var(--primary-border-color);
-}
-
-/* below bootstrap's large breakpoint the dialogs are capped at 500px; use the screen width instead, keeping the 1.75rem side margin */
-@media (min-width: 576px) and (max-width: 991px) {
-	#joingame-modal .modal-dialog, #watchgame-modal .modal-dialog {
-		max-width: calc(100% - 3.5rem);
-	}
-}
-
-/* phones and tablets: the player column takes the space left over and long names end in "…" (a tooltip has the full name) */
-@media (max-width: 991px) {
-	.seek-player, .watch-players {
-		width: 100%;
-		max-width: 0;
-	}
-	/* the player column would otherwise squeeze these to a word per line */
-	td.time-rule {
-		white-space: nowrap;
-	}
-	td.rules-col {
-		min-width: 6.5em;
-	}
-	.seek-player .seek-button {
-		display: block;
-		max-width: 100%;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-	.watch-players .btn {
-		display: block;
-		width: 100%;
-	}
-	/* each player on their own line; only the name shrinks, so the rating stays visible */
-	.watch-player {
-		display: flex;
-		justify-content: center;
-		gap: 0.3em;
-	}
-	.watch-player .playernamegame {
-		min-width: 0;
-		max-width: none;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-}
-@media (max-width: 400px) {
-	#joingame-modal .modal-body, #watchgame-modal .modal-body {
-		padding: 0.5rem;
-	}
-	#joingame-modal .linestable td, #joingame-modal .linestable th,
-	#watchgame-modal .linestable td, #watchgame-modal .linestable th {
-		padding: 6px 2px;
-	}
-	/* the join list's action column has a fixed 56px set inline */
-	#joingame-modal .linestable td:first-child {
-		width: auto !important;
-	}
-	#joingame-modal .linestable .btn:not(.seek-button),
-	#watchgame-modal .linestable .btn {
-		padding: 4px;
-	}
-}
-
-/* || Responsive CSS */
-@media (min-width: 768px){
-	.navbar-nav > li > a{
-		padding: 8px;
-	}
-
-	.navbar{
-		min-height: 36px;
-		margin-bottom: 0px;
-	}
-
-	.navbar-btn {
-		margin-top: 1px;
-		margin-bottom: 1px;
-	}
-	
-	.halfrow{
-		display: inline-block;
-		width: 269px;
-		height: 280px;
-	}
-
-	.leftmost{
-		margin-right: 18px;
-	}
-}
-@media (max-width: 990px) {
-	.hide-sm {
-		display: none !important;
-	}
-}
-/* hide md larger that 679 */
-@media (min-width: 991px) {
-	.hide-md {
-		display: none !important;
-	}
-}
-@media (max-width: 768px) {
-	.nav-tabs {
-		display: flex;
-		gap: 8px;
-	}
-}
-
-/* mobile menu */
-@media (max-width: 1290px) {
-	.menu-button-container {
-		display: flex;
-	}
-
-	.menu {
-		flex-direction: column;
-		width: 100%;
-		justify-content: center;
-		align-items: center;
-		z-index: 999;
-		background-color: var(--primary-bg-color);
-	}
-
-	#menu-wrapper {
-		width: 100vw;
-		max-height: calc(100vh - 80px);
-		overflow-y: scroll;
-	}
-
-	#menu-toggle {
-		display: block;
-	}
-
-	.menu>li {
-		display: flex;
-		justify-content: center;
-		margin: 0;
-		padding: 0.5em 0;
-		width: 100%;
-		color: var(--primary-font-color);
-	}
-
-	.menu>li:not(:last-child) {
-		border-bottom: 1px solid #444;
-	}
-
-	.menu .navitem {
-		width: 100%;
-		text-align: center;
-	}
-	
-	.right-nav{
-		flex: 80%;
-	}
-}
-
-/* CSS specific to iOS devices */ 
-@supports (-webkit-touch-callout: none) {
-	#settings-drawer {
-		height: -webkit-fill-available;
-	}
-}
-
-/* max width 700: collapse the Rules column into the detail menu (like the old Komi column did); wider and it leaves player names no room */
-@media (max-width: 700px) {
-	.rules-rule {
-		display: none;
-	}
-	.rules-rule-menu {
-		display: block !important;
-	}
-}
-
-/* max width 430 hide time */
-@media (max-width: 430px) {
-	.time-rule {
-		display: none;
-	}
-	.time-rule-menu {
-		display: block !important;
-	}
-}
-
-/* boostrap overrides */
-
-@media (min-width: 576px) {
-	.modal-dialog-centered {
-		min-height: calc(100vh - 3.5rem);
-	}
-}
-
-.form-control:disabled, .form-control[readonly] {
-	background-color: var(--primary-bg-color);
-	opacity: .4;
-	cursor: not-allowed;
-}
-
-.dropdown, .dropleft, .dropright, .dropup {
+.dropdown {
 	position: inherit;
 }
-
 .select.dropdown-toggle {
 	white-space: nowrap;
 	overflow: hidden;
@@ -1344,11 +332,9 @@ a.btn.btn-primary {
 	max-width: 200px;
 	padding-right: 33px;
 }
-
 .dropdown-toggle::after {
 	display: none !important;
 }
-
 .dropdown-menu {
 	background-color: var(--primary-bg-color);
 	border-color: var(--primary-border-color);
@@ -1361,7 +347,6 @@ a.btn.btn-primary {
 	white-space: break-spaces;
 	word-break: break-word;
 }
-
 .dropdown-item:focus, .dropdown-item:hover {
 	color: var(--primary-font-color);
 	text-decoration: none;
@@ -1377,16 +362,156 @@ a.btn.btn-primary {
 	background-color: var(--primary-bg-color);
 	border-color: var(--primary-border-color);
 }
-
-.form-control:focus {
-	color: var(--primary-font-color);
-	background-color: var(--primary-bg-color);
-}
-
 .nav-link, .nav-link:hover {
 	color: var(--primary-font-color);
 }
+@media (max-width: 768px) {
+	.nav-tabs {
+		display: flex;
+		gap: 8px;
+	}
+}
 
-.active .stroke-primary {
-	stroke: var(--dark-fill-color);
+/* || Utilities: {property}--{value} */
+.display--flex {
+	display: flex;
+}
+.display--inline-flex {
+	display: inline-flex;
+}
+.display--inline-block {
+	display: inline-block;
+}
+.flex-wrap--wrap {
+	flex-wrap: wrap;
+}
+.flex-direction--column {
+	flex-direction: column;
+}
+.flex-direction--row-reverse {
+	flex-direction: row-reverse;
+}
+.justify-content--space-between {
+	justify-content: space-between;
+}
+.justify-content--center {
+	justify-content: center;
+}
+.justify-content--end {
+	justify-content: end;
+}
+.align-items--center {
+	align-items: center;
+}
+.align-items--start {
+	align-items: start;
+}
+.flex--1 {
+	flex: 1;
+}
+.flex--20 {
+	flex: 20%;
+}
+.gap--8 {
+	gap: 8px;
+}
+.gap--16 {
+	gap: 16px;
+}
+.gap--32 {
+	gap: 32px;
+}
+
+.vertical-align--middle {
+	vertical-align: middle;
+}
+.vertical-align--bottom {
+	vertical-align: bottom;
+}
+.text-align--center {
+	text-align: center;
+}
+.text-align--left {
+	text-align: left;
+}
+.text-align--right {
+	text-align: right;
+}
+.font-weight--bold {
+	font-weight: bold;
+}
+.color--error {
+	color: var(--alert-color);
+}
+.width--100 {
+	width: 100%;
+}
+.width--100vw {
+	width: 100vw;
+}
+.font-size--small {
+	font-size: .9em;
+}
+
+.margin--0 {
+	margin: 0px;
+}
+.margin-top--8 {
+	margin-top: 8px;
+}
+.margin-top--16 {
+	margin-top: 16px;
+}
+.margin-right--8 {
+	margin-right: 8px;
+}
+.margin-bottom--8 {
+	margin-bottom: 8px;
+}
+.padding--0 {
+	padding: 0px;
+}
+.padding--8 {
+	padding: 8px;
+}
+.padding-top--32 {
+	padding-top: 32px;
+}
+.padding-left--8 {
+	padding-left: 8px;
+}
+
+/* icons: size--N sets the width and height */
+.fill--primary {
+	fill: var(--primary-fill-color);
+}
+.stroke--primary {
+	stroke: var(--primary-fill-color);
+}
+.size--15 {
+	width: 15px;
+	height: 15px;
+}
+.size--20 {
+	width: 20px;
+	height: 20px;
+}
+.size--24 {
+	width: 24px;
+	height: 24px;
+}
+.size--40 {
+	width: 40px;
+	height: 40px;
+}
+
+@media (max-width: 990px) {
+	.hide--sm {
+		display: none !important;
+	}
+}
+@media (min-width: 991px) {
+	.hide--md {
+		display: none !important;
+	}
 }

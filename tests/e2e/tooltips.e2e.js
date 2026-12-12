@@ -106,7 +106,7 @@ test.describe('narrow', () => {
 		const seen = {
 			details: await tip(page, 'Game details'),
 			// a help text with markup
-			rules: (await away(page), await tip(page, page.locator('#seeklist .seek2 .rules-rule')))
+			rules: (await away(page), await tip(page, page.locator('#seeklist .seek2 .lobby-table__rules')))
 		};
 		expect(JSON.stringify(seen, null, '\t')).toMatchSnapshot('seek.json');
 	});

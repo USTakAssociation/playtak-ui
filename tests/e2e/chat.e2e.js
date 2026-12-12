@@ -44,10 +44,10 @@ function reply(...lines){
 	for(const line of lines){socket.send(Buffer.from(line));}
 }
 
-const rooms = (page) => page.locator('#roomslist .roomheader').evaluateAll((hs) => hs.map((h) =>
-	h.textContent.trim() + (h.classList.contains('selected') ? ' (selected)' : '') + (h.classList.contains('newmessages') ? ' (unread)' : '')));
-const room = (page, name) => page.locator('#roomslist .roomheader', {hasText: name});
-const shown = (page) => page.locator('#room_divs .roombody.selected');
+const rooms = (page) => page.locator('#roomslist .chat__room').evaluateAll((hs) => hs.map((h) =>
+	h.textContent.trim() + (h.classList.contains('chat__room--selected') ? ' (selected)' : '') + (h.classList.contains('chat__room--unread') ? ' (unread)' : '')));
+const room = (page, name) => page.locator('#roomslist .chat__room', {hasText: name});
+const shown = (page) => page.locator('#room_divs .chat__body--selected');
 async function say(page, text){
 	await page.locator('#chat-me').fill(text);
 	await page.locator('#chat-me').press('Enter');
@@ -58,11 +58,11 @@ test('a message in another room marks it unread and lists it under the open room
 	await expect.poll(() => rooms(page)).toEqual(['lobby (selected)', 'Global']);
 	reply('Shout <alice> hello');
 	await expect.poll(() => rooms(page)).toEqual(['lobby (selected)', 'Global (unread)']);
-	await expect(room(page, 'Global').locator('.chat-bubble')).toHaveCount(1);
+	await expect(room(page, 'Global').locator('.chat__unread')).toHaveCount(1);
 
 	await room(page, 'Global').click();
 	await expect.poll(() => rooms(page)).toEqual(['Global (selected)', 'lobby']);
-	await expect(room(page, 'Global').locator('.chat-bubble')).toHaveCount(0);
+	await expect(room(page, 'Global').locator('.chat__unread')).toHaveCount(0);
 	await expect(shown(page)).toContainText('alice: hello');
 });
 
@@ -103,13 +103,13 @@ test('closing a room leaves it, and closing the open one goes back to Global', a
 	reply('Joined room lobby', 'Tell <carol> psst');
 	// a room with news is listed right under the open one
 	await expect.poll(() => rooms(page)).toEqual(['lobby (selected)', 'carol (unread)', 'Global']);
-	await room(page, 'lobby').locator('.chatclose').click();
+	await room(page, 'lobby').locator('.chat__close').click();
 	await expect.poll(() => rooms(page)).toEqual(['Global (selected)', 'carol (unread)']);
 	expect(sent).toEqual(['LeaveRoom lobby']);
-	await room(page, 'carol').locator('.chatclose').click();
+	await room(page, 'carol').locator('.chat__close').click();
 	await expect.poll(() => rooms(page)).toEqual(['Global (selected)']);
 	expect(sent).toEqual(['LeaveRoom lobby']);
-	await expect(room(page, 'Global').locator('.chatclose')).toHaveCount(0);
+	await expect(room(page, 'Global').locator('.chat__close')).toHaveCount(0);
 });
 
 test('a game room is named after its players', async({page}) => {
@@ -136,24 +136,24 @@ test('messages are formatted, and your name stands out unless it is part of a li
 
 test('the times go and come back with the setting, the new ones too', async({page}) => {
 	reply('Shout <alice> one');
-	await expect(shown(page).locator('.chattime')).toHaveText(['12:34']);
+	await expect(shown(page).locator('.chat__time')).toHaveText(['12:34']);
 	// the drawer's checkbox, which is hidden while the drawer is closed
 	await page.evaluate(() => document.getElementById('hide-chat-time').click());
-	await expect(shown(page).locator('.chattime')).toBeHidden();
+	await expect(shown(page).locator('.chat__time')).toBeHidden();
 	await page.clock.setFixedTime(new Date('2026-12-08T12:35:00Z'));
 	reply('Shout <alice> two');
 	await expect(shown(page)).toContainText('two');
-	await expect(shown(page).locator('.chattime')).toHaveCount(2);
-	await expect(shown(page).locator('.chattime').nth(1)).toBeHidden();
+	await expect(shown(page).locator('.chat__time')).toHaveCount(2);
+	await expect(shown(page).locator('.chat__time').nth(1)).toBeHidden();
 	// the drawer's checkbox, which is hidden while the drawer is closed
 	await page.evaluate(() => document.getElementById('hide-chat-time').click());
-	await expect(shown(page).locator('.chattime')).toHaveText(['12:34', '12:35']);
+	await expect(shown(page).locator('.chat__time')).toHaveText(['12:34', '12:35']);
 	expect(await page.evaluate(() => playtakSettings.get('hideChatTimes'))).toBe(false);
 });
 
 test('a player\'s name opens a menu: private chat, challenge, past games', async({page}) => {
 	reply('Shout <alice> hello');
-	const name = shown(page).locator('.chatname', {hasText: 'alice'});
+	const name = shown(page).locator('.chat__name', {hasText: 'alice'});
 
 	await name.click();
 	await page.getByText('Private chat', {exact: true}).click();
@@ -183,17 +183,17 @@ test('a player\'s name opens a menu: private chat, challenge, past games', async
 
 test('your own name offers only your past games', async({page}) => {
 	reply('Shout <Guest1> hi', 'Shout <alice> hello');
-	await shown(page).locator('.chatname', {hasText: 'Guest1'}).click();
+	await shown(page).locator('.chat__name', {hasText: 'Guest1'}).click();
 	await expect(page.getByRole('menuitem')).toHaveText(['Past Games']);
 	await page.keyboard.press('Escape');
-	await shown(page).locator('.chatname', {hasText: 'alice'}).click();
+	await shown(page).locator('.chat__name', {hasText: 'alice'}).click();
 	await expect(page.getByRole('menuitem')).toHaveText(['Private chat', 'Challenge', 'Past Games']);
 });
 
 // it drops from the name, wherever on it the click falls, and clicking the name again shuts it
 test('the name menu sits under the name', async({page}) => {
 	reply('Shout <alice> hello');
-	const name = shown(page).locator('.chatname', {hasText: 'alice'});
+	const name = shown(page).locator('.chat__name', {hasText: 'alice'});
 	const menu = page.getByRole('menu');
 	const at = async() => {
 		const [n, m] = [await name.boundingBox(), await menu.boundingBox()];
@@ -214,7 +214,7 @@ test('the name menu sits under the name', async({page}) => {
 
 test('the name menu follows the name as the chat scrolls', async({page}) => {
 	reply(...Array.from({length: 40}, (_, i) => `Shout <alice> line ${i}`));
-	const name = shown(page).locator('.chatname', {hasText: 'alice'}).nth(30);
+	const name = shown(page).locator('.chat__name', {hasText: 'alice'}).nth(30);
 	const menu = page.getByRole('menu');
 	const gap = async() => {
 		const [n, m] = [await name.boundingBox(), await menu.boundingBox()];

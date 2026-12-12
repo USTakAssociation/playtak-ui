@@ -24,10 +24,10 @@ import AppHeader from './features/header/AppHeader.vue';
 	<GameOverDialog />
 	<LandingPage />
 	<!-- the 2D board, PTN Ninja (src/features/board/ninja.ts), shown in place of the 3D one -->
-	<div id="ninja-wrapper" class="flex flex-center flex-align-center" style="height: 100vh; display: none;">
+	<div id="ninja-wrapper" class="display--flex justify-content--center align-items--center" style="height: 100vh; display: none;">
 		<iframe id="ninja" width="100vw" height="100vh" style="width: 100%; height: 100vh; max-height: 100vh; padding-top: 36px;" frameborder="0"></iframe>
 	</div>
-	<canvas id="gamecanvas"></canvas>
+	<canvas id="gamecanvas" class="game-canvas"></canvas>
 	<RouterView />
 	<CreateGameDialog />
 	<PrivacyDialog />
@@ -36,3 +36,12 @@ import AppHeader from './features/header/AppHeader.vue';
 	<WatchGameDialog />
 	<OnlinePlayersDialog />
 </template>
+
+<style scoped>
+.game-canvas {
+	display: block;
+	position: fixed;
+	left: 0px;
+	top: 0px;
+}
+</style>

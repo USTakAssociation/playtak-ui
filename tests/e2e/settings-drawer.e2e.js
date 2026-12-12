@@ -45,7 +45,7 @@ test('an open group stays open after a reload', async({page}) => {
 	await expect.poll(() => page.evaluate(() => playtakSettings.get('settingsGroups').performance)).toBe(true);
 	await page.reload();
 	await page.waitForLoadState('networkidle');
-	expect(await page.evaluate(() => [...document.querySelectorAll('.settings-group')].map((g) => g.open)))
+	expect(await page.evaluate(() => [...document.querySelectorAll('.board-settings__group')].map((g) => g.open)))
 		.toEqual([true, false, false, false, false, true]);
 });
 

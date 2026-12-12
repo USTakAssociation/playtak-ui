@@ -19,12 +19,12 @@ const form = reactive({
 
 <template>
 <div v-show="session.landing" id="landing" class="landing">
-	<div class="landing-wrapper flex flex-column flex-space-between">
-		<div class="wrapper">
+	<div class="landing__wrapper display--flex flex-direction--column justify-content--space-between">
+		<div>
 			<!-- hero section -->
-			<div class="header flex flex-center flex-align-center width--100">
-				<div class="hero flex flex-center flex-wrap gap--32">
-					<div class="playtak-logo">
+			<div class="landing__header display--flex justify-content--center align-items--center width--100vw">
+				<div class="landing__hero display--flex justify-content--center flex-wrap--wrap gap--32">
+					<div class="landing__logo">
 						<!-- Playtak logo -->
 						<svg viewBox="1.557 0.657 156.84 85.815">
 							<g transform="matrix(1, 0, 0, 1, -22.049961, -66.840012)">
@@ -62,16 +62,16 @@ const form = reactive({
 							</g>
 						</svg>
 					</div>
-					<div class="hero-actions flex flex-column">
+					<div class="landing__actions display--flex flex-direction--column">
 						<LoadingIcon v-show="session.waiting" id="loading" />
-						<div v-show="session.panel === 'actions'" id="hero-actions" class="flex flex-column">
+						<div v-show="session.panel === 'actions'" id="hero-actions" class="display--flex flex-direction--column">
 							<!-- action buttons -->
-							<Button v-show="session.status !== 'out'" id="play-button" pill class="margin-bottom--8 flex flex-center flex-align-center" @click="session.landing = false">Play</Button>
-							<Button v-show="session.status === 'out'" id="signup-button" variant="primary" pill class="margin-bottom--8 flex flex-center flex-align-center" @click="session.show('signUp')">Sign Up</Button>
-							<Button v-show="session.status === 'out'" id="landing-login-button" pill class="margin-bottom--8 flex flex-center flex-align-center" @click="session.show('logIn')">Log In</Button>
-							<Button variant="primary" pill class="margin-bottom--8 flex flex-center flex-align-center" href="https://discord.gg/2xEt42X" target="_blank" rel="noopener noreferrer">
+							<Button v-show="session.status !== 'out'" id="play-button" pill class="margin-bottom--8 display--flex justify-content--center align-items--center" @click="session.landing = false">Play</Button>
+							<Button v-show="session.status === 'out'" id="signup-button" variant="primary" pill class="margin-bottom--8 display--flex justify-content--center align-items--center" @click="session.show('signUp')">Sign Up</Button>
+							<Button v-show="session.status === 'out'" id="landing-login-button" pill class="margin-bottom--8 display--flex justify-content--center align-items--center" @click="session.show('logIn')">Log In</Button>
+							<Button variant="primary" pill class="margin-bottom--8 display--flex justify-content--center align-items--center" href="https://discord.gg/2xEt42X" target="_blank" rel="noopener noreferrer">
 								<!-- Apache Icon https://www.svgrepo.com/svg/504277/discord -->
-								<svg class="" viewBox="0 0 192 192" fill="none">
+								<svg viewBox="0 0 192 192" fill="none">
 									<g fill="none" stroke="white">
 										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="12" d="m68 138-8 16c-10.19-4.246-20.742-8.492-31.96-15.8-3.912-2.549-6.284-6.88-6.378-11.548-.488-23.964 5.134-48.056 19.369-73.528 1.863-3.334 4.967-5.778 8.567-7.056C58.186 43.02 64.016 40.664 74 39l6 11s6-2 16-2 16 2 16 2l6-11c9.984 1.664 15.814 4.02 24.402 7.068 3.6 1.278 6.704 3.722 8.567 7.056 14.235 25.472 19.857 49.564 19.37 73.528-.095 4.668-2.467 8.999-6.379 11.548-11.218 7.308-21.769 11.554-31.96 15.8l-8-16m-68-8s20 10 40 10 40-10 40-10"/>
 										<ellipse cx="71" cy="101" rx="13" ry="15" fill="white" />
@@ -80,13 +80,13 @@ const form = reactive({
 								</svg>
 								Find Players
 							</Button>
-							<div v-show="session.status === 'out'" id="action-links" class="flex flex-space-between">
-								<div class="font-small padding--8">
+							<div v-show="session.status === 'out'" id="action-links" class="display--flex justify-content--space-between">
+								<div class="font-size--small padding--8">
 									<a href="#" @click.prevent="session.guestLogIn()" data-toggle="tooltip" data-placement="auto" title="As guest you will be able to play, but you will not be rated or have a permanent user name">
 										Play as Guest
 									</a>
 								</div>
-								<div class="font-small padding--8">
+								<div class="font-size--small padding--8">
 									<a href="#" @click.prevent="session.landing = false">
 										Play Scratch
 									</a>
@@ -94,7 +94,7 @@ const form = reactive({
 							</div>
 						</div>
 						<!-- sign up -->
-						<div v-show="session.panel === 'signUp'" id="sign-up" class="fade-in--right flex flex-column">
+						<div v-show="session.panel === 'signUp'" id="sign-up" class="landing__slide-in display--flex flex-direction--column">
 							<form role="form" @submit.prevent>
 								<Field label="Username" for="register-username" data-toggle="tooltip" data-placement="auto" title="4 to 16 characters, use numbers, letters and underscore">
 									<Input id="register-username" v-model="form.signUp.name" type="text" />
@@ -105,16 +105,16 @@ const form = reactive({
 								<Field label="Re-type Email address:" for="retype-register-email">
 									<Input id="retype-register-email" v-model="form.signUp.retyped" type="email" />
 								</Field>
-								<div class="flex flex-space-between">
-									<Button type="submit" variant="primary" pill class="flex flex-center flex-align-center" @click="session.register(form.signUp.name, form.signUp.email, form.signUp.retyped)">Sign up</Button>
-									<Button type="reset" pill class="flex flex-center flex-align-center" @click="session.show('actions')">Cancel</Button>
+								<div class="display--flex justify-content--space-between">
+									<Button type="submit" variant="primary" pill class="display--flex justify-content--center align-items--center" @click="session.register(form.signUp.name, form.signUp.email, form.signUp.retyped)">Sign up</Button>
+									<Button type="reset" pill class="display--flex justify-content--center align-items--center" @click="session.show('actions')">Cancel</Button>
 								</div>
 							</form>
 						</div>
 						<!-- login -->
-						<div v-show="session.panel === 'logIn'" id="landing-login" class="fade-in--right">
+						<div v-show="session.panel === 'logIn'" id="landing-login" class="landing__slide-in">
 							<div class="flex--1">
-								<span v-show="session.loginError" id="login-error" class="text-error">
+								<span v-show="session.loginError" id="login-error" class="color--error">
 									Incorrect username or password.
 								</span>
 								<form role="form" @submit.prevent="session.logIn(form.logIn.name, form.logIn.password, form.logIn.keep)">
@@ -124,15 +124,15 @@ const form = reactive({
 									<Field label="Password:" for="login-pwd">
 										<Input id="login-pwd" v-model="form.logIn.password" type="password" />
 									</Field>
-									<div class="checkbox">
+									<div>
 										<label>
 											<input id="keeploggedin" v-model="form.logIn.keep" type="checkbox" />
 											Keep me logged in
 										</label>
 									</div>
-									<div class="flex flex-space-between">
-										<Button type="submit" variant="primary" pill class="flex flex-center flex-align-center">Log In</Button>
-										<Button type="reset" pill class="flex flex-center flex-align-center" @click="session.show('actions')">Cancel</Button>
+									<div class="display--flex justify-content--space-between">
+										<Button type="submit" variant="primary" pill class="display--flex justify-content--center align-items--center">Log In</Button>
+										<Button type="reset" pill class="display--flex justify-content--center align-items--center" @click="session.show('actions')">Cancel</Button>
 									</div>
 								</form>
 								<br />
@@ -140,7 +140,7 @@ const form = reactive({
 							</div>
 						</div>
 						<!-- forgot password -->
-						<div v-show="session.panel === 'sendToken' || session.panel === 'resetPassword'" id="forgot-password" class="fade-in--right">
+						<div v-show="session.panel === 'sendToken' || session.panel === 'resetPassword'" id="forgot-password" class="landing__slide-in">
 							<div v-show="session.panel === 'sendToken'" id="send-token" class="flex--1">
 								<form role="form" @submit.prevent>
 									<Field label="Username" for="resettoken-username">
@@ -150,9 +150,9 @@ const form = reactive({
 										<Input id="resettoken-email" v-model="form.sendToken.email" type="email" />
 									</Field>
 									<div id="token-error" style="display: none"></div>
-									<div class="flex flex-space-between flex-wrap gap--8">
-										<Button type="submit" variant="primary" pill class="flex flex-center flex-align-center" @click="session.sendResetToken(form.sendToken.name, form.sendToken.email)">Send token</Button>
-										<Button type="reset" pill class="flex flex-center flex-align-center" @click="session.show('logIn')">Cancel</Button>
+									<div class="display--flex justify-content--space-between flex-wrap--wrap gap--8">
+										<Button type="submit" variant="primary" pill class="display--flex justify-content--center align-items--center" @click="session.sendResetToken(form.sendToken.name, form.sendToken.email)">Send token</Button>
+										<Button type="reset" pill class="display--flex justify-content--center align-items--center" @click="session.show('logIn')">Cancel</Button>
 									</div>
 								</form>
 							</div>
@@ -172,7 +172,7 @@ const form = reactive({
 										<Field label="Retype New password:" for="reset-retype-new-pwd">
 											<Input id="reset-retype-new-pwd" v-model="form.reset.retyped" type="password" />
 										</Field>
-										<Button type="submit" variant="primary" pill class="flex flex-center flex-align-center">Reset password</Button>
+										<Button type="submit" variant="primary" pill class="display--flex justify-content--center align-items--center">Reset password</Button>
 									</form>
 								</div>
 							</div>
@@ -181,18 +181,18 @@ const form = reactive({
 				</div>
 			</div>
 			<!-- Learn Tak -->
-			<div class="scroll-mobile font-small right padding--8">Scroll down &#8595;</div>
-			<section class="parallax">
-				<div class="parallax-inner flex flex-center flex-align-center gap--32 width--100">
-					<h2 class="heading-text text-center padding--8">
+			<div class="landing__scroll-hint font-size--small text-align--right padding--8">Scroll down &#8595;</div>
+			<section class="landing__parallax">
+				<div class="landing__parallax-inner display--flex justify-content--center align-items--center gap--32 width--100vw">
+					<h2 class="landing__learn text-align--center padding--8">
 						<a href="https://ustak.org/play-beautiful-game-tak/" target="_blank" rel="noopener noreferrer">
 							<!-- MIT Icon https://www.svgrepo.com/svg/450161/graduation-cap -->
-							<svg class="icon-40 verticle-align--bottom" viewBox="0 -3 24 24" id="meteor-icon-kit__regular-graduation-cap" fill="none">
+							<svg class="size--40 vertical-align--bottom" viewBox="0 -3 24 24" id="meteor-icon-kit__regular-graduation-cap" fill="none">
 								<path fill-rule="evenodd" clip-rule="evenodd" d="M3.41661 5.99993L12 9.9015L20.5834 5.99993L12 2.09839L3.41661 5.99993zM0 5.99993C0 5.63356 0.195399 5.2672 0.586197 5.08956L11.1724 0.27766C11.6982 0.03863 12.3018 0.03863 12.8276 0.27766L23.4138 5.08956C24.1954 5.44483 24.1954 6.555 23.4138 6.9103L20 8.462V12.724C20 13.0995 19.8943 13.4675 19.6949 13.7858C18.1427 16.2633 15.5333 17.4999 12 17.4999C8.46671 17.4999 5.85733 16.2633 4.30518 13.7859C4.10583 13.4677 4.00009 13.0998 4 12.7241V8.462L2 7.5529V10.4999C2 11.0522 1.55228 11.4999 1 11.4999C0.447715 11.4999 0 11.0522 0 10.4999V5.99993zM18 9.3711L12.8276 11.7222C12.3018 11.9612 11.6982 11.9612 11.1724 11.7222L6.00001 9.3711L6.00004 12.724C7.15854 14.5732 9.11408 15.4999 12 15.4999C14.886 15.4999 16.8415 14.5732 18 12.724V9.3711z"/>
 							</svg>
 							Learn to <span class="display--inline-block">play tak
 							<!-- PD Icon https://www.svgrepo.com/svg/511427/arrow-right-363 -->
-							<svg class="icon-40 verticle-align--bottom" viewBox="0 0 20 20">
+							<svg class="size--40 vertical-align--bottom" viewBox="0 0 20 20">
 								<g stroke="none" stroke-width="1" fill-rule="evenodd">
 									<g transform="translate(-420.000000, -6559.000000)">
 										<g transform="translate(56.000000, 160.000000)">
@@ -210,10 +210,10 @@ const form = reactive({
 			<LandingEvents />
 		</div>
 
-		<div class="footer flex flex-column width--100 padding-top--32">
-			<div class="bottom-credit flex flex-column flex-align-center width--100">
+		<div class="landing__footer display--flex flex-direction--column width--100vw padding-top--32">
+			<div class="landing__credit display--flex flex-direction--column align-items--center width--100vw">
 				<!-- powered by USTA -->
-				<div class="usta-logo-small">
+				<div class="landing__usta">
 					<svg
 						width="617.8125"
 						height="508.125"
@@ -385,8 +385,170 @@ const form = reactive({
 				</div>
 				<div>Powered by the <a href="http://ustak.org" target="_blank" rel="noopener noreferrer"><b>U.S. Tak Association</b></a></div>
 			</div>
-			<div class="footer-banner"></div>
+			<div class="landing__footer-banner"></div>
 		</div>
 	</div>
 </div>
 </template>
+
+<style scoped>
+/* the landing page keeps its own light colors, whatever the theme */
+.landing {
+	--primary-color: #35478C;
+	--primary-color-300: #3d52a5;
+	--secondary-font-color: #ffffff;
+	--primary-bg-color: #ffffff;
+	--secondary-bg-color: #e2e2e2;
+	--primary-font-color: #1c1b1b;
+	--border-color: #e7e7e7;
+	position: relative;
+	z-index: 99;
+	margin: 0;
+	padding: 0;
+	font-size: 100%;
+	overflow-y: scroll;
+	overflow-x: hidden;
+}
+
+/* The whole page's elements, the child components' included. :where() keeps each rule's weight below the
+   site-wide rules it gave way to, now that this loads after main.css. */
+:where(.landing) :deep(a:not(.btn)) {
+	color: var(--primary-color);
+	text-decoration: none;
+}
+:where(.landing) :deep(a:hover) {
+	text-decoration: underline;
+}
+:where(.landing) :deep(h2) {
+	font-weight: 400;
+	text-transform: uppercase;
+}
+:where(.landing) :deep(:where(svg)) {
+	fill: var(--primary-bg-color);
+}
+:where(.landing) :deep(.btn-primary:where(:not(:hover, :focus))) {
+	color: var(--secondary-font-color);
+}
+:where(.landing) :deep(.btn-secondary:where(:not(:hover))) {
+	background-color: var(--primary-bg-color);
+}
+:where(.landing) :deep(.btn-primary svg) {
+	padding-right: 8px;
+	width: 30px;
+}
+
+.landing__wrapper {
+	width: 100vw;
+	height: 100vh;
+	background: var(--primary-bg-color);
+	color: var(--primary-font-color);
+}
+.landing__header {
+	min-height: 30vh;
+	background-image: url(/images/board-top.svg);
+	background-position: 0 0;
+	background-repeat: no-repeat;
+	background-size: cover;
+	background-color: var(--primary-bg-color);
+}
+.landing__logo {
+	min-width: 0;
+	max-width: 100%;
+}
+.landing__logo svg {
+	width: 35rem;
+	height: 22rem;
+	max-width: 100%;
+	fill: inherit;
+	stroke: inherit;
+}
+.landing__hero {
+	margin: 8vh 0;
+}
+.landing__actions {
+	min-width: 16vw;
+	margin-top: 15px;
+}
+.landing__slide-in {
+	animation: slide-in 1s;
+}
+@keyframes slide-in {
+	0% {
+		opacity: 0;
+		transform: translateX(40px);
+	}
+	100% {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+.landing__scroll-hint {
+	display: none;
+}
+.landing__parallax {
+	background-image: linear-gradient(0deg, rgb(53 68 136), rgb(255 255 255 / 30%)), url(/images/parallax.jpg);
+	background-position: center;
+	background-attachment: fixed;
+	background-repeat: no-repeat;
+	background-size: cover;
+}
+.landing__parallax-inner {
+	min-height: 230px;
+}
+.landing__learn a {
+	color: var(--secondary-font-color);
+}
+.landing__learn a span {
+	text-decoration: inherit;
+}
+.landing__footer {
+	margin-top: auto;
+	background-image: url(/images/board-bottom.svg);
+	background-position: bottom;
+	background-size: cover;
+	background-color: var(--primary-bg-color);
+}
+.landing__credit {
+	height: 7em;
+}
+.landing__usta svg {
+	width: 60px;
+	height: 60px;
+}
+.landing__footer-banner {
+	height: 50px;
+	background-color: var(--primary-color);
+}
+
+@media (max-width: 750px) {
+	.landing__header {
+		background-size: initial;
+	}
+	.landing__footer {
+		background-size: auto;
+	}
+}
+@media (max-width: 740px) {
+	.landing__logo svg {
+		width: 30rem;
+		height: 20rem;
+	}
+	.landing__actions {
+		min-width: 80%;
+	}
+	.landing__parallax {
+		background-attachment: scroll;
+	}
+}
+@media (max-width: 450px) {
+	.landing__scroll-hint {
+		display: block;
+	}
+}
+/* iOS */
+@supports (-webkit-touch-callout: none) {
+	.landing__wrapper {
+		height: -webkit-fill-available;
+	}
+}
+</style>

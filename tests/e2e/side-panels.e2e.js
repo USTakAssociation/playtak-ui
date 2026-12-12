@@ -31,7 +31,7 @@ function reply(...lines){
 // each panel shown or not, its tab's arrow turned or not, and where the tab sits
 const panels = (page) => page.evaluate(() => {
 	const box = (id) => document.getElementById(id).getBoundingClientRect();
-	const turned = (id) => document.getElementById(id).classList.contains('rotate-arrow');
+	const turned = (id) => document.getElementById(id).classList.contains('side-panel__arrow--turned');
 	return {
 		notation: !document.getElementById('game-drawer').hasAttribute('hidden'),
 		notationArrow: turned('notation-arrow'),

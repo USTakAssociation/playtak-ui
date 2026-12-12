@@ -81,8 +81,8 @@
 				"notation": "\"[Size \\\"5\\\"][Komi \\\"2\\\"][Flats \\\"21\\\"][Caps \\\"1\\\"][Player1 \\\"uitest1\\\"][Player2 \\\"uitest2\\\"]\"",
 				"title": "\"Tak: uitest1 vs uitest2\"",
 				"names": "[\"uitest1\",\"uitest2\"]",
-				"panel": "{\"top\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"bottom\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
-				"draw": "\"offer-draw\"",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"draw": "\"game-panel__request\"",
 				"chat": "{\"rooms\":[{\"name\":\"uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\"]}]}"
 			},
 			{
@@ -91,9 +91,9 @@
 				"plies": "2",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg isblack / player2-name / player2-time / uitest2\",\"bottom\":\" / playerimg iswhite / player1-name / player1-time / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1* | \"]",
-				"undo": "\"request-undo\""
+				"undo": "\"game-panel__request\""
 			},
 			{
 				"line": "Game#856832 Timems 610000 600000"
@@ -110,7 +110,7 @@
 				"plies": "3",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"bottom\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5*\"]"
 			},
 			{
@@ -122,7 +122,7 @@
 				"plies": "4",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg isblack / player2-name / player2-time / uitest2\",\"bottom\":\" / playerimg iswhite / player1-name / player1-time / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3* | \"]"
 			},
 			{
@@ -140,7 +140,7 @@
 				"plies": "5",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"bottom\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4*\"]"
 			},
 			{
@@ -149,7 +149,7 @@
 				"plies": "6",
 				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg isblack / player2-name / player2-time / uitest2\",\"bottom\":\" / playerimg iswhite / player1-name / player1-time / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3* | \"]"
 			},
 			{
@@ -167,7 +167,7 @@
 				"plies": "7",
 				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"bottom\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4*\"]"
 			},
 			{
@@ -176,7 +176,7 @@
 				"plies": "8",
 				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[],[\"P\"],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n4. c3+\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg isblack / player2-name / player2-time / uitest2\",\"bottom\":\" / playerimg iswhite / player1-name / player1-time / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3+* | \"]"
 			},
 			{
@@ -198,7 +198,7 @@
 				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n\"",
 				"alert": "\"The last move has been undone\"",
-				"panel": "{\"top\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"bottom\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4*\"]",
 				"chat": "{\"rooms\":[{\"name\":\"uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\"]}]}"
 			},
@@ -208,7 +208,7 @@
 				"plies": "8",
 				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n4. c3-\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg isblack / player2-name / player2-time / uitest2\",\"bottom\":\" / playerimg iswhite / player1-name / player1-time / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3-* | \"]"
 			},
 			{
@@ -226,7 +226,7 @@
 				"plies": "9",
 				"position": "[[\"p\"],[],[],[],[\"p\"],[],[],[\"C\"],[],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n4. c3- a5\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"bottom\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5*\"]"
 			},
 			{
@@ -235,7 +235,7 @@
 				"plies": "10",
 				"position": "[[\"p\"],[],[],[],[\"p\"],[],[],[],[\"C\"],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n4. c3- a5\\r\\n5. b3+\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg isblack / player2-name / player2-time / uitest2\",\"bottom\":\" / playerimg iswhite / player1-name / player1-time / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5\",\"5. | b3+* | \"]"
 			},
 			{
@@ -266,7 +266,7 @@
 				"plies": "11",
 				"position": "[[\"p\"],[],[],[],[\"p\"],[],[],[],[\"C\"],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[\"p\"],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n4. c3- a5\\r\\n5. b3+ e4-\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"bottom\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5\",\"5. | b3+ | e4-*\"]"
 			},
 			{
@@ -277,7 +277,7 @@
 				"alert": "\"Game over! 0-1\"",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5\",\"5. | b3+ | e4-*\",\" | 0-1\"]",
 				"chat": "{\"rooms\":[{\"name\":\"uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\",\"move 5... e4-\",\"move 0-1\"]}]}",
-				"#gameoveralert-text": "Game over <span class=\"bold\">0-1</span><br>Your opponent wins by resignation or time"
+				"#gameoveralert-text": "Game over <span class=\"font-weight--bold\">0-1</span><br>Your opponent wins by resignation or time"
 			},
 			{
 				"line": "GameList Remove 856832 uitest1 uitest2 5 600 10 0 4 21 1 0 0 20 300 0",
@@ -289,7 +289,7 @@
 			},
 			{
 				"line": "Seek new 3 uitest1 5 600 10 0 B 4 21 1 0 0 20 300 uitest2 0 0",
-				"lists": "{\"seeklist\":[[\"seek3 privateseek\",\"Remove seek\",\"Your color will be black\",\"uitest1 | Remove seek\",\"1703\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"lists": "{\"seeklist\":[[\"seek3 lobby-table__row--private\",\"Remove seek\",\"Your color will be black\",\"uitest1 | Remove seek\",\"1703\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
 				"#seekcount": "1"
 			},
 			{
@@ -314,7 +314,7 @@
 				"notation": "\"[Size \\\"5\\\"][Komi \\\"2\\\"][Flats \\\"21\\\"][Caps \\\"1\\\"][Player1 \\\"uitest2\\\"][Player2 \\\"uitest1\\\"]\"",
 				"title": "\"Tak: uitest2 vs uitest1\"",
 				"names": "[\"uitest2\",\"uitest1\"]",
-				"panel": "{\"top\":\"to move / playerimg iswhite / player1-name / player1-time / uitest2\",\"bottom\":\" / playerimg isblack / player2-name / player2-time / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[]",
 				"chat": "{\"rooms\":[{\"name\":\"uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\",\"move 5... e4-\",\"move 0-1\",\"----\"]}]}"
 			},
@@ -327,7 +327,7 @@
 				"plies": "2",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest2\\\"]\\r\\n[Player2 \\\"uitest1\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg iswhite / player1-name / player1-time / uitest2\",\"bottom\":\"to move / playerimg isblack / player2-name / player2-time / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1* | \"]"
 			},
 			{
@@ -336,7 +336,7 @@
 				"plies": "3",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest2\\\"]\\r\\n[Player2 \\\"uitest1\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg iswhite / player1-name / player1-time / uitest2\",\"bottom\":\" / playerimg isblack / player2-name / player2-time / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5*\"]"
 			},
 			{
@@ -378,7 +378,7 @@
 				"plies": "4",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest2\\\"]\\r\\n[Player2 \\\"uitest1\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg iswhite / player1-name / player1-time / uitest2\",\"bottom\":\"to move / playerimg isblack / player2-name / player2-time / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3* | \"]"
 			},
 			{
@@ -389,7 +389,7 @@
 				"alert": "\"Game over! 1-0\"",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3* | \",\" | 1-0\"]",
 				"chat": "{\"rooms\":[{\"name\":\"uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\",\"move 5... e4-\",\"move 0-1\",\"----\",\"move 2. c3\",\"move 1-0\"]}]}",
-				"#gameoveralert-text": "Game over <span class=\"bold\">1-0</span><br>Your opponent wins by resignation or time"
+				"#gameoveralert-text": "Game over <span class=\"font-weight--bold\">1-0</span><br>Your opponent wins by resignation or time"
 			},
 			{
 				"line": "GameList Remove 856833 uitest2 uitest1 5 600 10 0 4 21 1 0 0 20 300 0",
@@ -474,8 +474,8 @@
 				"uitest1"
 			],
 			"panel": {
-				"top": " / playerimg iswhite / player1-name / player1-time / uitest2",
-				"bottom": "to move / playerimg isblack / player2-name / player2-time / uitest1",
+				"top": " / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2",
+				"bottom": "to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1",
 				"rules": [
 					"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined",
 					"|",
@@ -491,8 +491,8 @@
 				"2. | c3* | ",
 				" | 1-0"
 			],
-			"undo": "request-undo",
-			"draw": "offer-draw",
+			"undo": "game-panel__request",
+			"draw": "game-panel__request",
 			"chat": {
 				"rooms": [
 					{
@@ -568,7 +568,7 @@
 				"seekcount": "0",
 				"seekcountbot": "0",
 				"onlineplayersbadge": "3",
-				"gameoveralert-text": "Game over <span class=\"bold\">1-0</span><br>Your opponent wins by resignation or time"
+				"gameoveralert-text": "Game over <span class=\"font-weight--bold\">1-0</span><br>Your opponent wins by resignation or time"
 			},
 			"sent": [],
 			"errors": []
@@ -649,8 +649,8 @@
 				"notation": "\"[Size \\\"5\\\"][Komi \\\"2\\\"][Flats \\\"21\\\"][Caps \\\"1\\\"][Player1 \\\"uitest1\\\"][Player2 \\\"uitest2\\\"]\"",
 				"title": "\"Tak: uitest1 vs uitest2\"",
 				"names": "[\"uitest1\",\"uitest2\"]",
-				"panel": "{\"top\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
-				"draw": "\"offer-draw\"",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"draw": "\"game-panel__request\"",
 				"chat": "{\"rooms\":[{\"name\":\"uitest1\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\"]}]}"
 			},
 			{
@@ -662,9 +662,9 @@
 				"plies": "2",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\"to move / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1* | \"]",
-				"undo": "\"request-undo\""
+				"undo": "\"game-panel__request\""
 			},
 			{
 				"line": "Game#856832 P E5",
@@ -672,7 +672,7 @@
 				"plies": "3",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5*\"]"
 			},
 			{
@@ -690,7 +690,7 @@
 				"plies": "4",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\"to move / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3* | \"]"
 			},
 			{
@@ -702,7 +702,7 @@
 				"plies": "5",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4*\"]"
 			},
 			{
@@ -720,7 +720,7 @@
 				"plies": "6",
 				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\"to move / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3* | \"]"
 			},
 			{
@@ -729,7 +729,7 @@
 				"plies": "7",
 				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4*\"]"
 			},
 			{
@@ -747,13 +747,13 @@
 				"plies": "8",
 				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[],[\"P\"],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n4. c3+\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\"to move / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3+* | \"]"
 			},
 			{
 				"line": "Game#856832 RequestUndo",
 				"alert": "\"Your opponent requests to undo the last move\"",
-				"undo": "\"opp-requested-undo\""
+				"undo": "\"game-panel__request game-panel__request--theirs\""
 			},
 			{
 				"line": "Game#856832 Timems 628463 627981"
@@ -765,9 +765,9 @@
 				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n\"",
 				"alert": "\"The last move has been undone\"",
-				"panel": "{\"top\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4*\"]",
-				"undo": "\"request-undo\"",
+				"undo": "\"game-panel__request\"",
 				"chat": "{\"rooms\":[{\"name\":\"uitest1\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\"]}]}"
 			},
 			{
@@ -782,7 +782,7 @@
 				"plies": "8",
 				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n4. c3-\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\"to move / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3-* | \"]"
 			},
 			{
@@ -791,7 +791,7 @@
 				"plies": "9",
 				"position": "[[\"p\"],[],[],[],[\"p\"],[],[],[\"C\"],[],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n4. c3- a5\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5*\"]"
 			},
 			{
@@ -809,18 +809,18 @@
 				"plies": "10",
 				"position": "[[\"p\"],[],[],[],[\"p\"],[],[],[],[\"C\"],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n4. c3- a5\\r\\n5. b3+\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\"to move / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5\",\"5. | b3+* | \"]"
 			},
 			{
 				"line": "Game#856832 OfferDraw",
 				"alert": "\"Draw is offered by your opponent\"",
-				"draw": "\"opp-offered-draw\""
+				"draw": "\"game-panel__request game-panel__request--theirs\""
 			},
 			{
 				"line": "Game#856832 RemoveDraw",
 				"alert": "\"Draw offer is taken back by your opponent\"",
-				"draw": "\"offer-draw\""
+				"draw": "\"game-panel__request\""
 			},
 			{
 				"line": "Game#856832 GivenTime white 15000",
@@ -838,7 +838,7 @@
 				"plies": "11",
 				"position": "[[\"p\"],[],[],[],[\"p\"],[],[],[],[\"C\"],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[\"p\"],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n4. c3- a5\\r\\n5. b3+ e4-\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5\",\"5. | b3+ | e4-*\"]"
 			},
 			{
@@ -855,7 +855,7 @@
 				"alert": "\"Game over! 0-1\"",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5\",\"5. | b3+ | e4-*\",\" | 0-1\"]",
 				"chat": "{\"rooms\":[{\"name\":\"uitest1\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\",\"move 5... e4-\",\"move 0-1\"]}]}",
-				"#gameoveralert-text": "Game over <span class=\"bold\">0-1</span><br>You win by resignation or time"
+				"#gameoveralert-text": "Game over <span class=\"font-weight--bold\">0-1</span><br>You win by resignation or time"
 			},
 			{
 				"line": "GameList Remove 856832 uitest1 uitest2 5 600 10 0 4 21 1 0 0 20 300 0",
@@ -864,7 +864,7 @@
 			},
 			{
 				"line": "Seek new 3 uitest1 5 600 10 0 B 4 21 1 0 0 20 300 uitest2 0 0",
-				"lists": "{\"seeklist\":[[\"seek3 privateseek\",\"Challenge uitest1\",\"Your color will be white\",\"uitest1 | Challenge uitest1\",\"≈ 1703 | This player is approximately your level\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"]]}",
+				"lists": "{\"seeklist\":[[\"seek3 lobby-table__row--private\",\"Challenge uitest1\",\"Your color will be white\",\"uitest1 | Challenge uitest1\",\"≈ 1703 | This player is approximately your level\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"]]}",
 				"#seekcount": "1"
 			},
 			{
@@ -885,7 +885,7 @@
 				"notation": "\"[Size \\\"5\\\"][Komi \\\"2\\\"][Flats \\\"21\\\"][Caps \\\"1\\\"][Player1 \\\"uitest2\\\"][Player2 \\\"uitest1\\\"]\"",
 				"title": "\"Tak: uitest2 vs uitest1\"",
 				"names": "[\"uitest2\",\"uitest1\"]",
-				"panel": "{\"top\":\" / playerimg isblack / player2-name / player2-time / uitest1\",\"bottom\":\"to move / playerimg iswhite / player1-name / player1-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[]",
 				"chat": "{\"rooms\":[{\"name\":\"uitest1\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\",\"move 5... e4-\",\"move 0-1\",\"----\"]}]}"
 			},
@@ -898,7 +898,7 @@
 				"plies": "2",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest2\\\"]\\r\\n[Player2 \\\"uitest1\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg isblack / player2-name / player2-time / uitest1\",\"bottom\":\" / playerimg iswhite / player1-name / player1-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"bottom\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1* | \"]"
 			},
 			{
@@ -916,7 +916,7 @@
 				"plies": "3",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest2\\\"]\\r\\n[Player2 \\\"uitest1\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg isblack / player2-name / player2-time / uitest1\",\"bottom\":\"to move / playerimg iswhite / player1-name / player1-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5*\"]"
 			}
 		],
@@ -992,8 +992,8 @@
 				"uitest1"
 			],
 			"panel": {
-				"top": " / playerimg isblack / player2-name / player2-time / uitest1",
-				"bottom": "to move / playerimg iswhite / player1-name / player1-time / uitest2",
+				"top": " / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1",
+				"bottom": "to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2",
 				"rules": [
 					"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined",
 					"|",
@@ -1007,8 +1007,8 @@
 			"moves": [
 				"1. | a1 | e5*"
 			],
-			"undo": "request-undo",
-			"draw": "offer-draw",
+			"undo": "game-panel__request",
+			"draw": "game-panel__request",
 			"chat": {
 				"rooms": [
 					{
@@ -1093,7 +1093,7 @@
 				"seekcount": "0",
 				"seekcountbot": "0",
 				"onlineplayersbadge": "3",
-				"gameoveralert-text": "Game over <span class=\"bold\">0-1</span><br>You win by resignation or time"
+				"gameoveralert-text": "Game over <span class=\"font-weight--bold\">0-1</span><br>You win by resignation or time"
 			},
 			"sent": [],
 			"errors": []
@@ -1162,8 +1162,8 @@
 				"notation": "\"[Size \\\"5\\\"][Komi \\\"2\\\"][Flats \\\"21\\\"][Caps \\\"1\\\"][Player1 \\\"uitest1\\\"][Player2 \\\"uitest2\\\"]\"",
 				"title": "\"Tak: uitest1 vs uitest2\"",
 				"names": "[\"uitest1\",\"uitest2\"]",
-				"panel": "{\"top\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
-				"draw": "\"offer-draw\""
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"draw": "\"game-panel__request\""
 			},
 			{
 				"line": "Game#856832 Timems 600000 600000"
@@ -1185,9 +1185,9 @@
 				"plies": "2",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\"to move / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1* | \"]",
-				"undo": "\"request-undo\""
+				"undo": "\"game-panel__request\""
 			},
 			{
 				"line": "Game#856832 Timems 610000 609304"
@@ -1198,7 +1198,7 @@
 				"plies": "3",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5*\"]"
 			},
 			{
@@ -1210,7 +1210,7 @@
 				"plies": "4",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\"to move / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3* | \"]"
 			},
 			{
@@ -1222,7 +1222,7 @@
 				"plies": "5",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4*\"]"
 			},
 			{
@@ -1234,7 +1234,7 @@
 				"plies": "6",
 				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\"to move / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3* | \"]"
 			},
 			{
@@ -1246,7 +1246,7 @@
 				"plies": "7",
 				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4*\"]"
 			},
 			{
@@ -1261,7 +1261,7 @@
 				"plies": "8",
 				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[],[\"P\"],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n4. c3+\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\"to move / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3+* | \"]"
 			},
 			{
@@ -1274,7 +1274,7 @@
 				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n\"",
 				"alert": "\"The last move has been undone\"",
-				"panel": "{\"top\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4*\"]",
 				"chat": "{\"rooms\":[{\"name\":\"uitest1 vs uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"Guest1: good luck both\",\"move Undo 4.\"]}]}"
 			},
@@ -1287,7 +1287,7 @@
 				"plies": "8",
 				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n4. c3-\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\"to move / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3-* | \"]"
 			},
 			{
@@ -1299,7 +1299,7 @@
 				"plies": "9",
 				"position": "[[\"p\"],[],[],[],[\"p\"],[],[],[\"C\"],[],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n4. c3- a5\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5*\"]"
 			},
 			{
@@ -1311,7 +1311,7 @@
 				"plies": "10",
 				"position": "[[\"p\"],[],[],[],[\"p\"],[],[],[],[\"C\"],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n4. c3- a5\\r\\n5. b3+\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\"to move / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5\",\"5. | b3+* | \"]"
 			},
 			{
@@ -1330,7 +1330,7 @@
 				"plies": "11",
 				"position": "[[\"p\"],[],[],[],[\"p\"],[],[],[],[\"C\"],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[\"p\"],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest1\\\"]\\r\\n[Player2 \\\"uitest2\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3 Sd4\\r\\n3. Cb3 e4\\r\\n4. c3- a5\\r\\n5. b3+ e4-\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg iswhite / player1-name / player1-time / uitest1\",\"bottom\":\" / playerimg isblack / player2-name / player2-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5\",\"5. | b3+ | e4-*\"]"
 			},
 			{
@@ -1346,7 +1346,7 @@
 				"alert": "\"Game over! 0-1\"",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5\",\"5. | b3+ | e4-*\",\" | 0-1\"]",
 				"chat": "{\"rooms\":[{\"name\":\"uitest1 vs uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"Guest1: good luck both\",\"move Undo 4.\",\"move 5... e4-\",\"Guest1: nice spread\",\"move 0-1\"]}]}",
-				"#gameoveralert-text": "Game over <span class=\"bold\">0-1</span><br>Black wins by resignation or time"
+				"#gameoveralert-text": "Game over <span class=\"font-weight--bold\">0-1</span><br>Black wins by resignation or time"
 			},
 			{
 				"line": "GameList Remove 856832 uitest1 uitest2 5 600 10 0 4 21 1 0 0 20 300 0",
@@ -1471,8 +1471,8 @@
 				"uitest2"
 			],
 			"panel": {
-				"top": "to move / playerimg iswhite / player1-name / player1-time / uitest1",
-				"bottom": " / playerimg isblack / player2-name / player2-time / uitest2",
+				"top": "to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1",
+				"bottom": " / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2",
 				"rules": [
 					"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined",
 					"|",
@@ -1491,8 +1491,8 @@
 				"5. | b3+ | e4-*",
 				" | 0-1"
 			],
-			"undo": "request-undo",
-			"draw": "offer-draw",
+			"undo": "game-panel__request",
+			"draw": "game-panel__request",
 			"chat": {
 				"rooms": [
 					{
@@ -1565,7 +1565,7 @@
 				"seekcount": "0",
 				"seekcountbot": "0",
 				"onlineplayersbadge": "3",
-				"gameoveralert-text": "Game over <span class=\"bold\">0-1</span><br>Black wins by resignation or time"
+				"gameoveralert-text": "Game over <span class=\"font-weight--bold\">0-1</span><br>Black wins by resignation or time"
 			},
 			"sent": [],
 			"errors": []
@@ -1658,8 +1658,8 @@
 				"You"
 			],
 			"panel": {
-				"top": "to move / playerimg iswhite / player1-name / player1-time / You",
-				"bottom": " / playerimg isblack / player2-name / player2-time / You",
+				"top": "to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / You",
+				"bottom": " / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / You",
 				"rules": [
 					"21/1 | Stone count - The number of stones/capstones that each player has in this game"
 				]
@@ -1734,8 +1734,8 @@
 				"notation": "\"[Size \\\"5\\\"][Komi \\\"2\\\"][Flats \\\"21\\\"][Caps \\\"1\\\"][Player1 \\\"uitest2\\\"][Player2 \\\"uitest1\\\"]\"",
 				"title": "\"Tak: uitest2 vs uitest1\"",
 				"names": "[\"uitest2\",\"uitest1\"]",
-				"panel": "{\"top\":\" / playerimg isblack / player2-name / player2-time / uitest1\",\"bottom\":\"to move / playerimg iswhite / player1-name / player1-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
-				"draw": "\"offer-draw\"",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"draw": "\"game-panel__request\"",
 				"chat": "{\"rooms\":[{\"name\":\"uitest1\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[]},{\"selected\":true,\"lines\":[]}]}"
 			},
 			{
@@ -1744,9 +1744,9 @@
 				"plies": "2",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest2\\\"]\\r\\n[Player2 \\\"uitest1\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg isblack / player2-name / player2-time / uitest1\",\"bottom\":\" / playerimg iswhite / player1-name / player1-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"bottom\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1* | \"]",
-				"undo": "\"request-undo\""
+				"undo": "\"game-panel__request\""
 			},
 			{
 				"line": "Game#856833 P E5",
@@ -1754,7 +1754,7 @@
 				"plies": "3",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest2\\\"]\\r\\n[Player2 \\\"uitest1\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n\"",
-				"panel": "{\"top\":\" / playerimg isblack / player2-name / player2-time / uitest1\",\"bottom\":\"to move / playerimg iswhite / player1-name / player1-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5*\"]"
 			},
 			{
@@ -1783,7 +1783,7 @@
 				"plies": "4",
 				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
 				"notation": "\"[Site \\\"PlayTak.com\\\"]\\r\\n[Date \\\"2026.1.1\\\"]\\r\\n[Player1 \\\"uitest2\\\"]\\r\\n[Player2 \\\"uitest1\\\"]\\r\\n[Size \\\"5\\\"]\\r\\n[Komi \\\"2\\\"]\\r\\n[Flats \\\"21\\\"]\\r\\n[Caps \\\"1\\\"]\\r\\n[Result \\\"\\\"]\\r\\n\\r\\n1. a1 e5\\r\\n2. c3\\r\\n\"",
-				"panel": "{\"top\":\"to move / playerimg isblack / player2-name / player2-time / uitest1\",\"bottom\":\" / playerimg iswhite / player1-name / player1-time / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"panel": "{\"top\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"bottom\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3* | \"]"
 			},
 			{
@@ -1800,7 +1800,7 @@
 				"alert": "\"Game over! 1-0\"",
 				"moves": "[\"1. | a1 | e5\",\"2. | c3* | \",\" | 1-0\"]",
 				"chat": "{\"rooms\":[{\"name\":\"uitest1\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[]},{\"selected\":true,\"lines\":[\"time 12:00\",\"move 2. c3\",\"move 1-0\"]}]}",
-				"#gameoveralert-text": "Game over <span class=\"bold\">1-0</span><br>You win by resignation or time"
+				"#gameoveralert-text": "Game over <span class=\"font-weight--bold\">1-0</span><br>You win by resignation or time"
 			},
 			{
 				"line": "GameList Remove 856833 uitest2 uitest1 5 600 10 0 4 21 1 0 0 20 300 0",
@@ -1882,8 +1882,8 @@
 				"uitest1"
 			],
 			"panel": {
-				"top": "to move / playerimg isblack / player2-name / player2-time / uitest1",
-				"bottom": " / playerimg iswhite / player1-name / player1-time / uitest2",
+				"top": "to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1",
+				"bottom": " / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2",
 				"rules": [
 					"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined",
 					"|",
@@ -1899,8 +1899,8 @@
 				"2. | c3* | ",
 				" | 1-0"
 			],
-			"undo": "request-undo",
-			"draw": "offer-draw",
+			"undo": "game-panel__request",
+			"draw": "game-panel__request",
 			"chat": {
 				"rooms": [
 					{
@@ -1967,7 +1967,7 @@
 				"seekcount": "0",
 				"seekcountbot": "0",
 				"onlineplayersbadge": "3",
-				"gameoveralert-text": "Game over <span class=\"bold\">1-0</span><br>You win by resignation or time"
+				"gameoveralert-text": "Game over <span class=\"font-weight--bold\">1-0</span><br>You win by resignation or time"
 			},
 			"sent": [],
 			"errors": []

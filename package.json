@@ -10,8 +10,7 @@
 		"test:e2e": "playwright test",
 		"lint": "oxlint src tests",
 		"perf": "node tests/perf/measure.js",
-		"typecheck": "vue-tsc",
-		"lint:legacy": "eslint ./public/js --ignore-pattern 'public/js/thirdparty/**'"
+		"typecheck": "vue-tsc"
 	},
 	"repository": {
 		"type": "git",
@@ -34,7 +33,6 @@
 		"@types/three": "~0.187.0",
 		"@vitejs/plugin-vue": "^6.1.1",
 		"@vue/test-utils": "^2.6.0",
-		"eslint": "10.16.0",
 		"happy-dom": "^21.0.4",
 		"oxlint": "^1.97.0",
 		"typescript": "^6.0.3",

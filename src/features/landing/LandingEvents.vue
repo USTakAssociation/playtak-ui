@@ -25,20 +25,20 @@ onMounted(async() => {
 
 <template>
 	<section id="events" class="events">
-		<div class="events-wrapper">
-			<div class="flex flex-space-between">
+		<div class="events__wrapper">
+			<div class="display--flex justify-content--space-between">
 				<h2>Upcoming <b>Events</b></h2>
 				<div v-show="session.status === 'in'" id="close-events">
-					<Button :variant="null" pill class="flex flex-center flex-align-center" data-toggle="tooltip" data-placement="auto" title="close" @click="session.landing = false">
+					<Button :variant="null" pill class="display--flex justify-content--center align-items--center" data-toggle="tooltip" data-placement="auto" title="close" @click="session.landing = false">
 										<!-- MLP Icon https://www.svgrepo.com/svg/503004/close -->
-										<svg class="svg-accent" viewBox="0 0 24 24" fill="none">
+										<svg class="events__close-icon" viewBox="0 0 24 24" fill="none">
 											<path fill-rule="evenodd" clip-rule="evenodd" d="M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z"/>
 										</svg>
 					</Button>
 				</div>
 			</div>
 
-			<div id="filter-buttons" :class="{'flex gap--8 flex-wrap': events.categories.length}">
+			<div id="filter-buttons" class="events__filters" :class="{'display--flex gap--8 flex-wrap--wrap': events.categories.length}">
 				<Button
 					v-for="category in events.categories"
 					:id="`filter-${categoryKey(category)}`"
@@ -49,7 +49,7 @@ onMounted(async() => {
 				>{{ category }}</Button>
 			</div>
 			<div class="margin-top--16">
-				<table>
+				<table class="events__table">
 					<thead>
 						<tr>
 							<th>Event</th>
@@ -70,3 +70,33 @@ onMounted(async() => {
 		</div>
 	</section>
 </template>
+
+<style scoped>
+.events {
+	background-color: var(--primary-bg-color);
+	height: auto;
+	user-select: text;
+}
+.events__wrapper {
+	min-height: 200px;
+	width: 80vw;
+	margin: 0 auto;
+	padding-top: 32px;
+	padding-bottom: 32px;
+}
+.events__close-icon {
+	fill: var(--primary-font-color);
+}
+.events__filters .btn {
+	margin: 0;
+}
+.events__table {
+	width: 100%;
+}
+.events__table tr {
+	border-bottom: 1px solid var(--secondary-bg-color);
+}
+.events__table td {
+	padding: 16px 8px 16px 0;
+}
+</style>

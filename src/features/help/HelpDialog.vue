@@ -15,7 +15,7 @@ const tab = ref('help-info');
 	<AppDialog id="help-modal" size="lg">
 		<template #title>
 			<!-- MIT Icon https://www.svgrepo.com/svg/445803/help-circle -->
-			<svg class="navicon-20" viewBox="0 0 48 48">
+			<svg class="size--20" viewBox="0 0 48 48">
 				<g>
 					<path d="M24,2A22,22,0,1,0,46,24,21.9,21.9,0,0,0,24,2Zm0,40A18,18,0,1,1,42,24,18.1,18.1,0,0,1,24,42Z"/>
 					<path d="M24,38h-.4l-.4-.2h-.3l-.3-.3-.3-.3c0-.1-.1-.2-.2-.3s0-.3-.1-.4v-.8c.1-.1.1-.2.1-.4s.2-.2.2-.3l.3-.3a1.9,1.9,0,0,1,1.8-.6h.4l.3.2.3.3.3.3c0,.1.1.2.1.3s.1.3.2.4v.8c-.1.1-.1.2-.2.4s-.1.2-.1.3l-.3.3-.3.3h-.3l-.4.2Z"/>
@@ -37,7 +37,7 @@ const tab = ref('help-info');
 			</template>
 		</Tabs>
 		<!-- content -->
-		<div class="tab-content">
+		<div class="tab-content help-dialog__content">
 			<!-- 1st card -->
 			<div class="tab-pane fade" id="help-info" :class="{'show active': tab === 'help-info'}" aria-labelledby="help-info">
 				<div>
@@ -291,3 +291,16 @@ const tab = ref('help-info');
 		</div>
 	</AppDialog>
 </template>
+
+<style scoped>
+.help-dialog__content {
+	user-select: text;
+}
+/* a list's headings bold, their items not */
+.help-dialog__content ul li ul {
+	font-weight: bold;
+}
+.help-dialog__content ul li ul li {
+	font-weight: normal;
+}
+</style>

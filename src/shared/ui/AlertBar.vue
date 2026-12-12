@@ -27,10 +27,10 @@ function stay(el: Element){
 </script>
 
 <template>
-	<div id="alertbox">
+	<div id="alertbox" class="alert-bar">
 		<div class="alerts">
 			<Transition :css="false" @leave="slide" @leave-cancelled="stay">
-				<div v-show="alertBar.shown" id="alert" class="alert alert-dismissible" :class="alertBar.type && `alert-${alertBar.type}`" role="alert">
+				<div v-show="alertBar.shown" id="alert" class="alert alert-dismissible alert-bar__alert" :class="alertBar.type && `alert-${alertBar.type}`" role="alert">
 					<button type="button" class="close" aria-label="Close" @click="dismiss()">
 						<span aria-hidden="true">&times;</span>
 					</button>
@@ -40,3 +40,16 @@ function stay(el: Element){
 		</div>
 	</div>
 </template>
+
+<style scoped>
+.alert-bar {
+	position: absolute;
+	bottom: 30px;
+	z-index: 999;
+	left: 20%;
+	right: 20%;
+}
+.alert-bar__alert {
+	margin: 0px;
+}
+</style>

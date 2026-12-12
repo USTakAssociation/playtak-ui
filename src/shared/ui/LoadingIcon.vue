@@ -3,9 +3,9 @@
 </script>
 
 <template>
-	<div class="loading flex flex-column flex-align-center flex-center">
+	<div class="loading-icon display--flex flex-direction--column align-items--center justify-content--center">
 		<svg width="100px" viewBox="0 0 322 333" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">
-			<g class="stone-1" transform="translate(156.137404,-68.747306)">
+			<g class="loading-icon__stone-1" transform="translate(156.137404,-68.747306)">
 				<g transform="translate(-328.442978,-343.332138)">
 					<path d="M311.446381,301.72814L181.86988,236.01434l2.31386,49.97951l127.26264,68.95321l127.26264-64.32548l1.703388-49.275111-130.605587-61.511321" transform="translate(18.07172 50.165292)" fill="none" fill-rule="evenodd" stroke="#000" stroke-width="6.7"/>
 					<path d="M311.44638,355.87261l.92555-54.14447l126.33709-60.38167" transform="translate(18.07172 50.165292)" fill="none" fill-rule="evenodd" stroke="#000" stroke-width="6.7"/>
@@ -16,7 +16,7 @@
 					<path d="M434.68067,364.075751c-.305236-.886472-128.722551-65.00629-127.707259-65.401108.669627-.260399,126.985102-50.461121,127.059792-50.386431.17823.17824,124.803949,58.488857,124.608249,58.645277" transform="translate(-105.162569-15.421729)" fill="#35478c" fill-rule="evenodd" stroke="#fff" stroke-width="0"/>
 				</g>
 			</g>
-			<g class="stone-2" transform="translate(159.586113,-65.806554)">
+			<g class="loading-icon__stone-2" transform="translate(159.586113,-65.806554)">
 				<g transform="translate(-303.926314,-203.923043)">
 					<path d="M187.014758,186.782838l-.517148,42.752682l108.109762,71.013532l1.567488-50.188742-108.701804-62.808993" transform="translate(-13.591378-42.513835)" fill="none" fill-rule="evenodd" stroke="#000" stroke-width="6.6"/>
 					<path d="M167.171091,242.703479l128.427556-35.347092" transform="translate(3.765193-95.86076)" fill="none" fill-rule="evenodd" stroke="#000" stroke-width="6.6"/>
@@ -28,7 +28,7 @@
 					<path d="M201.758421,237.553578l116.800285-30.656019q123.670585,42.163322,123.560187,42.270932c-.195474.19051-138.328898,47.531833-138.328898,47.531833" transform="translate(-20.275769-91.851013)" fill="#dedede" fill-rule="evenodd" stroke="#fff" stroke-width="0"/>
 				</g>
 			</g>
-			<g class="stone-3" transform="translate(158.408461,-95.253131)">
+			<g class="loading-icon__stone-3" transform="translate(158.408461,-95.253131)">
 				<g transform="translate(-314.511369,-137.437729)">
 					<path d="M179.55601,143.92247l117.5444-54.607238L445.18784,134.20423l-1.38832,52.29338-109.67725,64.78825-153.64071-53.68169Z" transform="translate(-6.104343-33.069716)" fill="none" fill-rule="evenodd" stroke="#000" stroke-width="6.8"/>
 					<path d="M182.33265,143.92247L334.58504,195.2903l-1.38832,57.38388v0v0v0" transform="translate(-6.104343-33.069716)" fill="none" fill-rule="evenodd" stroke="#000" stroke-width="6.9"/>
@@ -44,10 +44,14 @@
 </template>
 
 <style scoped>
+.loading-icon svg {
+	width: 90px;
+	height: 90px;
+}
 /* each stone drops in its quarter of the loop, then waits */
-.stone-1 {animation: drop-1 2400ms linear infinite normal forwards}
-.stone-2 {animation: drop-2 2400ms linear infinite normal forwards}
-.stone-3 {animation: drop-3 2400ms linear infinite normal forwards}
+.loading-icon__stone-1 {animation: drop-1 2400ms linear infinite normal forwards}
+.loading-icon__stone-2 {animation: drop-2 2400ms linear infinite normal forwards}
+.loading-icon__stone-3 {animation: drop-3 2400ms linear infinite normal forwards}
 @keyframes drop-1 {0% {transform: translate(156.137404px, -68.747306px)} 25%, 100% {transform: translate(158.448219px, 236.280287px)}}
 @keyframes drop-2 {0%, 33.333333% {transform: translate(159.586113px, -65.806554px)} 58.333333%, 100% {transform: translate(161.896928px, 183.761477px)}}
 @keyframes drop-3 {0%, 66.666667% {transform: translate(158.408461px, -95.253131px)} 91.666667%, 100% {transform: translate(157.253053px, 102.899263px)}}

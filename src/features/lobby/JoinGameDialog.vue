@@ -8,10 +8,10 @@ const lobby = useLobbyStore();
 </script>
 
 <template>
-	<AppDialog id="joingame-modal" size="lg">
+	<AppDialog id="joingame-modal" class="lobby-dialog lobby-dialog--join" size="lg">
 		<template #title>
 			<!-- Lucide Icons (ISC) - swords - https://lucide.dev/icons/swords -->
-			<svg class="navicon-20" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+			<svg class="size--20" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
 				<g fill="none" stroke="var(--primary-stroke-color)" stroke-width="2" >
 					<path vector-effect="non-scaling-stroke" d="m13 19 6-6" />
 					<path vector-effect="non-scaling-stroke" d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5" />
@@ -31,12 +31,12 @@ const lobby = useLobbyStore();
 				<td style="width: 56px"></td>
 				<td>Color</td>
 				<th>Player</th>
-				<td class="right">Rating</td>
-				<td class="right ">Board</td>
-				<td class="time-rule">Time</td>
-				<td class="rules-rule">Rules</td>
-				<td class="hide-sm">Type</td>
-				<td class="right hide-md" style="width: 40px"></td>
+				<td class="text-align--right">Rating</td>
+				<td class="text-align--right ">Board</td>
+				<td class="lobby-table__time">Time</td>
+				<td class="lobby-table__rules">Rules</td>
+				<td class="hide--sm">Type</td>
+				<td class="text-align--right hide--md" style="width: 40px"></td>
 			</template>
 			<SeekRows :seeks="lobby.playerSeeks" none="No Player Games Currently Available" />
 		</Table>
@@ -46,12 +46,12 @@ const lobby = useLobbyStore();
 				<td style="width: 56px;"></td>
 				<td>Color</td>
 				<th>AI</th>
-				<td class="right">Rating</td>
-				<td class="right">Board</td>
-				<td class="time-rule">Time</td>
-				<td class="rules-rule">Rules</td>
-				<td class="hide-sm">Type</td>
-				<td class="right hide-md" style="width: 40px"></td>
+				<td class="text-align--right">Rating</td>
+				<td class="text-align--right">Board</td>
+				<td class="lobby-table__time">Time</td>
+				<td class="lobby-table__rules">Rules</td>
+				<td class="hide--sm">Type</td>
+				<td class="text-align--right hide--md" style="width: 40px"></td>
 			</template>
 			<SeekRows :seeks="lobby.botSeeks" none="No Bot Games Currently Available" />
 		</Table>

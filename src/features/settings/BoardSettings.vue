@@ -186,21 +186,21 @@ const target = (event: Event) => event.target as HTMLInputElement;
 	<form @submit.prevent>
 		<div>
 			<h4>Board Settings</h4>
-			<div class="board-mode-toggle" role="group" aria-label="Board mode">
+			<div class="board-settings__mode" role="group" aria-label="Board mode">
 				<button
 					v-for="mode of (['2d', '3d'] as const)"
 					:id="`board-mode-${mode}`"
 					:key="mode"
 					type="button"
-					class="board-mode-option"
-					:class="{active: drawer.boardMode === mode}"
+					class="board-settings__mode-option"
+					:class="{'board-settings__mode-option--active': drawer.boardMode === mode}"
 					:aria-pressed="drawer.boardMode === mode"
 					@click="board.setBoardMode(mode)"
 				>{{ mode.toUpperCase() }}</button>
 			</div>
 			<div v-show="drawer.boardMode === '2d'" id="2d-settings">
-				<p class="board-mode-credit">Powered by <a href="https://ptn.ninja/" target="_blank" rel="noopener noreferrer">ptn.ninja</a></p>
-				<div class="flex flex-column gap--8">
+				<p class="board-settings__credit">Powered by <a href="https://ptn.ninja/" target="_blank" rel="noopener noreferrer">ptn.ninja</a></p>
+				<div class="display--flex flex-direction--column gap--8">
 					<div>
 						<label for="set-2d-theme">Theme</label>
 						<StyleMenu
@@ -253,7 +253,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 							Toggle 2.5D board
 						</label>
 					</div>
-					<div id="2d-board-3d-options" class="flex-column gap--16" :style="{display: values.ninjaBoard3D ? 'flex' : 'none'}">
+					<div id="2d-board-3d-options" class="flex-direction--column gap--16" :style="{display: values.ninjaBoard3D ? 'flex' : 'none'}">
 						<div>
 							<label>
 								<input id="2d-ortho" type="checkbox" :checked="values.ninjaOrthographic ?? false" @change="values.ninjaOrthographic = target($event).checked">
@@ -270,10 +270,10 @@ const target = (event: Event) => event.target as HTMLInputElement;
 				</div>
 			</div>
 		</div>
-		<div v-show="drawer.boardMode === '3d'" id="3d-settings" class="flex flex-column gap--8">
-			<details class="settings-group" :open="groupOpen('pieces')" @toggle="groupToggled('pieces', $event)">
+		<div v-show="drawer.boardMode === '3d'" id="3d-settings" class="board-settings__3d display--flex flex-direction--column gap--8">
+			<details class="board-settings__group" :open="groupOpen('pieces')" @toggle="groupToggled('pieces', $event)">
 				<summary>Pieces</summary>
-				<div class="settings-group-body">
+				<div class="board-settings__group-body">
 					<div v-for="color of colors" :id="`${color}_pieces_form`" :key="color">
 						{{ Color(color) }} Pieces <br>
 						<StyleMenu
@@ -304,10 +304,10 @@ const target = (event: Event) => event.target as HTMLInputElement;
 							<input id="piecetexture" type="file" accept="image/*" @change="board.uploadPieceTexture(target($event))">
 						</label>
 					</div>
-					<div class="flex flex-column gap--8">
+					<div class="display--flex flex-direction--column gap--8">
 						Custom 3D Pieces (.glb, objects named flat, wall, cap)
 						<template v-for="color of colors" :key="color">
-							<div :id="`custom-pieces-${color}-saved`" class="flex flex-wrap gap--8" :style="{display: drawer.customPiecesFiles[color] ? 'flex' : 'none', alignItems: 'center'}">
+							<div :id="`custom-pieces-${color}-saved`" class="display--flex flex-wrap--wrap gap--8" :style="{display: drawer.customPiecesFiles[color] ? 'flex' : 'none', alignItems: 'center'}">
 								{{ Color(color) }}: <span :id="`custom-pieces-${color}-name`">{{ drawer.customPiecesFiles[color] }}</span>
 								<Button pill type="button" @click="board.removeCustomPieces(color)">Remove</Button>
 							</div>
@@ -319,9 +319,9 @@ const target = (event: Event) => event.target as HTMLInputElement;
 					</div>
 				</div>
 			</details>
-			<details class="settings-group" :open="groupOpen('board')" @toggle="groupToggled('board', $event)">
+			<details class="board-settings__group" :open="groupOpen('board')" @toggle="groupToggled('board', $event)">
 				<summary>Board</summary>
-				<div class="settings-group-body">
+				<div class="board-settings__group-body">
 					<div v-for="color of colors" :id="`${color}_squares_form`" :key="color">
 						{{ Color(color) }} Squares <br>
 						<StyleMenu
@@ -344,7 +344,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 							@choose="chooseOverlay"
 						/>
 					</div>
-					<div class="flex flex-column gap--8">
+					<div class="display--flex flex-direction--column gap--8">
 						Custom Board Overlay
 						<div id="remove-overlay" :style="{display: drawer.customOverlay ? 'inline-block' : 'none'}">
 							<Button pill type="button" style="height: 3em" @click="removeCustomOverlay">Remove Custom Overlay</Button>
@@ -359,7 +359,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 							<Input id="borderColor" type="color" maxlength="7" minlength="7" :value="values.borderColor ?? boardDefaults.borderColor" @input="values.borderColor = target($event).value" />
 						</label>
 					</div>
-					<div class="flex flex-column gap--8">
+					<div class="display--flex flex-direction--column gap--8">
 						<div>
 							<label>
 								<input id="hide-border-text" v-model="values.hideBorderText" type="checkbox">
@@ -381,9 +381,9 @@ const target = (event: Event) => event.target as HTMLInputElement;
 					</div>
 				</div>
 			</details>
-			<details class="settings-group" :open="groupOpen('scene')" @toggle="groupToggled('scene', $event)">
+			<details class="board-settings__group" :open="groupOpen('scene')" @toggle="groupToggled('scene', $event)">
 				<summary>Table &amp; background</summary>
-				<div class="settings-group-body">
+				<div class="board-settings__group-body">
 					<div>
 						<label>
 							<input id="show-table" type="checkbox" :checked="values.showTable ?? (isMobile && dark)" @change="values.showTable = target($event).checked">
@@ -393,21 +393,21 @@ const target = (event: Event) => event.target as HTMLInputElement;
 					<div data-toggle="tooltip" data-placement="top" title="Examples: #000000, #ffffff, #606060">
 						<label for="clearcolorbox">
 							Background color
-							<Input id="clearcolorbox" type="color" maxlength="7" minlength="7" :value="values.clearColor ?? themeBackground(dark)" @input="values.clearColor = target($event).value" />
+							<Input id="clearcolorbox" class="board-settings__clear-color" type="color" maxlength="7" minlength="7" :value="values.clearColor ?? themeBackground(dark)" @input="values.clearColor = target($event).value" />
 						</label>
 					</div>
 				</div>
 			</details>
-			<details class="settings-group" :open="groupOpen('lighting')" @toggle="groupToggled('lighting', $event)">
+			<details class="board-settings__group" :open="groupOpen('lighting')" @toggle="groupToggled('lighting', $event)">
 				<summary>Lighting</summary>
-				<div class="settings-group-body">
+				<div class="board-settings__group-body">
 					<!-- lighting: name and value on one line, the slider under them. The tooltips are on the names, so they stay out of the way while dragging -->
-					<div v-for="l of lights" :key="l.name" class="light-row">
+					<div v-for="l of lights" :key="l.name" class="board-settings__light">
 						<label :for="`light-${l.name}-slider`" data-toggle="tooltip" data-placement="top" :title="l.tip">{{ l.label }}</label>
 						<input :id="`light-${l.name}-slider`" v-model.number="values.lighting[l.name]" type="range" :min="l.min" :max="l.max" :step="l.step">
 						<span :id="`light-${l.name}-value`">{{ values.lighting[l.name] }}{{ l.unit }}</span>
 					</div>
-					<div class="light-row">
+					<div class="board-settings__light">
 						<label for="tone-mapping-select" data-toggle="tooltip" data-placement="top" title="How very bright areas are drawn. None lets them turn plain white; the others keep some detail and color in them.">Tone mapping</label>
 						<Select id="tone-mapping-select" v-model="values.toneMapping">
 							<option value="NoToneMapping">None</option>
@@ -417,7 +417,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 						</Select>
 					</div>
 					<!-- three.js only applies exposure inside tone mapping -->
-					<div id="exposure-row" class="light-row" :hidden="values.toneMapping === 'NoToneMapping'">
+					<div id="exposure-row" class="board-settings__light" :hidden="values.toneMapping === 'NoToneMapping'">
 						<label :for="`light-${exposure.name}-slider`" data-toggle="tooltip" data-placement="top" :title="exposure.tip">{{ exposure.label }}</label>
 						<input :id="`light-${exposure.name}-slider`" v-model.number="values.lighting[exposure.name]" type="range" :min="exposure.min" :max="exposure.max" :step="exposure.step">
 						<span :id="`light-${exposure.name}-value`">{{ values.lighting[exposure.name] }}{{ exposure.unit }}</span>
@@ -429,8 +429,8 @@ const target = (event: Event) => event.target as HTMLInputElement;
 						</label>
 					</div>
 					<!-- these only do anything with shadows on, so they are hidden when shadows are off -->
-					<div id="shadow-light-settings" class="shadow-light-settings" :hidden="!values.shadows">
-						<div v-for="l of shadowLights" :key="l.name" class="light-row">
+					<div id="shadow-light-settings" class="board-settings__shadow-lights" :hidden="!values.shadows">
+						<div v-for="l of shadowLights" :key="l.name" class="board-settings__light">
 							<label :for="`light-${l.name}-slider`" data-toggle="tooltip" data-placement="top" :title="l.tip">{{ l.label }}</label>
 							<input :id="`light-${l.name}-slider`" v-model.number="values.lighting[l.name]" type="range" :min="l.min" :max="l.max" :step="l.step">
 							<span :id="`light-${l.name}-value`">{{ values.lighting[l.name] }}{{ l.unit }}</span>
@@ -441,7 +441,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 								Light follows camera
 							</label>
 						</div>
-						<div v-for="l of topLights" :key="l.name" class="light-row">
+						<div v-for="l of topLights" :key="l.name" class="board-settings__light">
 							<label :for="`light-${l.name}-slider`" data-toggle="tooltip" data-placement="top" :title="l.tip">{{ l.label }}</label>
 							<input :id="`light-${l.name}-slider`" v-model.number="values.lighting[l.name]" type="range" :min="l.min" :max="l.max" :step="l.step">
 							<span :id="`light-${l.name}-value`">{{ values.lighting[l.name] }}{{ l.unit }}</span>
@@ -452,9 +452,9 @@ const target = (event: Event) => event.target as HTMLInputElement;
 					</div>
 				</div>
 			</details>
-			<details class="settings-group" :open="groupOpen('camera')" @toggle="groupToggled('camera', $event)">
+			<details class="board-settings__group" :open="groupOpen('camera')" @toggle="groupToggled('camera', $event)">
 				<summary>Camera &amp; moves</summary>
-				<div class="settings-group-body">
+				<div class="board-settings__group-body">
 					<div>
 						<label>
 							<input id="animations-checkbox" v-model="values.animations" type="checkbox">
@@ -493,10 +493,10 @@ const target = (event: Event) => event.target as HTMLInputElement;
 					</div>
 				</div>
 			</details>
-			<details class="settings-group" :open="groupOpen('performance')" @toggle="groupToggled('performance', $event)">
+			<details class="board-settings__group" :open="groupOpen('performance')" @toggle="groupToggled('performance', $event)">
 				<summary>Performance</summary>
-				<div class="settings-group-body">
-					<div class="light-row">
+				<div class="board-settings__group-body">
+					<div class="board-settings__light">
 						<label for="shadow-quality-select" data-toggle="tooltip" data-placement="top" title="How detailed shadows are. Lower is faster on slow devices, higher gives sharper shadows.">Shadow quality</label>
 						<Select id="shadow-quality-select" v-model.number="values.shadowMapSize">
 							<option value="1024">Low</option>
@@ -526,13 +526,143 @@ const target = (event: Event) => event.target as HTMLInputElement;
 			</details>
 		</div>
 	</form>
-	<div class="reset-all-settings">
+	<div class="board-settings__reset">
 		<Button pill type="button" data-toggle="tooltip" data-placement="top" title="Save all your settings to a file you can share, or keep as a backup." @click="exportSettings">Export settings</Button>
 		<!-- a label, so clicking it opens the file picker of the hidden input inside it -->
-		<Button tag="label" pill class="margin--0 inline-flex flex-align-center" data-toggle="tooltip" data-placement="top" title="Load settings from an exported file. Replaces all your settings, but keeps your login, the game in progress and anything you uploaded.">
+		<Button tag="label" pill class="margin--0 display--inline-flex align-items--center" data-toggle="tooltip" data-placement="top" title="Load settings from an exported file. Replaces all your settings, but keeps your login, the game in progress and anything you uploaded.">
 			Import settings
 			<input id="import-settings-input" type="file" accept=".json,application/json" hidden @change="importSettings">
 		</Button>
 		<Button pill type="button" data-toggle="tooltip" data-placement="top" title="Put every setting back to its default and reload. Keeps your login, the game in progress and anything you uploaded." @click="resetAllSettings">Reset all settings</Button>
 	</div>
 </template>
+
+<style scoped>
+/* the 2D/3D switch: in light mode a grey trough so the white active button still reads; in dark mode the
+   sidebar's color, so the trough looks transparent */
+.board-settings__mode {
+	display: flex;
+	width: 100%;
+	padding: 3px;
+	gap: 3px;
+	border: 1px solid var(--secondary-border-color);
+	border-radius: 999px;
+	background-color: #d3d3d3;
+}
+.dark-theme .board-settings__mode {
+	background-color: var(--primary-bg-color);
+}
+.board-settings__mode-option {
+	flex: 1 1 0;
+	min-width: 0;
+	height: 28px;
+	padding: 0;
+	border: none;
+	border-radius: 999px;
+	background-color: transparent;
+	color: #8a8a8a;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 28px;
+	cursor: pointer;
+}
+/* only the inactive label brightens on hover */
+.board-settings__mode-option:not(.board-settings__mode-option--active):hover {
+	color: #000000;
+}
+.dark-theme .board-settings__mode-option:not(.board-settings__mode-option--active):hover {
+	color: #ffffff;
+}
+.board-settings__mode-option--active {
+	background-color: #ffffff;
+	color: #000000;
+	box-shadow: 0px 1px 4px rgba(20, 20, 20, 0.06);
+	cursor: default;
+}
+.board-settings__credit {
+	margin: 2px 0 16px 0;
+	font-size: 12px;
+	color: #8a8a8a;
+}
+/* in 3D the switch is followed straight away by the settings; in 2D the credit line gives this room */
+.board-settings__3d {
+	margin-top: 16px;
+}
+.board-settings__clear-color {
+	width: 95px;
+	display: inline-block;
+}
+/* lighting: name and value on one line, the slider full width under them */
+.board-settings__light {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: center;
+	column-gap: 8px;
+}
+.board-settings__light label {
+	margin: 0;
+}
+.board-settings__light input {
+	grid-column: 1 / -1;
+	grid-row: 2;
+	width: 100%;
+}
+.board-settings__light span {
+	font-variant-numeric: tabular-nums;
+}
+.board-settings__light select {
+	width: auto;
+}
+/* groups that open and close */
+.board-settings__group {
+	border-bottom: 1px solid var(--primary-border-color);
+}
+.board-settings__group > summary {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 10px 0;
+	font-weight: bold;
+	cursor: pointer;
+	list-style: none;
+}
+.board-settings__group > summary::-webkit-details-marker {
+	display: none;
+}
+/* a chevron that points down when open */
+.board-settings__group > summary::after {
+	content: "";
+	width: 8px;
+	height: 8px;
+	margin-right: 4px;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: rotate(-45deg);
+	transition: transform 0.15s;
+}
+.board-settings__group[open] > summary::after {
+	transform: rotate(45deg);
+}
+.board-settings__group-body {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding-bottom: 12px;
+}
+/* the last group's bottom border already separates it */
+.board-settings__reset {
+	margin-top: 16px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+/* the settings that belong to the Shadows checkbox, indented under it */
+.board-settings__shadow-lights {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-left: 6px;
+	padding-left: 12px;
+	border-left: 2px solid var(--primary-border-color);
+}
+</style>

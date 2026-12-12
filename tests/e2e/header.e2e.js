@@ -162,7 +162,7 @@ test('log in and log out both show the landing page, logged out', async({page}) 
 test('the settings button opens the settings', async({page}) => {
 	await load(page, {width: 1400});
 	await toBoard(page);
-	await page.locator('#header .right-nav button:has(svg#icon)').click();
+	await page.locator('#header .app-header__actions button:has(svg#icon)').click();
 	await expect(page.locator('#settings-drawer')).toBeVisible();
 });
 

@@ -121,5 +121,5 @@ test('black\'s view of their own game', async({page}) => {
 	await page.mouse.move(640, 790);
 	await page.waitForTimeout(1500);
 	// the clocks run, and the login alert comes and goes
-	await expect(page).toHaveScreenshot('black-view.png', {mask: [page.locator('.player1-time, .player2-time, #alert')]});
+	await expect(page).toHaveScreenshot('black-view.png', {mask: [page.locator('.player__clock, #alert')]});
 });

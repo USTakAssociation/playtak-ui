@@ -42,12 +42,12 @@ async function showEvents(){
 </script>
 
 <template>
-	<header id="header" class="singleline flex flex-space-between flex-row-reverse flex-align-start flex-wrap" :style="{height: menuOpen ? 'auto' : undefined}">
-		<div class="right-nav flex flex-end">
+	<header id="header" class="app-header display--flex justify-content--space-between flex-direction--row-reverse align-items--start flex-wrap--wrap" :style="{height: menuOpen ? 'auto' : undefined}">
+		<div class="app-header__actions display--flex justify-content--end">
 			<a
 				v-show="session.status === 'in'"
 				id="playerinfo"
-				class="navitem flex"
+				class="bare-button bare-button--link display--flex"
 				:href="session.name && !session.name.startsWith('Guest') ? `ratings.html#${session.name}` : 'ratings.html'"
 				target="_blank"
 				data-toggle="tooltip"
@@ -60,23 +60,23 @@ async function showEvents(){
 			<button
 				v-show="!settings.values.sound"
 				id="soundoff"
-				class="navitem"
+				class="bare-button"
 				@click="soundOn()"
 				data-toggle="tooltip"
 				data-placement="bottom"
 				title="Sound is off"
 			>
 				<!-- MIT Icon https://www.svgrepo.com/svg/378707/sound-off -->
-				<svg class="action-icon" viewBox="0 0 24 24" fill="none">
+				<svg class="size--24" viewBox="0 0 24 24" fill="none">
 					<g fill="none" stroke="var(--primary-stroke-color)">
 						<path d="M22 15L16 9.00001M22 9L16 15" stroke-width="2" stroke-linecap="round"/>
 						<path d="M2 14.9588L2 9.04123C2 8.46617 2.44772 8 3 8H6.58579C6.851 8 7.10536 7.8903 7.29289 7.69503L10.2929 4.30706C10.9229 3.65112 12 4.11568 12 5.04332V18.9567C12 19.8908 10.91 20.3524 10.2839 19.6834L7.29437 16.3145C7.10615 16.1134 6.84791 16 6.57824 16H3C2.44772 16 2 15.5338 2 14.9588Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 					</g>
 				</svg>
 			</button>
-			<button v-show="settings.values.sound" id="soundon" class="navitem" @click="settings.values.sound = false" data-toggle="tooltip" data-placement="bottom" title="Sound is on">
+			<button v-show="settings.values.sound" id="soundon" class="bare-button" @click="settings.values.sound = false" data-toggle="tooltip" data-placement="bottom" title="Sound is on">
 				<!-- MIT Icon https://www.svgrepo.com/svg/378708/sound-on -->
-				<svg class="action-icon" viewBox="0 0 24 24" fill="none">
+				<svg class="size--24" viewBox="0 0 24 24" fill="none">
 					<g fill="none" stroke="var(--primary-stroke-color)">
 						<path d="M2 14.9588L2 9.04123C2 8.46617 2.44772 8 3 8H6.58579C6.851 8 7.10536 7.8903 7.29289 7.69503L10.2929 4.30706C10.9229 3.65112 12 4.11568 12 5.04332V18.9567C12 19.8908 10.91 20.3524 10.2839 19.6834L7.29437 16.3145C7.10615 16.1134 6.84791 16 6.57824 16H3C2.44772 16 2 15.5338 2 14.9588Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 						<path d="M16 8.5C17.3333 10.2778 17.3333 13.7222 16 15.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -84,56 +84,56 @@ async function showEvents(){
 					</g>
 				</svg>
 			</button>
-			<button class="navitem" @click="panels.settingsOpen = !panels.settingsOpen" data-toggle="tooltip" data-placement="bottom" title="Open settings menu">
+			<button class="bare-button" @click="panels.settingsOpen = !panels.settingsOpen" data-toggle="tooltip" data-placement="bottom" title="Open settings menu">
 				<!-- Apache icon https://www.svgrepo.com/svg/340999/settings -->
-				<svg class="action-icon" viewBox="0 0 32 32" id="icon">
+				<svg class="size--24" viewBox="0 0 32 32" id="icon">
 					<g stroke="var(--primary-fill-color)" stroke-width="0.35" stroke-linejoin="round">
 						<path d="M27,16.76c0-.25,0-.5,0-.76s0-.51,0-.77l1.92-1.68A2,2,0,0,0,29.3,11L26.94,7a2,2,0,0,0-1.73-1,2,2,0,0,0-.64.1l-2.43.82a11.35,11.35,0,0,0-1.31-.75l-.51-2.52a2,2,0,0,0-2-1.61H13.64a2,2,0,0,0-2,1.61l-.51,2.52a11.48,11.48,0,0,0-1.32.75L7.43,6.06A2,2,0,0,0,6.79,6,2,2,0,0,0,5.06,7L2.7,11a2,2,0,0,0,.41,2.51L5,15.24c0,.25,0,.5,0,.76s0,.51,0,.77L3.11,18.45A2,2,0,0,0,2.7,21L5.06,25a2,2,0,0,0,1.73,1,2,2,0,0,0,.64-.1l2.43-.82a11.35,11.35,0,0,0,1.31.75l.51,2.52a2,2,0,0,0,2,1.61h4.72a2,2,0,0,0,2-1.61l.51-2.52a11.48,11.48,0,0,0,1.32-.75l2.42.82a2,2,0,0,0,.64.1,2,2,0,0,0,1.73-1L29.3,21a2,2,0,0,0-.41-2.51ZM25.21,24l-3.43-1.16a8.86,8.86,0,0,1-2.71,1.57L18.36,28H13.64l-.71-3.55a9.36,9.36,0,0,1-2.7-1.57L6.79,24,4.43,20l2.72-2.4a8.9,8.9,0,0,1,0-3.13L4.43,12,6.79,8l3.43,1.16a8.86,8.86,0,0,1,2.71-1.57L13.64,4h4.72l.71,3.55a9.36,9.36,0,0,1,2.7,1.57L25.21,8,27.57,12l-2.72,2.4a8.9,8.9,0,0,1,0,3.13L27.57,20Z" transform="translate(0 0)"/>
 						<path d="M16,22a6,6,0,1,1,6-6A5.94,5.94,0,0,1,16,22Zm0-10a3.91,3.91,0,0,0-4,4,3.91,3.91,0,0,0,4,4,3.91,3.91,0,0,0,4-4A3.91,3.91,0,0,0,16,12Z" transform="translate(0 0)"/>
 					</g>
 				</svg>
 			</button>
-			<Button v-show="session.status !== 'in'" id="login-button" variant="primary" pill slim class="navitemlogin" @click="server.loginbutton()">
+			<Button v-show="session.status !== 'in'" id="login-button" variant="primary" pill slim class="app-header__login" @click="server.loginbutton()">
 				Log In
 			</Button>
-			<button v-show="session.status === 'in'" id="logout-button" class="navitem" @click="server.loginbutton()" data-toggle="tooltip" data-placement="bottom" title="Log out">
+			<button v-show="session.status === 'in'" id="logout-button" class="bare-button" @click="server.loginbutton()" data-toggle="tooltip" data-placement="bottom" title="Log out">
 				<!-- PD Icon https://www.svgrepo.com/svg/499618/logout -->
-				<svg class="action-icon" viewBox="0 0 24 24" fill="none">
+				<svg class="size--24" viewBox="0 0 24 24" fill="none">
 					<path fill-rule="evenodd" clip-rule="evenodd" d="M2 6.5C2 4.01472 4.01472 2 6.5 2H12C14.2091 2 16 3.79086 16 6V7C16 7.55228 15.5523 8 15 8C14.4477 8 14 7.55228 14 7V6C14 4.89543 13.1046 4 12 4H6.5C5.11929 4 4 5.11929 4 6.5V17.5C4 18.8807 5.11929 20 6.5 20H12C13.1046 20 14 19.1046 14 18V17C14 16.4477 14.4477 16 15 16C15.5523 16 16 16.4477 16 17V18C16 20.2091 14.2091 22 12 22H6.5C4.01472 22 2 19.9853 2 17.5V6.5ZM18.2929 8.29289C18.6834 7.90237 19.3166 7.90237 19.7071 8.29289L22.7071 11.2929C23.0976 11.6834 23.0976 12.3166 22.7071 12.7071L19.7071 15.7071C19.3166 16.0976 18.6834 16.0976 18.2929 15.7071C17.9024 15.3166 17.9024 14.6834 18.2929 14.2929L19.5858 13L11 13C10.4477 13 10 12.5523 10 12C10 11.4477 10.4477 11 11 11L19.5858 11L18.2929 9.70711C17.9024 9.31658 17.9024 8.68342 18.2929 8.29289Z" />
 				</svg>
 			</button>
 		</div>
-		<div id="menu-toggle" class="flex--20">
-			<Button variant="link" class="menu-button" @click="menuOpen = !menuOpen">
+		<div id="menu-toggle" class="app-header__menu-toggle flex--20">
+			<Button variant="link" @click="menuOpen = !menuOpen">
 				<div v-show="!menuOpen" id="mobile-open">
 					<!-- MLP Icon https://www.svgrepo.com/svg/503053/menu -->
-					<svg class="navitem-20" viewBox="0 0 24 24" fill="none">
+					<svg viewBox="0 0 24 24" fill="none">
 						<path fill-rule="evenodd" clip-rule="evenodd" d="M2 7a1 1 0 0 1 1-1h18a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm0 5a1 1 0 0 1 1-1h18a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm1 4a1 1 0 1 0 0 2h18a1 1 0 1 0 0-2H3z" />
 					</svg>
 				</div>
 				<div v-show="menuOpen" id="mobile-close">
 					<!-- MLP Icon https://www.svgrepo.com/svg/503004/close -->
-					<svg class="navitem-20" viewBox="0 0 24 24" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z"/>
+					<svg viewBox="0 0 24 24" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z"/>
 					</svg>
 				</div>
 			</Button>
 		</div>
-		<nav id="menu-wrapper" class="menu-wrapper">
-			<ul id="main-nav" class="menu flex">
-				<li>
-					<button class="navitem" @click="open('creategamemodal')" data-toggle="tooltip" data-placement="auto" title="Create an online game, a scratch board, or load from PTN/TPS">
+		<nav id="menu-wrapper" class="app-header__nav">
+			<ul id="main-nav" class="app-header__menu display--flex">
+				<li class="app-header__menu-item">
+					<button class="bare-button app-header__link app-header__link--button" @click="open('creategamemodal')" data-toggle="tooltip" data-placement="auto" title="Create an online game, a scratch board, or load from PTN/TPS">
 						<!-- MDI Icon (Apache 2.0) - checkerboard-plus - https://pictogrammers.com/library/mdi/icon/checkerboard-plus/ -->
-						<svg class="navicon-20" viewBox="0 0 24 24">
+						<svg class="size--20" viewBox="0 0 24 24">
 							<path d="M19 17H22V19H19V22H17V19H14V17H17V14H19V17M8 16H12V12H8V16M12 12H16V8H12V12M2 2V22H13.54C13 21.42 12.63 20.74 12.36 20H8V16H4V12H8V8H4V4H8V8H12V4H16V8H20V12.36C20.74 12.63 21.42 13 22 13.54V2H2Z"></path>
 						</svg>
 						New Game
 					</button>
 				</li>
-				<li>
-					<button class="navitem" style="min-width: 124px" @click="open('joingame-modal')"
+				<li class="app-header__menu-item">
+					<button class="bare-button app-header__link app-header__link--button" style="min-width: 124px" @click="open('joingame-modal')"
 						data-toggle="tooltip" data-placement="auto" title="Available humans + AIs to play against">
 						<!-- Lucide Icons (ISC) - swords - https://lucide.dev/icons/swords -->
-						<svg class="navicon-20" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+						<svg class="size--20" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
 							<g fill="none" stroke="var(--primary-stroke-color)" stroke-width="2" >
 								<path vector-effect="non-scaling-stroke" d="m13 19 6-6" />
 								<path vector-effect="non-scaling-stroke" d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5" />
@@ -146,37 +146,37 @@ async function showEvents(){
 							</g>
 						</svg>
 						Join Game
-						<span id="seeks" class="badge padding-0"><span id="seekcount" :class="['seekbadge', {'seek-badge': lobby.hasPrivateSeek}]">{{ lobby.playerSeeks.length }}</span><span id="seekcountbot">{{ lobby.botSeeks.length }}</span></span>
+						<span id="seeks" class="badge padding--0"><span id="seekcount" class="app-header__count app-header__count--players" :class="{'app-header__count--private': lobby.hasPrivateSeek}">{{ lobby.playerSeeks.length }}</span><span id="seekcountbot" class="app-header__count">{{ lobby.botSeeks.length }}</span></span>
 					</button>
 				</li>
-				<li>
-					<button class="navitem" style="min-width: 76px" @click="open('watchgame-modal')"
+				<li class="app-header__menu-item">
+					<button class="bare-button app-header__link app-header__link--button" style="min-width: 76px" @click="open('watchgame-modal')"
 						data-toggle="tooltip" data-placement="auto" title="Games in progress">
 						<!-- Remix Icon (Apache 2.0) - eye-line - https://remixicon.com/icon/eye-line -->
-						<svg class="navicon-20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+						<svg class="size--20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
 							<path d="M12.0003 3C17.3924 3 21.8784 6.87976 22.8189 12C21.8784 17.1202 17.3924 21 12.0003 21C6.60812 21 2.12215 17.1202 1.18164 12C2.12215 6.87976 6.60812 3 12.0003 3ZM12.0003 19C16.2359 19 19.8603 16.052 20.7777 12C19.8603 7.94803 16.2359 5 12.0003 5C7.7646 5 4.14022 7.94803 3.22278 12C4.14022 16.052 7.7646 19 12.0003 19ZM12.0003 16.5C9.51498 16.5 7.50026 14.4853 7.50026 12C7.50026 9.51472 9.51498 7.5 12.0003 7.5C14.4855 7.5 16.5003 9.51472 16.5003 12C16.5003 14.4853 14.4855 16.5 12.0003 16.5ZM12.0003 14.5C13.381 14.5 14.5003 13.3807 14.5003 12C14.5003 10.6193 13.381 9.5 12.0003 9.5C10.6196 9.5 9.50026 10.6193 9.50026 12C9.50026 13.3807 10.6196 14.5 12.0003 14.5Z"/>
 						</svg>
 						Watch
 						<span id="gamecount" class="badge">{{ lobby.games.length }}</span>
 					</button>
 				</li>
-				<li>
+				<li class="app-header__menu-item">
 					<button
-					class="navitem"
+					class="bare-button app-header__link app-header__link--button"
 					@click="open('help-modal')"
 					data-toggle="tooltip" data-placement="auto" title="Information on game rules and Tak communities">
 						<!-- MDI Icon (Apache 2.0) - help-circle-outline - https://pictogrammers.com/library/mdi/icon/help-circle-outline/ -->
-						<svg class="navicon-20" viewBox="0 0 24 24">
+						<svg class="size--20" viewBox="0 0 24 24">
 							<path d="M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z"/>
 						</svg>
 						Help
 					</button>
 				</li>
-				<li>
-					<a class="navitem" href="/games" target="_blank"
+				<li class="app-header__menu-item">
+					<a class="bare-button bare-button--link app-header__link" href="/games" target="_blank"
 					data-toggle="tooltip" data-placement="auto" title="Find and review old games">
 						<!-- MIT Icon https://www.svgrepo.com/svg/325099/db-search -->
-						<svg class="navicon-20" viewBox="0 0 24 24" fill="none">
+						<svg class="size--20" viewBox="0 0 24 24" fill="none">
 							<g stroke="var(--primary-stroke-color)" stroke-width="1.8">
 								<path d="M20.5 20.5L22 22" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 								<path d="M16 18.5C16 19.8807 17.1193 21 18.5 21C19.1916 21 19.8175 20.7192 20.2701 20.2654C20.7211 19.8132 21 19.1892 21 18.5C21 17.1193 19.8807 16 18.5 16C17.1193 16 16 17.1193 16 18.5Z" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -188,21 +188,21 @@ async function showEvents(){
 						Games Database
 					</a>
 				</li>
-				<li>
+				<li class="app-header__menu-item">
 					<button
-						class="navitem"
+						class="bare-button app-header__link app-header__link--button"
 						id="events-button"
 						@click="showEvents"
 						data-toggle="tooltip" data-placement="auto" title="View Events">
 						<!-- USTA Logo -->
-						<svg class="navicon usta-nav" inkscape:version="0.91 r13725" width="617.8125" height="508.125" viewBox="0 0 617.8125 508.125" sodipodi:docname="USTA Logo Vector.svg">
+						<svg class="app-header__usta" inkscape:version="0.91 r13725" width="617.8125" height="508.125" viewBox="0 0 617.8125 508.125" sodipodi:docname="USTA Logo Vector.svg">
 							<defs id="defs3489" />
 							<g inkscape:groupmode="layer" id="layer3" inkscape:label="Board Trace" style="display:inline">
-								<path class="inverse-line" style="display:inline;fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:7.19999981;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 5.5532787,216.57787 310.05806,4.6277322 611.7862,228.60997 301.72814,502.57172 Z" id="path3496" inkscape:connector-curvature="0" />
-								<path class="inverse-line" style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:6.80000019;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 503.49727,148.08743 C 195.2903,396.13388 192.95054,396.66421 192.95054,396.66421" id="path4302" inkscape:connector-curvature="0" sodipodi:nodetypes="cc" />
-								<path class="inverse-line" style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:6.69999981;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 95.331284,302.65369 C 400.76161,74.969262 400.76161,74.043716 400.76161,74.043716" id="path4304" inkscape:connector-curvature="0" />
-								<path class="inverse-line" style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:6.80000019;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 114.76776,139.75751 C 411.86817,402.6127 414.64481,406.31489 414.64481,406.31489" id="path4306" inkscape:connector-curvature="0" sodipodi:nodetypes="cc" />
-								<path class="inverse-line" style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:6.9000001;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 212.8716,71.267155 C 516.24124,315.03774 515.30779,314.10732 515.30779,314.10732" id="path4308" inkscape:connector-curvature="0" />
+								<path class="app-header__inverse-line" style="display:inline;fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:7.19999981;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 5.5532787,216.57787 310.05806,4.6277322 611.7862,228.60997 301.72814,502.57172 Z" id="path3496" inkscape:connector-curvature="0" />
+								<path class="app-header__inverse-line" style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:6.80000019;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 503.49727,148.08743 C 195.2903,396.13388 192.95054,396.66421 192.95054,396.66421" id="path4302" inkscape:connector-curvature="0" sodipodi:nodetypes="cc" />
+								<path class="app-header__inverse-line" style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:6.69999981;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 95.331284,302.65369 C 400.76161,74.969262 400.76161,74.043716 400.76161,74.043716" id="path4304" inkscape:connector-curvature="0" />
+								<path class="app-header__inverse-line" style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:6.80000019;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 114.76776,139.75751 C 411.86817,402.6127 414.64481,406.31489 414.64481,406.31489" id="path4306" inkscape:connector-curvature="0" sodipodi:nodetypes="cc" />
+								<path class="app-header__inverse-line" style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:6.9000001;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 212.8716,71.267155 C 516.24124,315.03774 515.30779,314.10732 515.30779,314.10732" id="path4308" inkscape:connector-curvature="0" />
 								<path style="fill:#7fb2f0;fill-opacity:1;stroke-width:6;stroke-miterlimit:4;stroke-dasharray:none" d="m 136.66901,339.01175 c -1.85923,-1.79557 -3.3918,-3.27607 -3.40572,-3.29001 l -0.0253,-0.0254 0.0404,0.002 0.0405,0.002 3.34358,3.22866 c 1.83897,1.77577 3.37124,3.25537 3.40504,3.28801 l 0.0615,0.0593 -0.0398,-1.2e-4 -0.0398,-1.2e-4 -3.38042,-3.26467 z" id="path4336" inkscape:connector-curvature="0" />
 								<path style="fill:#7fb2f0;fill-opacity:1;stroke-width:6;stroke-miterlimit:4;stroke-dasharray:none" d="m 163.26198,178.11809 c -23.3007,-20.67411 -42.25127,-37.67763 -42.11237,-37.7856 0.1389,-0.10797 19.61961,-13.64168 43.29046,-30.07491 23.67085,-16.433234 44.35144,-30.85298 45.95686,-32.043883 l 2.91894,-2.165277 42.89561,34.31739 c 23.59258,18.87456 42.8956,34.67624 42.8956,35.11484 0,0.63628 -92.57794,70.35854 -93.28554,70.25517 -0.10706,-0.0156 -19.25886,-16.94362 -42.55956,-37.61773 z" id="path4348" inkscape:connector-curvature="0" />
 								<path style="fill:#7fb2f0;fill-opacity:1;stroke-width:6;stroke-miterlimit:4;stroke-dasharray:none" d="M 360.72262,185.11801 C 336.00026,165.26896 314.77733,148.2851 313.56054,147.3761 l -2.21235,-1.65272 42.52808,-31.82611 c 23.39044,-17.504358 43.67866,-33.030317 45.08492,-34.502128 1.80225,-1.886272 2.89632,-2.409881 3.70719,-1.774221 0.63269,0.49599 21.58627,16.001998 46.56348,34.457799 24.97721,18.45579 47.55571,35.19427 48.39352,36.02681 1.41152,1.40267 -3.23527,3.20454 -44.93872,36.65292 -24.75268,19.85297 -45.45701,36.17561 -46.0096,36.27253 -0.55259,0.0969 -21.2321,-16.06391 -45.95444,-35.91297 z" id="path4350" inkscape:connector-curvature="0" sodipodi:nodetypes="sscsssssscs" />
@@ -240,14 +240,14 @@ async function showEvents(){
 						Events
 					</button>
 				</li>
-				<li v-show="session.playersListed" id="onlineplayers">
+				<li v-show="session.playersListed" id="onlineplayers" class="app-header__menu-item">
 					<button
-					class="navitem"
+					class="bare-button app-header__link app-header__link--button"
 					@click="open('online-players-modal')"
 					data-toggle="tooltip"
 					title="Show active online players, and total number of online players">
 						<!-- MIT Icon https://www.svgrepo.com/svg/347809/people -->
-						<svg class="navicon-20" viewBox="0 0 24 24">
+						<svg class="size--20" viewBox="0 0 24 24">
 							<g stroke="var(--primary-fill-color)" stroke-width="0.6">
 								<path fill-rule="evenodd" d="M3.5 8a5.5 5.5 0 118.596 4.547 9.005 9.005 0 015.9 8.18.75.75 0 01-1.5.045 7.5 7.5 0 00-14.993 0 .75.75 0 01-1.499-.044 9.005 9.005 0 015.9-8.181A5.494 5.494 0 013.5 8zM9 4a4 4 0 100 8 4 4 0 000-8z"/>
 								<path d="M17.29 8c-.148 0-.292.01-.434.03a.75.75 0 11-.212-1.484 4.53 4.53 0 013.38 8.097 6.69 6.69 0 013.956 6.107.75.75 0 01-1.5 0 5.193 5.193 0 00-3.696-4.972l-.534-.16v-1.676l.41-.209A3.03 3.03 0 0017.29 8z"/>
@@ -256,10 +256,10 @@ async function showEvents(){
 						Online <span id="onlineplayersbadge" class="badge">{{ lobby.players.length }}</span>
 					</button>
 				</li>
-				<li>
-					<a class="navitem" data-toggle="tooltip" data-placement="auto" title="Find players on discord" href="https://discord.gg/2xEt42X" target="_blank" rel="noopener noreferrer">
+				<li class="app-header__menu-item">
+					<a class="bare-button bare-button--link app-header__link" data-toggle="tooltip" data-placement="auto" title="Find players on discord" href="https://discord.gg/2xEt42X" target="_blank" rel="noopener noreferrer">
 						<!-- Apache Icon https://www.svgrepo.com/svg/504277/discord -->
-						<svg class="" viewBox="0 0 192 192" fill="none">
+						<svg viewBox="0 0 192 192" fill="none">
 							<g fill="none" stroke="var(--primary-fill-color)">
 								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="12" d="m68 138-8 16c-10.19-4.246-20.742-8.492-31.96-15.8-3.912-2.549-6.284-6.88-6.378-11.548-.488-23.964 5.134-48.056 19.369-73.528 1.863-3.334 4.967-5.778 8.567-7.056C58.186 43.02 64.016 40.664 74 39l6 11s6-2 16-2 16 2 16 2l6-11c9.984 1.664 15.814 4.02 24.402 7.068 3.6 1.278 6.704 3.722 8.567 7.056 14.235 25.472 19.857 49.564 19.37 73.528-.095 4.668-2.467 8.999-6.379 11.548-11.218 7.308-21.769 11.554-31.96 15.8l-8-16m-68-8s20 10 40 10 40-10 40-10"/>
 								<ellipse cx="71" cy="101" rx="13" ry="15" fill="var(--primary-fill-color)" />
@@ -269,10 +269,104 @@ async function showEvents(){
 						Find Players
 					</a>
 				</li>
-				<li v-if="fullscreenButton">
-					<button title="Toggle Fullscreen" class="navitem" @click="togglefs()"><svg class="navicon-20" viewBox="0 0 32 32" fill="none" stroke="currentcolor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M4 12 L12 12 12 4 M20 4 L20 12 28 12 M4 20 L12 20 12 28 M28 20 L20 20 20 28" fill="none"/></svg></button>
+				<li v-if="fullscreenButton" class="app-header__menu-item">
+					<button title="Toggle Fullscreen" class="bare-button app-header__link app-header__link--button" @click="togglefs()"><svg class="size--20" viewBox="0 0 32 32" fill="none" stroke="currentcolor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M4 12 L12 12 12 4 M20 4 L20 12 28 12 M4 20 L12 20 12 28 M28 20 L20 20 20 28" fill="none"/></svg></button>
 				</li>
 			</ul>
 		</nav>
 	</header>
 </template>
+
+<style scoped>
+.app-header {
+	width: 100vw;
+	min-height: 36px;
+	height: 36px;
+	position: absolute;
+	z-index: 22;
+	background-color: var(--primary-bg-color);
+	font: 14px/24px arial;
+	overflow: hidden;
+	border-bottom: 1px solid var(--primary-border-color);
+	box-shadow: 0px 0px 3px var(--box-shadow-color);
+}
+.app-header__menu {
+	list-style-type: none;
+	margin: 0;
+	padding: 0;
+}
+.app-header__menu-item {
+	margin: 0 .5rem;
+	overflow: hidden;
+}
+.app-header__menu-toggle {
+	display: none;
+}
+.app-header__link--button {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	justify-content: center;
+	color: var(--primary-font-color);
+}
+.app-header__usta {
+	width: 25px;
+	height: 25px;
+}
+.dark-theme .app-header__inverse-line {
+	stroke: var(--primary-font-color-50) !important;
+}
+.app-header__login {
+	white-space: nowrap;
+	width: 80px;
+	margin: 3px 4px;
+}
+.app-header__count {
+	padding: 7px 7px;
+}
+.app-header__count--players {
+	outline: 1px solid var(--primary-font-color-50);
+}
+.app-header__count--private {
+	background-color: #d52929;
+	outline: 1px solid #d52929 !important;
+}
+
+/* narrower windows: the menu folds behind a button */
+@media (max-width: 1290px) {
+	.app-header__menu {
+		flex-direction: column;
+		width: 100%;
+		justify-content: center;
+		align-items: center;
+		z-index: 999;
+		background-color: var(--primary-bg-color);
+	}
+	.app-header__nav {
+		width: 100vw;
+		max-height: calc(100vh - 80px);
+		overflow-y: scroll;
+	}
+	.app-header__menu-toggle {
+		display: block;
+	}
+	.app-header__menu-item {
+		display: flex;
+		justify-content: center;
+		margin: 0;
+		padding: 0.5em 0;
+		width: 100%;
+		color: var(--primary-font-color);
+	}
+	.app-header__menu-item:not(:last-child) {
+		border-bottom: 1px solid #444;
+	}
+	.app-header__link {
+		width: 100%;
+		text-align: center;
+	}
+	.app-header__actions {
+		flex: 80%;
+	}
+}
+</style>

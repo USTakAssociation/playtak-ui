@@ -50,7 +50,7 @@ const stackOn = (page, name) => page.evaluate((name) => boardProbe.stack(name).m
 }).join(''), name);
 const plies = (page) => page.evaluate(() => gameData.move_count);
 const lifted = (page) => page.evaluate(() => boardProbe.lifted());
-const lastPly = (page) => page.evaluate(() => document.querySelector('.curmove')?.textContent || null);
+const lastPly = (page) => page.evaluate(() => document.querySelector('.move-list__move--current')?.textContent || null);
 const PTN = (size, moves) => `[Size "${size}"]\n\n${moves}`;
 
 test('a stone cannot be placed on an occupied square', async({page}) => {

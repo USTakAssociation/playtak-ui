@@ -43,8 +43,6 @@
 		<link rel="apple-touch-icon" href="apple-touch-icon.png">
 
 		<link rel="stylesheet" href="css/base.css" />
-		<link rel="stylesheet" href="css/landing.css">
-		<!-- after landing.css: some of its variables share names, and these win -->
 		<link rel="stylesheet" href="/src/shared/styles/tokens.css" />
 		<link rel="stylesheet" href="css/main.css" />
 	</head>
@@ -62,13 +60,12 @@
 			<source src="audio/hurry.mp3" type="audio/mpeg" />
 			<source src="audio/hurry.ogg" type="audio/ogg" />
 		</audio>
-		<div id="app"></div>
 
+		<div id="app" class="app"></div>
 
 		<!-- the page's globals, for the tests, then the app -->
 		<script type="module" src="/src/legacy/legacy-globals.ts"></script>
 		<script type="module" src="/src/main.ts"></script>
-
 
 		<!-- Google tag (gtag.js) -->
 		<script async src="https://www.googletagmanager.com/gtag/js?id=G-70K8FVMRFS"></script>

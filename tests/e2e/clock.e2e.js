@@ -26,7 +26,7 @@ test.beforeEach(async({page}) => {
 function reply(...lines){
 	for(const line of lines){socket.send(Buffer.from(line));}
 }
-const clocks = (page) => page.evaluate(() => ['white', 'black'].map((who) => document.getElementById(`player-${who}-time`)?.textContent ?? document.querySelector(`.player${who === 'white' ? 1 : 2}-time`)?.textContent));
+const clocks = (page) => page.evaluate(() => ['white', 'black'].map((who) => document.getElementById(`player-${who}-time`)?.textContent ?? document.querySelector(`.player__clock--${who}`)?.textContent));
 
 test('still before the first move, then the side to move runs, and the end stops it', async({page}) => {
 	reply('Game Start 8 Guest1 vs bob white 5 60 20 0 0 21 1 0 0 0 0 0 0', 'Game#8 Time 60 60');

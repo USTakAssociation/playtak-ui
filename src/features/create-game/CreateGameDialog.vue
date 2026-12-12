@@ -52,7 +52,7 @@ const advanced = ref(false);
 		<Tabs v-model="tab" :tabs="[{id: 'create-game'}, {id: 'play-scratch'}, {id: 'load-game'}]">
 			<template #create-game>
 				<!-- MIT Icon https://www.svgrepo.com/svg/500504/circle-plus -->
-				<svg class="stroke-primary navicon-20" viewBox="0 0 1024 1024">
+				<svg class="stroke--primary size--20" viewBox="0 0 1024 1024">
 					<g stroke-width="40" stroke-linejoin="round">
 						<path d="M352 480h320a32 32 0 1 1 0 64H352a32 32 0 0 1 0-64z"/>
 						<path d="M480 672V352a32 32 0 1 1 64 0v320a32 32 0 0 1-64 0z"/>
@@ -63,15 +63,15 @@ const advanced = ref(false);
 			</template>
 			<template #play-scratch>
 				<!-- MIT Icon https://www.svgrepo.com/svg/509349/edit-2 -->
-				<svg class="navicon-20" viewBox="0 0 20 20" fill="none">
+				<svg class="size--20" viewBox="0 0 20 20" fill="none">
 					<path fill-rule="evenodd" d="M15.198 3.52a1.612 1.612 0 012.223 2.336L6.346 16.421l-2.854.375 1.17-3.272L15.197 3.521zm3.725-1.322a3.612 3.612 0 00-5.102-.128L3.11 12.238a1 1 0 00-.253.388l-1.8 5.037a1 1 0 001.072 1.328l4.8-.63a1 1 0 00.56-.267L18.8 7.304a3.612 3.612 0 00.122-5.106zM12 17a1 1 0 100 2h6a1 1 0 100-2h-6z"/>
 				</svg>
 				Play Scratch
 			</template>
 			<template #load-game>
 				<!-- MIT Icon https://www.svgrepo.com/svg/435972/upload -->
-				<svg class="navicon-20" viewBox="-0.01 0 16.021 16.021">
-					<path class="stroke-primary" stroke-width="0.5" stroke-linejoin="round" d="M26.172,4.877a.5.5,0,0,1-.05-.7l3.5-4.029a.519.519,0,0,1,.756,0l3.5,4.029a.5.5,0,0,1-.756.656L30.5,1.809V12.5a.5.5,0,0,1-1,0V1.809L26.878,4.828A.5.5,0,0,1,26.172,4.877ZM35,12.5a.5.5,0,1,0-.5.5A.5.5,0,0,0,35,12.5ZM35.5,8h-2a.5.5,0,0,0,0,1h2A1.5,1.5,0,0,1,37,10.5v3A1.5,1.5,0,0,1,35.5,15h-11A1.5,1.5,0,0,1,23,13.5v-3A1.5,1.5,0,0,1,24.5,9h2a.5.5,0,0,0,0-1h-2A2.5,2.5,0,0,0,22,10.5v3A2.5,2.5,0,0,0,24.5,16h11A2.5,2.5,0,0,0,38,13.5v-3A2.5,2.5,0,0,0,35.5,8Z" transform="translate(-22 0.021)"/>
+				<svg class="size--20" viewBox="-0.01 0 16.021 16.021">
+					<path class="stroke--primary" stroke-width="0.5" stroke-linejoin="round" d="M26.172,4.877a.5.5,0,0,1-.05-.7l3.5-4.029a.519.519,0,0,1,.756,0l3.5,4.029a.5.5,0,0,1-.756.656L30.5,1.809V12.5a.5.5,0,0,1-1,0V1.809L26.878,4.828A.5.5,0,0,1,26.172,4.877ZM35,12.5a.5.5,0,1,0-.5.5A.5.5,0,0,0,35,12.5ZM35.5,8h-2a.5.5,0,0,0,0,1h2A1.5,1.5,0,0,1,37,10.5v3A1.5,1.5,0,0,1,35.5,15h-11A1.5,1.5,0,0,1,23,13.5v-3A1.5,1.5,0,0,1,24.5,9h2a.5.5,0,0,0,0-1h-2A2.5,2.5,0,0,0,22,10.5v3A2.5,2.5,0,0,0,24.5,16h11A2.5,2.5,0,0,0,38,13.5v-3A2.5,2.5,0,0,0,35.5,8Z" transform="translate(-22 0.021)"/>
 				</svg>
 				Load Game
 			</template>
@@ -230,9 +230,9 @@ const advanced = ref(false);
 							<div class="card">
 								<div class="card-header" id="headingOne">
 									<h2 class="margin--0">
-										<Button variant="link" class="btn-block left btn-nav-accordion" type="button" :aria-expanded="advanced" aria-controls="collapseOne" @click="advanced = !advanced">
+										<Button variant="link" class="btn-block text-align--left create-game__advanced" type="button" :aria-expanded="advanced" aria-controls="collapseOne" @click="advanced = !advanced">
 											<!-- PD Icon https://www.svgrepo.com/svg/511422/arrow-right-336 -->
-											<svg class="verticle-align--middle fa-chevron-right fill-primary svg-small" viewBox="-4.5 0 20 20">
+											<svg class="vertical-align--middle create-game__chevron fill--primary size--15" viewBox="-4.5 0 20 20">
 												<g stroke-width="2" fill-rule="evenodd">
 													<g transform="translate(-305.000000, -6679.000000)">
 														<g transform="translate(56.000000, 160.000000)">
@@ -302,13 +302,13 @@ const advanced = ref(false);
 								</div>
 							</div>
 						</div>
-						<div class="flex flex-space-between flex-wrap gap--8 margin-top--8">
+						<div class="display--flex justify-content--space-between flex-wrap--wrap gap--8 margin-top--8">
 							<div>
 								<Button pill id="reset-game-settings" type="button" @click="resetForm()">
 									Reset
 								</Button>
 							</div>
-							<div class="flex flex-end gap--8">
+							<div class="display--flex justify-content--end gap--8">
 								<div>
 									<Button variant="primary" pill id="createSeek" type="button" @click="create()">Create</Button>
 								</div>
@@ -360,7 +360,7 @@ const advanced = ref(false);
 
 					</div>
 				</div>
-				<div class="flex flex-end gap--8 margin-top--8">
+				<div class="display--flex justify-content--end gap--8 margin-top--8">
 					<div>
 						<form role="form" @submit.prevent="playScratchBoard()">
 							<Button variant="primary" pill type="submit">Play Scratch</Button>
@@ -384,9 +384,9 @@ const advanced = ref(false);
 						</Field>
 					</form>
 				</div>
-				<div class="flex flex-end gap--8 margin-top--8">
+				<div class="display--flex justify-content--end gap--8 margin-top--8">
 					<div>
-						<Button variant="primary" pill type="button" class="flex flex-center flex-align-center" @click="loadGame()">Load</Button>
+						<Button variant="primary" pill type="button" class="display--flex justify-content--center align-items--center" @click="loadGame()">Load</Button>
 					</div>
 					<div>
 						<Button pill type="button" @click="hideDialog('creategamemodal')">Cancel</Button>
@@ -396,3 +396,12 @@ const advanced = ref(false);
 		</div>
 	</AppDialog>
 </template>
+
+<style scoped>
+.create-game__chevron {
+	transition: all 0.3s ease;
+}
+.create-game__advanced[aria-expanded="true"] .create-game__chevron {
+	transform: rotate(90deg);
+}
+</style>

@@ -426,7 +426,7 @@ export function gameOver(preMessage?: string): void{
 export function handleGameOverState(): void{
 	const g = data();
 	game().gameOverButton = true;
-	let msg = "Game over <span class='bold'>" + g.result + '</span><br>';
+	let msg = "Game over <span class='font-weight--bold'>" + g.result + '</span><br>';
 	let type;
 	if(g.result === 'R-0' || g.result === '0-R'){
 		type = 'making a road';
