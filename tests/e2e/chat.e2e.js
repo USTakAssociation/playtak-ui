@@ -230,7 +230,7 @@ test('the name menu follows the name as the chat scrolls', async({page}) => {
 	await expect(menu).toBeVisible();
 });
 
-test('the shortcuts wrap the selection in formatting, and a pasted link over a selection makes a link', async({page}) => {
+test('the shortcuts wrap the selection in formatting, a pasted link over a selection makes a link, and both are sent', async({page}) => {
 	const box = page.locator('#chat-me');
 	const mod = process.platform === 'darwin' ? 'Meta' : 'Control';
 	await box.fill('make it bold');
@@ -253,4 +253,7 @@ test('the shortcuts wrap the selection in formatting, and a pasted link over a s
 		el.dispatchEvent(new ClipboardEvent('paste', {clipboardData: data, bubbles: true, cancelable: true}));
 	});
 	await expect(box).toHaveValue('this [site](https://playtak.com)');
+	// what is sent is what the box shows, shortcuts and all
+	await box.press('Enter');
+	await expect.poll(() => sent).toEqual(['Shout this [site](https://playtak.com)']);
 });

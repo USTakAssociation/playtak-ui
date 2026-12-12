@@ -16,7 +16,8 @@ const panels = usePanelsStore();
 // the chat's padding and border, outside chatWidth
 const EDGES = 12;
 const bodies = ref<HTMLElement>();
-const box = ref<{$el: HTMLInputElement}>();
+// the message being written
+const draft = ref('');
 // a Button: its element is $el
 const sendButton = ref<{$el: HTMLButtonElement}>();
 const nameMenu = ref<InstanceType<typeof Menu>>();
@@ -29,8 +30,8 @@ watch(() => chat.revision, async() => {
 });
 
 function send(){
-	chat.send(box.value!.$el.value);
-	box.value!.$el.value = '';
+	chat.send(draft.value);
+	draft.value = '';
 	// so the button does not keep its pressed look after a click
 	sendButton.value?.$el.blur();
 }
@@ -105,7 +106,7 @@ const players = (room: Room) => room.kind === 'room' ? room.name.split('-') : []
 			</div>
 			<div id="chatwrite">
 				<form role="form" autocomplete="off" @submit.prevent="send">
-					<Input id="chat-me" ref="box" type="text" @keydown="onFormatKey" @paste="onPasteLink" />
+					<Input id="chat-me" v-model="draft" type="text" @keydown="onFormatKey" @paste="onPasteLink" />
 					<div>
 						<Button pill slim v-show="!settings.values.hideSendButton" id="send-button" ref="sendButton" type="submit" class="width--100 margin-top--8 display--flex align-items--center justify-content--center">
 							<!-- PD Icon https://www.svgrepo.com/svg/502827/send-2 -->

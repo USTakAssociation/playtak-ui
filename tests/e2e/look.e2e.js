@@ -168,7 +168,7 @@ for(const theme of ['light', 'dark']){
 
 			test('3D board, every group open', async({page}) => {
 				await page.evaluate(() => {
-					for(const group of document.querySelectorAll('.board-settings__group')){group.open = true;}
+					for(const group of document.querySelectorAll('.settings-group')){group.open = true;}
 				});
 				await expect(page.locator('#settings-drawer')).toHaveScreenshot(`settings-3d-${theme}.png`);
 			});

@@ -21,11 +21,17 @@ export function onPasteLink(e: ClipboardEvent){
 	replace(box, `[${selected}](${url})`);
 }
 
+// a script's change to the box fires no input event; v-model needs one
+function changed(box: HTMLInputElement){
+	box.dispatchEvent(new Event('input', {bubbles: true}));
+}
+
 // wraps the selection, keeping it selected; with none, the caret goes between
 function wrap(box: HTMLInputElement, mark: string){
 	const start = box.selectionStart ?? 0, end = box.selectionEnd ?? 0;
 	box.value = box.value.substring(0, start) + mark + box.value.substring(start, end) + mark + box.value.substring(end);
 	box.setSelectionRange(start + mark.length, end + mark.length);
+	changed(box);
 	box.focus();
 }
 
@@ -33,5 +39,6 @@ function replace(box: HTMLInputElement, text: string){
 	const start = box.selectionStart ?? 0;
 	box.value = box.value.substring(0, start) + text + box.value.substring(box.selectionEnd ?? 0);
 	box.setSelectionRange(start + text.length, start + text.length);
+	changed(box);
 	box.focus();
 }
