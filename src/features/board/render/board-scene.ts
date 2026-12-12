@@ -10,6 +10,8 @@ import {FontLoader, type Font}from 'three/addons/loaders/FontLoader.js';
 import {TextGeometry}from 'three/addons/geometries/TextGeometry.js';
 import type {Entity}from '../world.ts';
 import type {BoardWorld}from '../board-world.ts';
+import tableUrl from './wooden_table.webp';
+import fontUrl from './helvetiker_regular.typeface.json?url';
 import type {Square}from '../components.ts';
 import {capHeight, capRadius}from '../resources.ts';
 import {halfBoard, squareCentre}from '../layout-system.ts';
@@ -272,7 +274,7 @@ export class BoardScene{
 	}
 
 	private addTable(): void{
-		const material = new MeshLambertMaterial({map: srgb(new TextureLoader().load('images/wooden_table.webp', () => this.changed()))});
+		const material = new MeshLambertMaterial({map: srgb(new TextureLoader().load(tableUrl, () => this.changed()))});
 		this.table = new Mesh(burredBox(TABLE.width, TABLE.height, TABLE.depth, 5, 5, 5), material);
 		this.table.position.set(0, -(TABLE.height + this.world.dims.squareHeight) / 2, 0);
 		this.scene.add(this.table);
@@ -358,7 +360,7 @@ export class BoardScene{
 			this.changed();
 		};
 		if(this.font){place(this.font);}
-		else{new FontLoader().load('fonts/helvetiker_regular.typeface.json', place);}
+		else{new FontLoader().load(fontUrl, place);}
 	}
 
 	// ---- the camera ----

@@ -29,7 +29,7 @@ const PROFILES = {
 	'slow-3g': {down: 400, up: 400, rtt: 400}
 };
 const ROUTES = ['landing', 'board'];
-const BOARD_IMAGES = /\/images\/(board|pieces)\/|\/images\/wooden_table/;
+const BOARD_IMAGES = /\/images\/(board|pieces)\/|\/wooden_table[-.]/;
 const TOLERANCE = 1.10;
 
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',

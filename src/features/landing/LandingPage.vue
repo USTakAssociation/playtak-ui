@@ -460,7 +460,7 @@ const form = reactive({
 }
 .landing__header {
 	min-height: 30vh;
-	background-image: url(/images/board-top.svg);
+	background-image: url(./assets/board-top.svg);
 	background-position: 0 0;
 	background-repeat: no-repeat;
 	background-size: cover;
@@ -468,10 +468,10 @@ const form = reactive({
 }
 /* the board pictures drawn in the dark colors */
 .dark-theme .landing__header {
-	background-image: url(/images/board-top-dark.svg);
+	background-image: url(./assets/board-top-dark.svg);
 }
 .dark-theme .landing__footer {
-	background-image: url(/images/board-bottom-dark.svg);
+	background-image: url(./assets/board-bottom-dark.svg);
 }
 .landing__logo {
 	min-width: 0;
@@ -522,14 +522,14 @@ const form = reactive({
 	display: none;
 }
 .landing__parallax {
-	background-image: linear-gradient(0deg, rgb(53 68 136), rgb(255 255 255 / 30%)), url(/images/parallax.webp);
+	background-image: linear-gradient(0deg, rgb(53 68 136), rgb(255 255 255 / 30%)), url(./assets/parallax.webp);
 	background-position: center;
 	background-attachment: fixed;
 	background-repeat: no-repeat;
 	background-size: cover;
 }
 .dark-theme .landing__parallax {
-	background-image: linear-gradient(0deg, rgb(37 48 96), rgb(25 31 37 / 55%)), url(/images/parallax.webp);
+	background-image: linear-gradient(0deg, rgb(37 48 96), rgb(25 31 37 / 55%)), url(./assets/parallax.webp);
 }
 .landing__parallax-inner {
 	min-height: 230px;
@@ -545,7 +545,7 @@ const form = reactive({
 }
 .landing__footer {
 	margin-top: auto;
-	background-image: url(/images/board-bottom.svg);
+	background-image: url(./assets/board-bottom.svg);
 	background-position: bottom;
 	background-size: cover;
 	background-color: var(--primary-bg-color);

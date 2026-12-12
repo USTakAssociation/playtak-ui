@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import overlayTemplate from './overlay-template.png';
 import {ref}from 'vue';
 import AppDialog from '../../shared/ui/AppDialog.vue';
 import Tabs from '../../shared/ui/Tabs.vue';
@@ -283,7 +284,7 @@ const tab = ref('help-info');
 						<li>
 							Click on the "Settings" icon to change the board style, piece styles, and other options.
 						</li>
-						<li>You can set a board overlay to customize the look of the board. You can <a href="/images/board/overlay.png" target="_blank">download the template here</a>.</li>
+						<li>You can set a board overlay to customize the look of the board. You can <a :href="overlayTemplate" target="_blank">download the template here</a>.</li>
 						<li>You can also change the color and the texture of the border. The border texture can use any image but may need to be adjusted to fit correctly.</li>
 					</ul>
 				</div>
