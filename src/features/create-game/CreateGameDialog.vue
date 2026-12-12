@@ -92,7 +92,7 @@ const advanced = ref(false);
 							<div class="col-sm-6">
 								<!-- opponent -->
 								<Field label="Opponent" for="opname"
-									data-toggle="tooltip" data-placement="auto" title="Enter the name of another player to allow only that player to join">
+									data-toggle="tooltip" data-placement="bottom" title="Enter the name of another player to allow only that player to join">
 									<Input id="opname" v-model="form.opponent" type="text" :required="locked()" />
 								</Field>
 
@@ -118,7 +118,7 @@ const advanced = ref(false);
 						<div class="row">
 							<div class="col-sm-6">
 								<!-- color select -->
-								<Field label="My Color" for="colorselect" data-toggle="tooltip" data-placement="auto" title="Select your color, white will move first">
+								<Field label="My Color" for="colorselect" data-toggle="tooltip" data-placement="bottom" title="Select your color, white will move first">
 									<Select id="colorselect" v-model="form.color">
 										<option value="A">Random</option>
 										<option value="W">White</option>
@@ -129,7 +129,7 @@ const advanced = ref(false);
 							<div class="col-sm-6">
 								<!-- game type -->
 								<Field label="Game type" for="gametype"
-									data-toggle="tooltip" data-placement="auto" title="Game type - Tournament games will be marked as such in the database, they also allow greater time to reconnect if a player is disconnected during the game. Unrated games do not count towards the players' rating">
+									data-toggle="tooltip" data-placement="bottom" title="Game type - Tournament games will be marked as such in the database, they also allow greater time to reconnect if a player is disconnected during the game. Unrated games do not count towards the players' rating">
 									<Select id="gametype" v-model="form.type" :disabled="locked()">
 										<option value="0">Normal</option>
 										<option value="1">Tournament</option>
@@ -155,7 +155,7 @@ const advanced = ref(false);
 							<div class="col-sm-6">
 								<!-- komi -->
 								<Field label="Komi" for="komiselect"
-									data-toggle="tooltip" data-placement="auto" title="Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined. 2 is the generally agreed-upon value">
+									data-toggle="tooltip" data-placement="bottom" title="Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined. 2 is the generally agreed-upon value">
 									<Select id="komiselect" v-model="form.komi" :disabled="locked()">
 										<option value="0">0</option>
 										<option value="1">&frac12;</option>
@@ -194,7 +194,7 @@ const advanced = ref(false);
 							</div>
 							<div class="col-sm-6">
 								<!-- time inc -->
-								<Field label="Increment (seconds)" for="incselect" data-toggle="tooltip" data-placement="auto" data-html="true" title="The increment is the time added to your clock after each move.<br><br><b>n</b> = the current move number. Pick <b>n</b> to make the increment grow each move: move&nbsp;1 = +1s, move&nbsp;2 = +2s, move&nbsp;3 = +3s&hellip; <b>2n</b> doubles it (+2s, +4s, +6s&hellip;).<br><br>A fixed number like <b>20</b> adds the same amount every move.">
+								<Field label="Increment (seconds)" for="incselect" data-toggle="tooltip" data-placement="bottom" data-html="true" title="The increment is the time added to your clock after each move.<br><br><b>n</b> = the current move number. Pick <b>n</b> to make the increment grow each move: move&nbsp;1 = +1s, move&nbsp;2 = +2s, move&nbsp;3 = +3s&hellip; <b>2n</b> doubles it (+2s, +4s, +6s&hellip;).<br><br>A fixed number like <b>20</b> adds the same amount every move.">
 									<Select id="incselect" v-model="form.increment" :disabled="locked()">
 										<option value="0">0</option>
 										<option value="1">1</option>
@@ -221,7 +221,7 @@ const advanced = ref(false);
 							<div class="col-sm-6">
 								<!-- opening -->
 								<Field label="Opening" for="openingselect"
-									data-toggle="tooltip" data-placement="auto" title="Opening - Single Swap: each player's first move places one of the opponent's flats. Double Black Stack: White's first move instead places a stack of two black flats.">
+									data-toggle="tooltip" data-placement="bottom" title="Opening - Single Swap: each player's first move places one of the opponent's flats. Double Black Stack: White's first move instead places a stack of two black flats.">
 									<Select id="openingselect" v-model="form.opening" :disabled="locked()">
 										<option value="swap">Single Swap</option>
 										<option value="double black stack">Double Black Stack</option>
@@ -342,7 +342,7 @@ const advanced = ref(false);
 
 					</div>
 					<div class="col-sm-6">
-						<Field label="Opening" for="scratchOpeningSelect" data-toggle="tooltip" data-placement="auto" title="Opening - Single Swap: each player's first move places one of the opponent's flats. Double Black Stack: white's first move instead places a stack of two black flats.">
+						<Field label="Opening" for="scratchOpeningSelect" data-toggle="tooltip" data-placement="bottom" title="Opening - Single Swap: each player's first move places one of the opponent's flats. Double Black Stack: white's first move instead places a stack of two black flats.">
 							<Select id="scratchOpeningSelect" v-model="scratch.opening">
 								<option value="swap">Single Swap</option>
 								<option value="double black stack">Double Black Stack</option>
