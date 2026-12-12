@@ -320,7 +320,7 @@ test('the header\'s Events link opens the landing page at the events', async({pa
 
 test('the loading icons move', async({page}) => {
 	await load(page);
-	// a template drops a <style>, which the drawings carried their animation in
-	const moving = await page.evaluate(() => ['#loading', '#loading-events'].map((id) => [...document.querySelectorAll(`${id} svg [id]`)].some((el) => getComputedStyle(el).animationName !== 'none')));
+	// both on the page at once: the animation is keyed on classes, not ids
+	const moving = await page.evaluate(() => ['#loading', '#loading-events'].map((id) => [...document.querySelectorAll(`${id} svg g`)].some((el) => getComputedStyle(el).animationName !== 'none')));
 	expect(moving).toEqual([true, true]);
 });
