@@ -9,21 +9,7 @@
  */
 
 import {describe, it, expect}from 'vitest';
-import {readFileSync}from 'fs';
-import {fileURLToPath}from 'url';
-import path from 'path';
-
-// ptn.js is a plain script of globals rather than a module, so evaluate it and
-// pull the functions out instead of importing them.
-const here = path.dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(path.join(here, '..', '..', 'public', 'js', 'ptn.js'), 'utf8');
-// Start at the tag pattern the three functions share, not at parsePTN itself,
-// or the slice loses the const they close over.
-const start = source.indexOf('const PTN_TAG_RE');
-const end = source.indexOf('// A ply is either');
-const {parsePTN, parsePTNHeader, parsePTNMoves} = new Function(
-	source.slice(start, end) + '\nreturn {parsePTN, parsePTNHeader, parsePTNMoves};'
-)();
+import {parsePTN, parsePTNHeader, parsePTNMoves}from '../../src/shared/ptn/ptn.ts';
 
 // A double black stack game one ply in, as getNotation stores it mid-game:
 // every tag present, Result still empty.

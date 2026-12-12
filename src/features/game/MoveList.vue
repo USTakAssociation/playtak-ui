@@ -3,9 +3,7 @@
 import {computed, watch}from 'vue';
 import {useGameStore}from './store.ts';
 import {moveRows}from './format.ts';
-
-// game-interface.js, through a binding: a template looks a bare name up on the component
-const legacy = window as unknown as {showMove(ply: number): void};
+import {showMove}from './play.ts';
 
 const game = useGameStore();
 const rows = computed(() => moveRows(game.plies));
@@ -25,11 +23,11 @@ watch(() => game.plies.length + (game.ended ? 1 : 0), (n, before) => {
 			<tr v-for="row in rows" :key="row.number">
 				<td>{{ row.number }}.</td>
 				<td>
-					<a v-if="row.white" href="#" @click="legacy.showMove(row.white.ply + 1)"><span :class="[`moveno${row.white.ply}`, {curmove: row.white.ply === shown}]">{{ row.white.text }}</span></a>
+					<a v-if="row.white" href="#" @click="showMove(row.white.ply + 1)"><span :class="[`moveno${row.white.ply}`, {curmove: row.white.ply === shown}]">{{ row.white.text }}</span></a>
 					<span v-else>--</span>
 				</td>
 				<td>
-					<a v-if="row.black" href="#" @click="legacy.showMove(row.black.ply + 1)"><span :class="[`moveno${row.black.ply}`, {curmove: row.black.ply === shown}]">{{ row.black.text }}</span></a>
+					<a v-if="row.black" href="#" @click="showMove(row.black.ply + 1)"><span :class="[`moveno${row.black.ply}`, {curmove: row.black.ply === shown}]">{{ row.black.text }}</span></a>
 				</td>
 			</tr>
 			<tr v-if="game.ended">

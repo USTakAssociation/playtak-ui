@@ -5,15 +5,15 @@ import {watch}from 'vue';
 import ArrowIcon from '../../shared/icons/ArrowIcon.vue';
 import {usePanelsStore}from './panels.ts';
 import {useSettingsStore}from '../settings/store.ts';
+import {adjustBoardWidth}from '../game/play.ts';
 
 const panels = usePanelsStore();
 const settings = useSettingsStore();
 // the chat's width inside its padding and border
 const EDGES = 12;
 
-// game-interface.js, once the DOM shows the change
-const legacy = window as unknown as {adjustBoardWidth?: () => void};
-watch(() => [panels.notation, panels.chat, panels.settingsOpen, settings.values.chatWidth], () => legacy.adjustBoardWidth?.(), {flush: 'post'});
+// the board's room beside the panels, once the DOM shows the change
+watch(() => [panels.notation, panels.chat, panels.settingsOpen, settings.values.chatWidth], () => adjustBoardWidth(), {flush: 'post'});
 </script>
 
 <template>

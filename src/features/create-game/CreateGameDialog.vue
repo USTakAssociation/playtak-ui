@@ -9,16 +9,13 @@ import AppDialog from '../../shared/ui/AppDialog.vue';
 import Tabs from '../../shared/ui/Tabs.vue';
 import {hideDialog}from '../../shared/ui/dialogs.ts';
 import {notify}from '../../shared/notify.ts';
+import {load, playScratch}from '../game/play.ts';
+import {server}from '../game/server.ts';
 import type {SeekRequest}from '../../shared/protocol/protocol.ts';
 import {chooseScratchSize, choosePreset, chooseSize, form, resetForm, restoreForm, scratch, seekFromForm}from './form.ts';
 
-// server.js and game-interface.js
-declare const server: {newSeek: boolean; seek(request: SeekRequest): void; removeseek(): void};
-declare function playScratch(options: {size: string | number; pieces: string | number; capstones: string | number; opening: string}): void;
-// reads the PTN or TPS from #loadptntext
-declare function load(): void;
-// for the template, which looks a bare name up on the component, never on the page
 const removeSeek = () => server.removeseek();
+// reads the PTN or TPS from #loadptntext
 const loadGame = () => load();
 
 restoreForm();

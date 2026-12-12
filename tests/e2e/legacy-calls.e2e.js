@@ -1,6 +1,7 @@
 /**
- * Every control Vue draws that calls into the old scripts reaches them. A template looks a bare name
- * up on its component, not on the page, so a call to a global from one silently did nothing.
+ * Every control in the game panel, the game over box and the New Game dialog does its job: the moves
+ * step, the PTN goes to the clipboard, a file or PTN Ninja, and the server's commands go out. These
+ * were calls from templates to the old scripts' globals, which a template cannot reach.
  */
 
 import {test, expect}from '@playwright/test';
@@ -10,38 +11,63 @@ test.beforeEach(async({page}) => {
 	await page.routeWebSocket(/.*/, () => {});
 	await page.goto('/');
 	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
-	// each global records its call instead of acting
+	await page.evaluate(() => hideElement('landing'));
+	// a game three plies in, and each way out of the page recording instead of acting
 	await page.evaluate(() => {
+		document.getElementById('loadptntext').value = '[Size "5"][Player1 "alice"][Player2 "bob"]\n\n1. a1 e5 2. c3';
+		load();
 		window.calls = [];
-		const record = (owner, name, as = name) => {owner[name] = (...args) => window.calls.push([as, ...args].join(' '));};
-		for(const name of ['undoButton', 'fastrewind', 'stepback', 'stepforward', 'fastforward', 'downloadNotation', 'copyNotationLink',
-			'copyGameIdToClipboard', 'copyNotationToClipboard', 'openInPtnNinja', 'load']){
-			record(window, name);
-		}
-		for(const name of ['draw', 'giveTime', 'resign', 'rematch', 'removeseek']){record(server, name, 'server.' + name);}
+		navigator.clipboard.writeText = (text) => {
+			calls.push('clipboard ' + text.slice(0, 20));
+			return Promise.resolve();
+		};
+		window.open = (url) => calls.push('open ' + url.slice(0, 21));
+		for(const name of ['undo', 'draw', 'giveTime', 'resign', 'rematch', 'removeseek']){server[name] = () => calls.push('server.' + name);}
 	});
+	await page.evaluate(() => boardProbe.whenIdle());
 });
 
 // clicked as a script would: some are hidden until a game needs them
-async function click(page, controls){
-	for(const selector of controls){await page.locator(selector).dispatchEvent('click');}
-	return page.evaluate(() => window.calls);
+async function click(page, selector){
+	await page.locator(selector).dispatchEvent('click');
+	return page.evaluate(() => [calls.splice(0).join(', '), gameData.move_shown]);
 }
+const href = (page, id) => page.locator(`#${id}`).getAttribute('href');
 
 test('the game panel', async({page}) => {
-	const buttons = await page.locator('#rmenu .optlist > *').count();
-	const calls = await click(page, Array.from({length: buttons}, (_, i) => `#rmenu .optlist > * >> nth=${i}`));
-	expect(calls).toEqual(['undoButton', 'server.draw', 'server.giveTime', 'server.resign',
-		'fastrewind', 'stepback', 'stepforward', 'fastforward', 'downloadNotation download_notation', 'copyNotationLink']);
+	const button = (i) => `#rmenu .optlist > * >> nth=${i}`;
+	expect(await page.locator('#rmenu .optlist > *').count()).toBe(10);
+	// your undo is the opponent's to grant, in a game against someone
+	await page.evaluate(() => {gameData.is_scratch = false;});
+	expect(await click(page, button(0))).toEqual(['server.undo', 3]);
+	expect(await click(page, button(1))).toEqual(['server.draw', 3]);
+	expect(await click(page, button(2))).toEqual(['server.giveTime', 3]);
+	expect(await click(page, button(3))).toEqual(['server.resign', 3]);
+	// to the start, a step on, a step back, to the end
+	expect(await click(page, button(4))).toEqual(['', 0]);
+	expect(await click(page, button(6))).toEqual(['', 1]);
+	expect(await click(page, button(5))).toEqual(['', 0]);
+	expect(await click(page, button(7))).toEqual(['', 3]);
+	await click(page, button(8));
+	expect(decodeURIComponent(await href(page, 'download_notation'))).toContain('1. a1 e5\r\n2. c3');
+	expect(await click(page, button(9))).toEqual(['clipboard https://www.playtak.', 3]);
 });
 
 test('the game over dialog', async({page}) => {
-	expect(await click(page, ['#gameoveralert .game-over-action-button >> nth=0', '#rematch', '#gameoveralert .game-over-action-button >> nth=2',
-		'#gameoveralert .game-over-action-button >> nth=3', '#download_notation_go', '#gameoveralert .game-over-action-button >> nth=5'])).toEqual([
-		'copyGameIdToClipboard', 'server.rematch', 'copyNotationToClipboard', 'openInPtnNinja', 'downloadNotation download_notation_go', 'copyNotationLink'
-	]);
+	const button = (i) => `#gameoveralert .game-over-action-button >> nth=${i}`;
+	// a game loaded from PTN has no id
+	expect(await click(page, button(0))).toEqual(['clipboard ', 3]);
+	expect(await click(page, '#rematch')).toEqual(['server.rematch', 3]);
+	expect(await click(page, button(2))).toEqual(['clipboard [Site "PlayTak.com"]', 3]);
+	expect(await click(page, button(3))).toEqual(['open https://ptn.ninja/%5B', 3]);
+	await click(page, '#download_notation_go');
+	expect(decodeURIComponent(await href(page, 'download_notation_go'))).toContain('[Player1 "alice"]');
+	expect(await click(page, button(5))).toEqual(['clipboard https://www.playtak.', 3]);
 });
 
 test('the new game dialog', async({page}) => {
-	expect(await click(page, ['#removeSeek', '#load-game button.btn-primary'])).toEqual(['server.removeseek', 'load']);
+	expect(await click(page, '#removeSeek')).toEqual(['server.removeseek', 3]);
+	// an empty Load Game box says what is wrong with it
+	await click(page, '#load-game button.btn-primary');
+	await expect(page.locator('#alert-text')).toHaveText('Invalid PTN: no size tag found');
 });

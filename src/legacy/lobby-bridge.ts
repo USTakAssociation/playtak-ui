@@ -1,19 +1,14 @@
-// window.playtakLobby: what server.js still needs from the lobby store, and what it tells it.
+// window.playtakLobby: what the server (src/features/game/server.ts) still needs from the lobby store, and what it tells it.
 // Deleted once accepting, watching and logging in move to Vue.
 import type {Pinia}from 'pinia';
 import {useLobbyStore}from '../features/lobby/store.ts';
 import {useSessionStore}from '../features/session/store.ts';
 import {fetchRating}from '../shared/ratings.ts';
 import {connection}from '../shared/connection/connection.ts';
+import {server}from '../features/game/server.ts';
 import {challenge}from '../features/create-game/form.ts';
 
 // the old scripts' globals this reaches
-declare const server: {
-	acceptseek(id: number): void;
-	removeseek(): void;
-	observegame(game: unknown): void;
-	messagePlayer(player: string): void;
-};
 
 declare global{
 	interface Window{playtakLobby: ReturnType<typeof makeBridge>}

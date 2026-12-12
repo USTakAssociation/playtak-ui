@@ -1,7 +1,8 @@
 // The 3D board as the old scripts call it: the board, animation and boardProbe globals, and the board
 // settings' effects and uploads, all on the ECS board (src/features/board). They replace the old board.js,
 // settings.js and custom-pieces.js.
-// game-interface.js and server.js call board.*; main.js starts it; the settings drawer's actions land here.
+// The game (src/features/game) calls board.*; main.ts starts it; the settings drawer's actions land here.
+// It also answers the 2D board, PTN Ninja, which replaces the old 2d-board.js. The game itself is src/features/game/play.ts.
 import type {Pinia}from 'pinia';
 import {watch}from 'vue';
 import * as THREE from 'three';
@@ -12,6 +13,7 @@ import type {SettingName, Settings}from '../features/settings/schema.ts';
 import {drawer, type Color}from '../features/settings/drawer.ts';
 import {piecesMap, themeBackground}from '../features/settings/styles.ts';
 import {notify}from '../shared/notify.ts';
+import {fromPTN, matchPTNMovement, matchPTNPlacement, parseTPS, toPTN}from '../shared/ptn/ptn.ts';
 import {closeMenu}from '../features/header/menu.ts';
 import {playMoveSound}from '../features/settings/page.ts';
 import {BoardWorld}from '../features/board/board-world.ts';
@@ -22,51 +24,30 @@ import {DIMENSIONS, capHeight, type Dimensions}from '../features/board/resources
 import {squareName, type Square}from '../features/board/components.ts';
 import type {Entity}from '../features/board/world.ts';
 import {BoardScene, LIGHT}from '../features/board/render/board-scene.ts';
+import {boardSwitch, checkIfMyMove, clearStoredNotation, lastMove, forward2DGameTime, gameOver, getLeftPadding, getRightPadding, handleGameOverState, incrementMoveCounter, initBoard, initCounters,
+	isWhitePieceToMove, load, loadCurrentGameState, notate, onKeyUp, processPendingServerMoves, PTN_NINJA_ANIMATION_DURATION, removeEventListeners, sendMove, setShownMove,
+	SOUND_OFFSET_BEFORE_ANIMATION_END, storeNotation}from '../features/game/play.ts';
+import {getNotation}from '../features/game/notation.ts';
+import {server}from '../features/game/server.ts';
+import {commands}from '../shared/protocol/protocol.ts';
+import {boardMode, prefers2DBoard}from '../features/board/mode.ts';
+import {onNinjaMessage, send2DAction, set2DBoard, set2DBoardPadding, set2DPlayer, set2DUI, setDisable2DBoard}from '../features/board/ninja.ts';
 
 // what the old scripts define that the board calls: function declarations in classic scripts are window properties
 interface Legacy {
 	playtakGame: {data: GameData; myMove: boolean};
 	dontanimate?: boolean;
-	notate(text: string): void;
-	storeNotation(): void;
-	incrementMoveCounter(): void;
-	initCounters(start: number): void;
-	gameOver(message?: string): void;
-	fastforward(): void;
-	setShownMove(no: number): void;
-	sendMove(move: string): void;
-	checkIfMyMove(): boolean;
-	isWhitePieceToMove(): boolean;
-	getLeftPadding(): number;
-	getRightPadding(): number;
-	onKeyUp(e: KeyboardEvent): void;
-	initBoard(): void;
-	toPTN(move: string): string;
-	fromPTN(move: string): string;
-	matchPTNPlacement(move: string): RegExpExecArray | null;
-	matchPTNMovement(move: string): RegExpExecArray | null;
-	parseTPS(tps: string): {size: number; linenum: number; player: number; grid: string[][]};
-	load(): void;
-	removeBoardMessageHandler(): void;
-	removeEventListeners(): void;
-	init2DBoard(): void;
-	set2DBoard(ptn: string): void;
-	set2DUI(value: object): void;
-	loadCurrentGameState(): void;
-	processPendingServerMoves(): void;
 	playtakSession: {hideLanding(): void};
 }
 const legacy = window as unknown as Legacy;
-// main.js's and game-interface.js's top-level lets are not window properties; an indirect eval reaches them
-// oxlint-disable-next-line no-eval -- read and set those lets, from names in this file only
-const globalEval = eval;
-const is2D = (): boolean => globalEval('is2DBoard');
+const is2D = (): boolean => boardMode.is2D;
 
 const BOARD_PADDING = 10;
 const DRAG = 5;
 const STANDARD: Record<number, [number, number]> = {3: [10, 0], 4: [15, 0], 5: [21, 1], 6: [30, 1], 7: [40, 2], 8: [50, 2]};
 
-export function installBoardBridge(pinia: Pinia): void{
+// returns the start-up, to run once the page has loaded
+export function installBoardBridge(pinia: Pinia): () => void{
 	const store = useSettingsStore(pinia);
 	const settings = (): Settings => store.values;
 	const gameData = () => legacy.playtakGame.data;
@@ -111,23 +92,23 @@ export function installBoardBridge(pinia: Pinia): void{
 	const savePosition = () => history.push(game.position().map((sq) => [...sq]));
 	const nextPly = () => {
 		savePosition();
-		legacy.incrementMoveCounter();
+		incrementMoveCounter();
 	};
 
 	// plays a move the board has just shown, in the server's notation, and writes it down
 	const recordMove = (move: string) => {
 		try{
 			game.play(move);
-			legacy.notate(game.moves.at(-1)!);
+			notate(game.moves.at(-1)!);
 		}
 		catch(e){
 			if(!(e instanceof IllegalMove)){throw e;}
 			// the server has the last word: follow the pieces rather than lock the player out
 			console.error(`The rules disagree with the board about "${move}": ${e.message}`);
 			startGame({position: positionFromPieces(), ply: game.ply + 1});
-			legacy.notate(legacy.toPTN(move));
+			notate(toPTN(move));
 		}
-		legacy.storeNotation();
+		storeNotation();
 	};
 
 	// the practice board ends its own games; online the server says when a game is over
@@ -136,9 +117,9 @@ export function installBoardBridge(pinia: Pinia): void{
 		if(!result){return false;}
 		gameData().result = result;
 		const left = (color: Color) => game.reserves[color].flats + game.reserves[color].caps;
-		if(result.includes('R')){legacy.gameOver();}
-		else if(game.position().every((sq) => sq)){legacy.gameOver('All spaces covered.');}
-		else{legacy.gameOver(left('white') === 0 ? 'All white pieces used.' : 'All black pieces used.');}
+		if(result.includes('R')){gameOver();}
+		else if(game.position().every((sq) => sq)){gameOver('All spaces covered.');}
+		else{gameOver(left('white') === 0 ? 'All white pieces used.' : 'All black pieces used.');}
 		return true;
 	};
 
@@ -158,11 +139,11 @@ export function installBoardBridge(pinia: Pinia): void{
 		animation.speed = settings().animationSpeed;
 		input = new InputSystem(world, animation, {
 			game: () => game,
-			canMove: () => legacy.checkIfMyMove() && !gameData().is_game_end,
+			canMove: () => checkIfMyMove() && !gameData().is_game_end,
 			play(move, end){
 				markLastMove(end, gameData().move_count);
 				lastMoved.push(end);
-				legacy.sendMove(move);
+				sendMove(move);
 				recordMove(move);
 				if(gameData().is_scratch){checkGameEnd();}
 				nextPly();
@@ -200,9 +181,9 @@ export function installBoardBridge(pinia: Pinia): void{
 		serverPmove(file: string, rank: number, capOrWall?: 'C' | 'W', skipAnimation?: boolean){
 			const g = gameData();
 			const oldpos = g.move_shown !== g.move_count ? g.move_shown : -1;
-			legacy.fastforward();
+			lastMove();
 			const sq = square(file, rank);
-			const moved = world!.place(sq, legacy.isWhitePieceToMove(), capOrWall === 'C' ? 'cap' : capOrWall === 'W' ? 'wall' : 'flat', g.move_count);
+			const moved = world!.place(sq, isWhitePieceToMove(), capOrWall === 'C' ? 'cap' : capOrWall === 'W' ? 'wall' : 'flat', g.move_count);
 			if(!moved.length){
 				console.warn('something is wrong');
 				return;
@@ -224,7 +205,7 @@ export function installBoardBridge(pinia: Pinia): void{
 		serverMmove(f1: string, r1: number, f2: string, r2: number, nums: number[], skipAnimation?: boolean){
 			const g = gameData();
 			const oldpos = g.move_shown !== g.move_count ? g.move_shown : -1;
-			legacy.fastforward();
+			lastMove();
 			const from = square(f1, r1), to = square(f2, r2);
 			const moved = world!.move(from, to, nums);
 			const df = Math.sign(to.file - from.file), dr = Math.sign(to.rank - from.rank);
@@ -256,7 +237,7 @@ export function installBoardBridge(pinia: Pinia): void{
 		showmove(no: number, override?: boolean){
 			const g = gameData();
 			if(g.move_count <= g.move_start || no > g.move_count || no < g.move_start || (g.move_shown === no && !override)){return;}
-			legacy.setShownMove(no);
+			setShownMove(no);
 			const position = history[no - g.move_start].map((sq) => sq.join(''));
 			// Already showing it, with nothing picked up: keep the pieces where they are, but end any move still
 			// animating, as board.js did by rebuilding them. A burst of server moves then plays only the last.
@@ -299,11 +280,11 @@ export function installBoardBridge(pinia: Pinia): void{
 			for(let ply = 0; ply < parsed.moves.length; ply++){
 				const move = parsed.moves[ply];
 				const dbs = g.opening === 'double black stack' && g.move_count === 0 ? /^2([a-h])([1-8])$/.exec(move) : null;
-				const placement = legacy.matchPTNPlacement(move), movement = legacy.matchPTNMovement(move);
+				const placement = matchPTNPlacement(move), movement = matchPTNMovement(move);
 				if(dbs || placement || movement){
 					// the rules have the last word: stop at the first move they refuse
 					try{
-						game.play(legacy.fromPTN(move));
+						game.play(fromPTN(move));
 					}
 					catch(e){
 						if(!(e instanceof IllegalMove)){throw e;}
@@ -320,7 +301,7 @@ export function installBoardBridge(pinia: Pinia): void{
 						continue;
 					}
 					const stone = dbs ? 'flat' : placed[1] === 'C' ? 'cap' : placed[1] === 'S' ? 'wall' : 'flat';
-					if(!w.place(sq, dbs ? false : legacy.isWhitePieceToMove(), stone, g.move_count).length){
+					if(!w.place(sq, dbs ? false : isWhitePieceToMove(), stone, g.move_count).length){
 						console.warn('bad PTN: too many pieces');
 						return;
 					}
@@ -344,20 +325,20 @@ export function installBoardBridge(pinia: Pinia): void{
 					console.warn('unparseable: ' + move);
 					continue;
 				}
-				legacy.notate(move);
+				notate(move);
 				nextPly();
 			}
 			markLastMove(lastMoved.at(-1), g.move_count - 1);
 			// an empty Result is a game still in progress
 			if(parsed.tags.Result){
 				g.result = parsed.tags.Result;
-				legacy.gameOver();
+				gameOver();
 			}
 			else{g.result = '';}
 		},
 		// Any valid TPS, with some liberties: a row cut short is empty to its end, the TPS tag name and the player and move are optional
 		loadtps(tps: string){
-			const parsed = legacy.parseTPS(tps);
+			const parsed = parseTPS(tps);
 			const g = gameData();
 			g.size = parsed.size;
 			board.clear();
@@ -404,7 +385,7 @@ export function installBoardBridge(pinia: Pinia): void{
 			const whites = count(true), blacks = count(false);
 			let info = '', play: string;
 			if(whites === 0 && blacks === 0){
-				legacy.initCounters(0);
+				initCounters(0);
 				g.my_color = 'white';
 				play = 'White should start the game by placing a black piece.';
 			}
@@ -415,7 +396,7 @@ export function installBoardBridge(pinia: Pinia): void{
 				return;
 			}
 			else if(blacks === 1 && whites === 0){
-				legacy.initCounters(1);
+				initCounters(1);
 				g.my_color = 'black';
 				if(player === 1){info = 'TPS has wrong player turn.';}
 				play = "It is black's turn to place the first white piece";
@@ -424,7 +405,7 @@ export function installBoardBridge(pinia: Pinia): void{
 				// at least one of each on the board: at least twice as many plies as one player has pieces
 				const least = Math.max(whites, blacks) * 2 + (player === 2 ? 1 : 0);
 				if(assumed < least){info = 'Initializing move number to correpond with the number of pieces on the board.';}
-				legacy.initCounters(Math.max(assumed, least));
+				initCounters(Math.max(assumed, least));
 				g.my_color = g.move_count % 2 === 0 ? 'white' : 'black';
 				play = `It is ${g.my_color}'s turn to play.`;
 			}
@@ -438,7 +419,7 @@ export function installBoardBridge(pinia: Pinia): void{
 			}
 			// a road, a full board, or a player out of pieces
 			if(checkGameEnd()){return;}
-			legacy.notate('load');
+			notate('load');
 			board.showmove(g.move_shown);
 			notify('info', info + ' ' + play);
 		}
@@ -519,10 +500,10 @@ export function installBoardBridge(pinia: Pinia): void{
 			const hs = getComputedStyle(header);
 			// the header's height inside its padding and border
 			const top = header.getBoundingClientRect().height - parseFloat(hs.paddingTop) - parseFloat(hs.paddingBottom) - parseFloat(hs.borderTopWidth) - parseFloat(hs.borderBottomWidth);
-			return {top: top + BOARD_PADDING, left: legacy.getLeftPadding(), right: legacy.getRightPadding(), bottom: BOARD_PADDING};
+			return {top: top + BOARD_PADDING, left: getLeftPadding(), right: getRightPadding(), bottom: BOARD_PADDING};
 		},
 		blackSide: () => !gameData().is_scratch && gameData().my_color === 'black',
-		get mobile(): boolean{return globalEval('ismobile');},
+		get mobile(): boolean{return boardMode.mobile;},
 		dark
 	};
 
@@ -532,12 +513,12 @@ export function installBoardBridge(pinia: Pinia): void{
 		scene.resize();
 		Object.assign(window, {canvas});
 		window.addEventListener('resize', onWindowResize, false);
-		window.addEventListener('keyup', legacy.onKeyUp, false);
+		window.addEventListener('keyup', onKeyUp, false);
 		canvas.addEventListener('mousedown', onDocumentMouseDown, false);
 		canvas.addEventListener('mouseup', onDocumentMouseUp, false);
 		canvas.addEventListener('mousemove', onDocumentMouseMove, false);
 		canvas.addEventListener('contextmenu', noMenu, false);
-		legacy.initBoard();
+		initBoard();
 		scene.applyRenderer();
 		scene.applySquares();
 		scene.applyPieceStyles();
@@ -547,8 +528,106 @@ export function installBoardBridge(pinia: Pinia): void{
 			(document.getElementById('loadptntext') as HTMLTextAreaElement).value = decodeURIComponent(location.search.split('?load=')[1]);
 			document.title = 'Tak Review';
 			legacy.playtakSession.hideLanding();
-			legacy.load();
+			load();
 		}
+	}
+
+	// ---- the 2D board: what PTN Ninja tells the page (src/features/board/ninja.ts) ----
+
+	let ninjaHasLoaded = false;
+	// whether PTN Ninja has said READY since this page loaded
+	let ninjaWasReady = false;
+	let stopListening: (() => void) | null = null;
+	// the settings PTN Ninja's own menu changes
+	const NINJA_UI: Record<string, SettingName> = {board3D: 'ninjaBoard3D', animateBoard: 'ninjaAnimations', axisLabels: 'ninjaAxisLabels',
+		axisLabelsSmall: 'ninjaAxisLabelsSmall', highlightSquares: 'ninjaHighlightSquares'};
+
+	function onNinja(action: string, value: any){
+		// loaded once it first sends the game; nothing before that counts
+		if(!ninjaHasLoaded){
+			if(action !== 'GAME_STATE'){return;}
+			ninjaHasLoaded = true;
+			settingsGlobals.load2DSettings();
+			initBoard();
+			server.connect();
+			if(location.search.startsWith('?load=')){
+				(document.getElementById('loadptntext') as HTMLTextAreaElement).value = decodeURIComponent(location.search.split('?load=')[1]);
+				document.title = 'Tak Review';
+				legacy.playtakSession.hideLanding();
+				load();
+			}
+		}
+		const g = gameData();
+		switch(action){
+			case 'SET_UI':
+				for(const [key, name] of Object.entries(NINJA_UI)){
+					if(key in value){(store.values as Record<string, unknown>)[name] = value[key];}
+				}
+				break;
+			case 'GAME_STATE':
+				if(!g.is_game_end && value.isGameEnd === true){
+					if(value.flatsWithoutKomi){g.flatCount = value.flatsWithoutKomi;}
+					if(value.result?.text){g.result = value.result.text;}
+					else if(g.is_scratch){g.result = 'Game Over';}
+					if(!g.is_scratch){handleGameOverState();}
+					gameOver();
+				}
+				break;
+			case 'INSERT_PLY': {
+				if(!g.is_scratch && !g.observing && checkIfMyMove()){
+					server.send(commands.move(g.id, fromPTN(value)));
+					setDisable2DBoard(true);
+				}
+				// Double Black Stack: white's first ply is "2a1", but PTN Ninja sends "a1". The server's move
+				// above is the same either way: fromPTN ignores a placement's count.
+				const ply = g.opening === 'double black stack' && g.move_count === 0 && !value.startsWith('2') ? '2' + value : value;
+				notate(ply);
+				incrementMoveCounter();
+				storeNotation();
+				// with its animations on, the sound lands as PTN Ninja's move does
+				if(settings().ninjaAnimations === true){setTimeout(playMoveSound, PTN_NINJA_ANIMATION_DURATION - SOUND_OFFSET_BEFORE_ANIMATION_END);}
+				else{playMoveSound();}
+				break;
+			}
+			case 'DELETE_PLY':
+				// only from a PTN Ninja that still echoes the page's commands; undoMove does this itself now
+				if(!g.observing && checkIfMyMove()){setDisable2DBoard(false);}
+				break;
+			case 'READY':
+				// PTN Ninja says READY each time it loads: the first is this page's own load, another means it
+				// reloaded itself, as after one of its releases, and lost its settings and game
+				if(ninjaWasReady){restore2DBoard();}
+				ninjaWasReady = true;
+				break;
+			case 'UNHANDLED_KEY':
+				onKeyUp(value);
+				break;
+		}
+	}
+
+	// a PTN Ninja that has just reloaded gets its settings, the game as it stands, and whose move it is
+	function restore2DBoard(){
+		if(!is2D()){return;}
+		const g = gameData();
+		settingsGlobals.load2DSettings();
+		set2DBoard(getNotation());
+		send2DAction('LAST');
+		setShownMove(g.move_count);
+		if(!g.is_scratch && !g.observing){set2DPlayer(g.my_color === 'white' ? 1 : 2);}
+		setDisable2DBoard(!(g.is_scratch || checkIfMyMove()));
+		forward2DGameTime();
+	}
+
+	function init2DBoard(){
+		set2DBoardPadding();
+		stopListening?.();
+		stopListening = onNinjaMessage(onNinja);
+		window.addEventListener('keyup', onKeyUp, false);
+	}
+
+	function removeBoardMessageHandler(){
+		stopListening?.();
+		stopListening = null;
 	}
 
 	// ---- settings ----
@@ -563,14 +642,14 @@ export function installBoardBridge(pinia: Pinia): void{
 		const custom = settings().ninjaCustomTheme;
 		if(custom){
 			try{
-				legacy.set2DUI({theme: JSON.parse(custom)});
+				set2DUI({theme: JSON.parse(custom)});
 				return;
 			}
 			catch{
 				// a theme that no longer reads falls back to the chosen one
 			}
 		}
-		legacy.set2DUI({theme: settings().ninjaTheme});
+		set2DUI({theme: settings().ninjaTheme});
 	};
 
 	// each setting's effect on the board in use when it changes
@@ -581,15 +660,15 @@ export function installBoardBridge(pinia: Pinia): void{
 		shadowMapSize: () => scene?.applyRenderer(),
 		ninjaTheme: apply2DTheme,
 		ninjaCustomTheme: apply2DTheme,
-		ninjaBoard3D: (v: boolean) => legacy.set2DUI({board3D: v}),
-		ninjaOrthographic: (v: boolean) => legacy.set2DUI({orthographic: v}),
-		ninjaPerspective: (v: number) => legacy.set2DUI({perspective: v}),
-		ninjaAnimations: (v: boolean) => legacy.set2DUI({animateBoard: v}),
-		ninjaAxisLabels: (v: boolean) => legacy.set2DUI({axisLabels: v}),
-		ninjaAxisLabelsSmall: (v: boolean) => legacy.set2DUI({axisLabelsSmall: v}),
-		ninjaHighlightSquares: (v: boolean) => legacy.set2DUI({highlightSquares: v}),
+		ninjaBoard3D: (v: boolean) => set2DUI({board3D: v}),
+		ninjaOrthographic: (v: boolean) => set2DUI({orthographic: v}),
+		ninjaPerspective: (v: number) => set2DUI({perspective: v}),
+		ninjaAnimations: (v: boolean) => set2DUI({animateBoard: v}),
+		ninjaAxisLabels: (v: boolean) => set2DUI({axisLabels: v}),
+		ninjaAxisLabelsSmall: (v: boolean) => set2DUI({axisLabelsSmall: v}),
+		ninjaHighlightSquares: (v: boolean) => set2DUI({highlightSquares: v}),
 		// the game header covers both the turn strip and the clocks inside it
-		ninjaHeader: (v: boolean) => legacy.set2DUI({turnIndicator: v, gameTimer: v}),
+		ninjaHeader: (v: boolean) => set2DUI({turnIndicator: v, gameTimer: v}),
 		animations(v: boolean){if(animation){animation.enabled = v;}},
 		animationSpeed(v: number){if(animation){animation.speed = v;}},
 		shadows: () => scene?.applyLighting(),
@@ -670,19 +749,19 @@ export function installBoardBridge(pinia: Pinia): void{
 			const want2D = mode === '2d';
 			// clicking the board already in use must not tear it down and rebuild it
 			if(want2D === is2D()){return;}
-			globalEval('isSwitchingBoardMode = true');
-			legacy.removeBoardMessageHandler();
-			legacy.removeEventListeners();
+			boardSwitch.switching = true;
+			removeBoardMessageHandler();
+			removeEventListeners();
 			store.values.board2D = want2D;
-			globalEval(`is2DBoard = ${want2D}`);
+			boardMode.is2D = want2D;
 			settingsGlobals.updateBoardModeButtons();
 			document.getElementById('gamecanvas')!.style.display = want2D ? 'none' : 'block';
 			document.getElementById('ninja-wrapper')!.style.display = want2D ? 'block' : 'none';
 			const g = gameData();
 			if(want2D){
 				settingsGlobals.load2DSettings();
-				legacy.init2DBoard();
-				legacy.set2DBoard(`[Size "${g.size}"][Komi "${g.komi}"][Flats "${g.pieces}"][Caps "${g.capstones}"]`);
+				init2DBoard();
+				set2DBoard(`[Size "${g.size}"][Komi "${g.komi}"][Flats "${g.pieces}"][Caps "${g.capstones}"]`);
 			}
 			else{
 				settingsGlobals.loadCustomPieceStyles();
@@ -691,14 +770,14 @@ export function installBoardBridge(pinia: Pinia): void{
 			if(localStorage.getItem('currentGame') && want2D){
 				// the PTN Ninja iframe needs a moment to load before it takes the game
 				setTimeout(() => {
-					legacy.loadCurrentGameState();
-					legacy.processPendingServerMoves();
+					loadCurrentGameState();
+					processPendingServerMoves();
 				}, 400);
 			}
 			else{
 				// straight away, so the empty board init3DBoard built is replaced before it is ever drawn
-				if(localStorage.getItem('currentGame')){legacy.loadCurrentGameState();}
-				legacy.processPendingServerMoves();
+				if(localStorage.getItem('currentGame')){loadCurrentGameState();}
+				processPendingServerMoves();
 			}
 		},
 		// a piece texture, offered in both colors' piece menus under its file name
@@ -824,8 +903,43 @@ export function installBoardBridge(pinia: Pinia): void{
 	};
 
 	Object.assign(window, {
-		// canvas: null until the 3D board starts; removeEventListeners (game-interface.js) reads it from a 2D start
+		// canvas: null until the 3D board starts; removeEventListeners (src/features/game/play.ts) reads it from a 2D start
 		board, animation: animationGlobal, boardProbe, dontanimate: false, canvas: null, generateCamera, init3DBoard,
-		onWindowResize, onDocumentMouseDown, onDocumentMouseUp, onDocumentMouseMove, ...settingsGlobals
+		onWindowResize, onDocumentMouseDown, onDocumentMouseUp, onDocumentMouseMove, init2DBoard, removeBoardMessageHandler, ...settingsGlobals
 	});
+
+	// ---- start-up: the chat, the connection and a board ----
+
+	return function start(){
+		boardMode.is2D = prefers2DBoard();
+		window.chathandler.init();
+		// the 2D board connects once PTN Ninja is ready
+		if(!boardMode.is2D){server.connect();}
+		// iOS: no pinch zoom of the whole page
+		if(/iphone|ipod|ipad/.test(navigator.userAgent.toLowerCase())){
+			const body = document.body as HTMLElement & Record<string, unknown>;
+			body.ongesturestart = body.ongesturechange = body.ongestureend = (ev: Event) => ev.preventDefault();
+		}
+		clearStoredNotation();
+		settingsGlobals.applyClearColor();
+		// the game header (turn, names, clocks) as you chose it
+		const header = settings().ninjaHeader;
+		const params = `&moveNumber=false&unplayedPieces=true&disableStoneCycling=true&showBoardPrefsBtn=false&disableNavigation=true&disablePTN=true&disableText=true&flatCounts=false&turnIndicator=${header}&gameTimer=${header}&showHeader=false&showEval=false&showRoads=false&stackCounts=false&notifyGame=false`;
+		// PTN Ninja's next release everywhere but the live site
+		const host = location.host;
+		const next = host.includes('localhost') || host.includes('127.0.0.1') || host.startsWith('192.168.') || host.includes('beta.playtak.com');
+		(document.getElementById('ninja') as HTMLIFrameElement).src = (next ? 'https://next.ptn.ninja/' : 'https://ptn.ninja/') + params;
+		// three.js needs WebGL2; without it (iOS 14 and older, blocklisted GPUs) the 2D board
+		if(boardMode.is2D || !document.createElement('canvas').getContext('webgl2')){
+			document.getElementById('ninja-wrapper')!.style.display = 'block';
+			boardMode.is2D = true;
+			init2DBoard();
+		}
+		else{
+			settingsGlobals.loadCustomPieceStyles();
+			init3DBoard();
+		}
+		settingsGlobals.updateBoardModeButtons();
+		storeNotation();
+	};
 }

@@ -42,7 +42,7 @@ This starts the Vite dev server with hot reloading.
 - `pnpm perf`: load times of `dist/` on a simulated phone over slow connections, averaged over five first visits (run `pnpm build` first). `--base <dir>` compares against another build and fails if any time is more than 10% slower. `--bytes` counts the bytes each route downloads instead, without throttling, in seconds; CI runs that against the target branch on every pull request. `--url https://playtak.com/` measures a live site. Options are listed at the top of `tests/perf/measure.js`
 - `pnpm test:e2e`: browser tests and screenshot checks (Playwright) against the production build. Run it locally: screenshot references are recorded on macOS and CI does not run it
 
-To play locally against the live PlayTak server uncomment the server URL line in `public/js/server.js` and reload
+To play locally against the live PlayTak server, have `serverUrl` in `src/shared/connection/connection.ts` return `wss://playtak.com/ws` and reload
 
 
 ## TODO

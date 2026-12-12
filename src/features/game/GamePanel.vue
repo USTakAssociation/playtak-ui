@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The game panel beside the board: the players, the rules, the moves and the controls. The old
-// scripts still mark the undo and draw buttons (#undo, #draw); the panels store shows and hides it.
+// The game panel beside the board: the players, the rules, the moves and the controls. The panels
+// store shows and hides it.
 import PlayerBox from './PlayerBox.vue';
 import RulesStrip from './RulesStrip.vue';
 import MoveList from './MoveList.vue';
@@ -8,19 +8,9 @@ import {useGameStore}from './store.ts';
 import {usePanelsStore}from '../layout/panels.ts';
 import type {Request}from './store.ts';
 
-// The old scripts' globals, through a binding: a template looks a bare name up on the component,
-// never on the page, so a call to a global from it does nothing.
-// main.js and server.js
-const legacy = window as unknown as {
-	undoButton(): void;
-	fastrewind(): void;
-	stepback(): void;
-	stepforward(): void;
-	fastforward(): void;
-	downloadNotation(id: string): void;
-	copyNotationLink(): void;
-	server: {draw(): void; giveTime(): void; resign(): void};
-};
+import {firstMove, lastMove, nextMove, previousMove, undoButton}from './play.ts';
+import {downloadNotation, copyNotationLink}from './notation.ts';
+import {server}from './server.ts';
 
 const game = useGameStore();
 const panels = usePanelsStore();
@@ -38,7 +28,7 @@ const looks = (request: Request, open: string, mine: string, theirs: string) => 
 			<div class="optlist center">
 				<button
 					class="navitem"
-					@click="legacy.undoButton()"
+					@click="undoButton()"
 					data-toggle="tooltip" data-placement="auto" title="Undo move - Only works if your opponent undoes as well"
 				>
 					<!-- PD Icon https://www.svgrepo.com/svg/499658/undo -->
@@ -47,7 +37,7 @@ const looks = (request: Request, open: string, mine: string, theirs: string) => 
 					</svg>
 				</button> <button
 					class="navitem"
-					@click="legacy.server.draw()"
+					@click="server.draw()"
 					data-toggle="tooltip" data-placement="auto" title="Request draw - Game is drawn if your opponent agrees"
 				>
 					<!-- MDI Icon (Apache 2.0) - handshake-outline - https://pictogrammers.com/library/mdi/icon/handshake-outline/ -->
@@ -58,7 +48,7 @@ const looks = (request: Request, open: string, mine: string, theirs: string) => 
 					</svg>
 				</button> <button
 					class="navitem"
-					@click="legacy.server.giveTime()"
+					@click="server.giveTime()"
 					data-toggle="tooltip" data-placement="auto" title="Give 15 seconds to your opponent"
 				>
 					<!-- Clock Plus Icon - Dazzle UI | https://www.svgrepo.com/svg/532112/clock-plus -->
@@ -68,7 +58,7 @@ const looks = (request: Request, open: string, mine: string, theirs: string) => 
 					</svg>
 				</button> <button
 					class="navitem"
-					@click="legacy.server.resign()"
+					@click="server.resign()"
 					data-toggle="tooltip" data-placement="auto" title="Resign - You lose the game immediately"
 				>
 					<!-- MIT Icon https://www.svgrepo.com/svg/372434/flag -->
@@ -86,7 +76,7 @@ const looks = (request: Request, open: string, mine: string, theirs: string) => 
 			</div>
 
 			<div class="optlist center">
-				<button class="navitem" @click="legacy.fastrewind()" data-toggle="tooltip" data-placement="auto" title="Jump to the start of the game">
+				<button class="navitem" @click="firstMove()" data-toggle="tooltip" data-placement="auto" title="Jump to the start of the game">
 					<!-- PD Icon https://www.svgrepo.com/svg/489570/player-previous -->
 					<svg class="action-icon" viewBox="0 0 24 24" fill="none">
 						<g clip-path="url(#clip0_429_11234)" fill="none" stroke="var(--primary-stroke-color)">
@@ -94,7 +84,7 @@ const looks = (request: Request, open: string, mine: string, theirs: string) => 
 							<path d="M3 13.7321C1.66667 12.9623 1.66667 11.0377 3 10.2679L12 5.0718C13.3333 4.302 15 5.26425 15 6.80385L15 17.1962C15 18.7358 13.3333 19.698 12 18.9282L3 13.7321Z" stroke-width="2" stroke-linejoin="round"/>
 						</g>
 					</svg>
-				</button> <button class="navitem" @click="legacy.stepback()" data-toggle="tooltip" data-placement="auto" title="Step back one move">
+				</button> <button class="navitem" @click="previousMove()" data-toggle="tooltip" data-placement="auto" title="Step back one move">
 					<!-- PD Icon https://www.svgrepo.com/svg/489569/player-start -->
 					<svg class="action-icon" viewBox="0 0 24 24" fill="none">
 						<g clip-path="url(#clip0_429_11145)" fill="none" stroke="var(--primary-stroke-color)">
@@ -102,7 +92,7 @@ const looks = (request: Request, open: string, mine: string, theirs: string) => 
 							<path d="M4 19L4 5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 						</g>
 					</svg>
-				</button> <button class="navitem" @click="legacy.stepforward()" data-toggle="tooltip" data-placement="auto" title="Step forward one move">
+				</button> <button class="navitem" @click="nextMove()" data-toggle="tooltip" data-placement="auto" title="Step forward one move">
 					<!-- PD Icon https://www.svgrepo.com/svg/489564/player-end -->
 					<svg class="action-icon" viewBox="0 0 24 24" fill="none">
 						<g clip-path="url(#clip0_429_11142)" fill="none" stroke="var(--primary-stroke-color)">
@@ -110,7 +100,7 @@ const looks = (request: Request, open: string, mine: string, theirs: string) => 
 							<path d="M20 5V19" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 						</g>
 					</svg>
-				</button> <button class="navitem" @click="legacy.fastforward()" data-toggle="tooltip" data-placement="auto" title="Jump to the end of the game">
+				</button> <button class="navitem" @click="lastMove()" data-toggle="tooltip" data-placement="auto" title="Jump to the end of the game">
 					<!-- PD Icon https://www.svgrepo.com/svg/489566/player-next -->
 					<svg class="action-icon" viewBox="0 0 24 24" fill="none">
 						<g clip-path="url(#clip0_429_11073)" fill="none" stroke="var(--primary-stroke-color)">
@@ -125,7 +115,7 @@ const looks = (request: Request, open: string, mine: string, theirs: string) => 
 				<a
 					id="download_notation"
 					class="navitem"
-					@click="legacy.downloadNotation('download_notation')"
+					@click="downloadNotation('download_notation')"
 					data-toggle="tooltip" data-placement="auto" title="Download the game as a PTN-file"
 					href="#"
 				>
@@ -135,7 +125,7 @@ const looks = (request: Request, open: string, mine: string, theirs: string) => 
 					</svg>
 				</a> <button
 					class="navitem"
-					@click="legacy.copyNotationLink()"
+					@click="copyNotationLink()"
 					data-toggle="tooltip" data-placement="auto" title="Copy a link to this game to your clipboard"
 				>
 					<!-- MLP Icon https://www.svgrepo.com/svg/503047/link -->

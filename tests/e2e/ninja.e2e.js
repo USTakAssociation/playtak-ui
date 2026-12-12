@@ -1,0 +1,106 @@
+/**
+ * The 2D board, PTN Ninja in an iframe, as the page answers it. A stand-in page plays PTN Ninja: it
+ * keeps what the page sends it and posts what PTN Ninja would. The test plays the server's part.
+ */
+
+import {test, expect}from '@playwright/test';
+
+let errors;
+let socket;
+let sent;
+
+// keeps every message the page sends it
+const NINJA = '<!DOCTYPE html><script>window.got = []; addEventListener("message", (e) => got.push(e.data));</script>';
+
+test.beforeEach(async({page}) => {
+	errors = [];
+	sent = [];
+	socket = null;
+	page.on('pageerror', (e) => errors.push(e.stack || e.message));
+	await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+	await page.route(/^https:\/\/(next\.)?ptn\.ninja\//, (r) => r.fulfill({contentType: 'text/html', body: NINJA}));
+	await page.routeWebSocket(/.*/, (ws) => {
+		socket = ws;
+		ws.onMessage((m) => {
+			const line = String(m).trim();
+			if(line.startsWith('Login Guest')){reply('Welcome Guest1!');}
+			else if(line !== 'PING' && !line.startsWith('Client') && !line.startsWith('Protocol')){sent.push(line);}
+		});
+	});
+	await page.addInitScript(() => {
+		if(!localStorage.getItem('playtak.settings')){localStorage.setItem('playtak.settings', JSON.stringify({version: 1, values: {board2D: true}}));}
+	});
+	await page.goto('/');
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
+});
+
+test.afterEach(() => {
+	expect(errors).toEqual([]);
+});
+
+function reply(...lines){
+	for(const line of lines){socket.send(Buffer.from(line));}
+}
+
+const ninja = (page) => page.frame({url: /ptn\.ninja/});
+// a message from PTN Ninja
+const post = (page, action, value) => ninja(page).evaluate(([action, value]) => parent.postMessage({action, value}, '*'), [action, value]);
+// what the page has sent PTN Ninja since last asked
+const got = (page) => ninja(page).evaluate(() => got.splice(0));
+
+// PTN Ninja counts as loaded once it first sends the game: only then does the page connect
+async function loaded(page){
+	await expect.poll(() => ninja(page)?.evaluate(() => true)).toBe(true);
+	await post(page, 'GAME_STATE', {});
+	await expect.poll(() => socket).toBeTruthy();
+	await page.evaluate(() => hideElement('landing'));
+}
+
+test('nothing counts until PTN Ninja first sends the game, and no other window counts at all', async({page}) => {
+	await expect.poll(() => ninja(page)?.evaluate(() => true)).toBe(true);
+	await post(page, 'READY');
+	await page.evaluate(() => postMessage({action: 'GAME_STATE', value: {}}, '*'));
+	await page.waitForTimeout(300);
+	expect(socket).toBe(null);
+	await loaded(page);
+});
+
+test('its own menu changes the settings', async({page}) => {
+	await loaded(page);
+	await post(page, 'SET_UI', {animateBoard: false, axisLabels: false, board3D: true});
+	await expect.poll(() => page.evaluate(() => ['ninjaAnimations', 'ninjaAxisLabels', 'ninjaBoard3D', 'ninjaHighlightSquares'].map((n) => playtakSettings.get(n))))
+		.toEqual([false, false, true, null]);
+});
+
+test('a move on it in your game goes to the server, and the board waits for the reply', async({page}) => {
+	await loaded(page);
+	await page.evaluate(() => playtakSession.guestLogIn());
+	await expect.poll(() => page.evaluate(() => server.myname)).toBe('Guest1');
+	reply('Game Start 8 Guest1 vs bob white 5 600 20 0 0 21 1 0 0 0 0 0 0');
+	await expect.poll(() => page.evaluate(() => playtakGame.data.id)).toBe(8);
+	sent.length = 0;
+	await got(page);
+	await post(page, 'INSERT_PLY', 'a1');
+	await expect.poll(() => sent).toEqual(['Game#8 P A1']);
+	expect(await got(page)).toContainEqual({action: 'SET_UI', value: {disableBoard: true}});
+	expect(await page.evaluate(() => playtakGame.data.move_count)).toBe(1);
+});
+
+test('a Double Black Stack game writes white\'s first ply as the stack it is', async({page}) => {
+	await loaded(page);
+	await page.evaluate(() => {
+		playtakGame.data.is_scratch = true;
+		playtakGame.data.opening = 'double black stack';
+	});
+	await post(page, 'INSERT_PLY', 'a1');
+	await expect.poll(() => page.evaluate(() => getNotation())).toContain('2a1');
+	expect(sent).toEqual([]);
+});
+
+test('a PTN Ninja that reloads itself gets the game back', async({page}) => {
+	await loaded(page);
+	await post(page, 'READY');
+	await got(page);
+	await post(page, 'READY');
+	await expect.poll(async() => (await got(page)).map((m) => m.action)).toEqual(expect.arrayContaining(['SET_CURRENT_PTN', 'LAST']));
+});

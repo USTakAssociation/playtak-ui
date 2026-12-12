@@ -1,13 +1,13 @@
 // window.chathandler: what the old scripts still call to drive chat, now the chat store.
-// server.js feeds it messages and game rooms and shows the panel, main.js starts it.
+// The server (src/features/game/server.ts) feeds it messages and game rooms and shows the panel, the board bridge's start-up starts it.
 // Deleted once those move to Vue.
 import type {Pinia}from 'pinia';
 import {useChatStore, type RoomKind}from '../features/chat/store.ts';
 import {challenge}from '../features/create-game/form.ts';
+import {server}from '../features/game/server.ts';
 import {usePanelsStore}from '../features/layout/panels.ts';
 
 // the old scripts' globals this reaches
-declare const server: {send(line: string): void; myname: string};
 declare const gameData: {chatRoom?: string; lastMoveLabel?: string; lastShownMoveLabel?: string};
 
 declare global{

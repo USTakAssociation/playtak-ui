@@ -36,6 +36,8 @@ export interface GameData{
 	move_start: number;
 	move_shown: number;
 	result: string;
+	// the top flats at the end, white then black, without komi: set by ./play.ts and the 2D board
+	flatCount?: [number, number];
 	// the game has ended and play cannot continue
 	is_game_end: boolean;
 	// the connection dropped mid-game: locked until the server has the game again

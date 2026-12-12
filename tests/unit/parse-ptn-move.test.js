@@ -9,19 +9,7 @@
  */
 
 import {describe, it, expect}from 'vitest';
-import {readFileSync}from 'fs';
-import {fileURLToPath}from 'url';
-import path from 'path';
-
-// ptn.js is a plain script of globals rather than a module, so evaluate it and
-// pull the functions out instead of importing it.
-const here = path.dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(path.join(here, '..', '..', 'public', 'js', 'ptn.js'), 'utf8');
-const start = source.indexOf('const PTN_PLACEMENT_RE');
-const end = source.indexOf('function ptnDurationToSeconds');
-const {matchPTNPlacement, matchPTNMovement} = new Function(
-	source.slice(start, end) + '\nreturn {matchPTNPlacement, matchPTNMovement};'
-)();
+import {matchPTNPlacement, matchPTNMovement}from '../../src/shared/ptn/ptn.ts';
 
 describe('matchPTNPlacement', () => {
 	it('accepts a flat, wall and capstone on every rank', () => {

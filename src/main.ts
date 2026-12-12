@@ -10,10 +10,10 @@ import {installSessionBridge}from './legacy/session-bridge.ts';
 import {installTooltips}from './shared/ui/tooltips.ts';
 import {installPageSettings}from './features/settings/page.ts';
 import {installBoardBridge}from './legacy/board-bridge.ts';
+import {installServer}from './features/game/server.ts';
 
 const pinia = createPinia();
 createApp(App).use(pinia).use(makeRouter()).mount('#app');
-// before the old scripts run: they read settings and the game and call chat as soon as they start
 installSettingsBridge(pinia);
 installPageSettings(pinia);
 installChatBridge(pinia);
@@ -21,4 +21,8 @@ installLobbyBridge(pinia);
 installGameBridge(pinia);
 installSessionBridge(pinia);
 installTooltips();
-installBoardBridge(pinia);
+const startBoards = installBoardBridge(pinia);
+// last, so the stores have heard each line from the server first
+installServer();
+// once every script on the page has run, as jQuery's ready did
+setTimeout(startBoards);
