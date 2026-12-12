@@ -13,6 +13,8 @@ export default defineConfig({
 		viewport: {width: 1280, height: 800},
 		deviceScaleFactor: 1,
 		browserName: 'chromium',
+		// page.route cannot see what a service worker answers; tests/e2e/pwa.e2e.js turns it back on
+		serviceWorkers: 'block',
 		// headless Chromium has no GPU; SwiftShader gives software WebGL that renders the same on every run
 		launchOptions: {args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']}
 	},
