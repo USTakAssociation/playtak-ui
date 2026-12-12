@@ -3,6 +3,7 @@ import Table from '../../shared/ui/Table.vue';
 import AppDialog from '../../shared/ui/AppDialog.vue';
 import SeekRows from './SeekRows.vue';
 import {useLobbyStore}from './store.ts';
+import SwordsIcon from '../../shared/icons/SwordsIcon.vue';
 
 const lobby = useLobbyStore();
 </script>
@@ -10,19 +11,7 @@ const lobby = useLobbyStore();
 <template>
 	<AppDialog id="joingame-modal" class="lobby-dialog lobby-dialog--join" size="lg">
 		<template #title>
-			<!-- Lucide Icons (ISC) - swords - https://lucide.dev/icons/swords -->
-			<svg class="size--20" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-				<g fill="none" stroke="var(--primary-stroke-color)" stroke-width="2" >
-					<path vector-effect="non-scaling-stroke" d="m13 19 6-6" />
-					<path vector-effect="non-scaling-stroke" d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5" />
-					<path vector-effect="non-scaling-stroke" d="m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586" />
-					<path vector-effect="non-scaling-stroke" d="m16 16 4 4" />
-					<path vector-effect="non-scaling-stroke" d="m19 21 2-2" />
-					<path vector-effect="non-scaling-stroke" d="m5 14 4 4" />
-					<path vector-effect="non-scaling-stroke" d="m5 21-2-2" />
-					<path vector-effect="non-scaling-stroke" d="M7.5 16.5 4 20" />
-				</g>
-			</svg>
+			<SwordsIcon class="size--20" />
 			Join Game
 		</template>
 		<h4>Available Player Games</h4>

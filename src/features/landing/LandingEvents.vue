@@ -5,6 +5,7 @@ import Button from '../../shared/ui/Button.vue';
 import LoadingIcon from '../../shared/ui/LoadingIcon.vue';
 import {useSessionStore}from '../session/store.ts';
 import {categoryKey, dates, fetchEvents, links, type Events}from './events.ts';
+import CloseIcon from '../../shared/icons/CloseIcon.vue';
 
 const session = useSessionStore();
 const events = ref<Events>({categories: [], data: []});
@@ -30,10 +31,7 @@ onMounted(async() => {
 				<h2>Upcoming <b>Events</b></h2>
 				<div v-show="session.status === 'in'" id="close-events">
 					<Button :variant="null" pill class="display--flex justify-content--center align-items--center" data-toggle="tooltip" data-placement="auto" title="close" @click="session.landing = false">
-										<!-- MLP Icon https://www.svgrepo.com/svg/503004/close -->
-										<svg class="events__close-icon" viewBox="0 0 24 24" fill="none">
-											<path fill-rule="evenodd" clip-rule="evenodd" d="M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z"/>
-										</svg>
+										<CloseIcon class="events__close-icon" fill="none" />
 					</Button>
 				</div>
 			</div>

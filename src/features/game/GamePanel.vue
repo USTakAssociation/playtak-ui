@@ -11,11 +11,13 @@ import type {Request}from './store.ts';
 import {firstMove, lastMove, nextMove, previousMove, undoButton}from './play.ts';
 import {downloadNotation, copyNotationLink}from './notation.ts';
 import {server}from './server.ts';
-import {ref, watch}from 'vue';
+import {watch, useTemplateRef}from 'vue';
+import DownloadIcon from '../../shared/icons/DownloadIcon.vue';
+import LinkIcon from '../../shared/icons/LinkIcon.vue';
 
 const game = useGameStore();
 const panels = usePanelsStore();
-const moves = ref<HTMLElement>();
+const moves = useTemplateRef<HTMLElement>('moves');
 // down to the newest move as each is written, once it is drawn
 watch(() => game.plies.length + (game.ended ? 1 : 0), (n, before) => {
 	if(n > before){moves.value?.scrollTo(0, 10000);}
@@ -127,19 +129,13 @@ const looks = (request: Request) => request ? {class: ['game-panel__request', {o
 					data-toggle="tooltip" data-placement="auto" title="Download the game as a PTN-file"
 					href="#"
 				>
-					<!-- PD Icon https://www.svgrepo.com/svg/381635/file-download -->
-					<svg class="size--24" viewBox="0 0 24 24">
-						<path fill-rule="evenodd" d="M15,3.41421356 L15,7 L18.5857864,7 L15,3.41421356 Z M19,9 L15,9 C13.8954305,9 13,8.1045695 13,7 L13,3 L5,3 L5,21 L19,21 L19,9 Z M5,1 L15.4142136,1 L21,6.58578644 L21,21 C21,22.1045695 20.1045695,23 19,23 L5,23 C3.8954305,23 3,22.1045695 3,21 L3,3 C3,1.8954305 3.8954305,1 5,1 Z M11,14.5857864 L11,10 L13,10 L13,14.5857864 L14.2928932,13.2928932 L15.7071068,14.7071068 L12,18.4142136 L8.29289322,14.7071068 L9.70710678,13.2928932 L11,14.5857864 Z"/>
-					</svg>
+					<DownloadIcon class="size--24" />
 				</a> <button
 					class="bare-button"
 					@click="copyNotationLink()"
 					data-toggle="tooltip" data-placement="auto" title="Copy a link to this game to your clipboard"
 				>
-					<!-- MLP Icon https://www.svgrepo.com/svg/503047/link -->
-					<svg class="size--24" viewBox="0 0 24 24" fill="none">
-						<path fill-rule="evenodd" clip-rule="evenodd" d="M10.975 14.51a1.05 1.05 0 0 0 0-1.485 2.95 2.95 0 0 1 0-4.172l3.536-3.535a2.95 2.95 0 1 1 4.172 4.172l-1.093 1.092a1.05 1.05 0 0 0 1.485 1.485l1.093-1.092a5.05 5.05 0 0 0-7.142-7.142L9.49 7.368a5.05 5.05 0 0 0 0 7.142c.41.41 1.075.41 1.485 0zm2.05-5.02a1.05 1.05 0 0 0 0 1.485 2.95 2.95 0 0 1 0 4.172l-3.5 3.5a2.95 2.95 0 1 1-4.171-4.172l1.025-1.025a1.05 1.05 0 0 0-1.485-1.485L3.87 12.99a5.05 5.05 0 0 0 7.142 7.142l3.5-3.5a5.05 5.05 0 0 0 0-7.142 1.05 1.05 0 0 0-1.485 0z"/>
-					</svg>
+					<LinkIcon class="size--24" />
 				</button>
 			</div>
 

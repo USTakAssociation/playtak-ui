@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // A modal on the native <dialog> (Escape, focus, backdrop), with Bootstrap's modal markup inside.
-import {onBeforeUnmount, ref, watch}from 'vue';
+import {onBeforeUnmount, ref, watch, useTemplateRef}from 'vue';
 import {hideDialog, openDialogs}from './dialogs.ts';
+import CloseIcon from '../icons/CloseIcon.vue';
 
 const props = defineProps<{
 	id: string;
@@ -10,7 +11,7 @@ const props = defineProps<{
 	bodyClass?: string;
 }>();
 
-const dialog = ref<HTMLDialogElement>();
+const dialog = useTemplateRef<HTMLDialogElement>('dialog');
 // the "show" class, which runs the fade and slide in, and back out
 const shown = ref(false);
 // Bootstrap's fade out takes .15s
@@ -72,8 +73,7 @@ onBeforeUnmount(() => {
 				<div class="modal-header">
 					<h4 class="modal-title"><slot name="title" /></h4>
 					<button type="button" class="close" aria-label="Close" @click="hideDialog(id)">
-						<!-- MLP Icon https://www.svgrepo.com/svg/503004/close -->
-						<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" clip-rule="evenodd" d="M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z" /></svg>
+						<CloseIcon aria-hidden="true" focusable="false" />
 					</button>
 				</div>
 				<div class="modal-body" :class="bodyClass">

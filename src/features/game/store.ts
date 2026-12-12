@@ -1,5 +1,6 @@
 // The game on the board, as the panel shows it. `data` is window.gameData, which the bridges still write.
 import {defineStore}from 'pinia';
+import {computed, ref}from 'vue';
 import type {Color, Opening}from './tak-game.ts';
 import type {Ply}from './format.ts';
 
@@ -67,116 +68,119 @@ export interface ServerClock{white: number; black: number; at: number}
 let ticking: ReturnType<typeof setTimeout> | null = null;
 let hurried = false;
 
-export const useGameStore = defineStore('game', {
-	state: () => ({
-		data: defaultGameData(),
-		names: {white: 'You', black: 'You'} as Record<Color, string>,
-		// yours in your own game, black otherwise
-		bottom: 'black' as Color,
-		// milliseconds left, as last drawn, and whether a low clock shows in red
-		clocks: {white: 0, black: 0} as Record<Color, number>,
-		serverClock: null as ServerClock | null,
-		hurry: {white: false, black: false} as Record<Color, boolean>,
-		// each ply as written, then the result
-		plies: [] as Ply[],
-		ended: '',
-		// after a game, the button that brings back the game over box
-		gameOverButton: false,
-		// the game over box: the result, shown bold (null for none), and how the game ended
-		gameOverResult: null as string | null,
-		gameOverText: '',
-		// its Request Rematch: shown after a game against a person, off once asked
-		rematchShown: false,
-		rematchDisabled: false,
-		// the New Game dialog: Create is off while a seek is out or a game starts; Remove Seek shows while a seek is out
-		createDisabled: false,
-		seekOut: false,
-		removeSeekDisabled: false,
-		undo: '' as Request,
-		draw: '' as Request
-	}),
-	getters: {
-		toMove: (state): Color => state.data.move_count % 2 === 0 ? 'white' : 'black',
-		top: (state): Color => state.bottom === 'white' ? 'black' : 'white',
-		// always on a scratch board, never while watching or reconnecting
-		myMove(state): boolean{
-			if(state.data.is_scratch){return true;}
-			if(state.data.observing || state.data.awaiting_reconnect){return false;}
-			return this.toMove === state.data.my_color;
-		}
-	},
-	actions: {
-		// resets every field; returns the object window.gameData is
-		resetData(){
-			this.data = defaultGameData();
-			return this.data;
-		},
-		// a name left out stays as it is
-		setNames(white?: string, black?: string){
-			if(white !== undefined){this.names.white = white;}
-			if(black !== undefined){this.names.black = black;}
-		},
-		// `ply` counts from 0; a TPS start is written "load" at the ply before it
-		notate(ply: number, text: string){
-			this.plies.push({ply, text});
-		},
-		// removes the last ply and any result; returns whether there was one
-		unnotate(){
-			const ended = Boolean(this.ended);
-			this.ended = '';
-			this.plies.pop();
-			return ended;
-		},
-		clearNotation(){
-			this.plies = [];
-			this.ended = '';
-		},
-		// below ten seconds a clock shows in red, unless noHurry
-		setClocks(white: number, black: number, noHurry = false){
-			this.clocks = {white, black};
-			this.hurry = {white: !noHurry && white <= 10000, black: !noHurry && black <= 10000};
-		},
-		// a Time message: the server's clocks, counted down from now
-		clockFromServer(white: number, black: number){
-			this.serverClock = {white, black, at: performance.now()};
-			this.runClock();
-		},
-		// the server's clocks, less the time since on the side to move
-		clocksNow(): Record<Color, number> | null{
-			const last = this.serverClock;
-			if(!last){return null;}
-			const now = {white: last.white, black: last.black};
-			if(this.data.move_count > 0 && !this.data.is_game_end){
-				now[this.toMove] = Math.max(now[this.toMove] - (performance.now() - last.at), 0);
-			}
-			return now;
-		},
-		// draws the clocks and ticks on; the server runs them only between the first move and the end
-		runClock(){
-			const now = this.clocksNow();
-			if(!now){return;}
-			this.setClocks(now.white, now.black);
-			if(this.data.move_count === 0 || this.data.is_game_end){
-				this.stopClock();
-				return;
-			}
-			const left = now[this.toMove];
-			if(left <= 10000 && this.myMove && !hurried){
-				hurried = true;
-				const sound = document.getElementById('hurry-sound') as HTMLAudioElement | null;
-				if(sound){
-					sound.currentTime = 0;
-					void sound.play().catch(() => {});
-				}
-			}
-			if(!this.myMove){hurried = false;}
-			if(ticking !== null){clearTimeout(ticking);}
-			// at zero nothing changes until the server says
-			ticking = setTimeout(() => this.runClock(), left > 0 ? ((left - 1) % 100) + 1 : 100);
-		},
-		stopClock(){
-			if(ticking !== null){clearTimeout(ticking);}
-			ticking = null;
-		}
+export const useGameStore = defineStore('game', () => {
+	const data = ref(defaultGameData());
+	const names = ref<Record<Color, string>>({white: 'You', black: 'You'});
+	// yours in your own game, black otherwise
+	const bottom = ref<Color>('black');
+	// milliseconds left, as last drawn, and whether a low clock shows in red
+	const clocks = ref<Record<Color, number>>({white: 0, black: 0});
+	const serverClock = ref<ServerClock | null>(null);
+	const hurry = ref<Record<Color, boolean>>({white: false, black: false});
+	// each ply as written, then the result
+	const plies = ref<Ply[]>([]);
+	const ended = ref('');
+	// after a game, the button that brings back the game over box
+	const gameOverButton = ref(false);
+	// the game over box: the result, shown bold (null for none), and how the game ended
+	const gameOverResult = ref<string | null>(null);
+	const gameOverText = ref('');
+	// its Request Rematch: shown after a game against a person, off once asked
+	const rematchShown = ref(false);
+	const rematchDisabled = ref(false);
+	// the New Game dialog: Create is off while a seek is out or a game starts; Remove Seek shows while a seek is out
+	const createDisabled = ref(false);
+	const seekOut = ref(false);
+	const removeSeekDisabled = ref(false);
+	const undo = ref<Request>('');
+	const draw = ref<Request>('');
+
+	const toMove = computed<Color>(() => data.value.move_count % 2 === 0 ? 'white' : 'black');
+	const top = computed<Color>(() => bottom.value === 'white' ? 'black' : 'white');
+	// always on a scratch board, never while watching or reconnecting
+	const myMove = computed(() => {
+		if(data.value.is_scratch){return true;}
+		if(data.value.observing || data.value.awaiting_reconnect){return false;}
+		return toMove.value === data.value.my_color;
+	});
+
+	// resets every field; returns the object window.gameData is
+	function resetData(){
+		data.value = defaultGameData();
+		return data.value;
 	}
+	// a name left out stays as it is
+	function setNames(white?: string, black?: string){
+		if(white !== undefined){names.value.white = white;}
+		if(black !== undefined){names.value.black = black;}
+	}
+	// `ply` counts from 0; a TPS start is written "load" at the ply before it
+	function notate(ply: number, text: string){
+		plies.value.push({ply, text});
+	}
+	// removes the last ply and any result; returns whether there was one
+	function unnotate(){
+		const was = Boolean(ended.value);
+		ended.value = '';
+		plies.value.pop();
+		return was;
+	}
+	function clearNotation(){
+		plies.value = [];
+		ended.value = '';
+	}
+	// below ten seconds a clock shows in red, unless noHurry
+	function setClocks(white: number, black: number, noHurry = false){
+		clocks.value = {white, black};
+		hurry.value = {white: !noHurry && white <= 10000, black: !noHurry && black <= 10000};
+	}
+	// a Time message: the server's clocks, counted down from now
+	function clockFromServer(white: number, black: number){
+		serverClock.value = {white, black, at: performance.now()};
+		runClock();
+	}
+	// the server's clocks, less the time since on the side to move
+	function clocksNow(): Record<Color, number> | null{
+		const last = serverClock.value;
+		if(!last){return null;}
+		const now = {white: last.white, black: last.black};
+		if(data.value.move_count > 0 && !data.value.is_game_end){
+			now[toMove.value] = Math.max(now[toMove.value] - (performance.now() - last.at), 0);
+		}
+		return now;
+	}
+	// draws the clocks and ticks on; the server runs them only between the first move and the end
+	function runClock(){
+		const now = clocksNow();
+		if(!now){return;}
+		setClocks(now.white, now.black);
+		if(data.value.move_count === 0 || data.value.is_game_end){
+			stopClock();
+			return;
+		}
+		const left = now[toMove.value];
+		if(left <= 10000 && myMove.value && !hurried){
+			hurried = true;
+			const sound = document.getElementById('hurry-sound') as HTMLAudioElement | null;
+			if(sound){
+				sound.currentTime = 0;
+				void sound.play().catch(() => {});
+			}
+		}
+		if(!myMove.value){hurried = false;}
+		if(ticking !== null){clearTimeout(ticking);}
+		// at zero nothing changes until the server says
+		ticking = setTimeout(() => runClock(), left > 0 ? ((left - 1) % 100) + 1 : 100);
+	}
+	function stopClock(){
+		if(ticking !== null){clearTimeout(ticking);}
+		ticking = null;
+	}
+
+	return {
+		data, names, bottom, clocks, serverClock, hurry, plies, ended, gameOverButton, gameOverResult, gameOverText,
+		rematchShown, rematchDisabled, createDisabled, seekOut, removeSeekDisabled, undo, draw,
+		toMove, top, myMove,
+		resetData, setNames, notate, unnotate, clearNotation, setClocks, clockFromServer, clocksNow, runClock, stopClock
+	};
 });

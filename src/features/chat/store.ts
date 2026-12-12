@@ -1,4 +1,5 @@
 import {defineStore}from 'pinia';
+import {ref}from 'vue';
 import {commands}from '../../shared/protocol/protocol.ts';
 import {messageHtml}from './markdown.ts';
 
@@ -32,115 +33,117 @@ export interface ChatConnection{
 
 let connection: ChatConnection = {send(){}, challenge(){}, myName: () => ''};
 
-export const useChatStore = defineStore('chat', {
-	state: () => ({
-		// in the order they were opened, which is the order of their message areas
-		rooms: [] as Room[],
-		// the room list's order: the open room first, then a room with news
-		order: [] as string[],
-		current: 'global-',
-		// counts every change, so the view knows to scroll to the newest line
-		revision: 0
-	}),
-	getters: {
-		room: (state) => (id: string) => state.rooms.find((r) => r.id === id)
-	},
-	actions: {
-		connect(c: ChatConnection){
-			connection = c;
-		},
-		createRoom(id: string){
-			if(this.room(id)){return;}
-			const [kind] = id.split('-', 1) as [RoomKind];
-			this.rooms.push({id, kind, name: id.slice(kind.length + 1), entries: [], unread: false, lastTime: '', lastGameId: null});
-			this.order.push(id);
-		},
-		selectRoom(id: string){
-			const room = this.room(id);
-			if(!room){return;}
-			room.unread = false;
-			this.current = id;
-			this.toFront(id);
-			this.revision++;
-		},
-		closeRoom(id: string){
-			const room = this.room(id);
-			if(!room || id === 'global-'){return;}
-			this.rooms.splice(this.rooms.indexOf(room), 1);
-			this.order.splice(this.order.indexOf(id), 1);
-			if(this.current === id){this.selectRoom('global-');}
-			if(room.kind === 'room'){connection.send(commands.leaveRoom(room.name));}
-		},
-		// A chat line from the server; a new private sender opens a room. moveLabel (the game's latest move) goes
-		// first in the game's room. Returns whether the message showed, and so whether moveLabel was written.
-		received(kind: RoomKind, roomName: string, name: string, text: string, moveLabel = ''): boolean{
-			const id = `${kind}-${roomName}`;
-			if(id !== this.current){
-				if(kind === 'priv'){this.createRoom(id);}
-				const room = this.room(id);
-				if(room){
-					room.unread = true;
-					this.toFront(id);
-					this.toFront(this.current);
-				}
-			}
-			const room = this.room(id);
-			if(!room){return false;}
-			if(moveLabel){room.entries.push({kind: 'move', text: moveLabel});}
-			this.writeTime(room);
-			room.entries.push({kind: 'message', name, html: messageHtml(text, connection.myName())});
-			this.revision++;
-			return true;
-		},
-		insertTimeMarker(id: string){
-			const room = this.room(id);
-			if(room && this.writeTime(room)){this.revision++;}
-		},
-		insertMoveMarker(id: string, label: string){
-			const room = this.room(id);
-			if(!room){return;}
-			room.entries.push({kind: 'move', text: label});
-			this.revision++;
-		},
-		// a separator between games, once per game, never at the top
-		insertGameSeparator(id: string, gameId: number | string | null){
-			const room = this.room(id);
-			if(!room || (gameId && room.lastGameId === gameId)){return;}
-			if(room.entries.length){
-				room.entries.push({kind: 'separator'});
-				this.revision++;
-			}
-			if(gameId){room.lastGameId = gameId;}
-		},
-		send(text: string){
-			const room = this.room(this.current);
-			if(!room){return;}
-			connection.send(
-				room.kind === 'global' ? commands.shout(text)
-					: room.kind === 'room' ? commands.shoutRoom(room.name, text)
-						: room.kind === 'admin' ? text
-							: commands.tell(room.name, text)
-			);
-		},
-		challenge(player: string){
-			connection.challenge(player);
-		},
-		isMe(player: string){
-			return player === connection.myName();
-		},
-		toFront(id: string){
-			const at = this.order.indexOf(id);
-			if(at < 0){return;}
-			this.order.splice(at, 1);
-			this.order.unshift(id);
-		},
-		writeTime(room: Room): boolean{
-			const now = new Date();
-			const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-			if(time === room.lastTime){return false;}
-			room.lastTime = time;
-			room.entries.push({kind: 'time', text: time});
-			return true;
-		}
+export const useChatStore = defineStore('chat', () => {
+	// in the order they were opened, which is the order of their message areas
+	const rooms = ref<Room[]>([]);
+	// the room list's order: the open room first, then a room with news
+	const order = ref<string[]>([]);
+	const current = ref('global-');
+	// counts every change, so the view knows to scroll to the newest line
+	const revision = ref(0);
+
+	const room = (id: string) => rooms.value.find((r) => r.id === id);
+
+	function connect(c: ChatConnection){
+		connection = c;
 	}
+	function createRoom(id: string){
+		if(room(id)){return;}
+		const [kind] = id.split('-', 1) as [RoomKind];
+		rooms.value.push({id, kind, name: id.slice(kind.length + 1), entries: [], unread: false, lastTime: '', lastGameId: null});
+		order.value.push(id);
+	}
+	function selectRoom(id: string){
+		const r = room(id);
+		if(!r){return;}
+		r.unread = false;
+		current.value = id;
+		toFront(id);
+		revision.value++;
+	}
+	function closeRoom(id: string){
+		const r = room(id);
+		if(!r || id === 'global-'){return;}
+		rooms.value.splice(rooms.value.indexOf(r), 1);
+		order.value.splice(order.value.indexOf(id), 1);
+		if(current.value === id){selectRoom('global-');}
+		if(r.kind === 'room'){connection.send(commands.leaveRoom(r.name));}
+	}
+	// A chat line from the server; a new private sender opens a room. moveLabel (the game's latest move) goes
+	// first in the game's room. Returns whether the message showed, and so whether moveLabel was written.
+	function received(kind: RoomKind, roomName: string, name: string, text: string, moveLabel = ''): boolean{
+		const id = `${kind}-${roomName}`;
+		if(id !== current.value){
+			if(kind === 'priv'){createRoom(id);}
+			const r = room(id);
+			if(r){
+				r.unread = true;
+				toFront(id);
+				toFront(current.value);
+			}
+		}
+		const r = room(id);
+		if(!r){return false;}
+		if(moveLabel){r.entries.push({kind: 'move', text: moveLabel});}
+		writeTime(r);
+		r.entries.push({kind: 'message', name, html: messageHtml(text, connection.myName())});
+		revision.value++;
+		return true;
+	}
+	function insertTimeMarker(id: string){
+		const r = room(id);
+		if(r && writeTime(r)){revision.value++;}
+	}
+	function insertMoveMarker(id: string, label: string){
+		const r = room(id);
+		if(!r){return;}
+		r.entries.push({kind: 'move', text: label});
+		revision.value++;
+	}
+	// a separator between games, once per game, never at the top
+	function insertGameSeparator(id: string, gameId: number | string | null){
+		const r = room(id);
+		if(!r || (gameId && r.lastGameId === gameId)){return;}
+		if(r.entries.length){
+			r.entries.push({kind: 'separator'});
+			revision.value++;
+		}
+		if(gameId){r.lastGameId = gameId;}
+	}
+	function send(text: string){
+		const r = room(current.value);
+		if(!r){return;}
+		connection.send(
+			r.kind === 'global' ? commands.shout(text)
+				: r.kind === 'room' ? commands.shoutRoom(r.name, text)
+					: r.kind === 'admin' ? text
+						: commands.tell(r.name, text)
+		);
+	}
+	function challenge(player: string){
+		connection.challenge(player);
+	}
+	function isMe(player: string){
+		return player === connection.myName();
+	}
+
+	function toFront(id: string){
+		const at = order.value.indexOf(id);
+		if(at < 0){return;}
+		order.value.splice(at, 1);
+		order.value.unshift(id);
+	}
+	function writeTime(r: Room): boolean{
+		const now = new Date();
+		const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+		if(time === r.lastTime){return false;}
+		r.lastTime = time;
+		r.entries.push({kind: 'time', text: time});
+		return true;
+	}
+
+	return {
+		rooms, order, current, revision, room,
+		connect, createRoom, selectRoom, closeRoom, received, insertTimeMarker, insertMoveMarker, insertGameSeparator, send, challenge, isMe
+	};
 });

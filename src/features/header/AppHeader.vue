@@ -12,6 +12,11 @@ import {closeMenu, menuOpen}from './menu.ts';
 import {usePanelsStore}from '../layout/panels.ts';
 
 import {server}from '../game/server.ts';
+import CloseIcon from '../../shared/icons/CloseIcon.vue';
+import SwordsIcon from '../../shared/icons/SwordsIcon.vue';
+import EyeIcon from '../../shared/icons/EyeIcon.vue';
+import PeopleIcon from '../../shared/icons/PeopleIcon.vue';
+import NewGameIcon from '../../shared/icons/NewGameIcon.vue';
 
 // the page fullscreen, or back
 let fullscreen = false;
@@ -112,9 +117,7 @@ async function showEvents(){
 					</svg>
 				</div>
 				<div v-show="menuOpen" id="mobile-close">
-					<!-- MLP Icon https://www.svgrepo.com/svg/503004/close -->
-					<svg viewBox="0 0 24 24" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z"/>
-					</svg>
+					<CloseIcon fill="none" />
 				</div>
 			</Button>
 		</div>
@@ -122,29 +125,14 @@ async function showEvents(){
 			<ul id="main-nav" class="app-header__menu display--flex">
 				<li class="app-header__menu-item">
 					<button class="bare-button app-header__link app-header__link--button" @click="open('creategamemodal')" data-toggle="tooltip" data-placement="auto" title="Create an online game, a scratch board, or load from PTN/TPS">
-						<!-- MDI Icon (Apache 2.0) - checkerboard-plus - https://pictogrammers.com/library/mdi/icon/checkerboard-plus/ -->
-						<svg class="size--20" viewBox="0 0 24 24">
-							<path d="M19 17H22V19H19V22H17V19H14V17H17V14H19V17M8 16H12V12H8V16M12 12H16V8H12V12M2 2V22H13.54C13 21.42 12.63 20.74 12.36 20H8V16H4V12H8V8H4V4H8V8H12V4H16V8H20V12.36C20.74 12.63 21.42 13 22 13.54V2H2Z"></path>
-						</svg>
+						<NewGameIcon class="size--20" />
 						New Game
 					</button>
 				</li>
 				<li class="app-header__menu-item">
 					<button class="bare-button app-header__link app-header__link--button" style="min-width: 124px" @click="open('joingame-modal')"
 						data-toggle="tooltip" data-placement="auto" title="Available humans + AIs to play against">
-						<!-- Lucide Icons (ISC) - swords - https://lucide.dev/icons/swords -->
-						<svg class="size--20" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-							<g fill="none" stroke="var(--primary-stroke-color)" stroke-width="2" >
-								<path vector-effect="non-scaling-stroke" d="m13 19 6-6" />
-								<path vector-effect="non-scaling-stroke" d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5" />
-								<path vector-effect="non-scaling-stroke" d="m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586" />
-								<path vector-effect="non-scaling-stroke" d="m16 16 4 4" />
-								<path vector-effect="non-scaling-stroke" d="m19 21 2-2" />
-								<path vector-effect="non-scaling-stroke" d="m5 14 4 4" />
-								<path vector-effect="non-scaling-stroke" d="m5 21-2-2" />
-								<path vector-effect="non-scaling-stroke" d="M7.5 16.5 4 20" />
-							</g>
-						</svg>
+						<SwordsIcon class="size--20" />
 						Join Game
 						<span id="seeks" class="badge padding--0"><span id="seekcount" class="app-header__count app-header__count--players" :class="{'app-header__count--private': lobby.hasPrivateSeek}">{{ lobby.playerSeeks.length }}</span><span id="seekcountbot" class="app-header__count">{{ lobby.botSeeks.length }}</span></span>
 					</button>
@@ -152,10 +140,7 @@ async function showEvents(){
 				<li class="app-header__menu-item">
 					<button class="bare-button app-header__link app-header__link--button" style="min-width: 76px" @click="open('watchgame-modal')"
 						data-toggle="tooltip" data-placement="auto" title="Games in progress">
-						<!-- Remix Icon (Apache 2.0) - eye-line - https://remixicon.com/icon/eye-line -->
-						<svg class="size--20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-							<path d="M12.0003 3C17.3924 3 21.8784 6.87976 22.8189 12C21.8784 17.1202 17.3924 21 12.0003 21C6.60812 21 2.12215 17.1202 1.18164 12C2.12215 6.87976 6.60812 3 12.0003 3ZM12.0003 19C16.2359 19 19.8603 16.052 20.7777 12C19.8603 7.94803 16.2359 5 12.0003 5C7.7646 5 4.14022 7.94803 3.22278 12C4.14022 16.052 7.7646 19 12.0003 19ZM12.0003 16.5C9.51498 16.5 7.50026 14.4853 7.50026 12C7.50026 9.51472 9.51498 7.5 12.0003 7.5C14.4855 7.5 16.5003 9.51472 16.5003 12C16.5003 14.4853 14.4855 16.5 12.0003 16.5ZM12.0003 14.5C13.381 14.5 14.5003 13.3807 14.5003 12C14.5003 10.6193 13.381 9.5 12.0003 9.5C10.6196 9.5 9.50026 10.6193 9.50026 12C9.50026 13.3807 10.6196 14.5 12.0003 14.5Z"/>
-						</svg>
+						<EyeIcon class="size--20" />
 						Watch
 						<span id="gamecount" class="badge">{{ lobby.games.length }}</span>
 					</button>
@@ -246,13 +231,7 @@ async function showEvents(){
 					@click="open('online-players-modal')"
 					data-toggle="tooltip"
 					title="Show active online players, and total number of online players">
-						<!-- MIT Icon https://www.svgrepo.com/svg/347809/people -->
-						<svg class="size--20" viewBox="0 0 24 24">
-							<g stroke="var(--primary-fill-color)" stroke-width="0.6">
-								<path fill-rule="evenodd" d="M3.5 8a5.5 5.5 0 118.596 4.547 9.005 9.005 0 015.9 8.18.75.75 0 01-1.5.045 7.5 7.5 0 00-14.993 0 .75.75 0 01-1.499-.044 9.005 9.005 0 015.9-8.181A5.494 5.494 0 013.5 8zM9 4a4 4 0 100 8 4 4 0 000-8z"/>
-								<path d="M17.29 8c-.148 0-.292.01-.434.03a.75.75 0 11-.212-1.484 4.53 4.53 0 013.38 8.097 6.69 6.69 0 013.956 6.107.75.75 0 01-1.5 0 5.193 5.193 0 00-3.696-4.972l-.534-.16v-1.676l.41-.209A3.03 3.03 0 0017.29 8z"/>
-							</g>
-						</svg>
+						<PeopleIcon class="size--20" />
 						Online <span id="onlineplayersbadge" class="badge">{{ lobby.players.length }}</span>
 					</button>
 				</li>

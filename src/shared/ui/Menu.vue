@@ -2,14 +2,14 @@
 // A drop-down menu in Bootstrap's markup, no script. Opens from its toggle slot or toggle(event), below or
 // above (whichever has room), and follows its anchor on scroll. Outside clicks, Esc, another menu or a
 // resize close it; arrow keys move through items.
-import {nextTick, onBeforeUnmount, ref}from 'vue';
+import {nextTick, onBeforeUnmount, ref, useTemplateRef}from 'vue';
 import {clamp, moveTo, room}from './place.ts';
 
 defineOptions({inheritAttrs: false});
 const {tag = 'div'} = defineProps<{tag?: string}>();
 
 const open = ref(false);
-const menu = ref<HTMLElement>();
+const menu = useTemplateRef<HTMLElement>('menu');
 // what it drops from
 let anchor: HTMLElement | null = null;
 // the opening click, so it doesn't close the menu on its way up

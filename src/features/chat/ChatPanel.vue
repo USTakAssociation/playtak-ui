@@ -2,32 +2,32 @@
 // The chat panel: rooms, messages, the input, and the player-name menu. Drawn into #chat-drawer.
 import Input from '../../shared/ui/Input.vue';
 import Button from '../../shared/ui/Button.vue';
-import {nextTick, ref, watch}from 'vue';
+import {ref, watch, useTemplateRef}from 'vue';
 import Menu from '../../shared/ui/Menu.vue';
 import SidePanel from '../../shared/ui/SidePanel.vue';
 import {usePanelsStore}from '../layout/panels.ts';
 import {useChatStore, type Room}from './store.ts';
 import {useSettingsStore}from '../settings/store.ts';
 import {onFormatKey, onPasteLink}from './hotkeys.ts';
+import CloseIcon from '../../shared/icons/CloseIcon.vue';
 
 const chat = useChatStore();
 const settings = useSettingsStore();
 const panels = usePanelsStore();
 // the chat's padding and border, outside chatWidth
 const EDGES = 12;
-const bodies = ref<HTMLElement>();
+const bodies = useTemplateRef<HTMLElement>('bodies');
 // the message being written
 const draft = ref('');
 // a Button: its element is $el
-const sendButton = ref<{$el: HTMLButtonElement}>();
-const nameMenu = ref<InstanceType<typeof Menu>>();
+const sendButton = useTemplateRef<{$el: HTMLButtonElement}>('sendButton');
+const nameMenu = useTemplateRef<InstanceType<typeof Menu>>('nameMenu');
 const items = ref<{label: string; action: () => void}[]>([]);
 
 // the newest line in view after every change, as the old chat did
-watch(() => chat.revision, async() => {
-	await nextTick();
+watch(() => chat.revision, () => {
 	if(bodies.value){bodies.value.scrollTop = bodies.value.scrollHeight;}
-});
+}, {flush: 'post'});
 
 function send(){
 	chat.send(draft.value);
@@ -89,7 +89,7 @@ const players = (room: Room) => room.kind === 'room' ? room.name.split('-') : []
 					<div v-else-if="players(room).length === 2"><b>{{ players(room)[0] }}</b> vs <b>{{ players(room)[1] }}</b></div>
 					<template v-else>{{ room.name }}</template>
 					<button v-if="room.kind !== 'global'" class="chat__close" @click.stop="chat.closeRoom(room.id)">
-						<svg class="size--20" viewBox="0 0 24 24" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M19.207 6.207a1 1 0 0 0-1.414-1.414L12 10.586 6.207 4.793a1 1 0 0 0-1.414 1.414L10.586 12l-5.793 5.793a1 1 0 1 0 1.414 1.414L12 13.414l5.793 5.793a1 1 0 0 0 1.414-1.414L13.414 12l5.793-5.793z" /></svg>
+						<CloseIcon class="size--20" fill="none" />
 					</button>
 					<div v-if="room.unread" class="chat__unread"></div>
 				</div>
