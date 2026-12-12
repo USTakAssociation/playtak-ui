@@ -26,7 +26,43 @@ export function installPageSettings(pinia: Pinia){
 // sound on, and the move sound to say so
 export function soundOn(){
 	useSettingsStore().values.sound = true;
-	const sound = document.getElementById('move-sound') as HTMLAudioElement;
-	sound.currentTime = 0;
-	void sound.play().catch(() => {});
+	playMoveSound();
+}
+
+// The move sound through Web Audio, decoded once: restarting the <audio> element costs an iPhone a long
+// frame, which made a move jump to its end, since the sound starts just before a move lands. iOS starts
+// audio only from a tap: the sound is decoded once the page has loaded, and a tap or key press lets the
+// context play. Until both have happened the element plays.
+let audio: AudioContext | null = null;
+let moveBuffer: AudioBuffer | null = null;
+
+addEventListener('load', () => setTimeout(() => {
+	audio = new AudioContext();
+	const element = document.getElementById('move-sound') as HTMLAudioElement;
+	// the source the browser picked, mp3 or ogg
+	void fetch(element.currentSrc || 'audio/move.mp3')
+		.then((r) => r.arrayBuffer())
+		.then((data) => audio!.decodeAudioData(data))
+		.then((buffer) => {moveBuffer = buffer;})
+		// the element still plays
+		.catch(() => {});
+}));
+
+function unlockAudio(){
+	if(audio?.state === 'suspended'){void audio.resume();}
+}
+for(const kind of ['pointerdown', 'keydown']){document.addEventListener(kind, unlockAudio, {capture: true});}
+
+export function playMoveSound(){
+	if(!useSettingsStore().values.sound){return;}
+	if(audio && moveBuffer && audio.state === 'running'){
+		const source = audio.createBufferSource();
+		source.buffer = moveBuffer;
+		source.connect(audio.destination);
+		source.start();
+		return;
+	}
+	const element = document.getElementById('move-sound') as HTMLAudioElement;
+	element.currentTime = 0;
+	void element.play().catch(() => {});
 }

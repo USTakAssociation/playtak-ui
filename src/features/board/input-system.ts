@@ -6,9 +6,10 @@
 // a stack alone while held. The rules (TakGame) decide what each click may do.
 import type {TakGame}from '../game/tak-game.ts';
 import type {Entity}from './world.ts';
-import type {Square}from './layout.ts';
-import type {AnimationSystem}from './animation.ts';
-import {squareName, type BoardModel}from './model.ts';
+import {sameSquare as same, squareName, type Square}from './components.ts';
+import type {AnimationSystem}from './animation-system.ts';
+import type {BoardWorld}from './board-world.ts';
+import {layoutSystem}from './layout-system.ts';
 
 // what is under the mouse
 export type Pick = {square: Square} | {piece: Entity} | null;
@@ -26,8 +27,6 @@ export interface Host {
 	redraw(): void;
 }
 
-const same = (a: Square | null, b: Square | null) => a !== null && b !== null && a.file === b.file && a.rank === b.rank;
-
 export class InputSystem{
 	// a reserve stone picked up to place, and in Double Black Stack the black flat that goes with it
 	selected: Entity | null = null;
@@ -40,19 +39,19 @@ export class InputSystem{
 	private pending: {sq: Square; piece: Entity; wasSelected: boolean} | null = null;
 	// a click that lifted or stood up a stone does not also cancel it on the way up
 	private handled = false;
-	// the square a click would act on, lit in the colour of the player to move
+	// the square a click would act on, lit in the color of the player to move
 	hover: Square | null = null;
 	// the square whose stack a right click shows alone
 	alone: Square | null = null;
 
-	constructor(private model: BoardModel, private animation: AnimationSystem, private host: Host){}
+	constructor(private world: BoardWorld, private animation: AnimationSystem, private host: Host){}
 
 	private get game(){return this.host.game();}
-	// the colour of the stone the player to move places: in the first two plies, the other player's
+	// the color of the stone the player to move places: in the first two plies, the other player's
 	private get whiteStone(){return this.game.ply === 0 ? false : this.game.ply === 1 ? true : this.game.ply % 2 === 0;}
 	private placeMove(sq: Square, e: Entity): string{
-		const cap = this.model.world.get(e, 'piece')!.cap;
-		return 'P ' + squareName(sq).toUpperCase() + (cap ? ' C' : this.model.isWall(e) ? ' W' : '');
+		const cap = this.world.get(e, 'piece')!.cap;
+		return 'P ' + squareName(sq).toUpperCase() + (cap ? ' C' : this.world.isWall(e) ? ' W' : '');
 	}
 
 	// a drop on sq is allowed when the move so far, with every carried piece dropped there too, is legal
@@ -66,7 +65,7 @@ export class InputSystem{
 			if(i > 0 && same(s, path[i - 1])){drops[drops.length - 1]++;}
 			else{drops.push(1);}
 		});
-		drops[drops.length - 1] += this.model.hand().length - 1;
+		drops[drops.length - 1] += this.world.hand().length - 1;
 		return this.game.isLegal(`M ${squareName(start).toUpperCase()} ${squareName(sq).toUpperCase()} ${drops.join(' ')}`);
 	}
 
@@ -98,20 +97,20 @@ export class InputSystem{
 		}
 		else if(pick && 'piece' in pick){
 			// a stone of the player to move, picked up already standing
-			const p = this.model.world.get(pick.piece, 'piece')!;
+			const p = this.world.get(pick.piece, 'piece')!;
 			if(!this.host.canMove() || !this.game.canPlace('wall') || p.cap || (p.color === 'white') !== this.whiteStone){return;}
-			const e = this.model.fromReserve(this.whiteStone, false);
+			const e = this.world.fromReserve(this.whiteStone, false);
 			if(e === null){return;}
-			this.model.world.set(e, 'lifted', true);
-			this.model.setWall(e, true);
-			this.model.layout();
+			this.world.set(e, 'lifted', true);
+			this.world.setWall(e, true);
+			layoutSystem(this.world);
 			this.selected = e;
 			this.animation.add([e], 'move', 150);
 			this.animation.play();
 		}
 		else if(pick){
 			this.alone = pick.square;
-			const {world} = this.model;
+			const {world} = this;
 			for(const e of world.query('on')){
 				if(!same(world.get(e, 'on')!, pick.square)){world.set(e, 'hidden', true);}
 			}
@@ -124,7 +123,7 @@ export class InputSystem{
 
 	private showAll(): void{
 		this.alone = null;
-		for(const e of this.model.world.query('hidden')){this.model.world.remove(e, 'hidden');}
+		for(const e of this.world.query('hidden')){this.world.remove(e, 'hidden');}
 	}
 
 	mouseMove(pick: Pick): void{
@@ -152,7 +151,7 @@ export class InputSystem{
 		else{
 			const name = squareName(sq).toUpperCase();
 			if(this.game.isLegal('P ' + name)){
-				const piece = this.model.fromReserve(this.whiteStone, false);
+				const piece = this.world.fromReserve(this.whiteStone, false);
 				if(piece !== null){this.pending = {sq, piece, wasSelected: false};}
 			}
 			else if(this.game.canPickUp(name)){
@@ -174,14 +173,14 @@ export class InputSystem{
 			this.cancel();
 			return;
 		}
-		const p = this.model.world.get(e, 'piece')!;
+		const p = this.world.get(e, 'piece')!;
 		let piece: Entity | null = null;
 		// the first stone is the other player's, waiting on this side; no capstone yet
 		if(this.game.ply < 2){
-			if(!p.cap){piece = this.model.swappedFirst(this.game.ply % 2 === 0);}
+			if(!p.cap){piece = this.world.swappedFirst(this.game.ply % 2 === 0);}
 		}
 		else if((p.color === 'white') === this.whiteStone){
-			piece = this.model.fromReserve(p.color === 'white', p.cap);
+			piece = this.world.fromReserve(p.color === 'white', p.cap);
 		}
 		if(piece !== null){
 			this.select(piece);
@@ -190,10 +189,10 @@ export class InputSystem{
 	}
 
 	private select(e: Entity): void{
-		const companion = this.model.companion(this.game.ply);
+		const companion = this.world.companion(this.game.ply);
 		const movers = companion !== null && companion !== e ? [e, companion] : [e];
-		for(const m of movers){this.model.world.set(m, 'lifted', true);}
-		this.model.layout();
+		for(const m of movers){this.world.set(m, 'lifted', true);}
+		layoutSystem(this.world);
 		this.selected = e;
 		this.companion = movers[1] ?? null;
 		this.animation.add(movers, 'move', 100);
@@ -202,22 +201,22 @@ export class InputSystem{
 
 	// stands a stone up, or lays it flat
 	private rotate(e: Entity): void{
-		if(this.model.world.get(e, 'piece')!.cap){return;}
+		if(this.world.get(e, 'piece')!.cap){return;}
 		if(this.animation.playing){this.animation.stop();}
-		this.model.setWall(e, !this.model.isWall(e));
-		this.model.layout();
+		this.world.setWall(e, !this.world.isWall(e));
+		layoutSystem(this.world);
 		this.animation.add([e], 'move', 150);
 		this.animation.play();
 	}
 
 	private placeOn(sq: Square, piece: Entity): void{
-		const companion = this.companion ?? this.model.companion(this.game.ply);
+		const companion = this.companion ?? this.world.companion(this.game.ply);
 		const movers = companion !== null ? [piece, companion] : [piece];
 		const move = this.placeMove(sq, piece);
-		this.model.push(sq, piece);
-		if(companion !== null){this.model.push(sq, companion);}
+		this.world.push(sq, piece);
+		if(companion !== null){this.world.push(sq, companion);}
 		this.companion = null;
-		this.model.layout();
+		layoutSystem(this.world);
 		this.animation.add(movers, 'jump', 300);
 		this.animation.play(() => this.host.sound());
 		this.host.play(move, sq);
@@ -225,14 +224,14 @@ export class InputSystem{
 
 	// lifts as much of the stack as a player may carry: as many pieces as the board is wide
 	private lift(sq: Square): void{
-		this.carried = this.model.stack(sq).slice(-this.model.setup.size);
+		this.carried = this.world.stack(sq).slice(-this.world.setup.size);
 		this.carried.forEach((e, order) => {
-			this.model.world.remove(e, 'on');
-			this.model.world.set(e, 'hand', {...sq, order});
+			this.world.remove(e, 'on');
+			this.world.set(e, 'hand', {...sq, order});
 		});
 		this.start = sq;
 		this.path = [sq];
-		this.model.layout();
+		layoutSystem(this.world);
 		this.animation.add(this.carried, 'move', 100);
 		this.animation.play();
 	}
@@ -240,11 +239,11 @@ export class InputSystem{
 	// drops the bottom carried piece on sq, and carries the rest there
 	private drop(sq: Square): void{
 		if(this.animation.playing){this.animation.stop();}
-		const [piece, ...rest] = this.model.hand();
+		const [piece, ...rest] = this.world.hand();
 		const sameSquare = same(sq, this.path.at(-1)!);
-		const wall = this.model.push(sq, piece);
-		rest.forEach((e, order) => this.model.world.set(e, 'hand', {...sq, order}));
-		this.model.layout();
+		const wall = this.world.push(sq, piece);
+		rest.forEach((e, order) => this.world.set(e, 'hand', {...sq, order}));
+		layoutSystem(this.world);
 		this.path.push(sq);
 		if(rest.length){
 			this.animation.add([piece, ...rest], 'move', 100);
@@ -281,11 +280,11 @@ export class InputSystem{
 	// puts back what was picked up
 	cancel(): void{
 		const selected = this.selected;
-		if(selected !== null && this.model.inReserve(selected)){
+		if(selected !== null && this.world.inReserve(selected)){
 			const movers = this.companion !== null ? [selected, this.companion] : [selected];
-			for(const m of movers){this.model.world.remove(m, 'lifted');}
-			this.model.setWall(selected, false);
-			this.model.layout();
+			for(const m of movers){this.world.remove(m, 'lifted');}
+			this.world.setWall(selected, false);
+			layoutSystem(this.world);
 			this.animation.add(movers, 'move', 100);
 			this.animation.play();
 			this.selected = null;
@@ -297,11 +296,11 @@ export class InputSystem{
 			const sameSquare = same(start, this.path.at(-1)!);
 			// the carried pieces in their order, those dropped on the way first
 			for(const e of this.carried){
-				this.model.world.remove(e, 'on');
-				this.model.world.remove(e, 'hand');
+				this.world.remove(e, 'on');
+				this.world.remove(e, 'hand');
 			}
-			for(const e of this.carried){this.model.push(start, e);}
-			this.model.layout();
+			for(const e of this.carried){this.world.push(start, e);}
+			layoutSystem(this.world);
 			this.animation.add(this.carried, sameSquare ? 'move' : 'jump', sameSquare ? 100 : 200);
 			this.animation.play();
 			this.start = null;

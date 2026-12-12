@@ -77,11 +77,6 @@ function initCounters(startMove){
 	gameData.move_shown = startMove;
 }
 
-function playMoveSound(){
-	document.getElementById("move-sound").currentTime = 0;
-	document.getElementById("move-sound").play();
-}
-
 
 function incrementMoveCounter(){
 	if(gameData.move_shown === gameData.move_count){

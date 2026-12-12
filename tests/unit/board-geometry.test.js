@@ -45,3 +45,19 @@ describe('constructBurredBox', () => {
 		expect(g.boundingBox.max.toArray()).toEqual([400, 20, 300]);
 	});
 });
+
+// shortcut: compares against board.js while both exist; when board.js goes, point the snapshots above at render/geometry.ts
+describe('the ECS board builds the same shapes', async() => {
+	const {pieceGeometry, capGeometry, burredBox} = await import('../../src/features/board/render/geometry.ts');
+	for(const multiFile of [false, true]){
+		const geo = loadGeometry({multiFile, pieceSize: 70});
+		it(`pieces and caps${multiFile ? ', multi-file' : ''}`, () => {
+			expect(triangles(pieceGeometry(70, 15, multiFile))).toEqual(triangles(geo.piecegeometry('white')));
+			expect(triangles(capGeometry(70 * 0.4, Math.min(70 * 1.1, 70), multiFile))).toEqual(triangles(geo.capgeometry('white')));
+		});
+	}
+	it('the table', () => {
+		const {constructBurredBox} = loadGeometry({multiFile: false});
+		expect(triangles(burredBox(1280, 50, 920, 5, 5, 5))).toEqual(triangles(constructBurredBox(1280, 50, 920, 5, 5, 5)));
+	});
+});

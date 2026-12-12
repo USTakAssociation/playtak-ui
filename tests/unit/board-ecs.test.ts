@@ -4,20 +4,22 @@ import {describe, it, expect, vi}from 'vitest';
 import {Vector3}from 'three';
 import {TakGame}from '../../src/features/game/tak-game.ts';
 import {World}from '../../src/features/board/world.ts';
-import {DIMENSIONS, type Dimensions}from '../../src/features/board/layout.ts';
-import {BoardModel, parseSquare, type Setup}from '../../src/features/board/model.ts';
-import {AnimationSystem}from '../../src/features/board/animation.ts';
-import {InputSystem, type Host}from '../../src/features/board/input.ts';
+import {DIMENSIONS, type Dimensions, type Setup}from '../../src/features/board/resources.ts';
+import {parseSquare}from '../../src/features/board/components.ts';
+import {BoardWorld}from '../../src/features/board/board-world.ts';
+import {layoutSystem}from '../../src/features/board/layout-system.ts';
+import {AnimationSystem}from '../../src/features/board/animation-system.ts';
+import {InputSystem, type Host}from '../../src/features/board/input-system.ts';
 
 const setup5: Setup = {size: 5, flats: 21, caps: 1, opening: 'swap'};
 const dims = (s: Setup, more: Partial<Dimensions> = {}): Dimensions => ({...DIMENSIONS, size: s.size, flats: s.flats, caps: s.caps, diagonalWalls: true, mirrorBlack: false, ...more});
 const round = (v: {x: number; y: number; z: number}) => [v.x, v.y, v.z].map((n) => Math.round(n * 100) / 100 + 0);
 
 function board(s = setup5, more: Partial<Dimensions> = {}){
-	const model = new BoardModel(s, dims(s, more));
-	const at = (e: number) => round(model.world.get(e, 'target')!.position);
+	const model = new BoardWorld(s, dims(s, more));
+	const at = (e: number) => round(model.get(e, 'target')!.position);
 	const find = (color: 'white' | 'black', cap: boolean, num: number) => model.pieces().find((e) => {
-		const p = model.world.get(e, 'piece')!;
+		const p = model.get(e, 'piece')!;
 		return p.color === color && p.cap === cap && p.num === num;
 	})!;
 	return {model, at, find};
@@ -45,14 +47,15 @@ describe('layout, as board.js placed things on a 5x5 board', () => {
 		model.push(a1, flat);
 		model.setWall(wall, true);
 		model.push(a1, wall);
-		model.layout();
+		layoutSystem(model);
 		// x, z: the square's centre; y: sq_height + level * piece_height, or half the piece above the board
 		expect(at(flat)).toEqual([-180, 15, 180]);
 		expect(at(wall)).toEqual([-180, 7.5 + 30 + 15, 180]);
 		model.setWall(wall, false);
 		model.push(a1, cap);
-		model.layout();
-		expect(at(cap)).toEqual([-180, 7.5 + 35 + 30, 180]);
+		layoutSystem(model);
+		// a cap at piece size 60 is 66 tall
+		expect(at(cap)).toEqual([-180, 7.5 + 33 + 30, 180]);
 	});
 
 	it('the reserves: columns of ten beside the board, caps at the far end, the first stones swapped', () => {
@@ -64,14 +67,15 @@ describe('layout, as board.js placed things on a 5x5 board', () => {
 		// the 21st flat of each colour waits on the other side, where its column is
 		expect(at(find('white', false, 20))).toEqual([-335, 0, 15]);
 		expect(at(find('black', false, 20))).toEqual([335, 0, -15]);
-		expect(at(find('white', true, 0))).toEqual([335, 27.5, -225]);
-		expect(at(find('black', true, 0))).toEqual([-335, 27.5, 225]);
+		// caps: radius 24, endx + radius + gap
+		expect(at(find('white', true, 0))).toEqual([329, 25.5, -231]);
+		expect(at(find('black', true, 0))).toEqual([-329, 25.5, 231]);
 	});
 
 	it('black\'s reserves mirror white\'s for a board that does not turn', () => {
 		const {at, find} = board(setup5, {mirrorBlack: true});
 		expect(at(find('black', false, 0))).toEqual([-335, 0, 225]);
-		expect(at(find('black', true, 0))).toEqual([-335, 27.5, -225]);
+		expect(at(find('black', true, 0))).toEqual([-329, 25.5, -231]);
 	});
 
 	it('columns close up when they would outgrow the board', () => {
@@ -85,19 +89,19 @@ describe('layout, as board.js placed things on a 5x5 board', () => {
 		const {model, find} = board();
 		const w = find('white', false, 0);
 		model.setWall(w, true);
-		model.layout();
+		layoutSystem(model);
 		// a flat's up now lies along the board, on the diagonal
-		const up = () => round(new Vector3(0, 1, 0).applyQuaternion(model.world.get(w, 'target')!.quaternion));
+		const up = () => round(new Vector3(0, 1, 0).applyQuaternion(model.get(w, 'target')!.quaternion));
 		const s = Math.SQRT1_2;
 		expect(up()).toEqual(round({x: s, y: 0, z: -s}));
 		model.dims.diagonalWalls = false;
-		model.layout();
+		layoutSystem(model);
 		expect(up()).toEqual([0, 0, -1]);
 		const b = find('black', false, 0);
 		model.setWall(b, true);
-		model.layout();
+		layoutSystem(model);
 		// turned a quarter about the vertical first
-		expect(round(new Vector3(1, 0, 0).applyQuaternion(model.world.get(b, 'target')!.quaternion))).toEqual([0, 0, -1]);
+		expect(round(new Vector3(1, 0, 0).applyQuaternion(model.get(b, 'target')!.quaternion))).toEqual([0, 0, -1]);
 	});
 
 	it('Double Black Stack stages a second black flat on top of the first', () => {
@@ -109,7 +113,7 @@ describe('layout, as board.js placed things on a 5x5 board', () => {
 	});
 });
 
-describe('the model', () => {
+describe('the board world', () => {
 	it('hands out the highest numbered reserve stone first', () => {
 		const {model, find} = board();
 		expect(model.fromReserve(true, false)).toBe(find('white', false, 20));
@@ -121,7 +125,7 @@ describe('the model', () => {
 		const {model} = board();
 		model.show(['P', '', '', '', '', '', 'pW', '', '', '', '', '', 'C', '', '', '', '', '', '', '', '', '', '', '', 'p']);
 		const letters = (name: string) => model.stack(parseSquare(name)).map((e) => {
-			const p = model.world.get(e, 'piece')!;
+			const p = model.get(e, 'piece')!;
 			const l = p.cap ? 'c' : model.isWall(e) ? 'w' : 'p';
 			return p.color === 'white' ? l.toUpperCase() : l;
 		}).join('');
@@ -142,19 +146,19 @@ describe('the model', () => {
 describe('animation', () => {
 	it('slides a piece to its target, then calls back', () => {
 		const {model, find} = board();
-		const anim = new AnimationSystem(model.world);
+		const anim = new AnimationSystem(model);
 		anim.update(0);
 		const e = find('white', false, 20);
 		model.push(parseSquare('c3'), e);
-		model.layout();
+		layoutSystem(model);
 		anim.add([e], 'move', 100);
 		const done = vi.fn(), idle = vi.fn();
 		anim.play(done);
 		anim.whenIdle(idle);
 		anim.update(1000);
-		const y0 = model.world.get(e, 'pose')!.position.y;
+		const y0 = model.get(e, 'pose')!.position.y;
 		anim.update(1050);
-		const mid = model.world.get(e, 'pose')!.position;
+		const mid = model.get(e, 'pose')!.position;
 		expect(mid.x).toBeCloseTo(-335 / 2);
 		expect(y0).toBe(0);
 		// the sound comes SOUND_LEAD before the end
@@ -162,37 +166,39 @@ describe('animation', () => {
 		expect(idle).not.toHaveBeenCalled();
 		anim.update(1100);
 		anim.update(1116);
-		expect(round(model.world.get(e, 'pose')!.position)).toEqual([0, 15, 0]);
+		expect(round(model.get(e, 'pose')!.position)).toEqual([0, 15, 0]);
+		// written in place each frame, never a new object: phones stutter collecting them
+		expect(model.get(e, 'pose')!.position).toBe(mid);
 		expect(idle).toHaveBeenCalledOnce();
 	});
 
 	it('hops, longer for a longer way', () => {
 		const {model, find} = board();
-		const anim = new AnimationSystem(model.world);
+		const anim = new AnimationSystem(model);
 		anim.update(0);
 		const e = find('white', false, 20);
 		model.push(parseSquare('c3'), e);
-		model.layout();
+		layoutSystem(model);
 		anim.add([e], 'jump', 300);
 		anim.update(0);
 		// from (-335, 0, 15) to (0, 15, 0): max(300, 300 * distance * 0.003) ms, rising 40 + a third of the way across
 		const duration = 300 * Math.hypot(335, 15, 15) * 0.003;
 		anim.update(duration / 2);
-		expect(model.world.get(e, 'pose')!.position.y).toBeCloseTo(7.5 + 40 + Math.hypot(335, 15) * 0.33);
+		expect(model.get(e, 'pose')!.position.y).toBeCloseTo(7.5 + 40 + Math.hypot(335, 15) * 0.33);
 	});
 
 	it('off, or stopped, puts everything at its target at once', () => {
 		const {model, find} = board();
-		const anim = new AnimationSystem(model.world);
+		const anim = new AnimationSystem(model);
 		anim.enabled = false;
 		const e = find('white', false, 20);
 		model.push(parseSquare('c3'), e);
-		model.layout();
+		layoutSystem(model);
 		anim.add([e], 'jump', 300);
 		const done = vi.fn();
 		anim.play(done);
 		expect(done).toHaveBeenCalled();
-		expect(round(model.world.get(e, 'pose')!.position)).toEqual([0, 15, 0]);
+		expect(round(model.get(e, 'pose')!.position)).toEqual([0, 15, 0]);
 	});
 });
 
@@ -204,7 +210,7 @@ describe('clicks into moves', () => {
 		b.model.show(game.position());
 		const played: string[] = [];
 		const host: Host = {game: () => game, canMove: () => !game.result, play: (m) => {played.push(m); game.play(m);}, sound: () => {}, redraw: () => b.model.show(game.position())};
-		const anim = new AnimationSystem(b.model.world);
+		const anim = new AnimationSystem(b.model);
 		anim.enabled = false;
 		const mb = new InputSystem(b.model, anim, host);
 		const click = (name: string) => {
@@ -230,7 +236,7 @@ describe('clicks into moves', () => {
 		mb.leftDown({piece: flat});
 		mb.leftUp({piece: flat}, true);
 		const lifted = mb.selected!;
-		expect(model.world.has(lifted, 'lifted')).toBe(true);
+		expect(model.has(lifted, 'lifted')).toBe(true);
 		mb.leftDown({piece: lifted});
 		mb.leftUp({piece: lifted}, true);
 		expect(model.isWall(lifted)).toBe(true);

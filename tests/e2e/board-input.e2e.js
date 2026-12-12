@@ -323,6 +323,15 @@ test('switching to 2D and back before any game clock has arrived throws no error
 	// afterEach fails the test on any page error
 });
 
+test('a page that starts on the 2D board, as phones do, switches to 3D', async({page}) => {
+	await page.evaluate(() => playtakSettings.set('board2D', true));
+	await page.reload();
+	await page.waitForLoadState('networkidle');
+	// the 3D board was never built, so nothing it sets up may be needed to tear the 2D one down
+	await page.evaluate(() => setBoardMode('3d'));
+	expect(await page.evaluate(() => [document.getElementById('gamecanvas').style.display, boardProbe.pieces().length])).toEqual(['block', 44]);
+});
+
 test('switching back to 3D shows the game straight away, with one render loop', async({page}) => {
 	await page.evaluate(() => {
 		localStorage.setItem('currentGame', '[Size "5"]\n1. a1 e5 2. c3 c2');

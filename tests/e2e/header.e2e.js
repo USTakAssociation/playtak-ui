@@ -126,6 +126,25 @@ test('sound off and on, kept for the next visit', async({page}) => {
 	expect(await page.evaluate(() => document.getElementById('move-sound').muted)).toBe(false);
 });
 
+test('after the first tap the move sound plays through Web Audio, not the audio element', async({page}) => {
+	await load(page, {width: 1400});
+	await toBoard(page);
+	// a tap lets the page start audio
+	await page.mouse.click(5, 300);
+	// restarting the element costs an iPhone a long frame, and the sound starts just before a move lands
+	await expect.poll(() => page.evaluate(() => {
+		const element = document.getElementById('move-sound');
+		let used = false;
+		element.play = () => {
+			used = true;
+			return Promise.resolve();
+		};
+		playMoveSound();
+		delete element.play;
+		return used;
+	})).toBe(false);
+});
+
 test('log in and log out both show the landing page, logged out', async({page}) => {
 	await load(page, {width: 1400});
 	reply('Login or Register', 'Welcome bob!');

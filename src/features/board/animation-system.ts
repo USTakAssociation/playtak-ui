@@ -3,7 +3,8 @@
 // wherever its pieces are drawn when it begins, so quick clicks chain instead of snapping. Pieces in no
 // frame are drawn at their target.
 import type {Entity}from './world.ts';
-import type {BoardWorld, Pose}from './layout.ts';
+import type {Pose}from './components.ts';
+import type {BoardWorld}from './board-world.ts';
 
 export type Motion = 'move' | 'jump';
 // the move sound plays this long before the last frame ends
@@ -62,6 +63,11 @@ export class AnimationSystem{
 		else{callback();}
 	}
 
+	// drop the callbacks waiting, as for a new game
+	forget(): void{
+		this.waiting = [];
+	}
+
 	// jump every piece to its target
 	stop(): void{
 		this.onDone = null;
@@ -77,10 +83,24 @@ export class AnimationSystem{
 		waiting.forEach((cb) => cb());
 	}
 
+	// Runs every frame, so poses are written in place: new objects for every piece each frame make a
+	// phone's garbage collector pause mid-move.
 	private snap(moving: Set<Entity>): void{
 		for(const e of this.world.query('target')){
-			if(!moving.has(e)){this.world.set(e, 'pose', clone(this.world.get(e, 'target')!));}
+			if(!moving.has(e)){this.setPose(e, this.world.get(e, 'target')!);}
 		}
+	}
+
+	private setPose(e: Entity, to: Pose): Pose{
+		const pose = this.world.get(e, 'pose');
+		if(!pose){
+			const fresh = clone(to);
+			this.world.set(e, 'pose', fresh);
+			return fresh;
+		}
+		pose.position.copy(to.position);
+		pose.quaternion.copy(to.quaternion);
+		return pose;
 	}
 
 	// once a frame: now in ms, as requestAnimationFrame gives it
@@ -120,14 +140,13 @@ export class AnimationSystem{
 		}
 		frame.entities.forEach((e, i) => {
 			const from = frame.from![i], to = frame.to[i];
-			const pose = clone(from);
+			const pose = this.setPose(e, from);
 			pose.quaternion.slerpQuaternions(from.quaternion, to.quaternion, t);
 			pose.position.lerpVectors(from.position, to.position, t);
 			if(frame.motion === 'jump'){
 				const across = Math.hypot(to.position.x - from.position.x, to.position.z - from.position.z);
 				pose.position.y += (40 + across * 0.33) * 4 * t * (1 - t);
 			}
-			this.world.set(e, 'pose', pose);
 		});
 		if(t >= 1){this.current = null;}
 	}

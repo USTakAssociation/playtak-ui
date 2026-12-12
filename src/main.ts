@@ -9,6 +9,7 @@ import {installGameBridge}from './legacy/game-bridge.ts';
 import {installSessionBridge}from './legacy/session-bridge.ts';
 import {installTooltips}from './shared/ui/tooltips.ts';
 import {installPageSettings}from './features/settings/page.ts';
+import {installBoardBridge}from './legacy/board-bridge.ts';
 
 const pinia = createPinia();
 createApp(App).use(pinia).use(makeRouter()).mount('#app');
@@ -20,3 +21,4 @@ installLobbyBridge(pinia);
 installGameBridge(pinia);
 installSessionBridge(pinia);
 installTooltips();
+if(import.meta.env.VITE_BOARD === 'ecs'){installBoardBridge(pinia);}

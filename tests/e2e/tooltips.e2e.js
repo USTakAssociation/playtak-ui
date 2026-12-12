@@ -51,6 +51,12 @@ async function tip(page, target){
 	});
 }
 
+// a dialog open and done sliding in, so a tooltip is placed where the dialog comes to rest
+async function opened(page, id){
+	await expect(page.locator(`#${id}.show`)).toBeVisible();
+	await page.locator(`#${id}`).evaluate((d) => Promise.all(d.getAnimations({subtree: true}).map((a) => a.finished)));
+}
+
 async function away(page){
 	await page.mouse.move(640, 700);
 	await expect(page.locator('.tooltip')).toHaveCount(0);
@@ -79,7 +85,7 @@ test('the settings drawer', async({page}) => {
 
 test('a dialog', async({page}) => {
 	await page.evaluate(() => showDialog('creategamemodal'));
-	await expect(page.locator('#creategamemodal.show')).toBeVisible();
+	await opened(page, 'creategamemodal');
 	const seen = {};
 	for(const text of ['Enter the name of another player to allow only that player to join', 'Select your color, white will move first']){
 		seen[text] = await tip(page, text);
@@ -96,7 +102,7 @@ test.describe('narrow', () => {
 		await expect.poll(() => page.evaluate(() => server.myname)).toBe('Guest1');
 		reply('Seek new 2 bob 5 600 10 0 W 4 21 1 0 0 20 300 0 0 0');
 		await page.evaluate(() => showDialog('joingame-modal'));
-		await expect(page.locator('#joingame-modal.show')).toBeVisible();
+		await opened(page, 'joingame-modal');
 		const seen = {
 			details: await tip(page, 'Game details'),
 			// a help text with markup

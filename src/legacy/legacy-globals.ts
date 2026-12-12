@@ -9,6 +9,7 @@ import {hideDialog, showDialog}from '../shared/ui/dialogs.ts';
 import {notify}from '../shared/notify.ts';
 import {closeMenu}from '../features/header/menu.ts';
 import {usePanelsStore}from '../features/layout/panels.ts';
+import {playMoveSound}from '../features/settings/page.ts';
 
 declare global {
 	interface Window {
@@ -33,6 +34,8 @@ window.TakGame = TakGame;
 window.IllegalMove = IllegalMove;
 window.takConnection = connection;
 Object.assign(window, {boardDefaults, overlaysMap, squaresMap, piecesMap, isMobileUserAgent});
+// the move sound, through Web Audio (src/features/settings/page.ts)
+Object.assign(window, {playMoveSound});
 // the dialogs (src/shared/ui/AppDialog.vue)
 Object.assign(window, {showDialog, hideDialog});
 // the old scripts' alert(type, message) is the alert bar (src/shared/notify.ts)
