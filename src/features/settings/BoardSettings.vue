@@ -4,7 +4,8 @@ import Button from '../../shared/ui/Button.vue';
 import NinjaBoardSettings from './NinjaBoardSettings.vue';
 import Board3DSettings from './Board3DSettings.vue';
 import {useSettingsStore}from './store.ts';
-import {board, drawer}from './drawer.ts';
+import {drawer}from './drawer.ts';
+import {setBoardMode}from '../board/boards.ts';
 import {notify}from '../../shared/notify.ts';
 
 const settings = useSettingsStore();
@@ -50,7 +51,7 @@ function resetAllSettings(){
 					class="board-settings__mode-option"
 					:class="{'board-settings__mode-option--active': drawer.boardMode === mode}"
 					:aria-pressed="drawer.boardMode === mode"
-					@click="board.setBoardMode(mode)"
+					@click="setBoardMode(mode)"
 				>{{ mode.toUpperCase() }}</button>
 			</div>
 			<NinjaBoardSettings v-show="drawer.boardMode === '2d'" />

@@ -14,7 +14,12 @@ export default defineConfig({
 		apply: (_config, env) => env.mode === 'e2e',
 		transformIndexHtml: {
 			order: 'pre',
-			handler: html => html.replace('<script type="module" src="/src/main.ts">', '<script type="module" src="/tests/e2e/page-hooks.ts"></script>\n\t\t$&')
+			handler(html, {path}){
+				if(path !== '/index.html'){return html;}
+				const tag = '<script type="module" src="/src/main.ts">';
+				if(!html.includes(tag)){throw new Error(`e2e-page-hooks: ${tag} not found in index.html`);}
+				return html.replace(tag, `<script type="module" src="/tests/e2e/page-hooks.ts"></script>\n\t\t${tag}`);
+			}
 		}
 	}, VitePWA({
 		// a new version takes over on the next visit; an open game is never reloaded under the player

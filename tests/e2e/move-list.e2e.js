@@ -48,19 +48,19 @@ test('a game loaded from PTN, a row per move', async({page}) => {
 test('stepping through the game, and clicking a move', async({page}) => {
 	await load(page, '[Size "5"]\n\n1. e5 a1\n2. b1 e4\n3. c1');
 	const steps = [];
-	for(const step of ['fastrewind()', 'stepforward()', 'stepforward()', 'stepback()', 'fastforward()', 'stepforward()']){
+	for(const step of ['firstMove()', 'nextMove()', 'nextMove()', 'previousMove()', 'lastMove()', 'nextMove()']){
 		await page.evaluate(step);
 		steps.push([step, await shown(page), (await rows(page)).join(' / ')]);
 	}
 	await page.locator('#moveslist a').nth(2).click();
 	steps.push(['click the third', await shown(page), (await rows(page)).join(' / ')]);
 	expect(steps).toEqual([
-		['fastrewind()', 0, '1. | e5 | a1 / 2. | b1 | e4 / 3. | c1 | '],
-		['stepforward()', 1, '1. | e5* | a1 / 2. | b1 | e4 / 3. | c1 | '],
-		['stepforward()', 2, '1. | e5 | a1* / 2. | b1 | e4 / 3. | c1 | '],
-		['stepback()', 1, '1. | e5* | a1 / 2. | b1 | e4 / 3. | c1 | '],
-		['fastforward()', 5, '1. | e5 | a1 / 2. | b1 | e4 / 3. | c1* | '],
-		['stepforward()', 5, '1. | e5 | a1 / 2. | b1 | e4 / 3. | c1* | '],
+		['firstMove()', 0, '1. | e5 | a1 / 2. | b1 | e4 / 3. | c1 | '],
+		['nextMove()', 1, '1. | e5* | a1 / 2. | b1 | e4 / 3. | c1 | '],
+		['nextMove()', 2, '1. | e5 | a1* / 2. | b1 | e4 / 3. | c1 | '],
+		['previousMove()', 1, '1. | e5* | a1 / 2. | b1 | e4 / 3. | c1 | '],
+		['lastMove()', 5, '1. | e5 | a1 / 2. | b1 | e4 / 3. | c1* | '],
+		['nextMove()', 5, '1. | e5 | a1 / 2. | b1 | e4 / 3. | c1* | '],
 		['click the third', 3, '1. | e5 | a1 / 2. | b1* | e4 / 3. | c1 | ']
 	]);
 });
@@ -82,7 +82,7 @@ test('undo takes moves off the list', async({page}) => {
 
 test('undo while looking back keeps that move on the board', async({page}) => {
 	await load(page, '[Size "5"]\n\n1. e5 a1\n2. b1 e4\n3. c1');
-	await page.evaluate(() => {stepback(); stepback();});
+	await page.evaluate(() => {previousMove(); previousMove();});
 	await page.evaluate(() => undoButton());
 	expect(await shown(page)).toBe(3);
 	expect(await rows(page)).toEqual(['1. | e5 | a1', '2. | b1* | e4']);

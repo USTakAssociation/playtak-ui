@@ -112,10 +112,10 @@ export const server = {
 			setDisable2DBoard(!checkIfMyMove() || g.move_shown !== g.move_count);
 		}
 		else if(move.type === 'place'){
-			board3D.moves.serverPmove(move.square.charAt(0), Number(move.square.charAt(1)), ({wall: 'W', cap: 'C'} as Record<string, 'C' | 'W'>)[move.stone], loadingGameHistory);
+			board3D.moves.serverPmove(move.square, move.stone, loadingGameHistory);
 		}
 		else{
-			board3D.moves.serverMmove(move.from.charAt(0), Number(move.from.charAt(1)), move.to.charAt(0), Number(move.to.charAt(1)), move.drops, loadingGameHistory);
+			board3D.moves.serverMmove(move.from, move.to, move.drops, loadingGameHistory);
 		}
 		// The time arrives just before the move, with the clock stopped, so restart it here. Not during a replay.
 		if(!loadingGameHistory && game().serverClock && !data().is_game_end){

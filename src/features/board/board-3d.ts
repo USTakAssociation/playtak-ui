@@ -5,7 +5,7 @@ import {useSessionStore}from '../session/store.ts';
 import {ptnText}from '../create-game/form.ts';
 import {watch}from 'vue';
 import * as THREE from 'three';
-import {IllegalMove, TakGame, type Opening}from '../game/tak-game.ts';
+import {IllegalMove, TakGame, type Opening, type Stone}from '../game/tak-game.ts';
 import type {useSettingsStore}from '../settings/store.ts';
 import type {SettingName, Settings}from '../settings/schema.ts';
 import type {Color}from '../settings/drawer.ts';
@@ -19,7 +19,7 @@ import {AnimationSystem}from './animation-system.ts';
 import {InputSystem, type Pick}from './input-system.ts';
 import {layoutSystem}from './layout-system.ts';
 import {DIMENSIONS, capHeight, type Dimensions}from './resources.ts';
-import {squareName, type Square}from './components.ts';
+import {parseSquare, squareName, type Square}from './components.ts';
 import type {Entity}from './world.ts';
 import {BoardScene, LIGHT}from './render/board-scene.ts';
 import {checkIfMyMove, lastMove, gameOver, getLeftPadding, getRightPadding, incrementMoveCounter, initBoard, initCounters,
@@ -114,7 +114,6 @@ export function install3D(store: ReturnType<typeof useSettingsStore>){
 		if(scene){scene.lastMove = sq ? {square: sq, white: ply % 2 === 0} : null;}
 	};
 
-	const square = (fileChar: string, rank: number): Square => ({file: fileChar.toUpperCase().charCodeAt(0) - 65, rank: rank - 1});
 	const onBoard = ({file, rank}: Square) => file >= 0 && file < world!.setup.size && rank >= 0 && rank < world!.setup.size;
 
 	// a new world for the game in gameData, and the scene built around it
@@ -165,12 +164,12 @@ export function install3D(store: ReturnType<typeof useSettingsStore>){
 			lastMoved = [];
 			animation?.forget();
 		},
-		serverPmove(file: string, rank: number, capOrWall?: 'C' | 'W', skipAnimation?: boolean){
+		serverPmove(name: string, stone: Stone, skipAnimation: boolean){
 			const g = gameData();
 			const oldpos = g.move_shown !== g.move_count ? g.move_shown : -1;
 			lastMove();
-			const sq = square(file, rank);
-			const moved = world!.place(sq, isWhitePieceToMove(), capOrWall === 'C' ? 'cap' : capOrWall === 'W' ? 'wall' : 'flat', g.move_count);
+			const sq = parseSquare(name);
+			const moved = world!.place(sq, isWhitePieceToMove(), stone, g.move_count);
 			if(!moved.length){
 				console.warn('something is wrong');
 				return;
@@ -185,15 +184,15 @@ export function install3D(store: ReturnType<typeof useSettingsStore>){
 			}
 			markLastMove(sq, g.move_count);
 			lastMoved.push(sq);
-			recordMove(`P ${file}${rank}${capOrWall ? ' ' + capOrWall : ''}`);
+			recordMove(`P ${name}${stone === 'cap' ? ' C' : stone === 'wall' ? ' W' : ''}`);
 			nextPly();
 			if(oldpos !== -1){board.showmove(oldpos, true);}
 		},
-		serverMmove(f1: string, r1: number, f2: string, r2: number, nums: number[], skipAnimation?: boolean){
+		serverMmove(fromName: string, toName: string, nums: number[], skipAnimation: boolean){
 			const g = gameData();
 			const oldpos = g.move_shown !== g.move_count ? g.move_shown : -1;
 			lastMove();
-			const from = square(f1, r1), to = square(f2, r2);
+			const from = parseSquare(fromName), to = parseSquare(toName);
 			const moved = world!.move(from, to, nums);
 			const df = Math.sign(to.file - from.file), dr = Math.sign(to.rank - from.rank);
 			const end = {file: from.file + nums.length * df, rank: from.rank + nums.length * dr};
@@ -206,7 +205,7 @@ export function install3D(store: ReturnType<typeof useSettingsStore>){
 				animation!.add(moved, 'jump', 300);
 				animation!.play(() => playMoveSound());
 			}
-			recordMove(`M ${f1}${r1} ${f2}${r2} ${nums.join(' ')}`);
+			recordMove(`M ${fromName} ${toName} ${nums.join(' ')}`);
 			nextPly();
 			if(oldpos !== -1){board.showmove(oldpos, true);}
 		},
@@ -479,11 +478,9 @@ export function install3D(store: ReturnType<typeof useSettingsStore>){
 	// once a frame, as long as the 3D board is shown
 	function loop(now: number){
 		if(is2D() || !scene){return;}
-		if(!board3D.dontanimate){
-			animation!.update(now);
-			scene.renderSystem();
-			scene.draw(now);
-		}
+		animation!.update(now);
+		scene.renderSystem();
+		scene.draw(now);
 		requestAnimationFrame(loop);
 	}
 
@@ -638,7 +635,10 @@ export function install3D(store: ReturnType<typeof useSettingsStore>){
 		whenIdle: () => new Promise<void>((done) => whenAnimated(done))
 	};
 
-	Object.assign(board3D, {moves: board, whenAnimated, generateCamera, removeListeners});
+	board3D.moves = board;
+	board3D.whenAnimated = whenAnimated;
+	board3D.generateCamera = generateCamera;
+	board3D.removeListeners = removeListeners;
 	// e2e builds only (tests/e2e/page-hooks.ts has the rest)
 	if(import.meta.env.MODE === 'e2e'){Object.assign(window, {boardProbe});}
 

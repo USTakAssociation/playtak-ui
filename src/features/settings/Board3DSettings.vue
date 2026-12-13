@@ -6,7 +6,8 @@ import Button from '../../shared/ui/Button.vue';
 import {computed}from 'vue';
 import {useSettingsStore}from './store.ts';
 import {isDark}from './page.ts';
-import {board, drawer, type Color}from './drawer.ts';
+import {drawer, type Color}from './drawer.ts';
+import {deleteCustomPiece, removeCustomOverlay, removeCustomPieces, uploadCustomPieces, uploadOverlay, uploadPieceTexture}from '../board/boards.ts';
 import StyleMenu, {type StyleItem}from './StyleMenu.vue';
 import SettingsGroup from './SettingsGroup.vue';
 import LightingSettings from './LightingSettings.vue';
@@ -73,7 +74,7 @@ const overlayItems: StyleItem[] = [
 ];
 const overlay = computed(() => values.overlay === 'none' || (values.overlay && overlaysMap[values.overlay]) ? values.overlay : boardDefaults.overlay);
 function chooseOverlay(id: string){
-	if(drawer.customOverlay){board.removeCustomOverlay();}
+	if(drawer.customOverlay){removeCustomOverlay();}
 	values.overlay = id;
 	// a preset brings its own border and letter colors
 	if(id !== 'none'){
@@ -81,9 +82,9 @@ function chooseOverlay(id: string){
 		values.letterColor = overlaysMap[id].text;
 	}
 }
-function removeCustomOverlay(){
+function removeOverlay(){
 	values.overlay = 'none';
-	board.removeCustomOverlay();
+	removeCustomOverlay();
 }
 
 const dark = computed(() => isDark(values.theme));
@@ -104,7 +105,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 					:items="menu.items"
 					:chosen="menu.chosen"
 					@choose="(id) => choosePieces(menu.color, id)"
-					@delete="board.deleteCustomPiece"
+					@delete="deleteCustomPiece"
 				/>
 			</div>
 			<div>
@@ -122,7 +123,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 			<div>
 				<label>
 					Custom Pieces
-					<input id="piecetexture" type="file" accept="image/*" @change="board.uploadPieceTexture(target($event))">
+					<input id="piecetexture" type="file" accept="image/*" @change="uploadPieceTexture(target($event))">
 				</label>
 			</div>
 			<div class="display--flex flex-direction--column gap--8">
@@ -130,11 +131,11 @@ const target = (event: Event) => event.target as HTMLInputElement;
 				<template v-for="color of colors" :key="color">
 					<div :id="`custom-pieces-${color}-saved`" class="display--flex flex-wrap--wrap gap--8" :style="{display: drawer.customPiecesFiles[color] ? 'flex' : 'none', alignItems: 'center'}">
 						{{ Color(color) }}: <span :id="`custom-pieces-${color}-name`">{{ drawer.customPiecesFiles[color] }}</span>
-						<Button pill type="button" @click="board.removeCustomPieces(color)">Remove</Button>
+						<Button pill type="button" @click="removeCustomPieces(color)">Remove</Button>
 					</div>
 					<label :id="`custom-pieces-${color}-upload`" :style="{display: drawer.customPiecesFiles[color] ? 'none' : 'block'}">
 						{{ Color(color) }}
-						<input :id="`custom-pieces-${color}`" type="file" accept=".glb" @change="board.uploadCustomPieces(color, target($event))">
+						<input :id="`custom-pieces-${color}`" type="file" accept=".glb" @change="uploadCustomPieces(color, target($event))">
 					</label>
 				</template>
 			</div>
@@ -165,10 +166,10 @@ const target = (event: Event) => event.target as HTMLInputElement;
 			<div class="display--flex flex-direction--column gap--8">
 				Custom Board Overlay
 				<div id="remove-overlay" :style="{display: drawer.customOverlay ? 'inline-block' : 'none'}">
-					<Button pill type="button" style="height: 3em" @click="removeCustomOverlay">Remove Custom Overlay</Button>
+					<Button pill type="button" style="height: 3em" @click="removeOverlay">Remove Custom Overlay</Button>
 				</div>
 				<div id="board-overlay-form" :style="{display: drawer.customOverlay ? 'none' : 'block'}">
-					<input id="board-overlay" type="file" accept="image/*" @change="board.uploadOverlay(target($event))">
+					<input id="board-overlay" type="file" accept="image/*" @change="uploadOverlay(target($event))">
 				</div>
 			</div>
 			<div>

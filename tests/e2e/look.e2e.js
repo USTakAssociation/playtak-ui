@@ -126,7 +126,7 @@ for(const theme of ['light', 'dark']){
 			for(const ply of ['P A1', 'P E5', 'P B1', 'P E4', 'P C1']){reply(`Game#8 ${ply}`);}
 			reply('Game#8 Over 0-R');
 			await expect(page.locator('#gameoveralert.show')).toBeVisible();
-			await page.evaluate(() => {hideDialog('gameoveralert'); stepback(); stepback();});
+			await page.evaluate(() => {hideDialog('gameoveralert'); previousMove(); previousMove();});
 			await expect(page.locator('#gameoveralert')).not.toHaveAttribute('open');
 			await expect(page.locator('#moveslist .move-list__move--current')).toHaveText('b1');
 			await panel(page, 'game-over');

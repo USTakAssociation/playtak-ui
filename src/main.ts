@@ -38,7 +38,7 @@ lobby.listen(connection);
 session.start();
 
 installTooltips();
-const startBoards = installBoards(pinia);
+const startBoards = installBoards();
 // last, so the stores have heard each line from the server first
 installServer();
 // once every script on the page has run, as jQuery's ready did

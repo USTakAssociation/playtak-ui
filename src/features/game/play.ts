@@ -163,10 +163,8 @@ export function load(text = ptnText.value): void{
 		}
 	}
 	else{
-		board3D.dontanimate = true;
 		if(!isTPS){board3D.moves.loadptn(parsed);}
 		else{board3D.moves.loadtps(text);}
-		board3D.dontanimate = false;
 	}
 	ptnText.value = '';
 }
@@ -191,9 +189,7 @@ export function loadCurrentGameState(): void{
 		if(g.is_scratch || checkIfMyMove()){setDisable2DBoard(false);}
 	}
 	else{
-		board3D.dontanimate = true;
 		board3D.moves.loadptn(parsed);
-		board3D.dontanimate = false;
 	}
 	game().setNames(parsed.tags.Player1 || 'You', parsed.tags.Player2 || 'You');
 	// clearNotationMenu zeroed the clocks: restore the server's last time

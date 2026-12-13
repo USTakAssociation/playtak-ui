@@ -11,7 +11,7 @@ import {playMoveSound}from '../../src/features/settings/page.ts';
 import * as play from '../../src/features/game/play.ts';
 import * as notation from '../../src/features/game/notation.ts';
 import {server}from '../../src/features/game/server.ts';
-import {board}from '../../src/features/settings/drawer.ts';
+import {removeCustomPieces, setBoardMode}from '../../src/features/board/boards.ts';
 import {boardMode}from '../../src/features/board/mode.ts';
 import {useGameStore}from '../../src/features/game/store.ts';
 import {useSessionStore}from '../../src/features/session/store.ts';
@@ -19,17 +19,12 @@ import {useLobbyStore}from '../../src/features/lobby/store.ts';
 import {useChatStore}from '../../src/features/chat/store.ts';
 import {useSettingsStore}from '../../src/features/settings/store.ts';
 import type {LightName, SettingName, Settings}from '../../src/features/settings/schema.ts';
-import type {Color}from '../../src/features/settings/drawer.ts';
 
 Object.assign(window, play, notation, {
 	server, notify, playMoveSound, boardDefaults, showDialog, hideDialog,
 	TakProtocol: {commands},
 	takConnection: connection,
-	// the move list's old names
-	fastrewind: play.firstMove, stepback: play.previousMove, stepforward: play.nextMove, fastforward: play.lastMove,
-	// the drawer's buttons, awaitable
-	setBoardMode: (mode: '2d' | '3d') => board.setBoardMode(mode),
-	removeCustomPieces: (color: Color) => board.removeCustomPieces(color),
+	setBoardMode, removeCustomPieces,
 	toggleSettingsDrawer(){
 		const panels = usePanelsStore();
 		panels.settingsOpen = !panels.settingsOpen;
