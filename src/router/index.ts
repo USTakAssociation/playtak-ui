@@ -1,9 +1,14 @@
 import {defineComponent}from 'vue';
 import {createRouter, createWebHistory, type LocationQuery, type LocationQueryRaw, type RouteRecordRaw}from 'vue-router';
 
-// Screens get routes as they move to Vue.
+// Screens get routes as they move to Vue. Home is the board; another page covers it (App.vue), and the header,
+// the connection and any game carry on underneath.
 const routes: RouteRecordRaw[] = [
 	{path: '/', name: 'home', component: defineComponent({render: () => null})},
+	{path: '/ratings', name: 'ratings', component: () => import('../features/ratings/RatingsPage.vue')},
+	{path: '/events', name: 'events', component: () => import('../features/landing/EventsPage.vue')},
+	// the old page's address: its #name links keep working
+	{path: '/ratings.html', redirect: (to) => ({path: '/ratings', hash: to.hash})},
 	// unknown paths land on the home screen; the query stays, as ?load= opens a game
 	{path: '/:unknown(.*)*', redirect: (to) => ({path: '/', query: to.query, hash: to.hash})}
 ];

@@ -10,6 +10,8 @@ test.beforeEach(async({page}) => {
 	await page.routeWebSocket(/.*/, () => {});
 	await page.goto('/');
 	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
+	// logged in, so New Game has its seek tab
+	await page.evaluate(() => {sessionStore.status = 'in';});
 });
 
 // the tab marked, what it says of itself, and the panes shown
@@ -58,3 +60,21 @@ for(const [dialog, tabs] of [
 		]);
 	});
 }
+
+test('logged out, New Game has only the scratch board and loading, and the settings no Account tab', async({page}) => {
+	await page.evaluate(() => {sessionStore.status = 'out';});
+	await page.evaluate(() => showDialog('creategamemodal'));
+	await expect(page.locator('#creategamemodal.show')).toBeVisible();
+	const tabs = (id) => page.locator(`#${id} .nav-tabs .nav-link`).evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+	expect(await tabs('creategamemodal')).toEqual(['#play-scratch', '#load-game']);
+	await expect(page.locator('#creategamemodal .nav-link.active')).toHaveAttribute('href', '#play-scratch');
+	await page.evaluate(() => hideDialog('creategamemodal'));
+	await page.evaluate(() => toggleSettingsDrawer());
+	expect(await tabs('settings-drawer')).toEqual(['#board', '#interface']);
+	// a guest has no password to change either; a player has
+	await page.evaluate(() => {Object.assign(sessionStore, {status: 'in', name: 'Guest3'});});
+	expect(await tabs('settings-drawer')).toEqual(['#board', '#interface']);
+	await page.evaluate(() => {sessionStore.name = 'bob';});
+	expect(await tabs('settings-drawer')).toEqual(['#board', '#interface', '#account']);
+	expect(await tabs('creategamemodal')).toEqual(['#create-game', '#play-scratch', '#load-game']);
+});

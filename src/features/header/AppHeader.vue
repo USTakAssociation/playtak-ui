@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The header: name and rating, sound, settings, log in/out, and the menu, folded behind a button when narrow.
-import {nextTick}from 'vue';
+import {useRoute, useRouter}from 'vue-router';
 import Button from '../../shared/ui/Button.vue';
 import {showDialog}from '../../shared/ui/dialogs.ts';
 import {useLobbyStore}from '../lobby/store.ts';
@@ -10,6 +10,7 @@ import {soundOn}from '../settings/page.ts';
 import {isMobileUserAgent}from '../settings/styles.ts';
 import {closeMenu, menuOpen}from './menu.ts';
 import {usePanelsStore}from '../layout/panels.ts';
+import {useGameStore}from '../game/store.ts';
 
 import {server}from '../game/server.ts';
 import CloseIcon from '../../shared/icons/CloseIcon.vue';
@@ -30,6 +31,9 @@ const lobby = useLobbyStore();
 const session = useSessionStore();
 const settings = useSettingsStore();
 const panels = usePanelsStore();
+const router = useRouter();
+const route = useRoute();
+const game = useGameStore();
 // iOS has no fullscreen for pages
 const fullscreenButton = isMobileUserAgent() && !/iphone|ipod|ipad/.test(navigator.userAgent.toLowerCase());
 
@@ -38,30 +42,43 @@ function open(dialog: string){
 	void closeMenu();
 }
 
-async function showEvents(){
-	session.landing = true;
-	void closeMenu();
-	await nextTick();
-	document.getElementById('events')?.scrollIntoView();
+// a new game is played on the board, so it comes back from another page, and from under the landing page
+function newGame(){
+	void router.push('/');
+	session.landing = false;
+	open('creategamemodal');
 }
+
+// logging in is on the landing page, over the board; logging out stays on the page shown
+function logInOrOut(){
+	if(session.status !== 'in'){void router.push('/');}
+	server.loginbutton();
+}
+
 </script>
 
 <template>
 	<header id="header" class="app-header display--flex justify-content--space-between flex-direction--row-reverse align-items--start flex-wrap--wrap" :style="{height: menuOpen ? 'auto' : undefined}">
 		<div class="app-header__actions display--flex justify-content--end">
-			<a
+			<!-- another page covers the board: the way back, louder while a game is played or watched -->
+			<RouterLink
+				v-if="route.name !== 'home'"
+				id="board-link"
+				to="/"
+				:class="game.data.is_scratch ? 'bare-button bare-button--link app-header__board' : 'btn btn-primary btn-pill btn-slim app-header__board app-header__board--game'"
+			>{{ game.data.is_scratch ? 'Board' : 'Back to game' }}</RouterLink>
+			<RouterLink
 				v-show="session.status === 'in'"
 				id="playerinfo"
 				class="bare-button bare-button--link display--flex"
-				:href="session.name && !session.name.startsWith('Guest') ? `ratings.html#${session.name}` : 'ratings.html'"
-				target="_blank"
+				:to="{name: 'ratings', hash: session.name && !session.name.startsWith('Guest') ? '#' + session.name : ''}"
 				data-toggle="tooltip"
 				data-placement="bottom"
 				title="Your username and rating, click to see rating list"
 			>
 				<span id="player-name">{{ session.name }}</span> &nbsp;
 				<span id="player-rating">({{ session.rating || 'ratings' }})</span>
-			</a>
+			</RouterLink>
 			<button
 				v-show="!settings.values.sound"
 				id="soundoff"
@@ -98,10 +115,10 @@ async function showEvents(){
 					</g>
 				</svg>
 			</button>
-			<Button v-show="session.status !== 'in'" id="login-button" variant="primary" pill slim class="app-header__login" @click="server.loginbutton()">
+			<Button v-show="session.status !== 'in'" id="login-button" variant="primary" pill slim class="app-header__login" @click="logInOrOut">
 				Log In
 			</Button>
-			<button v-show="session.status === 'in'" id="logout-button" class="bare-button" @click="server.loginbutton()" data-toggle="tooltip" data-placement="bottom" title="Log out">
+			<button v-show="session.status === 'in'" id="logout-button" class="bare-button" @click="logInOrOut" data-toggle="tooltip" data-placement="bottom" title="Log out">
 				<!-- PD Icon https://www.svgrepo.com/svg/499618/logout -->
 				<svg class="size--24" viewBox="0 0 24 24" fill="none">
 					<path fill-rule="evenodd" clip-rule="evenodd" d="M2 6.5C2 4.01472 4.01472 2 6.5 2H12C14.2091 2 16 3.79086 16 6V7C16 7.55228 15.5523 8 15 8C14.4477 8 14 7.55228 14 7V6C14 4.89543 13.1046 4 12 4H6.5C5.11929 4 4 5.11929 4 6.5V17.5C4 18.8807 5.11929 20 6.5 20H12C13.1046 20 14 19.1046 14 18V17C14 16.4477 14.4477 16 15 16C15.5523 16 16 16.4477 16 17V18C16 20.2091 14.2091 22 12 22H6.5C4.01472 22 2 19.9853 2 17.5V6.5ZM18.2929 8.29289C18.6834 7.90237 19.3166 7.90237 19.7071 8.29289L22.7071 11.2929C23.0976 11.6834 23.0976 12.3166 22.7071 12.7071L19.7071 15.7071C19.3166 16.0976 18.6834 16.0976 18.2929 15.7071C17.9024 15.3166 17.9024 14.6834 18.2929 14.2929L19.5858 13L11 13C10.4477 13 10 12.5523 10 12C10 11.4477 10.4477 11 11 11L19.5858 11L18.2929 9.70711C17.9024 9.31658 17.9024 8.68342 18.2929 8.29289Z" />
@@ -124,12 +141,13 @@ async function showEvents(){
 		<nav id="menu-wrapper" class="app-header__nav">
 			<ul id="main-nav" class="app-header__menu display--flex">
 				<li class="app-header__menu-item">
-					<button class="bare-button app-header__link app-header__link--button" @click="open('creategamemodal')" data-toggle="tooltip" data-placement="auto" title="Create an online game, a scratch board, or load from PTN/TPS">
+					<button class="bare-button app-header__link app-header__link--button" @click="newGame" data-toggle="tooltip" data-placement="auto" title="Create an online game, a scratch board, or load from PTN/TPS">
 						<NewGameIcon class="size--20" />
 						New Game
 					</button>
 				</li>
-				<li class="app-header__menu-item">
+				<!-- seeks, games to watch and who's online come from the server: logged in only -->
+				<li v-show="session.status === 'in'" id="join-link" class="app-header__menu-item">
 					<button class="bare-button app-header__link app-header__link--button" style="min-width: 124px" @click="open('joingame-modal')"
 						data-toggle="tooltip" data-placement="auto" title="Available humans + AIs to play against">
 						<SwordsIcon class="size--20" />
@@ -137,7 +155,7 @@ async function showEvents(){
 						<span id="seeks" class="badge padding--0"><span id="seekcount" class="app-header__count app-header__count--players" :class="{'app-header__count--private': lobby.hasPrivateSeek}">{{ lobby.playerSeeks.length }}</span><span id="seekcountbot" class="app-header__count">{{ lobby.botSeeks.length }}</span></span>
 					</button>
 				</li>
-				<li class="app-header__menu-item">
+				<li v-show="session.status === 'in'" id="watch-link" class="app-header__menu-item">
 					<button class="bare-button app-header__link app-header__link--button" style="min-width: 76px" @click="open('watchgame-modal')"
 						data-toggle="tooltip" data-placement="auto" title="Games in progress">
 						<EyeIcon class="size--20" />
@@ -173,11 +191,20 @@ async function showEvents(){
 						Games Database
 					</a>
 				</li>
+				<!-- logged in, your name in the header links to the ratings instead -->
+				<li v-show="session.status !== 'in'" id="ratings-link" class="app-header__menu-item">
+					<RouterLink to="/ratings" class="bare-button bare-button--link app-header__link" data-toggle="tooltip" data-placement="auto" title="The rating list" @click="closeMenu()">
+						<!-- Apache 2.0 Icon: Material Symbols leaderboard -->
+						<svg class="size--20" viewBox="0 0 24 24"><path fill="var(--primary-fill-color)" d="M4 19h4v-8H4v8Zm6 0h4V5h-4v14Zm6 0h4v-6h-4v6ZM2 21V9h6V3h8v8h6v10H2Z"/></svg>
+						Ratings
+					</RouterLink>
+				</li>
 				<li class="app-header__menu-item">
-					<button
-						class="bare-button app-header__link app-header__link--button"
+					<RouterLink
+						to="/events"
+						class="bare-button bare-button--link app-header__link app-header__link--button"
 						id="events-button"
-						@click="showEvents"
+						@click="closeMenu()"
 						data-toggle="tooltip" data-placement="auto" title="View Events">
 						<!-- USTA Logo -->
 						<svg class="app-header__usta" inkscape:version="0.91 r13725" width="617.8125" height="508.125" viewBox="0 0 617.8125 508.125" sodipodi:docname="USTA Logo Vector.svg">
@@ -223,9 +250,9 @@ async function showEvents(){
 								<path style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:6.19999981;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 448.83603,198.58901 C 391.3836,217.85767 388.82034,219.1172 388.82034,219.1172" id="path4570" inkscape:connector-curvature="0" sodipodi:nodetypes="cc" /></g>
 						</svg>
 						Events
-					</button>
+					</RouterLink>
 				</li>
-				<li v-show="session.playersListed" id="onlineplayers" class="app-header__menu-item">
+				<li v-show="session.playersListed && session.status === 'in'" id="onlineplayers" class="app-header__menu-item">
 					<button
 					class="bare-button app-header__link app-header__link--button"
 					@click="open('online-players-modal')"
@@ -294,6 +321,14 @@ async function showEvents(){
 }
 .dark-theme .app-header__inverse-line {
 	stroke: var(--primary-font-color-50) !important;
+}
+.app-header__board {
+	margin: 0 8px;
+	white-space: nowrap;
+}
+.app-header__board--game {
+	margin: 3px 8px;
+	line-height: 24px;
 }
 .app-header__login {
 	white-space: nowrap;

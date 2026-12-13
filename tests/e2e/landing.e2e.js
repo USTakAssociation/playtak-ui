@@ -331,14 +331,15 @@ test('the events failing to load leaves an empty list and no spinner', async({pa
 	await expect(page.locator('#filter-buttons button')).toHaveCount(0);
 });
 
-test('the header\'s Events link opens the landing page at the events', async({page}) => {
+test('the header\'s Events link opens the events on their own page, not the landing page', async({page}) => {
 	await load(page);
 	await page.locator('#action-links').getByText('Play Scratch').click();
 	expect(await showing(page)).toEqual([]);
 	await expect(page.locator('#events')).not.toBeInViewport();
 	await page.locator('#events-button').click();
-	expect(await showing(page)).toContain('landing');
+	await expect(page).toHaveURL(/\/events$/);
 	await expect(page.locator('#events')).toBeInViewport();
+	expect(await showing(page)).not.toContain('landing');
 });
 
 test('the loading icons move', async({page}) => {

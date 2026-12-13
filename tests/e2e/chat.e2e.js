@@ -226,7 +226,8 @@ test('the name menu follows the name as the chat scrolls', async({page}) => {
 	const top = (await name.boundingBox()).y;
 	await page.locator('#room_divs').evaluate((box) => box.scrollBy(0, -40));
 	await expect.poll(async() => (await name.boundingBox()).y).toBeGreaterThan(top);
-	expect(await gap()).toEqual(before);
+	// the menu moves on the next frame
+	await expect.poll(gap).toEqual(before);
 	await expect(menu).toBeVisible();
 });
 

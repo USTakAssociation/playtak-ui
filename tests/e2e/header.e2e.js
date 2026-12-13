@@ -45,7 +45,7 @@ function reply(...lines){
 	for(const line of lines){socket.send(Buffer.from(line));}
 }
 
-const PARTS = ['playerinfo', 'soundon', 'soundoff', 'login-button', 'logout-button', 'mobile-open', 'mobile-close', 'menu-wrapper', 'onlineplayers'];
+const PARTS = ['playerinfo', 'soundon', 'soundoff', 'login-button', 'logout-button', 'mobile-open', 'mobile-close', 'menu-wrapper', 'ratings-link', 'onlineplayers'];
 async function showing(page){
 	const out = [];
 	for(const id of PARTS){
@@ -68,7 +68,7 @@ async function toBoard(page){
 test('logged out: the log-in button, no name, no log-out', async({page}) => {
 	await load(page, {width: 1400});
 	reply('Login or Register');
-	await expect.poll(() => showing(page)).toEqual(['soundon', 'login-button', 'menu-wrapper', 'onlineplayers']);
+	await expect.poll(() => showing(page)).toEqual(['soundon', 'login-button', 'menu-wrapper', 'ratings-link']);
 	await toBoard(page);
 	await shot(page, 'logged-out.png');
 });
@@ -76,7 +76,7 @@ test('logged out: the log-in button, no name, no log-out', async({page}) => {
 test('logged in: the name and rating, linked to the rating list, and log-out', async({page}) => {
 	await load(page, {width: 1400});
 	reply('Login or Register', 'Welcome bob!');
-	await expect.poll(() => player(page)).toEqual(['bob (1612)', 'ratings.html#bob']);
+	await expect.poll(() => player(page)).toEqual(['bob (1612)', '/ratings#bob']);
 	expect(await showing(page)).toEqual(['playerinfo', 'soundon', 'logout-button', 'menu-wrapper', 'onlineplayers']);
 	await toBoard(page);
 	await shot(page, 'logged-in.png');
@@ -85,26 +85,30 @@ test('logged in: the name and rating, linked to the rating list, and log-out', a
 test('a guest: the name, no rating, the rating list itself', async({page}) => {
 	await load(page, {width: 1400});
 	reply('Login or Register', 'Welcome Guest12!');
-	await expect.poll(() => player(page)).toEqual(['Guest12 (ratings)', 'ratings.html']);
+	await expect.poll(() => player(page)).toEqual(['Guest12 (ratings)', '/ratings']);
 });
 
 test('the connection lost: logged out, and the online players hidden until the server lists them', async({page}) => {
 	await load(page, {width: 1400});
 	reply('Login or Register', 'Welcome bob!');
-	await expect.poll(() => player(page)).toEqual(['bob (1612)', 'ratings.html#bob']);
+	await expect.poll(() => player(page)).toEqual(['bob (1612)', '/ratings#bob']);
 	socket.close();
-	await expect.poll(() => showing(page)).toEqual(['soundon', 'login-button', 'menu-wrapper']);
+	await expect.poll(() => showing(page)).toEqual(['soundon', 'login-button', 'menu-wrapper', 'ratings-link']);
 	// the last rating stays behind the hidden name
-	expect(await player(page)).toEqual(['(1612)', 'ratings.html']);
+	expect(await player(page)).toEqual(['(1612)', '/ratings']);
 });
 
-test('the online players show once the server lists them', async({page}) => {
+test('the online players show once the server lists them, logged in', async({page}) => {
 	await load(page, {width: 1400});
 	socket.close();
 	await expect.poll(() => showing(page)).not.toContain('onlineplayers');
 	await page.evaluate(() => server.connect());
 	await expect.poll(() => socket.readyState ?? 1).toBe(1);
 	reply('OnlinePlayers ["alice","bob"]');
+	// listed, but there only logged in
+	await page.waitForTimeout(200);
+	expect(await showing(page)).not.toContain('onlineplayers');
+	reply('Login or Register', 'Welcome bob!');
 	await expect.poll(() => showing(page)).toContain('onlineplayers');
 	await expect(page.locator('#onlineplayersbadge')).toHaveText('2');
 });
@@ -169,38 +173,48 @@ test('the settings button opens the settings', async({page}) => {
 for(const [label, dialog] of [['New Game', 'creategamemodal'], ['Join Game', 'joingame-modal'], ['Watch', 'watchgame-modal'], ['Help', 'help-modal'], ['Online', 'online-players-modal']]){
 	test(`${label} opens its dialog`, async({page}) => {
 		await load(page, {width: 1400});
+		// Join Game and Watch are there logged in
+		reply('Login or Register', 'Welcome bob!');
 		await toBoard(page);
 		await page.locator('#main-nav button', {hasText: label}).click();
 		await expect(page.locator(`#${dialog}.show`)).toBeVisible();
 	});
 }
 
-test('the links: the games database and Discord, in a new tab', async({page}) => {
+test('the links: the games database and Discord in a new tab, the ratings in the app', async({page}) => {
 	await load(page, {width: 1400});
 	expect(await page.locator('#main-nav a').evaluateAll((as) => as.map((a) => [a.textContent.trim(), a.getAttribute('href'), a.target]))).toEqual([
 		['Games Database', '/games', '_blank'],
+		['Ratings', '/ratings', ''],
+		['Events', '/events', ''],
 		['Find Players', 'https://discord.gg/2xEt42X', '_blank']
 	]);
 });
 
-test('Events opens the landing page at the events', async({page}) => {
+test('Events opens the events on a page of their own, over the board, without a close button', async({page}) => {
 	await load(page, {width: 1400});
+	reply('Login or Register', 'Welcome bob!');
 	await toBoard(page);
 	await page.locator('#events-button').click();
-	await expect(page.locator('#landing')).toBeVisible();
+	await expect(page).toHaveURL(/\/events$/);
 	await expect(page.locator('#events')).toBeInViewport();
+	await expect(page.locator('#landing')).toHaveCount(0);
+	await expect(page.locator('#close-events')).toHaveCount(0);
+	await page.locator('#board-link').click();
+	await expect(page).toHaveURL(/\/$/);
+	await expect(page.locator('#events')).toBeHidden();
 });
 
 test('a narrow screen folds the menu away behind a button', async({page}) => {
 	await load(page, {width: 800});
 	reply('Login or Register');
 	await toBoard(page);
-	await expect.poll(() => showing(page)).toEqual(['soundon', 'login-button', 'mobile-open', 'menu-wrapper', 'onlineplayers']);
+	await expect.poll(() => showing(page)).toEqual(['soundon', 'login-button', 'mobile-open', 'menu-wrapper', 'ratings-link']);
 	expect(await header(page).evaluate((h) => h.getBoundingClientRect().height)).toBe(36);
 	await shot(page, 'narrow-closed.png');
 
 	await page.locator('#menu-toggle button').click();
-	expect(await showing(page)).toEqual(['soundon', 'login-button', 'mobile-close', 'menu-wrapper', 'onlineplayers']);
+	expect(await showing(page)).toEqual(['soundon', 'login-button', 'mobile-close', 'menu-wrapper', 'ratings-link']);
 	expect(await header(page).evaluate((h) => h.getBoundingClientRect().height)).toBeGreaterThan(300);
 	await shot(page, 'narrow-open.png');
 

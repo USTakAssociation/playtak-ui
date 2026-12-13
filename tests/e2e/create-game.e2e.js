@@ -127,6 +127,9 @@ test('a seek\'s settings are there next time, and Reset clears them', async({pag
 	expect(await values()).toEqual(['7', '40', '2', '4', '1*n', 'W']);
 
 	await page.evaluate(() => sessionStore.landing = false);
+	// a seek is made logged in
+	await page.evaluate(() => sessionStore.guestLogIn());
+	await expect.poll(() => page.evaluate(() => server.myname)).toBe('Guest1');
 	await open(page);
 	await page.locator('#reset-game-settings').click();
 	expect(await values()).toEqual(['5', '21', '1', '0', '20', 'A']);

@@ -7,9 +7,12 @@ import LoadingIcon from '../../shared/ui/LoadingIcon.vue';
 import Checkbox from '../../shared/ui/Checkbox.vue';
 import LandingEvents from './LandingEvents.vue';
 import {reactive}from 'vue';
+import {useRoute}from 'vue-router';
 import {useSessionStore}from '../session/store.ts';
 
 const session = useSessionStore();
+// over the board only, and not there under another page (whose events would share its ids)
+const route = useRoute();
 // in the script: a '//' inside a component's attribute breaks the VS Code Vue plugin's (3.4.1) template checks
 const discordUrl = 'https://discord.gg/2xEt42X';
 const form = reactive({
@@ -21,7 +24,7 @@ const form = reactive({
 </script>
 
 <template>
-<div v-show="session.landing" id="landing" class="landing">
+<div v-if="route.name === 'home'" v-show="session.landing" id="landing" class="landing">
 	<div class="landing__wrapper display--flex flex-direction--column justify-content--space-between">
 		<div>
 			<!-- hero section -->

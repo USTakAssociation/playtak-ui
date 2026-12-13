@@ -29,12 +29,11 @@ pnpm run dev
 This starts the Vite dev server with hot reloading.
 
 ### Project layout
-- `index.html`, `ratings.html`: the pages, built by Vite
+- `index.html`: the page, built by Vite; the ratings are its `/ratings` route
 - `src/`: new TypeScript and Vue code, bundled by Vite, grouped by feature
   - `features/<name>/`: everything one feature owns (its components, store, logic), e.g. `features/game/tak-game.ts`, the rules
   - `shared/`: code more than one feature uses: `protocol/` (the server protocol), `styles/tokens.css` (colours, type, spacing), and later the UI components
-  - `legacy/`: bridges that hand new code to the old scripts in `public/js`; deleted with them
-- `public/`: the original scripts, styles and images, served unchanged at the same URLs while they are moved into `src/`
+- `public/`: images, sounds and icons, served unchanged at the same URLs
 
 ### Scripts
 - `pnpm build`: production build into `dist/`; `pnpm preview` serves it

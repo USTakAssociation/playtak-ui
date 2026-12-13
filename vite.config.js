@@ -49,8 +49,6 @@ export default defineConfig({
 			// the 3D board's chunk is over the 2 MB default once three.js grows
 			maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
 			navigateFallback: 'index.html',
-			// the ratings page is its own page, not a route of the app
-			navigateFallbackDenylist: [/^\/ratings/],
 			// board textures, pieces and sounds: kept as they are first used, not all up front
 			runtimeCaching: [
 				{urlPattern: ({url, sameOrigin}) => sameOrigin && url.pathname.startsWith('/images/'), handler: 'CacheFirst',
@@ -59,8 +57,5 @@ export default defineConfig({
 					options: {cacheName: 'audio', rangeRequests: true, cacheableResponse: {statuses: [200]}}}
 			]
 		}
-	})],
-	build: {
-		rollupOptions: {input: ['index.html', 'ratings.html']}
-	}
+	})]
 });

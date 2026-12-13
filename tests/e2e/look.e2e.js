@@ -162,6 +162,8 @@ for(const theme of ['light', 'dark']){
 			test.use({viewport: {width: 1280, height: 3200}});
 
 			test.beforeEach(async({page}) => {
+				// logged in as a player, so the Account tab is there
+				await page.evaluate(() => {Object.assign(sessionStore, {status: 'in', name: 'bob'});});
 				await page.evaluate(() => toggleSettingsDrawer());
 				await expect(page.locator('#settings-drawer')).toBeVisible();
 			});

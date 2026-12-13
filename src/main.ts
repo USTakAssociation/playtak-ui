@@ -14,32 +14,37 @@ import {connection}from './shared/connection/connection.ts';
 import {fetchRating}from './shared/ratings.ts';
 
 const pinia = createPinia();
-createApp(App).use(pinia).use(makeRouter()).mount('#app');
+const router = makeRouter();
+createApp(App).use(pinia).use(router).mount('#app');
 installPageSettings(pinia);
-
-// the stores' links to the server; they listen before the server's own handler, so they hear each line first
-useChatStore(pinia).connect({send: (line) => server.send(line), challenge, myName: () => server.myname ?? ''});
-const session = useSessionStore(pinia);
-const lobby = useLobbyStore(pinia);
-lobby.connect({
-	rating: async(player) => {
-		const rating = await fetchRating(player);
-		// your own, from your seek, shows in the header too
-		if(rating && player === session.name){session.rating = rating;}
-		return rating;
-	},
-	acceptSeek: (id) => server.acceptseek(id),
-	removeSeek: () => server.removeseek(),
-	observe: (game) => server.observegame(game),
-	challenge,
-	message: (player) => server.messagePlayer(player)
-});
-lobby.listen(connection);
-session.start();
-
 installTooltips();
-const startBoards = installBoards();
-// last, so the stores have heard each line from the server first
-installServer();
-// once every script on the page has run, as jQuery's ready did
-setTimeout(startBoards);
+startGame();
+
+// the connection and the boards, whatever page the app opens on
+function startGame(){
+	// the stores' links to the server; they listen before the server's own handler, so they hear each line first
+	useChatStore(pinia).connect({send: (line) => server.send(line), challenge, myName: () => server.myname ?? ''});
+	const session = useSessionStore(pinia);
+	const lobby = useLobbyStore(pinia);
+	lobby.connect({
+		rating: async(player) => {
+			const rating = await fetchRating(player);
+			// your own, from your seek, shows in the header too
+			if(rating && player === session.name){session.rating = rating;}
+			return rating;
+		},
+		acceptSeek: (id) => server.acceptseek(id),
+		removeSeek: () => server.removeseek(),
+		observe: (game) => server.observegame(game),
+		challenge,
+		message: (player) => server.messagePlayer(player)
+	});
+	lobby.listen(connection);
+	session.start();
+
+	const startBoards = installBoards();
+	// last, so the stores have heard each line from the server first
+	installServer();
+	// once the app's own start-up has run
+	setTimeout(startBoards);
+}

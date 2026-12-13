@@ -41,4 +41,15 @@ describe('router', () => {
 		expect(dialogs.filter((d) => (d.element as HTMLDialogElement).open)).toEqual([]);
 		expect(app.find('#gamecanvas').exists() && app.find('#ninja').exists()).toBe(true);
 	});
+
+	it('has the events on a page of their own', async() => {
+		const {router} = await open('/events');
+		expect(router.currentRoute.value.name).toBe('events');
+	});
+
+	it('sends the old ratings page to /ratings, keeping the player in the hash', async() => {
+		const {router} = await open('/ratings.html#bcreature');
+		const {path, hash, name} = router.currentRoute.value;
+		expect({path, hash, name}).toEqual({path: '/ratings', hash: '#bcreature', name: 'ratings'});
+	});
 });

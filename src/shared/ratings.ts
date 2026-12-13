@@ -1,16 +1,10 @@
 // A player's rating from the API: 0 for a guest or no rating, null on failure.
-
-function ratingsUrl(name: string){
-	const {hostname, host}= window.location;
-	if(hostname === 'localhost' || hostname === '127.0.0.1'){return `http://${hostname}:9998/v1/ratings/${name}`;}
-	if(host.includes('beta')){return `https://api.beta.playtak.com/v1/ratings/${name}`;}
-	return `https://api.playtak.com/v1/ratings/${name}`;
-}
+import {apiUrl}from './api.ts';
 
 export async function fetchRating(name: string | null): Promise<number | null>{
 	if(!name || name.startsWith('Guest')){return 0;}
 	try{
-		const response = await fetch(ratingsUrl(name));
+		const response = await fetch(`${apiUrl()}/v1/ratings/${encodeURIComponent(name)}`);
 		if(!response.ok){throw new Error(`Response status: ${response.status}`);}
 		const json = await response.json();
 		return json.rating ? Math.floor(json.rating) : 0;

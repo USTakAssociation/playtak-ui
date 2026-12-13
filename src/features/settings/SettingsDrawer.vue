@@ -3,7 +3,7 @@
 import Input from '../../shared/ui/Input.vue';
 import Field from '../../shared/ui/Field.vue';
 import Button from '../../shared/ui/Button.vue';
-import {computed, ref}from 'vue';
+import {computed, ref, watch}from 'vue';
 import {useSettingsStore}from './store.ts';
 import {isDark}from './page.ts';
 import {useSessionStore}from '../session/store.ts';
@@ -18,6 +18,9 @@ const values = useSettingsStore().values;
 const panels = usePanelsStore();
 const session = useSessionStore();
 const tab = ref('board');
+// a password to change: logged in, not as a guest
+const account = computed(() => session.status === 'in' && !session.name?.startsWith('Guest'));
+watch(account, (on) => {if(!on && tab.value === 'account'){tab.value = 'board';}});
 const isMobile = isMobileUserAgent();
 // two checkboxes whose setting is stored the other way round, or as a theme name
 const dark = computed({get: () => isDark(values.theme), set: (on) => {values.theme = on ? 'dark' : 'light';}});
@@ -38,7 +41,7 @@ const password = ref({current: '', next: '', retyped: ''});
 					</svg>
 				</Button>
 			</div>
-			<Tabs v-model="tab" :tabs="[{id: 'board', tip: 'Board and pieces styling', label: 'Board'}, {id: 'interface', tip: 'Interface settings', label: 'Interface'}, {id: 'account', tip: 'Account settings', label: 'Account'}]">
+			<Tabs v-model="tab" :tabs="[{id: 'board', tip: 'Board and pieces styling', label: 'Board'}, {id: 'interface', tip: 'Interface settings', label: 'Interface'}, ...account ? [{id: 'account', tip: 'Account settings', label: 'Account'}] : []]">
 				<template #board>
 					<!-- PD Icon https://www.svgrepo.com/svg/511661/chess-1218 -->
 					<svg class="fill--primary" viewBox="0 0 20 20">

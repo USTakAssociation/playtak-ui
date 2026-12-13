@@ -1,14 +1,20 @@
 <script setup lang="ts">
-// New Game: a seek for others to accept, a scratch board, or a game loaded from PTN or TPS.
-import {ref}from 'vue';
+// New Game: a seek for others to accept, a scratch board, or a game loaded from PTN or TPS. Logged out, only
+// the last two, as a seek needs the server.
+import {computed, ref, watch}from 'vue';
 import AppDialog from '../../shared/ui/AppDialog.vue';
 import Tabs from '../../shared/ui/Tabs.vue';
 import NewGameIcon from '../../shared/icons/NewGameIcon.vue';
 import CreateGameForm from './CreateGameForm.vue';
 import ScratchForm from './ScratchForm.vue';
 import LoadGameForm from './LoadGameForm.vue';
+import {useSessionStore}from '../session/store.ts';
 
+const session = useSessionStore();
+const online = computed(() => session.status === 'in');
 const tab = ref('create-game');
+// the first tab there is
+watch(online, (on) => {tab.value = on ? 'create-game' : 'play-scratch';}, {immediate: true});
 </script>
 
 <template>
@@ -17,7 +23,7 @@ const tab = ref('create-game');
 			<NewGameIcon />
 			New Game
 		</template>
-		<Tabs v-model="tab" :tabs="[{id: 'create-game'}, {id: 'play-scratch'}, {id: 'load-game'}]">
+		<Tabs v-model="tab" :tabs="[...online ? [{id: 'create-game'}] : [], {id: 'play-scratch'}, {id: 'load-game'}]">
 			<template #create-game>
 				<!-- MIT Icon https://www.svgrepo.com/svg/500504/circle-plus -->
 				<svg class="stroke--primary size--20" viewBox="0 0 1024 1024">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Upcoming events, filtered by kind. The close button shows once logged in.
+// Upcoming events, filtered by kind. On the landing page, a close button shows once logged in.
 import {computed, onMounted, ref}from 'vue';
 import Button from '../../shared/ui/Button.vue';
 import LoadingIcon from '../../shared/ui/LoadingIcon.vue';
@@ -7,6 +7,7 @@ import {useSessionStore}from '../session/store.ts';
 import {categoryKey, dates, fetchEvents, links, type Events}from './events.ts';
 import CloseIcon from '../../shared/icons/CloseIcon.vue';
 
+const {closable = true} = defineProps<{closable?: boolean}>();
 const session = useSessionStore();
 const events = ref<Events>({categories: [], data: []});
 const loading = ref(true);
@@ -29,9 +30,9 @@ onMounted(async() => {
 		<div class="events__wrapper">
 			<div class="display--flex justify-content--space-between">
 				<h2>Upcoming <b>Events</b></h2>
-				<div v-show="session.status === 'in'" id="close-events">
+				<div v-if="closable" v-show="session.status === 'in'" id="close-events">
 					<Button :variant="null" pill class="display--flex justify-content--center align-items--center" data-toggle="tooltip" data-placement="auto" title="close" @click="session.landing = false">
-										<CloseIcon class="events__close-icon" fill="none" />
+						<CloseIcon class="events__close-icon" fill="none" />
 					</Button>
 				</div>
 			</div>

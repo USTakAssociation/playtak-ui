@@ -1,4 +1,5 @@
 // Upcoming events from the API (a Google Sheet behind it). Locally it returns 500: contributors lack the credential.
+import {apiUrl}from '../../shared/api.ts';
 
 export interface TakEvent{
 	name: string;
@@ -13,12 +14,6 @@ export interface TakEvent{
 export interface Events{
 	categories: string[];
 	data: TakEvent[];
-}
-
-function apiUrl(){
-	const host = window.location.host;
-	const local = host.includes('localhost') || host.includes('127.0.0.1') || host.startsWith('192.168.');
-	return local ? 'http://localhost:9998' : `https://api.${host}`;
 }
 
 export async function fetchEvents(): Promise<Events>{
