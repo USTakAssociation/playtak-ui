@@ -12,12 +12,12 @@ export const drawer = reactive({
 });
 
 export interface BoardActions{
-	setBoardMode(mode: '2d' | '3d'): void;
+	setBoardMode(mode: '2d' | '3d'): void | Promise<void>;
 	// uploads clear their file input when the file won't do
 	uploadPieceTexture(input: HTMLInputElement): void;
 	deleteCustomPiece(id: string): void;
 	uploadCustomPieces(color: Color, input: HTMLInputElement): void;
-	removeCustomPieces(color: Color): void;
+	removeCustomPieces(color: Color): void | Promise<void>;
 	uploadOverlay(input: HTMLInputElement): void;
 	removeCustomOverlay(): void;
 }

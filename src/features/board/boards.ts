@@ -318,12 +318,7 @@ export function installBoards(pinia: Pinia): () => Promise<void>{
 		}
 	};
 
-	const {setBoardMode, uploadPieceTexture, deleteCustomPiece, uploadCustomPieces, removeCustomPieces, uploadOverlay, removeCustomOverlay} = settingsGlobals;
-	connectBoard({setBoardMode: (mode) => void setBoardMode(mode), uploadPieceTexture, deleteCustomPiece,
-		uploadCustomPieces: (color, input) => void uploadCustomPieces(color, input), removeCustomPieces: (color) => void removeCustomPieces(color),
-		uploadOverlay, removeCustomOverlay});
-	// what the e2e tests call
-	Object.assign(window, {setBoardMode, removeCustomPieces});
+	connectBoard(settingsGlobals);
 
 	// ---- start-up: the chat, the connection and a board ----
 

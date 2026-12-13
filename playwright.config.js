@@ -27,8 +27,8 @@ export default defineConfig({
 		}
 	},
 	webServer: {
-		// the e2e suite runs against the production build, so it checks what ships
-		command: 'pnpm build && pnpm preview --port 3100 --strictPort',
+		// the production build plus the tests' page globals (tests/e2e/page-hooks.ts)
+		command: 'pnpm build --mode e2e && pnpm preview --port 3100 --strictPort',
 		url: 'http://localhost:3100',
 		reuseExistingServer: !process.env.CI
 	}

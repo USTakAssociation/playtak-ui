@@ -520,5 +520,4 @@ export function installServer(): void{
 		game().removeSeekDisabled = false;
 		game().createDisabled = false;
 	});
-	Object.assign(window, {server});
 }

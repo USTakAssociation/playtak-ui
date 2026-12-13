@@ -1,6 +1,6 @@
 // Records how today's client plays real games, for the rules replay test (tests/unit/replay-real-games.test.ts).
 //
-//   pnpm build && node tests/fixtures/record-games.ts
+//   pnpm build --mode e2e && node tests/fixtures/record-games.ts
 //
 // Fetches a sample of finished games from the public PlayTak games API, plays each through the
 // old client in a headless browser exactly as the server would send it (an Observe line, then

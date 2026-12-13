@@ -1,7 +1,7 @@
 // Records what a real server sends each client through a scripted evening of play, for the
 // session replay test (tests/e2e/sessions.e2e.js).
 //
-//   pnpm build && pnpm preview --port 4174 &   # the client
+//   pnpm build --mode e2e && pnpm preview --port 4174 &   # the client
 //   node tests/fixtures/record-sessions.ts [client url]
 //
 // Needs a local game server on ws://localhost:9999 (the client's localhost default) with the

@@ -8,6 +8,14 @@ export default defineConfig({
 		name: 'no-analytics-in-dev',
 		apply: 'serve',
 		transformIndexHtml: html => html.replace(/<!-- analytics:[\s\S]*?<!-- \/analytics -->/, '')
+	}, {
+		// the tests' page globals, before the app, in e2e builds only
+		name: 'e2e-page-hooks',
+		apply: (_config, env) => env.mode === 'e2e',
+		transformIndexHtml: {
+			order: 'pre',
+			handler: html => html.replace('<script type="module" src="/src/main.ts">', '<script type="module" src="/tests/e2e/page-hooks.ts"></script>\n\t\t$&')
+		}
 	}, VitePWA({
 		// a new version takes over on the next visit; an open game is never reloaded under the player
 		registerType: 'autoUpdate',

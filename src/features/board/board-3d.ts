@@ -1,5 +1,5 @@
-// The 3D board: three.js, the ECS world and its systems, behind board-3d-api.ts, plus window.boardProbe for
-// the tests. A module of its own, so a player on the 2D board never downloads it; boards.ts loads it.
+// The 3D board: three.js, the ECS world and its systems, behind board-3d-api.ts, plus window.boardProbe in
+// e2e builds. A module of its own, so a player on the 2D board never downloads it; boards.ts loads it.
 import {useGameStore}from '../game/store.ts';
 import {useSessionStore}from '../session/store.ts';
 import {ptnText}from '../create-game/form.ts';
@@ -639,8 +639,8 @@ export function install3D(store: ReturnType<typeof useSettingsStore>){
 	};
 
 	Object.assign(board3D, {moves: board, whenAnimated, generateCamera, removeListeners});
-	// what the e2e tests read
-	Object.assign(window, {boardProbe});
+	// e2e builds only (tests/e2e/page-hooks.ts has the rest)
+	if(import.meta.env.MODE === 'e2e'){Object.assign(window, {boardProbe});}
 
 	// what the bridge reaches: start-up, the background, the uploads
 	return {
