@@ -60,13 +60,6 @@ function logInOrOut(){
 <template>
 	<header id="header" class="app-header display--flex justify-content--space-between flex-direction--row-reverse align-items--start flex-wrap--wrap" :style="{height: menuOpen ? 'auto' : undefined}">
 		<div class="app-header__actions display--flex justify-content--end">
-			<!-- another page covers the board: the way back, louder while a game is played or watched -->
-			<RouterLink
-				v-if="route.name !== 'home'"
-				id="board-link"
-				to="/"
-				:class="game.data.is_scratch ? 'bare-button bare-button--link app-header__board' : 'btn btn-primary btn-pill btn-slim app-header__board app-header__board--game'"
-			>{{ game.data.is_scratch ? 'Board' : 'Back to game' }}</RouterLink>
 			<RouterLink
 				v-show="session.status === 'in'"
 				id="playerinfo"
@@ -140,6 +133,20 @@ function logInOrOut(){
 		</div>
 		<nav id="menu-wrapper" class="app-header__nav">
 			<ul id="main-nav" class="app-header__menu display--flex">
+				<!-- another page covers the board: the way back first, louder while a game is played or watched -->
+				<li v-if="route.name !== 'home'" class="app-header__menu-item">
+					<RouterLink
+						id="board-link"
+						to="/"
+						class="app-header__link app-header__link--button"
+						:class="game.data.is_scratch ? 'bare-button bare-button--link' : 'btn btn-primary btn-pill btn-slim app-header__board--game'"
+						@click="closeMenu()"
+					>
+						<!-- Material's grid_on icon -->
+						<svg class="size--20 app-header__grid" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM8 20H4v-4h4v4zm0-6H4v-4h4v4zm0-6H4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4z" /></svg>
+						{{ game.data.is_scratch ? 'Board' : 'Back to game' }}
+					</RouterLink>
+				</li>
 				<li class="app-header__menu-item">
 					<button class="bare-button app-header__link app-header__link--button" @click="newGame" data-toggle="tooltip" data-placement="auto" title="Create an online game, a scratch board, or load from PTN/TPS">
 						<NewGameIcon class="size--20" />
@@ -322,13 +329,16 @@ function logInOrOut(){
 .dark-theme .app-header__inverse-line {
 	stroke: var(--primary-font-color-50) !important;
 }
-.app-header__board {
-	margin: 0 8px;
-	white-space: nowrap;
+.app-header__grid {
+	fill: currentColor;
 }
+/* the pill, in the 36px bar */
 .app-header__board--game {
-	margin: 3px 8px;
-	line-height: 24px;
+	margin: 3px 0;
+	padding: 0 12px;
+	line-height: 28px;
+	white-space: nowrap;
+	color: #fff;
 }
 .app-header__login {
 	white-space: nowrap;
