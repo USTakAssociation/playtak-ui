@@ -3,6 +3,7 @@
 import Input from '../../shared/ui/Input.vue';
 import Select from '../../shared/ui/Select.vue';
 import Button from '../../shared/ui/Button.vue';
+import Checkbox from '../../shared/ui/Checkbox.vue';
 import {computed}from 'vue';
 import {useSettingsStore}from './store.ts';
 import {isDark}from './page.ts';
@@ -114,12 +115,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 					<input id="piece-size-slider" v-model.number="values.pieceSize" type="range" step="2" min="40" max="80"> <span id="piece-size-display">{{ values.pieceSize }}</span>
 				</label>
 			</div>
-			<div>
-				<label>
-					<input id="wall-orientation" v-model="values.diagonalWalls" type="checkbox">
-					Diagonal walls
-				</label>
-			</div>
+			<Checkbox id="wall-orientation" v-model="values.diagonalWalls" label="Diagonal walls" />
 			<div>
 				<label>
 					Custom Pieces
@@ -179,12 +175,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 				</label>
 			</div>
 			<div class="display--flex flex-direction--column gap--8">
-				<div>
-					<label>
-						<input id="hide-border-text" v-model="values.hideBorderText" type="checkbox">
-						Hide border text
-					</label>
-				</div>
+				<Checkbox id="hide-border-text" v-model="values.hideBorderText" label="Hide border text" />
 				<div>
 					<label>
 						Border Text Color
@@ -192,20 +183,10 @@ const target = (event: Event) => event.target as HTMLInputElement;
 					</label>
 				</div>
 			</div>
-			<div>
-				<label>
-					<input id="show-last-move" v-model="values.showLastMove" type="checkbox">
-					Show last move highlighter
-				</label>
-			</div>
+			<Checkbox id="show-last-move" v-model="values.showLastMove" label="Show last move highlighter" />
 		</SettingsGroup>
 		<SettingsGroup name="scene" title="Table & background">
-			<div>
-				<label>
-					<input id="show-table" type="checkbox" :checked="values.showTable ?? (isMobile && dark)" @change="values.showTable = target($event).checked">
-					Show table
-				</label>
-			</div>
+			<Checkbox id="show-table" v-model="values.showTable" :default="isMobile && dark" label="Show table" />
 			<div data-toggle="tooltip" data-placement="top" title="Examples: #000000, #ffffff, #606060">
 				<label for="clearcolorbox">
 					Background color
@@ -215,12 +196,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 		</SettingsGroup>
 		<LightingSettings />
 		<SettingsGroup name="camera" title="Camera & moves">
-			<div>
-				<label>
-					<input id="animations-checkbox" v-model="values.animations" type="checkbox">
-					Animations
-				</label>
-			</div>
+			<Checkbox id="animations-checkbox" v-model="values.animations" label="Animations" />
 			<div>
 				<label for="animation-speed-slider" style="display: block; margin-bottom: 5px;">
 					Animation Speed: <span id="animation-speed-value">{{ values.animationSpeed.toFixed(1) }}x</span>
@@ -233,24 +209,9 @@ const target = (event: Event) => event.target as HTMLInputElement;
 					<input id="perspective-slider" v-model.number="values.perspective" type="range" step="10" min="0" max="150"> <span id="perspective-display">{{ values.perspective }}</span>
 				</label>
 			</div>
-			<div data-toggle="tooltip" data-placement="top" title="Make the camera immoveable, makes moving easier, especially on touch screens">
-				<label>
-					<input id="fix-camera-checkbox" v-model="values.fixedCamera" type="checkbox">
-					Fix camera
-				</label>
-			</div>
-			<div data-toggle="tooltip" data-placement="top" title="Makes every stack selectable, even if it is obscured">
-				<label>
-					<input id="click-checkbox" v-model="values.clickThrough" type="checkbox">
-					Click through stacks
-				</label>
-			</div>
-			<div>
-				<label>
-					<input id="auto-rotate-checkbox" v-model="values.autoRotate" type="checkbox">
-					Rotate board when player 2
-				</label>
-			</div>
+			<Checkbox id="fix-camera-checkbox" v-model="values.fixedCamera" label="Fix camera" data-toggle="tooltip" data-placement="top" title="Make the camera immoveable, makes moving easier, especially on touch screens" />
+			<Checkbox id="click-checkbox" v-model="values.clickThrough" label="Click through stacks" data-toggle="tooltip" data-placement="top" title="Makes every stack selectable, even if it is obscured" />
+			<Checkbox id="auto-rotate-checkbox" v-model="values.autoRotate" label="Rotate board when player 2" />
 		</SettingsGroup>
 		<SettingsGroup name="performance" title="Performance">
 			<div class="settings-group__row">
@@ -261,12 +222,7 @@ const target = (event: Event) => event.target as HTMLInputElement;
 					<option value="4096">High</option>
 				</Select>
 			</div>
-			<div data-toggle="tooltip" data-placement="top" title="Makes edges less jaggy, requires page reload to take effect">
-				<label for="antialiasing-checkbox">
-					<input id="antialiasing-checkbox" v-model="values.antialiasing" type="checkbox">
-					Browser default anti-aliasing
-				</label>
-			</div>
+			<Checkbox id="antialiasing-checkbox" v-model="values.antialiasing" label="Browser default anti-aliasing" data-toggle="tooltip" data-placement="top" title="Makes edges less jaggy, requires page reload to take effect" />
 			<div data-toggle="tooltip" data-placement="top" title="Makes textures sharper">
 				<label>
 					Anisotropic filtering

@@ -4,6 +4,7 @@ import Button from '../../shared/ui/Button.vue';
 import Field from '../../shared/ui/Field.vue';
 import Input from '../../shared/ui/Input.vue';
 import LoadingIcon from '../../shared/ui/LoadingIcon.vue';
+import Checkbox from '../../shared/ui/Checkbox.vue';
 import LandingEvents from './LandingEvents.vue';
 import {reactive}from 'vue';
 import {useSessionStore}from '../session/store.ts';
@@ -126,12 +127,7 @@ const form = reactive({
 									<Field label="Password:" for="login-pwd">
 										<Input id="login-pwd" v-model="form.logIn.password" type="password" />
 									</Field>
-									<div>
-										<label>
-											<input id="keeploggedin" v-model="form.logIn.keep" type="checkbox" />
-											Keep me logged in
-										</label>
-									</div>
+									<Checkbox id="keeploggedin" v-model="form.logIn.keep" label="Keep me logged in" />
 									<div class="display--flex justify-content--space-between">
 										<Button type="submit" variant="primary" pill class="display--flex justify-content--center align-items--center">Log In</Button>
 										<Button type="reset" pill class="display--flex justify-content--center align-items--center" @click="session.show('actions')">Cancel</Button>

@@ -2,6 +2,7 @@
 // The 3D board's lighting: brightness and warmth, tone mapping, shadows and the top light.
 import Select from '../../shared/ui/Select.vue';
 import Button from '../../shared/ui/Button.vue';
+import Checkbox from '../../shared/ui/Checkbox.vue';
 import SettingsGroup from './SettingsGroup.vue';
 import {useSettingsStore}from './store.ts';
 import {defaults, type LightName}from './schema.ts';
@@ -60,12 +61,7 @@ function resetLighting(){
 			<input :id="`light-${exposure.name}-slider`" v-model.number="values.lighting[exposure.name]" type="range" :min="exposure.min" :max="exposure.max" :step="exposure.step">
 			<span :id="`light-${exposure.name}-value`">{{ values.lighting[exposure.name] }}{{ exposure.unit }}</span>
 		</div>
-		<div>
-			<label data-toggle="tooltip" data-placement="top" title="Pieces cast shadows from one main light. Turn off for even lighting with no shadows, which is lighter on slow devices.">
-				<input id="shadows-checkbox" v-model="values.shadows" type="checkbox">
-				Shadows
-			</label>
-		</div>
+		<Checkbox id="shadows-checkbox" v-model="values.shadows" label="Shadows" data-toggle="tooltip" data-placement="top" title="Pieces cast shadows from one main light. Turn off for even lighting with no shadows, which is lighter on slow devices." />
 		<!-- these only do anything with shadows on, so they are hidden when shadows are off -->
 		<div id="shadow-light-settings" class="lighting-settings__shadow-lights" :hidden="!values.shadows">
 			<div v-for="l of shadowLights" :key="l.name" class="settings-group__row">
@@ -73,12 +69,7 @@ function resetLighting(){
 				<input :id="`light-${l.name}-slider`" v-model.number="values.lighting[l.name]" type="range" :min="l.min" :max="l.max" :step="l.step">
 				<span :id="`light-${l.name}-value`">{{ values.lighting[l.name] }}{{ l.unit }}</span>
 			</div>
-			<div>
-				<label data-toggle="tooltip" data-placement="top" title="Turn the main light with your view as you rotate the board, so shadows always fall the same way on screen. Direction is then measured from behind you.">
-					<input id="light-follows-camera-checkbox" v-model="values.lightFollowsCamera" type="checkbox">
-					Light follows camera
-				</label>
-			</div>
+			<Checkbox id="light-follows-camera-checkbox" v-model="values.lightFollowsCamera" label="Light follows camera" data-toggle="tooltip" data-placement="top" title="Turn the main light with your view as you rotate the board, so shadows always fall the same way on screen. Direction is then measured from behind you." />
 			<div v-for="l of topLights" :key="l.name" class="settings-group__row">
 				<label :for="`light-${l.name}-slider`" data-toggle="tooltip" data-placement="top" :title="l.tip">{{ l.label }}</label>
 				<input :id="`light-${l.name}-slider`" v-model.number="values.lighting[l.name]" type="range" :min="l.min" :max="l.max" :step="l.step">

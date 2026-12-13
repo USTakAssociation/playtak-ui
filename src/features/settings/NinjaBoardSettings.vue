@@ -2,6 +2,7 @@
 // The 2D board's settings: PTN Ninja's theme and display options.
 import Input from '../../shared/ui/Input.vue';
 import Button from '../../shared/ui/Button.vue';
+import Checkbox from '../../shared/ui/Checkbox.vue';
 import {computed, ref}from 'vue';
 import {useSettingsStore}from './store.ts';
 import {notify}from '../../shared/notify.ts';
@@ -58,49 +59,14 @@ const target = (event: Event) => event.target as HTMLInputElement;
 				<Input id="2d-custom-theme" v-model="customTheme" type="text" name="2d-custom" />
 				<Button pill slim class="margin-top--8" @click.prevent="setCustomTheme">Set Custom</Button>
 			</div>
-			<div>
-				<label>
-					<input id="2d-animations-toggle" type="checkbox" :checked="values.ninjaAnimations ?? true" @change="values.ninjaAnimations = target($event).checked">
-					Animations
-				</label>
-			</div>
-			<div>
-				<label>
-					<input id="2d-axis-toggle" type="checkbox" :checked="values.ninjaAxisLabels ?? true" @change="values.ninjaAxisLabels = target($event).checked">
-					Axis labels
-				</label>
-			</div>
-			<div>
-				<label>
-					<input id="2d-axis-small-toggle" type="checkbox" :checked="values.ninjaAxisLabelsSmall ?? false" @change="values.ninjaAxisLabelsSmall = target($event).checked">
-					Small axis labels
-				</label>
-			</div>
-			<div>
-				<label>
-					<input id="2d-highlight-toggle" type="checkbox" :checked="values.ninjaHighlightSquares ?? true" @change="values.ninjaHighlightSquares = target($event).checked">
-					Show last move highlighter
-				</label>
-			</div>
-			<div>
-				<label>
-					<input id="2d-header-toggle" v-model="values.ninjaHeader" type="checkbox">
-					Show game header
-				</label>
-			</div>
-			<div>
-				<label>
-					<input id="2d-3d-toggle" type="checkbox" :checked="values.ninjaBoard3D ?? false" @change="values.ninjaBoard3D = target($event).checked">
-					Toggle 2.5D board
-				</label>
-			</div>
+			<Checkbox id="2d-animations-toggle" v-model="values.ninjaAnimations" :default="true" label="Animations" />
+			<Checkbox id="2d-axis-toggle" v-model="values.ninjaAxisLabels" :default="true" label="Axis labels" />
+			<Checkbox id="2d-axis-small-toggle" v-model="values.ninjaAxisLabelsSmall" label="Small axis labels" />
+			<Checkbox id="2d-highlight-toggle" v-model="values.ninjaHighlightSquares" :default="true" label="Show last move highlighter" />
+			<Checkbox id="2d-header-toggle" v-model="values.ninjaHeader" label="Show game header" />
+			<Checkbox id="2d-3d-toggle" v-model="values.ninjaBoard3D" label="Toggle 2.5D board" />
 			<div id="2d-board-3d-options" class="flex-direction--column gap--16" :style="{display: values.ninjaBoard3D ? 'flex' : 'none'}">
-				<div>
-					<label>
-						<input id="2d-ortho" type="checkbox" :checked="values.ninjaOrthographic ?? false" @change="values.ninjaOrthographic = target($event).checked">
-						Orthographic
-					</label>
-				</div>
+				<Checkbox id="2d-ortho" v-model="values.ninjaOrthographic" label="Orthographic" />
 				<div>
 					<label>
 						Perspective <br>

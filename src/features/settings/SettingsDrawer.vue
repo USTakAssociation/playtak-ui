@@ -12,15 +12,17 @@ import {isMobileUserAgent}from './styles.ts';
 import BoardSettings from './BoardSettings.vue';
 import Tabs from '../../shared/ui/Tabs.vue';
 import SidePanel from '../../shared/ui/SidePanel.vue';
+import Checkbox from '../../shared/ui/Checkbox.vue';
 
 const values = useSettingsStore().values;
 const panels = usePanelsStore();
 const session = useSessionStore();
 const tab = ref('board');
 const isMobile = isMobileUserAgent();
-const dark = computed(() => isDark(values.theme));
+// two checkboxes whose setting is stored the other way round, or as a theme name
+const dark = computed({get: () => isDark(values.theme), set: (on) => {values.theme = on ? 'dark' : 'light';}});
+const showLanding = computed({get: () => !values.hideLanding, set: (on) => {values.hideLanding = !on;}});
 const password = ref({current: '', next: '', retyped: ''});
-const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 </script>
 
 <template>
@@ -85,42 +87,17 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 			<div id="interface" class="tab-pane fade settings__pane" :class="{'show active': tab === 'interface'}" role="tabpanel">
 				<h4>Interface</h4>
 				<form class="display--flex flex-direction--column gap--8" @submit.prevent>
-					<div data-toggle="tooltip" data-placement="top" title="When the page loads display the events/landing page">
-						<label>
-							<input id="show-landing" type="checkbox" :checked="!values.hideLanding" @change="values.hideLanding = !checked($event)">
-							Always show the landing/events page.
-						</label>
-					</div>
-					<div>
-						<label>
-							<input id="dark-mode" type="checkbox" :checked="dark" @change="values.theme = checked($event) ? 'dark' : 'light'">
-							Dark mode
-						</label>
-					</div>
-					<div>
-						<label>
-							<input id="hide-chat-time" v-model="values.hideChatTimes" type="checkbox">
-							Hide chat timestamps
-						</label>
-					</div>
-					<div>
-						<label>
-							<input id="hide-send-checkbox" v-model="values.hideSendButton" type="checkbox">
-							Hide 'Send' button
-						</label>
-					</div>
+					<Checkbox id="show-landing" v-model="showLanding" label="Always show the landing/events page." data-toggle="tooltip" data-placement="top" title="When the page loads display the events/landing page" />
+					<Checkbox id="dark-mode" v-model="dark" label="Dark mode" />
+					<Checkbox id="hide-chat-time" v-model="values.hideChatTimes" label="Hide chat timestamps" />
+					<Checkbox id="hide-send-checkbox" v-model="values.hideSendButton" label="Hide 'Send' button" />
 					<div>
 						<label>
 							Chat size <br>
 							<input id="chat-size-slider" v-model.number="values.chatWidth" type="range" step="2" min="100" max="500"> <span id="chat-size-display">{{ values.chatWidth }}</span>
 						</label>
 					</div>
-					<div data-toggle="tooltip" data-placement="top" title="Enable help texts like these">
-						<label>
-							<input id="hover-checkbox" type="checkbox" :checked="values.hoverText ?? !isMobile" @change="values.hoverText = checked($event)">
-							Help texts
-						</label>
-					</div>
+					<Checkbox id="hover-checkbox" v-model="values.hoverText" :default="!isMobile" label="Help texts" data-toggle="tooltip" data-placement="top" title="Enable help texts like these" />
 				</form>
 			</div>
 			<div id="account" class="tab-pane fade settings__pane" :class="{'show active': tab === 'account'}" role="tabpanel">
