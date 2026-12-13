@@ -87,6 +87,27 @@ test('a move on it in your game goes to the server, and the board waits for the 
 	expect(await page.evaluate(() => gameStore.data.move_count)).toBe(1);
 });
 
+test('the board opens on your move, and stays shut while you look back or once the game ends', async({page}) => {
+	const lock = async() => (await got(page)).filter((m) => m.action === 'SET_UI' && 'disableBoard' in m.value).map((m) => m.value.disableBoard);
+	await loaded(page);
+	await page.evaluate(() => sessionStore.guestLogIn());
+	await expect.poll(() => page.evaluate(() => server.myname)).toBe('Guest1');
+	reply('Game Start 8 Guest1 vs bob white 5 600 20 0 0 21 1 0 0 0 0 0 0', 'Game#8 Time 600 600');
+	await expect.poll(() => page.evaluate(() => gameStore.data.id)).toBe(8);
+	await got(page);
+	await post(page, 'INSERT_PLY', 'a1');
+	await expect.poll(lock).toEqual([true]);
+	// bob's reply: your move again
+	reply('Game#8 P E5');
+	await expect.poll(lock).toEqual([false]);
+	await page.evaluate(() => firstMove());
+	await expect.poll(lock).toEqual([true]);
+	await page.evaluate(() => lastMove());
+	await expect.poll(lock).toEqual([false]);
+	reply('Game#8 Over 0-1');
+	await expect.poll(lock).toEqual([true]);
+});
+
 test('a Double Black Stack game writes white\'s first ply as the stack it is', async({page}) => {
 	await loaded(page);
 	await page.evaluate(() => {

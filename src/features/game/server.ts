@@ -4,18 +4,13 @@ import {connection}from '../../shared/connection/connection.ts';
 import {commands, parse, type GameInfo, type SeekRequest, type ServerEvent}from '../../shared/protocol/protocol.ts';
 import {notify}from '../../shared/notify.ts';
 import {hideDialog, showDialog}from '../../shared/ui/dialogs.ts';
-import {toPTN}from '../../shared/ptn/ptn.ts';
-import {useSettingsStore}from '../settings/store.ts';
-import {playMoveSound}from '../settings/page.ts';
 import {useGameStore, type GameData}from './store.ts';
 import {useChatStore, type RoomKind}from '../chat/store.ts';
 import {useSessionStore}from '../session/store.ts';
 import {useLobbyStore}from '../lobby/store.ts';
 import {usePanelsStore}from '../layout/panels.ts';
-import {board3D}from '../board/board-3d-api.ts';
-import {appendPly, set2DBoard, set2DGameTime, set2DTimerLive, setDisable2DBoard}from '../board/ninja.ts';
-import {boardSwitch, checkIfMyMove, clearNotationMenu, forward2DGameTime, gameOver, handleGameOverState, incrementMoveCounter,
-	initBoard, is2D, notate, rulesTags, PTN_NINJA_ANIMATION_DURATION, resetGameDataToDefault, SOUND_OFFSET_BEFORE_ANIMATION_END, undoMove, unobserve}from './play.ts';
+import {board, type ServerMove}from '../board/board-api.ts';
+import {boardSwitch, clearNotationMenu, gameOver, handleGameOverState, initBoard, resetGameDataToDefault, undoMove, unobserve}from './play.ts';
 import {gotReply, PING_MS, send}from './send.ts';
 
 const game = () => useGameStore();
@@ -24,9 +19,6 @@ const session = () => useSessionStore();
 const data = (): GameData => game().data;
 const byId = (id: string) => document.getElementById(id)!;
 
-// the game's rules as PTN tags, with the players
-const header = (g: GameData, white: string, black: string) => `${rulesTags(g)}[Player1 "${white}"][Player2 "${black}"]`;
-
 function setRules(g: GameData, info: GameInfo){
 	Object.assign(g, {id: info.id, size: info.size, time: info.time, increment: info.increment, incrementScales: info.incrementScales,
 		komi: info.komi, pieces: info.pieces, capstones: info.capstones, triggerMove: info.triggerMove, timeAmount: info.timeAmount, opening: info.opening,
@@ -34,15 +26,11 @@ function setRules(g: GameData, info: GameInfo){
 		unrated: +info.unrated, tournament: +info.tournament});
 }
 
-// PTN Ninja's clocks run from the first clock update
-function startClocks(white: string, black: string){
-	const g = data(), time = g.time!;
-	game().setClocks(time * 1000, time * 1000);
-	if(is2D()){
-		set2DBoard(header(g, white, black));
-		set2DTimerLive(false);
-		set2DGameTime({time1: time * 1000, time2: time * 1000, timerTurn: 1});
-	}
+// both clocks full until the server's first Time; they run from the first move
+function startClocks(){
+	const ms = data().time! * 1000;
+	game().clockFromServer(ms, ms);
+	board().syncClocks();
 }
 
 // a chat line; the game's latest move goes in before the first message after it
@@ -71,39 +59,12 @@ export const server = {
 	get loggedin(){return session().status === 'in';},
 
 	// a place or spread event
-	processGameMove(move: Extract<ServerEvent, {type: 'place' | 'spread'}>){
-		const g = data();
-		if(is2D()){
-			let ply;
-			if(move.type === 'place'){
-				// Double Black Stack: white's first ply is written "2a1"
-				const dbs = g.opening === 'double black stack' && g.move_count === 0 ? '2' : '';
-				const stone = {wall: 'S', cap: 'C', flat: ''}[move.stone];
-				appendPly(`${dbs}${stone}${move.square}`);
-				ply = `${dbs}${stone}${move.square.toLowerCase()}`;
-			}
-			else{
-				ply = toPTN(`M ${move.from} ${move.to} ${move.drops.join(' ')}`);
-				appendPly(ply);
-			}
-			notate(ply);
-			incrementMoveCounter();
-			if(!game().loadingHistory){
-				if(useSettingsStore().values.ninjaAnimations === true){setTimeout(playMoveSound, PTN_NINJA_ANIMATION_DURATION - SOUND_OFFSET_BEFORE_ANIMATION_END);}
-				else{playMoveSound();}
-			}
-			setDisable2DBoard(!checkIfMyMove() || g.move_shown !== g.move_count);
-		}
-		else if(move.type === 'place'){
-			board3D.moves.serverPmove(move.square, move.stone, game().loadingHistory);
-		}
-		else{
-			board3D.moves.serverMmove(move.from, move.to, move.drops, game().loadingHistory);
-		}
+	processGameMove(move: ServerMove){
+		board().serverMove(move, game().loadingHistory);
 		// The time arrives just before the move, with the clock stopped, so restart it here. Not during a replay.
 		if(!game().loadingHistory && game().serverClock && !data().is_game_end){
 			game().runClock();
-			forward2DGameTime();
+			board().syncClocks();
 		}
 	},
 
@@ -119,7 +80,6 @@ export const server = {
 	},
 	endAwaitedGame(message: string){
 		Object.assign(data(), {awaiting_reconnect: false, is_scratch: true, observing: false, id: 0});
-		if(is2D()){setDisable2DBoard(false);}
 		notify('info', message);
 	},
 	keepalive(){
@@ -153,14 +113,15 @@ export const server = {
 				const d = data();
 				setRules(d, ev.game);
 				Object.assign(d, {opponent: white === server.myname ? black : white, my_color: ev.myColor, bot: +ev.bot, is_scratch: false, observing: false});
+				// before the board, which may show them
+				game().setNames(white, black);
 				initBoard();
 				game().loadingHistory = true;
 				game().lastGame = {...d};
 				console.log('Game ID ' + d.id);
 				game().bottom = ev.myColor;
-				game().setNames(white, black);
 				document.title = 'Tak: ' + white + ' vs ' + black;
-				startClocks(white, black);
+				startClocks();
 				const room = 'priv-' + (ev.myColor === 'white' ? black : white);
 				chat().createRoom(room);
 				chat().selectRoom(room);
@@ -179,13 +140,12 @@ export const server = {
 				setRules(d, ev.game);
 				Object.assign(d, {opponent: '', my_color: 'white', bot: 1, observing: true, is_scratch: false, chatRoom: 'room-' + [white, black].sort().join('-')});
 				chat().insertGameSeparator(d.chatRoom!, d.id);
+				game().setNames(white, black);
 				initBoard();
 				game().loadingHistory = true;
-				if(is2D()){setDisable2DBoard(true);}
-				game().setNames(white, black);
 				document.title = 'Tak: ' + white + ' vs ' + black;
 				game().rematchShown = false;
-				startClocks(white, black);
+				startClocks();
 				break;
 			}
 			case 'place':
@@ -196,7 +156,7 @@ export const server = {
 			case 'clock':
 				game().loadingHistory = false;
 				game().clockFromServer(ev.white, ev.black);
-				forward2DGameTime();
+				board().syncClocks();
 				break;
 			case 'undoRequested':
 				notify('info', 'Your opponent requests to undo the last move');
@@ -231,11 +191,11 @@ export const server = {
 					chatResult(g);
 				}
 				game().stopClock();
-				if(is2D()){set2DTimerLive(false);}
 				document.title = 'Play Tak';
-				if(!is2D() || !g.is_game_end){
+				// not if the board has already called the game (PTN Ninja does)
+				if(!g.is_game_end){
 					// the dialog once the last move has landed
-					board3D.whenAnimated(() => {
+					board().whenAnimated(() => {
 						handleGameOverState();
 						gameOver();
 						// an offer still open ends with the game
@@ -253,8 +213,7 @@ export const server = {
 					chat().insertTimeMarker(g.chatRoom);
 				}
 				game().stopClock();
-				if(is2D()){set2DTimerLive(false);}
-				board3D.whenAnimated(() => {
+				board().whenAnimated(() => {
 					game().gameOverResult = null;
 					game().gameOverText = msg;
 					showDialog('gameoveralert');
@@ -271,7 +230,6 @@ export const server = {
 				if(g.awaiting_reconnect && g.observing){server.send(commands.observe(g.id));}
 				break;
 			case 'message':
-				if(ev.text === 'Your game is resumed' && is2D() && checkIfMyMove()){setDisable2DBoard(false);}
 				notify('info', 'Server says: ' + ev.text);
 				break;
 			case 'error':
@@ -475,14 +433,12 @@ export function installServer(): void{
 		if(g.id && !g.is_scratch && !g.is_game_end){
 			// locked until the server has the game again (see welcome)
 			g.awaiting_reconnect = true;
-			if(is2D()){setDisable2DBoard(true);}
 		}
 		else{
 			Object.assign(g, {is_scratch: true, observing: false, id: 0});
 		}
 		document.title = 'Play Tak';
 		game().stopClock();
-		if(is2D()){set2DTimerLive(false);}
 		// the server drops your seek with the connection
 		game().seekOut = false;
 	});

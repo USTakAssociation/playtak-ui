@@ -1,4 +1,4 @@
-// The 3D board: three.js, the ECS world and its systems, behind board-3d-api.ts, plus window.boardProbe in
+// The 3D board: three.js, the ECS world and its systems, behind board-api.ts, plus window.boardProbe in
 // e2e builds. A module of its own, so a player on the 2D board never downloads it; boards.ts loads it.
 import {useGameStore}from '../game/store.ts';
 import {useSessionStore}from '../session/store.ts';
@@ -25,7 +25,7 @@ import {BoardScene, LIGHT}from './render/board-scene.ts';
 import {checkIfMyMove, lastMove, gameOver, getLeftPadding, getRightPadding, incrementMoveCounter, initBoard, initCounters,
 	isWhitePieceToMove, load, notate, onKeyUp, sendMove, setShownMove}from '../game/play.ts';
 import {boardMode}from './mode.ts';
-import {board3D}from './board-3d-api.ts';
+import type {Board}from './board-api.ts';
 
 const is2D = (): boolean => boardMode.is2D;
 
@@ -634,15 +634,40 @@ export function install3D(store: ReturnType<typeof useSettingsStore>){
 		whenIdle: () => new Promise<void>((done) => whenAnimated(done))
 	};
 
-	board3D.moves = board;
-	board3D.whenAnimated = whenAnimated;
-	board3D.generateCamera = generateCamera;
-	board3D.removeListeners = removeListeners;
 	// e2e builds only (tests/e2e/page-hooks.ts has the rest)
 	if(import.meta.env.MODE === 'e2e'){Object.assign(window, {boardProbe});}
 
-	// what boards.ts reaches: start-up, the background, the uploads
+	// the game code's view of this board (board-api.ts)
+	const view: Board = {
+		init(){
+			const g = gameData();
+			board.clear();
+			board.create(g.size, g.pieces, g.capstones);
+			board.initEmpty();
+		},
+		loadPTN: (parsed) => board.loadptn(parsed),
+		loadTPS: (tps) => board.loadtps(tps),
+		serverMove(move, skipAnimation){
+			if(move.type === 'place'){board.serverPmove(move.square, move.stone, skipAnimation);}
+			else{board.serverMmove(move.from, move.to, move.drops, skipAnimation);}
+		},
+		show: () => board.showmove(gameData().move_shown, true),
+		undo(keepView){
+			board.undo();
+			if(keepView){board.showmove(gameData().move_shown, true);}
+		},
+		flatCount: () => board.flatscore(),
+		// the game panel shows the clocks
+		syncClocks(){},
+		resize: generateCamera,
+		cancelMove: () => board.cancelMove(),
+		whenAnimated,
+		removeListeners
+	};
+
+	// what boards.ts reaches: the board, start-up, the background, the uploads
 	return {
+		board: view,
 		init3DBoard,
 		applyRenderer: () => scene?.applyRenderer(),
 		customPieces: () => scene?.customPieces,

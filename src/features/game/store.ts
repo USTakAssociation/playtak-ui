@@ -82,6 +82,8 @@ export const useGameStore = defineStore('game', () => {
 	// milliseconds left, as last drawn, and whether a low clock shows in red
 	const clocks = ref<Record<Color, number>>({white: 0, black: 0});
 	const serverClock = ref<ServerClock | null>(null);
+	// the clock is counting down: between the first move and the end, until stopped
+	const running = ref(false);
 	const hurry = ref<Record<Color, boolean>>({white: false, black: false});
 	// each ply as written, then the result
 	const plies = ref<Ply[]>([]);
@@ -112,6 +114,7 @@ export const useGameStore = defineStore('game', () => {
 
 	function resetData(){
 		data.value = defaultGameData();
+		serverClock.value = null;
 	}
 	// a name left out stays as it is
 	function setNames(white?: string, black?: string){
@@ -175,14 +178,16 @@ export const useGameStore = defineStore('game', () => {
 		if(ticking !== null){clearTimeout(ticking);}
 		// at zero nothing changes until the server says
 		ticking = setTimeout(() => runClock(), left > 0 ? ((left - 1) % 100) + 1 : 100);
+		running.value = true;
 	}
 	function stopClock(){
 		if(ticking !== null){clearTimeout(ticking);}
 		ticking = null;
+		running.value = false;
 	}
 
 	return {
-		data, lastGame, loadingHistory, names, bottom, clocks, serverClock, hurry, plies, ended, gameOverButton, gameOverResult, gameOverText,
+		data, lastGame, loadingHistory, names, bottom, clocks, serverClock, running, hurry, plies, ended, gameOverButton, gameOverResult, gameOverText,
 		rematchShown, rematchDisabled, seekOut, undo, draw,
 		toMove, top, myMove, createDisabled,
 		resetData, setNames, notate, unnotate, clearNotation, setClocks, clockFromServer, clocksNow, runClock, stopClock

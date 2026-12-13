@@ -1,34 +1,27 @@
 // Playing a game on either board: starting it, loading PTN or TPS, the move list, stepping, undo and game over.
+// The board in use (src/features/board/board-api.ts) shows each step.
 import {useGameStore, type GameData}from './store.ts';
 import {useSettingsStore}from '../settings/store.ts';
 import {notify}from '../../shared/notify.ts';
 import {hideDialog, showDialog}from '../../shared/ui/dialogs.ts';
-import {commands, type ServerEvent}from '../../shared/protocol/protocol.ts';
+import {commands}from '../../shared/protocol/protocol.ts';
 import {send}from './send.ts';
-import {boardMode}from '../board/mode.ts';
-import {board3D}from '../board/board-3d-api.ts';
+import {STANDARD_PIECES}from './tak-game.ts';
+import {board, type ServerMove}from '../board/board-api.ts';
 import {ptnText}from '../create-game/form.ts';
 import {usePanelsStore}from '../layout/panels.ts';
 import {useChatStore}from '../chat/store.ts';
-import {matchPTNMovement, matchPTNPlacement, parsePTN, parsePTNClock, parseTPS}from '../../shared/ptn/ptn.ts';
-import {goToPly, send2DAction, set2DBoard, set2DBoardPadding, set2DGameTime, set2DGameTimerTurn, set2DPlayer, set2DTimerLive, setDisable2DBoard}
-	from '../board/ninja.ts';
-
-export const is2D = (): boolean => boardMode.is2D;
+import {matchPTNMovement, matchPTNPlacement, parsePTN, parsePTNClock}from '../../shared/ptn/ptn.ts';
 
 const BOARD_PADDING = 10;
-// PTN Ninja's fixed animation, and how early the move sound plays before it ends
-export const PTN_NINJA_ANIMATION_DURATION = 300;
-export const SOUND_OFFSET_BEFORE_ANIMATION_END = 100;
-const STANDARD: Record<number, [number, number]> = {3: [10, 0], 4: [15, 0], 5: [21, 1], 6: [30, 1], 7: [40, 2], 8: [50, 2]};
-const RESULTS = ['0-1', '1-0', '1/2-1/2', 'F-0', '0-F', 'R-0', '0-R', '0-0'];
+export const RESULTS = ['0-1', '1-0', '1/2-1/2', 'F-0', '0-F', 'R-0', '0-R', '0-0'];
 
 const game = () => useGameStore();
 // the game store's: the game panel shows what is written here
 const data = () => game().data;
 
 // server moves wait while the board switches
-export const boardSwitch = {switching: false, pending: [] as Extract<ServerEvent, {type: 'place' | 'spread'}>[]};
+export const boardSwitch = {switching: false, pending: [] as ServerMove[]};
 
 export function resetGameDataToDefault(): void{
 	game().resetData();
@@ -52,7 +45,6 @@ export function playScratch(options: {size: string | number; pieces: string | nu
 		g.komi = 0;
 		g.id = 0;
 		initBoard();
-		if(is2D()){set2DPlayer(null);}
 	}
 	else{
 		notify('warning', 'You can`t play a scratch game while playing an online game');
@@ -65,16 +57,7 @@ export const rulesTags = (g: GameData): string =>
 	`[Size "${g.size}"][Komi "${g.komi / 2}"][Flats "${g.pieces}"][Caps "${g.capstones}"]${g.opening !== 'swap' ? `[Opening "${g.opening}"]` : ''}`;
 
 export function initBoard(): void{
-	const g = data();
-	if(!is2D()){
-		board3D.moves.clear();
-		board3D.moves.create(g.size, g.pieces, g.capstones);
-		board3D.moves.initEmpty();
-		return;
-	}
-	set2DBoard(rulesTags(g));
-	setDisable2DBoard(g.my_color === 'black');
-	if(!g.is_scratch){set2DPlayer(g.my_color === 'white' ? 1 : 2);}
+	board().init();
 }
 
 // stops watching the game on the board, if any
@@ -97,12 +80,10 @@ export function incrementMoveCounter(): void{
 	// in a scratch game you play both colors
 	if(g.is_scratch){g.my_color = g.my_color === 'white' ? 'black' : 'white';}
 	game().undo = 'open';
-	// PTN Ninja's clock follows the turn, except while replaying history
-	if(is2D() && !game().loadingHistory){set2DGameTimerTurn(g.move_count % 2 === 0 ? 1 : 2);}
 }
 
-// the plies of a PTN onto the move list, as PTN Ninja is given them
-function notatePlies(moves: string[]): void{
+// the plies of a PTN onto the move list, for a board that doesn't read them itself
+export function notatePlies(moves: string[]): void{
 	for(const ply of moves){
 		// Double Black Stack opens "2a1", which neither pattern matches. Keyed off move_count so a skipped ply can't shift it.
 		const g = data();
@@ -116,7 +97,6 @@ function notatePlies(moves: string[]): void{
 	}
 }
 
-// the PTN or TPS in the New Game form's Load Game box
 // the Load Game box's PTN or TPS, or the given text
 export function load(text = ptnText.value): void{
 	if(!data().is_scratch && !data().observing){
@@ -130,14 +110,15 @@ export function load(text = ptnText.value): void{
 	unobserve();
 
 	const isTPS = /([,x12345678SC/]+)\s+(\d+)\s+(\d+|-)/.test(text);
-	const parsed = parsePTN(text);
-	const g = data();
-	if(!isTPS){
+	if(isTPS){board().loadTPS(text);}
+	else{
+		const parsed = parsePTN(text);
 		const tags = parsed.tags;
 		if(!tags.Size){
 			notify('warning', 'Invalid PTN: no size tag found');
 			return;
 		}
+		const g = data();
 		game().setNames(tags.Player1, tags.Player2);
 		// Clock is a time control: its base starts both clocks, the rest is rules
 		const clock = parsePTNClock(tags.Clock);
@@ -149,28 +130,11 @@ export function load(text = ptnText.value): void{
 		g.size = Number(tags.Size);
 		// komi is kept doubled, as the server sends it
 		g.komi = (Number(tags.Komi) || 0) * 2;
-		g.pieces = Number(tags.Flats) || STANDARD[g.size][0];
-		g.capstones = Number(tags.Caps) || STANDARD[g.size][1];
+		g.pieces = Number(tags.Flats) || STANDARD_PIECES[g.size][0];
+		g.capstones = Number(tags.Caps) || STANDARD_PIECES[g.size][1];
 		// set before any ply is read: it changes how white's first ply is written
 		g.opening = (tags.Opening || 'swap').trim().toLowerCase();
-	}
-
-	if(is2D()){
-		if(!isTPS){
-			if(RESULTS.includes(parsed.moves[parsed.moves.length - 1])){parsed.moves.pop();}
-			notatePlies(parsed.moves);
-			set2DBoard(text);
-			send2DAction('LAST');
-		}
-		else{
-			g.size = parseTPS(text).size;
-			[g.pieces, g.capstones] = STANDARD[g.size];
-			set2DBoard(`[Size "${g.size}"][Flats "${g.pieces}"][Caps "${g.capstones}"] [TPS "${text}"]`);
-		}
-	}
-	else{
-		if(!isTPS){board3D.moves.loadptn(parsed);}
-		else{board3D.moves.loadtps(text);}
+		board().loadPTN(parsed, text);
 	}
 	ptnText.value = '';
 }
@@ -183,43 +147,17 @@ export function restoreGame(ptn: string): void{
 	if(parsed.tags.Opening){g.opening = parsed.tags.Opening.trim().toLowerCase();}
 	clearNotationMenu();
 	initCounters(0);
-	if(is2D()){
-		set2DBoard(ptn);
-		send2DAction('LAST');
-		notatePlies(parsed.moves);
-		if(g.is_scratch || checkIfMyMove()){setDisable2DBoard(false);}
-	}
-	else{
-		board3D.moves.loadptn(parsed);
-	}
+	board().loadPTN(parsed, ptn);
 	game().setNames(parsed.tags.Player1 || 'You', parsed.tags.Player2 || 'You');
 	// clearNotationMenu zeroed the clocks: restore the server's last time
 	game().runClock();
-	forward2DGameTime();
-}
-
-export function adjustBoardWidth(): void{
-	if(is2D()){
-		set2DBoardPadding();
-		return;
-	}
-	board3D.generateCamera();
-}
-
-// the clocks, counted down by the game store, into PTN Ninja
-export function forward2DGameTime(): void{
-	const now = game().clocksNow();
-	if(!is2D() || !now){return;}
-	const g = data();
-	set2DGameTime({time1: now.white, time2: now.black, timerTurn: g.move_count % 2 === 0 ? 1 : 2});
-	set2DTimerLive(g.move_count > 0 && !g.is_game_end);
+	board().syncClocks();
 }
 
 export function clearNotationMenu(): void{
 	game().clearNotation();
 	game().draw = 'open';
 	game().stopClock();
-	if(is2D()){set2DTimerLive(false);}
 	// black at the bottom until a game says otherwise
 	game().bottom = 'black';
 	game().setNames('You', 'You');
@@ -251,25 +189,13 @@ export function setShownMove(moveId: number): void{
 }
 
 export function firstMove(): void{
-	const g = data();
-	setShownMove(g.move_start);
-	if(is2D()){
-		send2DAction('FIRST');
-		setDisable2DBoard(true);
-		return;
-	}
-	board3D.moves.showmove(g.move_start, true);
+	setShownMove(data().move_start);
+	board().show('FIRST');
 }
 
 export function lastMove(): void{
-	const g = data();
-	setShownMove(g.move_count);
-	if(is2D()){
-		send2DAction('LAST');
-		if(checkIfMyMove()){setDisable2DBoard(false);}
-		return;
-	}
-	board3D.moves.showmove(g.move_count, true);
+	setShownMove(data().move_count);
+	board().show('LAST');
 }
 
 const inRange = (moveId: number) => {
@@ -281,38 +207,20 @@ export function previousMove(): void{
 	const moveId = data().move_shown - 1;
 	if(!inRange(moveId)){return;}
 	setShownMove(moveId);
-	if(is2D()){
-		send2DAction('PREV');
-		setDisable2DBoard(true);
-		return;
-	}
-	board3D.moves.showmove(moveId, true);
+	board().show('PREV');
 }
 
 export function nextMove(): void{
 	const moveId = data().move_shown + 1;
 	if(!inRange(moveId)){return;}
 	setShownMove(moveId);
-	if(is2D()){
-		send2DAction('NEXT');
-		if(moveId === data().move_count && checkIfMyMove()){setDisable2DBoard(false);}
-		return;
-	}
-	board3D.moves.showmove(moveId, true);
+	board().show('NEXT');
 }
 
 // a move picked on the move list
 export function showMove(moveId: number): void{
-	if(is2D()){
-		setDisable2DBoard(true);
-		goToPly(moveId - 1);
-		setShownMove(moveId);
-		if(moveId === data().move_count && checkIfMyMove()){setDisable2DBoard(false);}
-	}
-	else{
-		setShownMove(moveId);
-		board3D.moves.showmove(moveId, true);
-	}
+	setShownMove(moveId);
+	board().show();
 }
 
 export function undoMove(): void{
@@ -326,26 +234,14 @@ export function undoMove(): void{
 	}
 	const wasViewingHistory = g.move_shown !== g.move_count;
 	const oldViewPos = g.move_shown;
-	// delete first, or PTN Ninja may announce a game over at the end
-	if(is2D()){send2DAction('DELETE_PLY', g.move_count - 1);}
-	lastMove();
 	g.move_count--;
 	// still looking back, if you were and the move is still there
 	const keepView = wasViewingHistory && oldViewPos <= g.move_count;
 	g.move_shown = keepView ? oldViewPos : g.move_count;
-	if(!is2D()){
-		board3D.moves.undo();
-		if(keepView){board3D.moves.showmove(oldViewPos, true);}
-	}
+	board().undo(keepView);
 	if(g.is_scratch){g.my_color = g.my_color === 'white' ? 'black' : 'white';}
 	// the ply off the list, and the result before it: the game goes on
 	if(game().unnotate()){g.is_game_end = false;}
-	if(is2D()){
-		// the server's next time update corrects the times
-		set2DGameTimerTurn(g.move_count % 2 === 0 ? 1 : 2);
-		// PTN Ninja no longer echoes our DELETE_PLY
-		if(!g.observing && checkIfMyMove()){setDisable2DBoard(false);}
-	}
 }
 
 export function checkIfMyMove(): boolean{
@@ -380,7 +276,6 @@ export function gameOver(preMessage?: string): void{
 	const g = data();
 	notify('info', (preMessage === undefined ? '' : preMessage + ' ') + 'Game over! ' + g.result);
 	g.is_game_end = true;
-	if(is2D()){setDisable2DBoard(true);}
 	notate(g.result);
 }
 
@@ -394,7 +289,7 @@ export function handleGameOverState(): void{
 		type = 'making a road';
 	}
 	else if(g.result === 'F-0' || g.result === '0-F'){
-		if(!is2D()){g.flatCount = board3D.moves.flatscore();}
+		g.flatCount = board().flatCount() ?? g.flatCount;
 		let komi = '';
 		if(g.komi > 0){
 			komi = '+' + ((Math.floor(g.komi / 2) || (g.komi & 1 ? '' : '0')) + (g.komi & 1 ? '½' : ''));
@@ -432,7 +327,7 @@ export function handleGameOverState(): void{
 export function onKeyUp(e: KeyboardEvent): void{
 	switch(e.keyCode){
 		case 27:// Esc
-			if(!is2D()){board3D.moves.cancelMove();}
+			board().cancelMove();
 			break;
 		case 38:// up
 			previousMove();
@@ -443,8 +338,8 @@ export function onKeyUp(e: KeyboardEvent): void{
 	}
 }
 
-// the 3D board's listeners, before the other board starts
+// the board's listeners, before the other board starts
 export function removeEventListeners(): void{
-	board3D.removeListeners();
+	board().removeListeners();
 	removeEventListener('keyup', onKeyUp, false);
 }
