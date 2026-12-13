@@ -94,20 +94,22 @@ export const useSessionStore = defineStore('session', () => {
 		};
 		whenConnected(sent);
 	}
+	// a guest keeps its name while its token lasts
+	function sendGuest(){
+		const now = Date.now();
+		const expires = Number(localStorage.getItem('guesttokendecay'));
+		let token = localStorage.getItem('guesttoken');
+		if(!token || !expires || now >= expires){
+			token = guestToken();
+			localStorage.setItem('guesttoken', token);
+		}
+		localStorage.setItem('guesttokendecay', String(now + GUEST_MS));
+		hello();
+		connection.send(commands.guestLogin(token));
+	}
 	function guestLogIn(){
-		sent = () => {
-			const now = Date.now();
-			const expires = Number(localStorage.getItem('guesttokendecay'));
-			let token = localStorage.getItem('guesttoken');
-			if(!token || !expires || now >= expires){
-				token = guestToken();
-				localStorage.setItem('guesttoken', token);
-			}
-			localStorage.setItem('guesttokendecay', String(now + GUEST_MS));
-			hello();
-			connection.send(commands.guestLogin(token));
-		};
-		whenConnected(sent);
+		sent = sendGuest;
+		whenConnected(sendGuest);
 	}
 	function register(user: string, email: string, retyped: string){
 		whenConnected(() => {
@@ -174,12 +176,15 @@ export const useSessionStore = defineStore('session', () => {
 
 	async function welcome(you: string){
 		tries = 0;
+		// a log-in made by hand, not one sent again after a reload or a dropped connection
+		const byHand = sent !== null;
 		again = sent ?? again;
 		sent = null;
 		loggedIn();
-		// returning players stay on the landing page; guests and new visitors go to the board
+		// returning players stay on the landing page; new visitors go to the board, and so do guests who
+		// log in by hand (one logged back in after a reload keeps the landing page, as a player does)
 		const returningGuest = localStorage.getItem('guesttoken') && !localStorage.getItem('usr');
-		if(returningGuest || !localStorage.getItem('isLoggedIn')){landing.value = false;}
+		if(!localStorage.getItem('isLoggedIn') || (returningGuest && byHand)){landing.value = false;}
 		name.value = you;
 		notify('success', `You're logged in, ${you}!`);
 		document.title = 'Play Tak';
@@ -192,12 +197,20 @@ export const useSessionStore = defineStore('session', () => {
 			localStorage.setItem('usr', asked.name);
 			localStorage.setItem('token', asked.password);
 		}
+		// a player's welcome ends any guest session, so a reload doesn't bring the guest back
+		if(!you.startsWith('Guest')){
+			localStorage.removeItem('guesttoken');
+			localStorage.removeItem('guesttokendecay');
+		}
 		localStorage.setItem('isLoggedIn', 'true');
 	}
 
 	// on load: a returning player skips the landing page if they chose to, and sees Play until the server answers
 	function start(){
-		if(localStorage.getItem('usr') && useSettingsStore().values.hideLanding){landing.value = false;}
+		// a guest who reloads while its token lasts is logged back in as the same guest
+		const guest = localStorage.getItem('isLoggedIn') && localStorage.getItem('guesttoken') && Number(localStorage.getItem('guesttokendecay')) > Date.now();
+		if(guest){again = sendGuest;}
+		if((localStorage.getItem('usr') || guest) && useSettingsStore().values.hideLanding){landing.value = false;}
 		if(localStorage.getItem('isLoggedIn')){status.value = 'remembered';}
 		listen();
 	}

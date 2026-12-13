@@ -257,6 +257,29 @@ test('with Hide landing on, one who has logged in before goes straight to the bo
 	expect(await showing(fresh)).toEqual([]);
 });
 
+test('a guest who reloads stays on the landing page, logged back in as the same guest', async({page}) => {
+	await load(page, {storage: {isLoggedIn: 'true', guesttoken: 'oldtoken', guesttokendecay: String(Date.now() + 3600 * 1000)}});
+	await expect.poll(() => socket).toBeTruthy();
+	reply('Login or Register');
+	await expect.poll(() => lines('Login')).toEqual(['Login Guest oldtoken']);
+	reply('Welcome Guest3!');
+	await expect.poll(() => alertText(page)).toBe('You\'re logged in, Guest3!');
+	expect(await showing(page)).toEqual(['landing', 'hero-actions', 'play-button', 'close-events']);
+});
+
+test('with Hide landing on, a guest who reloads goes straight to the board', async({page}) => {
+	const settings = await (async() => {
+		await load(page);
+		return page.evaluate(() => {
+			playtakSettings.set('hideLanding', true);
+			return Object.fromEntries(Object.entries(localStorage));
+		});
+	})();
+	const fresh = await page.context().newPage();
+	await load(fresh, {storage: {...settings, isLoggedIn: 'true', guesttoken: 'oldtoken', guesttokendecay: String(Date.now() + 3600 * 1000)}});
+	expect(await showing(fresh)).toEqual([]);
+});
+
 test('logging out shows the landing page as for a new visitor', async({page}) => {
 	await load(page);
 	await page.locator('#action-links').getByText('Play as Guest').click();

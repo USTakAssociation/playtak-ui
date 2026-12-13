@@ -2,7 +2,8 @@
  * Staying logged in and the connection: a kept log-in sent again when the server asks, given up after
  * three tries; reconnecting when the connection drops, with the log-in that worked (kept or not, guest
  * or player), unless you logged in from another window; a server that stops answering dropped and
- * reconnected; a guest's token reused for four hours; logging out; and changing your password.
+ * reconnected; a guest's token reused for four hours, and a guest logged back in after a reload while it
+ * lasts; logging out; and changing your password.
  *
  * Tests that wait out the reconnect timers run on Playwright's clock, so they skip the waits.
  *
@@ -205,6 +206,31 @@ test('logged in from another window: no reconnecting, even when kept logged in',
 	expect(sockets.length).toBe(1);
 	await page.evaluate(() => sessionStore.guestLogIn());
 	await expect.poll(() => sockets.length).toBe(2);
+});
+
+test('a guest who reloads while the token lasts is logged back in as the same guest', async({page}) => {
+	const later = String(Date.now() + 3600 * 1000);
+	await load(page, {storage: {isLoggedIn: 'true', guesttoken: 'oldtoken', guesttokendecay: later}});
+	reply('Login or Register');
+	await expect.poll(() => lines('Login')).toEqual(['Login Guest oldtoken']);
+	reply('Welcome Guest3!');
+	await expect.poll(() => page.evaluate(() => server.myname)).toBe('Guest3');
+});
+
+test('a guest whose token has run out logs in by hand after a reload', async({page}) => {
+	await load(page, {storage: {isLoggedIn: 'true', guesttoken: 'oldtoken', guesttokendecay: String(Date.now() - 1000)}});
+	reply('Login or Register');
+	await expect.poll(() => page.evaluate(() => sessionStore.status)).toBe('out');
+	expect(lines('Login')).toEqual([]);
+});
+
+test('a player\'s log-in ends the guest session, so a reload doesn\'t bring the guest back', async({page}) => {
+	await load(page, {storage: {guesttoken: 'oldtoken', guesttokendecay: String(Date.now() + 3600 * 1000)}});
+	await page.evaluate(() => sessionStore.logIn('bob', 'pw', false));
+	await expect.poll(() => lines('Login')).toEqual(['Login bob pw']);
+	reply('Welcome bob!');
+	await expect.poll(() => page.evaluate(() => localStorage.isLoggedIn)).toBe('true');
+	expect(await page.evaluate(() => [localStorage.guesttoken, localStorage.guesttokendecay])).toEqual([undefined, undefined]);
 });
 
 test('a guest\'s token is kept for four hours, then made anew', async({page}) => {
