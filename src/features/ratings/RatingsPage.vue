@@ -7,7 +7,7 @@ import Table from '../../shared/ui/Table.vue';
 import Input from '../../shared/ui/Input.vue';
 import Button from '../../shared/ui/Button.vue';
 import LoadingIcon from '../../shared/ui/LoadingIcon.vue';
-import Select from '../../shared/ui/Select.vue';
+import Pager from '../../shared/ui/Pager.vue';
 import PageLayer from '../../shared/ui/PageLayer.vue';
 import {DEFAULT_SORT, fetchRatings, firstOrder, PAGE_SIZES, SORTS, type Order, type RatingsList, type Sort}from './api.ts';
 
@@ -39,7 +39,8 @@ const view = computed(() => {
 		order: order === 'asc' || order === 'desc' ? order : firstOrder(sort)
 	};
 });
-const historyUrl = (name: string) => `https://www.playtak.com/games/search?player_white=${encodeURIComponent(name)}&mirror=true`;
+// a player's games, either color
+const historyLink = (name: string) => ({path: '/games', query: {player_white: name}});
 
 // the last request asked for, so it can be tried again; an answer to an older one is dropped
 let last: Parameters<typeof fetchRatings>[0] = {};
@@ -132,16 +133,6 @@ const columns: {label: string; sort?: Sort}[] = [
 ];
 const ariaSort = (sort?: Sort) => sort && sort === view.value.sort ? (view.value.order === 'asc' ? 'ascending' : 'descending') : undefined;
 
-// the shown rows, as "101–200 of 250"
-const range = (l: RatingsList) => l.total ? `${(l.page - 1) * l.perPage + 1}–${Math.min(l.page * l.perPage, l.total)} of ${l.total.toLocaleString()}` : '0 of 0';
-
-// Material's page icons: first, previous, next, last
-const pageButtons = (l: RatingsList) => [
-	{label: 'First page', page: 1, off: l.page <= 1, path: 'M18.41 16.59 13.82 12l4.59-4.59L17 6l-6 6 6 6zM6 6h2v12H6z'},
-	{label: 'Previous page', page: l.page - 1, off: l.page <= 1, path: 'M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z'},
-	{label: 'Next page', page: l.page + 1, off: l.page >= l.totalPages, path: 'M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z'},
-	{label: 'Last page', page: l.totalPages, off: l.page >= l.totalPages, path: 'M5.59 7.41 10.18 12l-4.59 4.59L7 18l6-6-6-6zM16 6h2v12h-2z'}
-];
 </script>
 
 <template>
@@ -183,7 +174,7 @@ const pageButtons = (l: RatingsList) => [
 								<template v-else>{{ p.rank === null ? '–' : p.rank + '.' }}</template>
 							</button>
 						</td>
-						<td><a :href="historyUrl(p.name)" target="_blank" rel="noopener noreferrer" :title="p.name + '\'s games'">{{ p.name }}</a></td>
+						<td><RouterLink :to="historyLink(p.name)" :title="p.name + '\'s games'">{{ p.name }}</RouterLink></td>
 						<td>{{ p.participation_rating === null ? '–' : Math.floor(p.participation_rating) }}</td>
 						<td class="ratings__secondary">{{ Math.floor(p.rating) }}</td>
 						<td>{{ p.ratedgames }}</td>
@@ -191,20 +182,7 @@ const pageButtons = (l: RatingsList) => [
 				</Table>
 				<p v-if="!list.items.length" class="ratings__notice">No players match “{{ view.q }}”.</p>
 			</div>
-			<nav v-if="list && !failed" class="ratings__pager display--flex justify-content--end align-items--center flex-wrap--wrap gap--16" aria-label="Pages">
-				<label class="display--flex align-items--center gap--8">
-					Rows per page
-					<Select :model-value="view.perPage" class="ratings__per-page" @update:model-value="(size) => resize(Number(size))">
-						<option v-for="size in PAGE_SIZES" :key="size" :value="size">{{ size }}</option>
-					</Select>
-				</label>
-				<span class="ratings__range">{{ range(list) }}</span>
-				<span class="display--flex">
-					<Button v-for="b in pageButtons(list)" :key="b.label" variant="transparent" class="ratings__page-button" :aria-label="b.label" :title="b.label" :disabled="b.off || loading" @click="goToPage(b.page)">
-						<svg viewBox="0 0 24 24" aria-hidden="true"><path :d="b.path" /></svg>
-					</Button>
-				</span>
-			</nav>
+			<Pager v-if="list && !failed" :list :sizes="PAGE_SIZES" :disabled="loading" @page="goToPage" @size="resize" />
 		</main>
 	</PageLayer>
 </template>
@@ -226,9 +204,6 @@ const pageButtons = (l: RatingsList) => [
 	min-height: 0;
 	overflow: auto;
 	margin-top: var(--space-3);
-}
-.ratings__pager {
-	padding-top: var(--space-3);
 }
 .ratings__credit {
 	font-size: var(--font-size-sm);
@@ -295,23 +270,5 @@ const pageButtons = (l: RatingsList) => [
 }
 .ratings__row--picked .ratings__secondary {
 	color: inherit;
-}
-.ratings__per-page {
-	width: auto;
-	min-width: 5.5em;
-}
-.ratings__page-button {
-	display: inline-flex;
-	padding: 6px;
-	border-radius: 50%;
-	color: var(--primary-font-color);
-}
-.ratings__page-button svg {
-	width: 24px;
-	height: 24px;
-	fill: currentColor;
-}
-.ratings__page-button:disabled {
-	opacity: .35;
 }
 </style>

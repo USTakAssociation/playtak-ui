@@ -176,7 +176,7 @@ function logInOrOut(){
 					</button>
 				</li>
 				<li class="app-header__menu-item">
-					<a class="bare-button bare-button--link app-header__link" href="/games" target="_blank"
+					<RouterLink class="bare-button bare-button--link app-header__link" to="/games" @click="closeMenu()"
 					data-toggle="tooltip" data-placement="auto" title="Find and review old games">
 						<!-- MIT Icon https://www.svgrepo.com/svg/325099/db-search -->
 						<svg class="size--20" viewBox="0 0 24 24" fill="none">
@@ -189,7 +189,7 @@ function logInOrOut(){
 							</g>
 						</svg>
 						Games Database
-					</a>
+					</RouterLink>
 				</li>
 				<!-- logged in, your name in the header links to the ratings instead -->
 				<li v-show="session.status !== 'in'" id="ratings-link" class="app-header__menu-item">

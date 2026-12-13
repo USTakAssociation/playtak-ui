@@ -181,10 +181,10 @@ for(const [label, dialog] of [['New Game', 'creategamemodal'], ['Join Game', 'jo
 	});
 }
 
-test('the links: the games database and Discord in a new tab, the ratings in the app', async({page}) => {
+test('the links: Discord in a new tab, the games database and the ratings in the app', async({page}) => {
 	await load(page, {width: 1400});
 	expect(await page.locator('#main-nav a').evaluateAll((as) => as.map((a) => [a.textContent.trim(), a.getAttribute('href'), a.target]))).toEqual([
-		['Games Database', '/games', '_blank'],
+		['Games Database', '/games', ''],
 		['Ratings', '/ratings', ''],
 		['Events', '/events', ''],
 		['Find Players', 'https://discord.gg/2xEt42X', '_blank']

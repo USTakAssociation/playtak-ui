@@ -7,6 +7,10 @@ const routes: RouteRecordRaw[] = [
 	{path: '/', name: 'home', component: defineComponent({render: () => null})},
 	{path: '/ratings', name: 'ratings', component: () => import('../features/ratings/RatingsPage.vue')},
 	{path: '/events', name: 'events', component: () => import('../features/landing/EventsPage.vue')},
+	{path: '/games', name: 'games', component: () => import('../features/games/GamesPage.vue')},
+	// the old games site's addresses, which links around the web still use: its search, and a game's PTN or review
+	{path: '/games/search', redirect: (to) => ({path: '/games', query: to.query})},
+	{path: '/games/:id(\\d+)/:action(view|playtakviewer|ninjaviewer)?', name: 'game', component: () => import('../features/games/GamesPage.vue'), props: true},
 	// the old page's address: its #name links keep working
 	{path: '/ratings.html', redirect: (to) => ({path: '/ratings', hash: to.hash})},
 	// unknown paths land on the home screen; the query stays, as ?load= opens a game
