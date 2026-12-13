@@ -157,20 +157,33 @@ test('after a drop the log-in is sent again up to three times, then forgotten', 
 test('"Connection lost" once per drop, not for each try that fails, and each try waits longer', async({page}) => {
 	await load(page, {clock: true});
 	await guestIn(page);
+	// when each new socket is opened, by the page's clock
+	await page.evaluate(() => {
+		window.opened = [];
+		const connect = takConnection.connect.bind(takConnection);
+		takConnection.connect = () => {
+			if(takConnection.state === WebSocket.CLOSED){window.opened.push(Date.now());}
+			connect();
+		};
+	});
+	const dropped = await page.evaluate(() => Date.now());
 	socket().close();
 	await expect.poll(() => alertText(page)).toBe('Connection lost. Trying to reconnect...');
 	await page.locator('#alert .close').click();
-	// the first try within five seconds, closed before the server says anything
+	// the first try, closed before the server says anything: no second alert
 	await page.clock.runFor(5000);
 	await expect.poll(() => sockets.length).toBe(2);
 	socket().close();
 	await expect.poll(() => page.evaluate(() => takConnection.state)).toBe(3);
 	await expect(page.locator('#alert')).toBeHidden();
-	// the next within ten seconds, not before five
-	await page.clock.runFor(4900);
-	expect(sockets.length).toBe(2);
-	await page.clock.runFor(5100);
+	await page.clock.runFor(10000);
 	await expect.poll(() => sockets.length).toBe(3);
+	// half to all of five seconds, then of ten (a little over for the time the test itself takes)
+	const [first, second] = await page.evaluate(() => window.opened);
+	expect(first - dropped).toBeGreaterThanOrEqual(2500);
+	expect(first - dropped).toBeLessThanOrEqual(5500);
+	expect(second - first).toBeGreaterThanOrEqual(5000);
+	expect(second - first).toBeLessThanOrEqual(10000);
 });
 
 test('a server that stops answering: "Server unresponsive", then dropped after 30 seconds and reconnected', async({page}) => {

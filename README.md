@@ -12,7 +12,7 @@ cd playtak-ui
 
 Install the dev dependencies to run locally or run it using some web server like apache or nginx.
 
-Running locally requires Node 22 or later and pnpm 11. [Node](http://nodejs.org/) and [pnpm](https://pnpm.io/) which are really easy to install.
+Running locally requires Node 24 or later and pnpm 11. [Node](http://nodejs.org/) and [pnpm](https://pnpm.io/) which are really easy to install.
 
 To make sure you have them available on your machine, try running the following command.
 

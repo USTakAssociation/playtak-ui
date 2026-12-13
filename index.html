@@ -42,6 +42,9 @@
 		<link rel="mask-icon" href="mask-icon.svg" color="#000000">
 		<link rel="apple-touch-icon" href="apple-touch-icon.png">
 
+		<!-- the landing header's board, the page's largest paint: fetched with the page, not once the CSS has loaded -->
+		<link rel="preload" as="image" href="/src/features/landing/assets/board-top.svg" media="(prefers-color-scheme: light)" fetchpriority="high" />
+		<link rel="preload" as="image" href="/src/features/landing/assets/board-top-dark.svg" media="(prefers-color-scheme: dark)" fetchpriority="high" />
 		<link rel="stylesheet" href="/src/shared/styles/base.css" />
 		<link rel="stylesheet" href="/src/shared/styles/tokens.css" />
 		<link rel="stylesheet" href="/src/shared/styles/main.css" />

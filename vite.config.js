@@ -24,6 +24,8 @@ export default defineConfig({
 	}, VitePWA({
 		// a new version takes over on the next visit; an open game is never reloaded under the player
 		registerType: 'autoUpdate',
+		// the registration script waits for the page, so it never blocks the first paint
+		injectRegister: 'script-defer',
 		manifest: {
 			id: '/',
 			name: 'Play Tak',
