@@ -6,7 +6,7 @@ import Button from '../../shared/ui/Button.vue';
 import {computed, ref}from 'vue';
 import {useSettingsStore}from './store.ts';
 import {isDark}from './page.ts';
-import {board}from './drawer.ts';
+import {useSessionStore}from '../session/store.ts';
 import {usePanelsStore}from '../layout/panels.ts';
 import {isMobileUserAgent}from './styles.ts';
 import BoardSettings from './BoardSettings.vue';
@@ -15,6 +15,7 @@ import SidePanel from '../../shared/ui/SidePanel.vue';
 
 const values = useSettingsStore().values;
 const panels = usePanelsStore();
+const session = useSessionStore();
 const tab = ref('board');
 const isMobile = isMobileUserAgent();
 const dark = computed(() => isDark(values.theme));
@@ -123,7 +124,7 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 				</form>
 			</div>
 			<div id="account" class="tab-pane fade settings__pane" :class="{'show active': tab === 'account'}" role="tabpanel">
-				<form @submit.prevent="board.changePassword(password.current, password.next, password.retyped)">
+				<form @submit.prevent="session.changePassword(password.current, password.next, password.retyped)">
 					<h4>Change Password</h4>
 					<br>
 					<Field label="Current password:">

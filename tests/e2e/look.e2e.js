@@ -27,8 +27,8 @@ for(const theme of ['light', 'dark']){
 			await page.goto('/');
 			await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 			await expect.poll(() => socket).toBeTruthy();
-			await page.evaluate(() => playtakSession.hideLanding());
-			await page.evaluate(() => playtakSession.guestLogIn());
+			await page.evaluate(() => sessionStore.landing = false);
+			await page.evaluate(() => sessionStore.guestLogIn());
 			await expect.poll(() => page.evaluate(() => server.myname)).toBe('Guest1');
 		});
 
@@ -40,7 +40,7 @@ for(const theme of ['light', 'dark']){
 				'Shout <alice> see you'
 			);
 			await expect(page.locator('#room_divs')).toContainText('see you');
-			await page.evaluate(() => chathandler.selectRoom('global-'));
+			await page.evaluate(() => chatStore.selectRoom('global-'));
 			await expect(page.locator('#chat-drawer')).toHaveScreenshot(`chat-${theme}.png`);
 
 			await page.locator('#room_divs .chat__name').first().click();
@@ -142,9 +142,9 @@ for(const theme of ['light', 'dark']){
 			await page.evaluate(() => boardProbe.whenIdle());
 			// bob's clock runs: held where it was recorded
 			await page.evaluate(() => {
-				if(playtakGame.stopClock){playtakGame.stopClock();}
+				if(gameStore.stopClock){gameStore.stopClock();}
 				else{stopTime();}
-				playtakGame.setClocks(600000, 599000);
+				gameStore.setClocks(600000, 599000);
 			});
 			await panel(page, 'requests');
 		});

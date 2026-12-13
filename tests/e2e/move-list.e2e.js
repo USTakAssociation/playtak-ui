@@ -15,7 +15,7 @@ test.beforeEach(async({page}) => {
 	await page.routeWebSocket(/.*/, () => {});
 	await page.goto('/');
 	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
-	await page.evaluate(() => playtakSession.hideLanding());
+	await page.evaluate(() => sessionStore.landing = false);
 });
 
 test.afterEach(() => {

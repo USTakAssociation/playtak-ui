@@ -7,28 +7,14 @@ import {commands, type ServerEvent}from '../../shared/protocol/protocol.ts';
 import {loadingGameHistory, server}from './server.ts';
 import {getNotation}from './notation.ts';
 import {boardMode}from '../board/mode.ts';
+import {board3D}from '../board/board-3d-api.ts';
 import {ptnText}from '../create-game/form.ts';
 import {usePanelsStore}from '../layout/panels.ts';
-import {matchPTNMovement, matchPTNPlacement, parsePTN, parsePTNClock, parseTPS, type ParsedPTN}from '../../shared/ptn/ptn.ts';
+import {useChatStore}from '../chat/store.ts';
+import {matchPTNMovement, matchPTNPlacement, parsePTN, parsePTNClock, parseTPS}from '../../shared/ptn/ptn.ts';
 import {goToPly, send2DAction, set2DBoard, set2DBoardPadding, set2DGameTime, set2DGameTimerTurn, set2DPlayer, set2DTimerLive, setDisable2DBoard}
 	from '../board/ninja.ts';
 
-// shortcut: the 3D board's globals, until board-bridge.ts is imported
-interface Legacy {
-	board: {
-		clear(): void; create(size: number, pieces: number, capstones: number): void; initEmpty(): void; showmove(no: number, override?: boolean): void;
-		undo(): void; cancelMove(): void; flatscore(): [number, number]; loadptn(parsed: ParsedPTN): void; loadtps(tps: string): void;
-	};
-	chathandler: {insertMoveMarker(room: string, label: string): void};
-	dontanimate: boolean;
-	canvas: HTMLCanvasElement | null;
-	onDocumentMouseDown(e: MouseEvent): void;
-	onDocumentMouseUp(e: MouseEvent): void;
-	onDocumentMouseMove(e: MouseEvent): void;
-	onWindowResize(): void;
-	generateCamera(): void;
-}
-const legacy = window as unknown as Legacy;
 export const is2D = (): boolean => boardMode.is2D;
 
 const BOARD_PADDING = 10;
@@ -80,9 +66,9 @@ export function playScratch(options: {size: string | number; pieces: string | nu
 export function initBoard(): void{
 	const g = data();
 	if(!is2D()){
-		legacy.board.clear();
-		legacy.board.create(g.size, g.pieces, g.capstones);
-		legacy.board.initEmpty();
+		board3D.moves.clear();
+		board3D.moves.create(g.size, g.pieces, g.capstones);
+		board3D.moves.initEmpty();
 		return;
 	}
 	set2DBoard(`[Size "${g.size}"][Komi "${g.komi / 2}"][Flats "${g.pieces}"][Caps "${g.capstones}"]${g.opening !== 'swap' ? `[Opening "${g.opening}"]` : ''}`);
@@ -177,10 +163,10 @@ export function load(text = ptnText.value): void{
 		}
 	}
 	else{
-		legacy.dontanimate = true;
-		if(!isTPS){legacy.board.loadptn(parsed);}
-		else{legacy.board.loadtps(text);}
-		legacy.dontanimate = false;
+		board3D.dontanimate = true;
+		if(!isTPS){board3D.moves.loadptn(parsed);}
+		else{board3D.moves.loadtps(text);}
+		board3D.dontanimate = false;
 	}
 	ptnText.value = '';
 }
@@ -205,9 +191,9 @@ export function loadCurrentGameState(): void{
 		if(g.is_scratch || checkIfMyMove()){setDisable2DBoard(false);}
 	}
 	else{
-		legacy.dontanimate = true;
-		legacy.board.loadptn(parsed);
-		legacy.dontanimate = false;
+		board3D.dontanimate = true;
+		board3D.moves.loadptn(parsed);
+		board3D.dontanimate = false;
 	}
 	game().setNames(parsed.tags.Player1 || 'You', parsed.tags.Player2 || 'You');
 	// clearNotationMenu zeroed the clocks: restore the server's last time
@@ -225,7 +211,7 @@ export function adjustBoardWidth(): void{
 		set2DBoardPadding();
 		return;
 	}
-	legacy.generateCamera();
+	board3D.generateCamera();
 }
 
 // the clocks, counted down by the game store, into PTN Ninja
@@ -288,7 +274,7 @@ export function firstMove(): void{
 		setDisable2DBoard(true);
 		return;
 	}
-	legacy.board.showmove(g.move_start, true);
+	board3D.moves.showmove(g.move_start, true);
 }
 
 export function lastMove(): void{
@@ -299,7 +285,7 @@ export function lastMove(): void{
 		if(checkIfMyMove()){setDisable2DBoard(false);}
 		return;
 	}
-	legacy.board.showmove(g.move_count, true);
+	board3D.moves.showmove(g.move_count, true);
 }
 
 const inRange = (moveId: number) => {
@@ -316,7 +302,7 @@ export function previousMove(): void{
 		setDisable2DBoard(true);
 		return;
 	}
-	legacy.board.showmove(moveId, true);
+	board3D.moves.showmove(moveId, true);
 }
 
 export function nextMove(): void{
@@ -328,7 +314,7 @@ export function nextMove(): void{
 		if(moveId === data().move_count && checkIfMyMove()){setDisable2DBoard(false);}
 		return;
 	}
-	legacy.board.showmove(moveId, true);
+	board3D.moves.showmove(moveId, true);
 }
 
 // a move picked on the move list
@@ -341,7 +327,7 @@ export function showMove(moveId: number): void{
 	}
 	else{
 		setShownMove(moveId);
-		legacy.board.showmove(moveId, true);
+		board3D.moves.showmove(moveId, true);
 	}
 }
 
@@ -358,7 +344,7 @@ export function undoMove(): void{
 	// a marker in the game's chat
 	if(!g.is_scratch && g.chatRoom){
 		const undone = g.move_count - 1;
-		legacy.chathandler.insertMoveMarker(g.chatRoom, 'Undo ' + (Math.floor(undone / 2) + 1) + (undone % 2 === 0 ? '.' : '...'));
+		useChatStore().insertMoveMarker(g.chatRoom, 'Undo ' + (Math.floor(undone / 2) + 1) + (undone % 2 === 0 ? '.' : '...'));
 	}
 	const wasViewingHistory = g.move_shown !== g.move_count;
 	const oldViewPos = g.move_shown;
@@ -370,8 +356,8 @@ export function undoMove(): void{
 	const keepView = wasViewingHistory && oldViewPos <= g.move_count;
 	g.move_shown = keepView ? oldViewPos : g.move_count;
 	if(!is2D()){
-		legacy.board.undo();
-		if(keepView){legacy.board.showmove(oldViewPos, true);}
+		board3D.moves.undo();
+		if(keepView){board3D.moves.showmove(oldViewPos, true);}
 	}
 	if(g.is_scratch){g.my_color = g.my_color === 'white' ? 'black' : 'white';}
 	// the ply off the list, and the result before it: the game goes on
@@ -432,7 +418,7 @@ export function handleGameOverState(): void{
 		type = 'making a road';
 	}
 	else if(g.result === 'F-0' || g.result === '0-F'){
-		if(!is2D()){g.flatCount = legacy.board.flatscore();}
+		if(!is2D()){g.flatCount = board3D.moves.flatscore();}
 		let komi = '';
 		if(g.komi > 0){
 			komi = '+' + ((Math.floor(g.komi / 2) || (g.komi & 1 ? '' : '0')) + (g.komi & 1 ? '½' : ''));
@@ -470,7 +456,7 @@ export function handleGameOverState(): void{
 export function onKeyUp(e: KeyboardEvent): void{
 	switch(e.keyCode){
 		case 27:// Esc
-			if(!is2D()){legacy.board.cancelMove();}
+			if(!is2D()){board3D.moves.cancelMove();}
 			break;
 		case 38:// up
 			previousMove();
@@ -483,12 +469,6 @@ export function onKeyUp(e: KeyboardEvent): void{
 
 // the 3D board's listeners, before the other board starts
 export function removeEventListeners(): void{
-	const canvas = legacy.canvas;
-	if(canvas){
-		canvas.removeEventListener('mousedown', legacy.onDocumentMouseDown, false);
-		canvas.removeEventListener('mouseup', legacy.onDocumentMouseUp, false);
-		canvas.removeEventListener('mousemove', legacy.onDocumentMouseMove, false);
-	}
-	removeEventListener('resize', legacy.onWindowResize, false);
+	board3D.removeListeners();
 	removeEventListener('keyup', onKeyUp, false);
 }

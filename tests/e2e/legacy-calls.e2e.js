@@ -12,7 +12,7 @@ test.beforeEach(async({page}) => {
 	await page.routeWebSocket(/.*/, () => {});
 	await page.goto('/');
 	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
-	await page.evaluate(() => playtakSession.hideLanding());
+	await page.evaluate(() => sessionStore.landing = false);
 	// a game three plies in, and each way out of the page recording instead of acting
 	await page.evaluate(() => {
 		load('[Size "5"][Player1 "alice"][Player2 "bob"]\n\n1. a1 e5 2. c3');

@@ -54,7 +54,7 @@ async function loaded(page){
 	await expect.poll(() => ninja(page)?.evaluate(() => true)).toBe(true);
 	await post(page, 'GAME_STATE', {});
 	await expect.poll(() => socket).toBeTruthy();
-	await page.evaluate(() => playtakSession.hideLanding());
+	await page.evaluate(() => sessionStore.landing = false);
 }
 
 test('nothing counts until PTN Ninja first sends the game, and no other window counts at all', async({page}) => {
@@ -75,23 +75,23 @@ test('its own menu changes the settings', async({page}) => {
 
 test('a move on it in your game goes to the server, and the board waits for the reply', async({page}) => {
 	await loaded(page);
-	await page.evaluate(() => playtakSession.guestLogIn());
+	await page.evaluate(() => sessionStore.guestLogIn());
 	await expect.poll(() => page.evaluate(() => server.myname)).toBe('Guest1');
 	reply('Game Start 8 Guest1 vs bob white 5 600 20 0 0 21 1 0 0 0 0 0 0');
-	await expect.poll(() => page.evaluate(() => playtakGame.data.id)).toBe(8);
+	await expect.poll(() => page.evaluate(() => gameStore.data.id)).toBe(8);
 	sent.length = 0;
 	await got(page);
 	await post(page, 'INSERT_PLY', 'a1');
 	await expect.poll(() => sent).toEqual(['Game#8 P A1']);
 	expect(await got(page)).toContainEqual({action: 'SET_UI', value: {disableBoard: true}});
-	expect(await page.evaluate(() => playtakGame.data.move_count)).toBe(1);
+	expect(await page.evaluate(() => gameStore.data.move_count)).toBe(1);
 });
 
 test('a Double Black Stack game writes white\'s first ply as the stack it is', async({page}) => {
 	await loaded(page);
 	await page.evaluate(() => {
-		playtakGame.data.is_scratch = true;
-		playtakGame.data.opening = 'double black stack';
+		gameStore.data.is_scratch = true;
+		gameStore.data.opening = 'double black stack';
 	});
 	await post(page, 'INSERT_PLY', 'a1');
 	await expect.poll(() => page.evaluate(() => getNotation())).toContain('2a1');

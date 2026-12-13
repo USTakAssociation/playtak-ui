@@ -18,7 +18,7 @@ test.beforeEach(async({page}) => {
 	await page.goto('/');
 	await page.waitForLoadState('networkidle');
 	// the default page is a scratch board behind the landing panel
-	await page.evaluate(() => playtakSession.hideLanding());
+	await page.evaluate(() => sessionStore.landing = false);
 });
 
 test.afterEach(() => {

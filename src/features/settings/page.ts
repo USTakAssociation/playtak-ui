@@ -1,4 +1,4 @@
-// The settings' effect on the page: dark theme and sounds. Board settings apply in board-bridge.ts.
+// The settings' effect on the page: dark theme and sounds. Board settings apply in board/boards.ts.
 import type {Pinia}from 'pinia';
 import {watch}from 'vue';
 import {useSettingsStore}from './store.ts';

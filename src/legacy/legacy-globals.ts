@@ -11,6 +11,11 @@ import * as play from '../features/game/play.ts';
 import * as notation from '../features/game/notation.ts';
 import {boardMode}from '../features/board/mode.ts';
 import {useGameStore}from '../features/game/store.ts';
+import {useSessionStore}from '../features/session/store.ts';
+import {useLobbyStore}from '../features/lobby/store.ts';
+import {useChatStore}from '../features/chat/store.ts';
+import {useSettingsStore}from '../features/settings/store.ts';
+import type {LightName, SettingName, Settings}from '../features/settings/schema.ts';
 import {appendPly, goToPly, send2DAction, set2DBoard, set2DBoardPadding, set2DGameTime, set2DGameTimerTurn, set2DPlayer, set2DTimerLive, setDisable2DBoard}from '../features/board/ninja.ts';
 import {fromPTN, matchPTNMovement, matchPTNPlacement, parsePTN, parsePTNClock, parseTPS, toPTN}from '../shared/ptn/ptn.ts';
 
@@ -24,6 +29,11 @@ declare global {
 		showDialog: typeof showDialog;
 		hideDialog: typeof hideDialog;
 		toggleSettingsDrawer: () => void;
+		playtakSettings: {
+			get<K extends SettingName>(name: K): Settings[K];
+			set<K extends SettingName>(name: K, value: Settings[K]): void;
+			setLight(name: LightName, value: number): void;
+		};
 	}
 }
 
@@ -39,6 +49,9 @@ Object.defineProperties(window, {
 	is2DBoard: {get: () => boardMode.is2D},
 	gameData: {get: () => useGameStore().data},
 	gameStore: {get: () => useGameStore()},
+	sessionStore: {get: () => useSessionStore()},
+	lobbyStore: {get: () => useLobbyStore()},
+	chatStore: {get: () => useChatStore()},
 	isSwitchingBoardMode: {get: () => play.boardSwitch.switching, set: (v: boolean) => {play.boardSwitch.switching = v;}},
 	pendingServerMoves: {get: () => play.boardSwitch.pending}
 });
@@ -54,4 +67,14 @@ window.alert = notify as unknown as typeof window.alert;
 window.toggleSettingsDrawer = () => {
 	const panels = usePanelsStore();
 	panels.settingsOpen = !panels.settingsOpen;
+};
+// the settings, as the tests read and change them
+window.playtakSettings = {
+	get: (name) => useSettingsStore().values[name],
+	set(name, value){
+		useSettingsStore().values[name] = value;
+	},
+	setLight(name, value){
+		useSettingsStore().values.lighting[name] = value;
+	}
 };

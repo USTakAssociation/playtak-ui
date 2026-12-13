@@ -13,7 +13,7 @@ test('dark mode on and off, the board background with it, kept for the next visi
 	const look = () => page.evaluate(() => [document.body.classList.contains('dark-theme'), boardProbe.look().background.toString(16)]);
 	expect(await look()).toEqual([false, 'dddddd']);
 
-	await page.evaluate(() => playtakSession.hideLanding());
+	await page.evaluate(() => sessionStore.landing = false);
 	await page.evaluate(() => toggleSettingsDrawer());
 	await page.locator('#settings-drawer .nav-link[href="#interface"]').click();
 	await page.locator('#dark-mode').check();
@@ -23,7 +23,7 @@ test('dark mode on and off, the board background with it, kept for the next visi
 	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	expect(await look()).toEqual([true, '453a3a']);
 
-	await page.evaluate(() => playtakSession.hideLanding());
+	await page.evaluate(() => sessionStore.landing = false);
 	await page.evaluate(() => toggleSettingsDrawer());
 	await page.locator('#settings-drawer .nav-link[href="#interface"]').click();
 	await page.locator('#dark-mode').uncheck();

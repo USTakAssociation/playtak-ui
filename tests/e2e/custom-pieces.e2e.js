@@ -23,7 +23,7 @@ test.afterEach(() => {
 async function open(page){
 	await page.goto('/');
 	await page.waitForLoadState('networkidle');
-	await page.evaluate(() => playtakSession.hideLanding());
+	await page.evaluate(() => sessionStore.landing = false);
 }
 
 function chooseFile(page, colour, name, objects){

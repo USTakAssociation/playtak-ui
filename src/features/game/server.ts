@@ -8,24 +8,21 @@ import {toPTN}from '../../shared/ptn/ptn.ts';
 import {useSettingsStore}from '../settings/store.ts';
 import {playMoveSound}from '../settings/page.ts';
 import {useGameStore, type GameData}from './store.ts';
+import {useChatStore, type RoomKind}from '../chat/store.ts';
+import {useSessionStore}from '../session/store.ts';
+import {useLobbyStore}from '../lobby/store.ts';
+import {usePanelsStore}from '../layout/panels.ts';
+import {board3D}from '../board/board-3d-api.ts';
 import {appendPly, set2DBoard, set2DGameTime, set2DTimerLive, setDisable2DBoard}from '../board/ninja.ts';
 import {boardSwitch, checkIfMyMove, clearNotationMenu, clearStoredNotation, forward2DGameTime, gameOver, handleGameOverState, incrementMoveCounter,
 	initBoard, is2D, notate, PTN_NINJA_ANIMATION_DURATION, resetGameDataToDefault, SOUND_OFFSET_BEFORE_ANIMATION_END, storeNotation, undoMove}from './play.ts';
-
-// shortcut: the 3D board's globals, until board-bridge.ts is imported
-interface Legacy {
-	board: {
-		serverPmove(file: string, rank: number, stone: string | undefined, history: boolean): void;
-		serverMmove(f1: string, r1: number, f2: string, r2: number, drops: number[], history: boolean): void;
-	};
-	animation: {whenComplete(done: () => void): void};
-}
-const legacy = window as unknown as Legacy;
 
 // from game start to its first clock, while the server replays the moves so far
 export let loadingGameHistory = false;
 
 const game = () => useGameStore();
+const chat = () => useChatStore();
+const session = () => useSessionStore();
 const data = (): GameData => game().data;
 const byId = (id: string) => document.getElementById(id)!;
 
@@ -63,13 +60,20 @@ function startClocks(white: string, black: string){
 	}
 }
 
+// a chat line; the game's latest move goes in before the first message after it
+function chatReceived(kind: RoomKind, roomName: string, name: string, text: string){
+	const g = data(), id = `${kind}-${roomName}`;
+	const move = g.chatRoom === id && g.lastMoveLabel !== g.lastShownMoveLabel ? g.lastMoveLabel ?? '' : '';
+	if(chat().received(kind, roomName, name, text, move) && move){g.lastShownMoveLabel = move;}
+}
+
 // the last move, then the result, into the game's chat
 function chatResult(g: GameData){
 	if(g.lastMoveLabel !== g.lastShownMoveLabel && g.lastMoveLabel){
-		window.chathandler.insertMoveMarker(g.chatRoom!, g.lastMoveLabel);
+		chat().insertMoveMarker(g.chatRoom!, g.lastMoveLabel);
 		g.lastShownMoveLabel = g.lastMoveLabel;
 	}
-	window.chathandler.insertMoveMarker(g.chatRoom!, g.result);
+	chat().insertMoveMarker(g.chatRoom!, g.result);
 }
 
 const SESSION_EVENTS = ['registered', 'registrationError', 'resetTokenError', 'authenticationFailure', 'wrongPassword', 'alreadyLoggedIn',
@@ -78,8 +82,8 @@ const SESSION_EVENTS = ['registered', 'registrationError', 'resetTokenError', 'a
 export const server = {
 	timeoutvar: undefined as ReturnType<typeof setInterval> | undefined,
 	// who you are, from the session store (src/features/session)
-	get myname(){return window.playtakSession.name;},
-	get loggedin(){return window.playtakSession.loggedIn;},
+	get myname(){return session().name;},
+	get loggedin(){return session().status === 'in';},
 	newSeek: false,
 
 	// a place or spread event
@@ -108,10 +112,10 @@ export const server = {
 			setDisable2DBoard(!checkIfMyMove() || g.move_shown !== g.move_count);
 		}
 		else if(move.type === 'place'){
-			legacy.board.serverPmove(move.square.charAt(0), Number(move.square.charAt(1)), ({wall: 'W', cap: 'C'} as Record<string, string>)[move.stone], loadingGameHistory);
+			board3D.moves.serverPmove(move.square.charAt(0), Number(move.square.charAt(1)), ({wall: 'W', cap: 'C'} as Record<string, 'C' | 'W'>)[move.stone], loadingGameHistory);
 		}
 		else{
-			legacy.board.serverMmove(move.from.charAt(0), Number(move.from.charAt(1)), move.to.charAt(0), Number(move.to.charAt(1)), move.drops, loadingGameHistory);
+			board3D.moves.serverMmove(move.from.charAt(0), Number(move.from.charAt(1)), move.to.charAt(0), Number(move.to.charAt(1)), move.drops, loadingGameHistory);
 		}
 		// The time arrives just before the move, with the clock stopped, so restart it here. Not during a replay.
 		if(!loadingGameHistory && game().serverClock && !data().is_game_end){
@@ -121,16 +125,16 @@ export const server = {
 	},
 
 	connect(){
-		window.playtakSession.connect();
+		session().connect();
 	},
 	logout(){
-		window.playtakSession.logOut();
+		session().logOut();
 		game().removeSeekDisabled = false;
 		game().createDisabled = false;
 	},
 	loginbutton(){
 		server.logout();
-		window.playtakSession.showLanding();
+		session().landing = true;
 	},
 	endAwaitedGame(message: string){
 		Object.assign(data(), {awaiting_reconnect: false, is_scratch: true, observing: false, id: 0});
@@ -181,10 +185,10 @@ export const server = {
 				document.title = 'Tak: ' + white + ' vs ' + black;
 				startClocks(white, black);
 				const room = 'priv-' + (ev.myColor === 'white' ? black : white);
-				window.chathandler.createRoom(room);
-				window.chathandler.selectRoom(room);
+				chat().createRoom(room);
+				chat().selectRoom(room);
 				d.chatRoom = room;
-				window.chathandler.insertGameSeparator(room, d.id);
+				chat().insertGameSeparator(room, d.id);
 				const chime = byId('chime-sound') as HTMLAudioElement;
 				chime.currentTime = 0;
 				void chime.play();
@@ -200,7 +204,7 @@ export const server = {
 				const d = data();
 				setRules(d, ev.game);
 				Object.assign(d, {opponent: '', my_color: 'white', bot: 1, observing: true, is_scratch: false, chatRoom: 'room-' + [white, black].sort().join('-')});
-				window.chathandler.insertGameSeparator(d.chatRoom!, d.id);
+				chat().insertGameSeparator(d.chatRoom!, d.id);
 				storeNotation(header(d, white, black));
 				initBoard();
 				loadingGameHistory = true;
@@ -250,7 +254,7 @@ export const server = {
 			case 'gameOver':
 				g.result = ev.result;
 				if(!g.is_scratch && g.chatRoom){
-					window.chathandler.insertTimeMarker(g.chatRoom);
+					chat().insertTimeMarker(g.chatRoom);
 					chatResult(g);
 				}
 				game().stopClock();
@@ -258,7 +262,7 @@ export const server = {
 				document.title = 'Play Tak';
 				if(!is2D() || !g.is_game_end){
 					// the dialog once the last move has landed
-					legacy.animation.whenComplete(() => {
+					board3D.whenAnimated(() => {
 						handleGameOverState();
 						gameOver();
 						// an offer still open ends with the game
@@ -275,11 +279,11 @@ export const server = {
 				const msg = 'Game abandoned by ' + ev.player + '.' + (g.observing ? '' : ' You win!');
 				if(!g.is_scratch && g.chatRoom){
 					chatResult(g);
-					window.chathandler.insertTimeMarker(g.chatRoom);
+					chat().insertTimeMarker(g.chatRoom);
 				}
 				game().stopClock();
 				if(is2D()){set2DTimerLive(false);}
-				legacy.animation.whenComplete(() => {
+				board3D.whenAnimated(() => {
 					game().gameOverResult = null;
 					game().gameOverText = msg;
 					showDialog('gameoveralert');
@@ -303,19 +307,19 @@ export const server = {
 				notify('danger', 'Server says: ' + ev.text);
 				break;
 			case 'shout':
-				window.chathandler.received('global', '', ev.player, ev.text);
+				chatReceived('global', '', ev.player, ev.text);
 				break;
 			case 'shoutRoom':
-				window.chathandler.received('room', ev.room, ev.player, ev.text);
+				chatReceived('room', ev.room, ev.player, ev.text);
 				break;
 			case 'tell':
-				window.chathandler.received('priv', ev.player, ev.player, ev.text);
+				chatReceived('priv', ev.player, ev.player, ev.text);
 				break;
 			case 'told':
-				window.chathandler.received('priv', ev.player, server.myname!, ev.text);
+				chatReceived('priv', ev.player, server.myname!, ev.text);
 				break;
 			case 'sudoReply':
-				window.chathandler.received('admin', 'admin', '>', ev.text);
+				chatReceived('admin', 'admin', '>', ev.text);
 				break;
 			case 'acceptRematch':
 				server.acceptseek(ev.seekId);
@@ -335,12 +339,12 @@ export const server = {
 				break;
 			case 'joinedRoom': {
 				const id = 'room-' + ev.room;
-				window.chathandler.createRoom(id);
-				window.chathandler.selectRoom(id);
+				chat().createRoom(id);
+				chat().selectRoom(id);
 				break;
 			}
 			case 'isMod':
-				window.chathandler.createRoom('admin-admin');
+				chat().createRoom('admin-admin');
 				break;
 			default:
 				// the session store handles these
@@ -349,10 +353,10 @@ export const server = {
 	},
 	messagePlayer(player: string){
 		hideDialog('online-players-modal');
-		window.chathandler.showPanel();
+		usePanelsStore().chat = true;
 		const id = 'priv-' + player;
-		window.chathandler.createRoom(id);
-		window.chathandler.selectRoom(id);
+		chat().createRoom(id);
+		chat().selectRoom(id);
 	},
 	chat(type: string, name: string, msg: string){
 		if(type === 'global'){server.send(commands.shout(msg));}
@@ -437,7 +441,7 @@ export const server = {
 	},
 	acceptseek(id: number, skipDebounce?: boolean){
 		// not a seek that has only just moved under the pointer
-		if(!skipDebounce && window.playtakLobby.seeksChangedAt + 800 > Date.now()){return;}
+		if(!skipDebounce && useLobbyStore().seeksChangedAt + 800 > Date.now()){return;}
 		server.send(commands.accept(id));
 		hideDialog('joingame-modal');
 		game().createDisabled = false;
@@ -475,7 +479,7 @@ export const server = {
 		const last = JSON.parse(stored) as GameData;
 		const me = server.myname!.toLowerCase();
 		// the opponent's own rematch seek, aimed at you, is accepted instead
-		const seek = window.playtakLobby.seeks.find((s) => s.player.toLowerCase() === last.opponent!.toLowerCase() && s.opponent?.toLowerCase() === me && s.size === Number(last.size));
+		const seek = useLobbyStore().seeks.find((s) => s.player.toLowerCase() === last.opponent!.toLowerCase() && s.opponent?.toLowerCase() === me && s.size === Number(last.size));
 		if(seek){
 			server.acceptseek(seek.id, true);
 			return;

@@ -46,7 +46,7 @@ test('a seek removed while its rating loads is not listed', async({page}) => {
 	await page.waitForTimeout(200);
 	await releaseRatings();
 	await page.waitForTimeout(200);
-	expect(await page.evaluate(() => playtakLobby.seeks)).toEqual([]);
+	expect(await page.evaluate(() => lobbyStore.seeks)).toEqual([]);
 	// an empty list shows one "No Player Games Currently Available" row
 	await expect(page.locator('#seeklist')).not.toContainText('bob');
 });
@@ -55,7 +55,7 @@ test('a seek whose rating loads is listed with it', async({page}) => {
 	reply('Seek new 3 bob 5 600 10 0 A 0 21 1 0 0 0 0 0 0 0');
 	await expect.poll(() => held.length).toBe(1);
 	await releaseRatings();
-	await expect.poll(() => page.evaluate(() => playtakLobby.seeks.map((s) => [s.id, s.rating]))).toEqual([[3, 1500]]);
+	await expect.poll(() => page.evaluate(() => lobbyStore.seeks.map((s) => [s.id, s.rating]))).toEqual([[3, 1500]]);
 });
 
 test('a game removed while its players\' ratings load is not listed', async({page}) => {

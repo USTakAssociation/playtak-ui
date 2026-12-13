@@ -62,7 +62,7 @@ async function shot(page, name){
 	await expect(header(page)).toHaveScreenshot(name);
 }
 async function toBoard(page){
-	await page.evaluate(() => playtakSession.hideLanding());
+	await page.evaluate(() => sessionStore.landing = false);
 }
 
 test('logged out: the log-in button, no name, no log-out', async({page}) => {

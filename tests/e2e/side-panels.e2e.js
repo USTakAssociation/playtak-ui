@@ -20,7 +20,7 @@ async function load(page, {width = 1280} = {}){
 	await page.goto('/');
 	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	await expect.poll(() => socket).toBeTruthy();
-	await page.evaluate(() => playtakSession.hideLanding());
+	await page.evaluate(() => sessionStore.landing = false);
 	await page.mouse.move(640, 790);
 }
 
@@ -107,7 +107,7 @@ test('the settings drawer opens and closes', async({page}) => {
 
 test('after a game, a button brings back the game over box, until the next game', async({page}) => {
 	await load(page);
-	await page.evaluate(() => (window.playtakSession ? playtakSession.guestLogIn() : server.guestlogin()));
+	await page.evaluate(() => sessionStore.guestLogIn());
 	await expect.poll(() => page.evaluate(() => server.myname)).toBe('Guest1');
 	await expect(page.locator('#open-game-over')).toBeHidden();
 	reply('Game Start 8 Guest1 vs bob white 5 600 20 0 0 21 1 0 0 0 0 0 0', 'Game#8 Over 0-R');

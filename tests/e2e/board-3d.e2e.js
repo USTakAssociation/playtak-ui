@@ -113,7 +113,7 @@ test('black\'s view of their own game', async({page}) => {
 	await page.goto('/');
 	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	await expect.poll(() => socket).toBeTruthy();
-	await page.evaluate(() => playtakSession.guestLogIn());
+	await page.evaluate(() => sessionStore.guestLogIn());
 	await expect.poll(() => page.evaluate(() => server.myname)).toBe('Guest1');
 	for(const line of ['Game Start 8 bob vs Guest1 black 5 600 20 0 0 21 1 0 0 0 0 0 0', 'Game#8 P E5', 'Game#8 P A1', 'Game#8 P C3']){socket.send(line);}
 	await expect.poll(() => page.evaluate(() => gameData.move_count)).toBe(3);

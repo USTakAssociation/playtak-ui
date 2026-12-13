@@ -1,4 +1,4 @@
-// The 2D board: PTN Ninja in the #ninja iframe. Messages to it; replies are handled in board-bridge.ts.
+// The 2D board: PTN Ninja in the #ninja iframe. Messages to it; replies are handled in boards.ts.
 import {usePanelsStore}from '../layout/panels.ts';
 import {useSettingsStore}from '../settings/store.ts';
 

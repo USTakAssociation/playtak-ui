@@ -1,46 +1,41 @@
-// The board globals: PTN Ninja's replies, the board settings' effects and uploads, and the switch between
+// The boards: PTN Ninja's replies, the board settings' effects and uploads, and the switch between
 // 2D and 3D. The 3D board (board-3d.ts) is fetched only when used. main.ts runs start().
-import {ptnText}from '../features/create-game/form.ts';
+import {useGameStore}from '../game/store.ts';
+import {useChatStore}from '../chat/store.ts';
+import {useSessionStore}from '../session/store.ts';
+import {ptnText}from '../create-game/form.ts';
 import type {Pinia}from 'pinia';
 import {watch}from 'vue';
-import type {GameData}from '../features/game/store.ts';
-import {useSettingsStore}from '../features/settings/store.ts';
-import type {SettingName, Settings}from '../features/settings/schema.ts';
-import {drawer, type Color}from '../features/settings/drawer.ts';
-import {piecesMap}from '../features/settings/styles.ts';
-import {notify}from '../shared/notify.ts';
-import {fromPTN}from '../shared/ptn/ptn.ts';
-import {playMoveSound}from '../features/settings/page.ts';
+import {useSettingsStore}from '../settings/store.ts';
+import type {SettingName, Settings}from '../settings/schema.ts';
+import {connectBoard, drawer, type Color}from '../settings/drawer.ts';
+import {piecesMap}from '../settings/styles.ts';
+import {notify}from '../../shared/notify.ts';
+import {fromPTN}from '../../shared/ptn/ptn.ts';
+import {playMoveSound}from '../settings/page.ts';
 import type {Board3D}from './board-3d.ts';
 import {boardSwitch, checkIfMyMove, clearStoredNotation, forward2DGameTime, gameOver, handleGameOverState, incrementMoveCounter, initBoard, load, loadCurrentGameState,
-	notate, onKeyUp, processPendingServerMoves, PTN_NINJA_ANIMATION_DURATION, removeEventListeners, setShownMove, SOUND_OFFSET_BEFORE_ANIMATION_END, storeNotation}from '../features/game/play.ts';
-import {getNotation}from '../features/game/notation.ts';
-import {server}from '../features/game/server.ts';
-import {commands}from '../shared/protocol/protocol.ts';
-import {boardMode, prefers2DBoard}from '../features/board/mode.ts';
-import {onNinjaMessage, send2DAction, set2DBoard, set2DBoardPadding, set2DPlayer, set2DUI, setDisable2DBoard}from '../features/board/ninja.ts';
+	notate, onKeyUp, processPendingServerMoves, PTN_NINJA_ANIMATION_DURATION, removeEventListeners, setShownMove, SOUND_OFFSET_BEFORE_ANIMATION_END, storeNotation}from '../game/play.ts';
+import {getNotation}from '../game/notation.ts';
+import {server}from '../game/server.ts';
+import {commands}from '../../shared/protocol/protocol.ts';
+import {boardMode, prefers2DBoard}from './mode.ts';
+import {onNinjaMessage, send2DAction, set2DBoard, set2DBoardPadding, set2DPlayer, set2DUI, setDisable2DBoard}from './ninja.ts';
 
-// window properties the board calls
-interface Legacy {
-	playtakGame: {data: GameData; myMove: boolean};
-	dontanimate?: boolean;
-	playtakSession: {hideLanding(): void};
-}
-const legacy = window as unknown as Legacy;
 const is2D = (): boolean => boardMode.is2D;
 
 
 // returns the start-up, to run once the page has loaded
-export function installBoardBridge(pinia: Pinia): () => Promise<void>{
+export function installBoards(pinia: Pinia): () => Promise<void>{
 	const store = useSettingsStore(pinia);
 	const settings = (): Settings => store.values;
-	const gameData = () => legacy.playtakGame.data;
+	const gameData = () => useGameStore().data;
 
 	// ---- the 3D board: three.js and the ECS, fetched only when used ----
 
-	let board3D: Board3D | null = null;
+	let three: Board3D | null = null;
 	let loading3D: Promise<Board3D> | null = null;
-	const load3D = (): Promise<Board3D> => loading3D ??= import('./board-3d.ts').then((m) => board3D = m.install3D(store));
+	const load3D = (): Promise<Board3D> => loading3D ??= import('./board-3d.ts').then((m) => three = m.install3D(store));
 	// three.js needs WebGL2; without it (iOS 14 and older, blocklisted GPUs) the 2D board
 	const wants3D = () => !prefers2DBoard() && !!document.createElement('canvas').getContext('webgl2');
 	// fetched while the page starts, for a player on the 3D board
@@ -71,7 +66,7 @@ export function installBoardBridge(pinia: Pinia): () => Promise<void>{
 			if(location.search.startsWith('?load=')){
 				ptnText.value = decodeURIComponent(location.search.split('?load=')[1]);
 				document.title = 'Tak Review';
-				legacy.playtakSession.hideLanding();
+				useSessionStore().landing = false;
 				load();
 			}
 		}
@@ -200,7 +195,6 @@ export function installBoardBridge(pinia: Pinia): () => Promise<void>{
 	const uploadedNames = (): string[] => JSON.parse(localStorage.customPieces || '[]');
 
 	const settingsGlobals = {
-		applyClearColor: () => board3D?.applyRenderer(),
 		// the uploaded piece textures into the piece menus, as the 3D board starts
 		loadCustomPieceStyles(){
 			// an old version's uploads
@@ -213,8 +207,6 @@ export function installBoardBridge(pinia: Pinia): () => Promise<void>{
 			for(const name of kept){addCustomPieceStyle(name, localStorage[name]);}
 			if(kept.length !== names.length){localStorage.setItem('customPieces', JSON.stringify(kept));}
 		},
-		// the board reads its settings as it goes; nothing to load ahead
-		load3DSettings(){},
 		// unset settings keep PTN Ninja's defaults
 		load2DSettings(){
 			apply2DTheme();
@@ -301,8 +293,8 @@ export function installBoardBridge(pinia: Pinia): () => Promise<void>{
 			}
 			localStorage.setItem('customPieces', JSON.stringify(uploadedNames().filter((name) => name !== id)));
 		},
-		uploadCustomPieces: (color: Color, input: HTMLInputElement) => board3D?.customPieces()?.upload(color, input),
-		removeCustomPieces: (color: Color) => board3D?.customPieces()?.remove(color),
+		uploadCustomPieces: (color: Color, input: HTMLInputElement) => three?.customPieces()?.upload(color, input),
+		removeCustomPieces: (color: Color) => three?.customPieces()?.remove(color),
 		uploadOverlay(input: HTMLInputElement){
 			const file = input.files?.[0];
 			if(!file){return;}
@@ -315,29 +307,30 @@ export function installBoardBridge(pinia: Pinia): () => Promise<void>{
 			reader.addEventListener('load', () => {
 				localStorage.boardOverlay = reader.result || 0;
 				drawer.customOverlay = true;
-				board3D?.applyOverlay();
+				three?.applyOverlay();
 			});
 			reader.readAsDataURL(file);
 		},
 		removeCustomOverlay(){
 			localStorage.removeItem('boardOverlay');
 			drawer.customOverlay = false;
-			board3D?.applyOverlay();
+			three?.applyOverlay();
 		}
 	};
 
-	Object.assign(window, {
-		// canvas: null until the 3D board starts (play.ts's removeEventListeners reads it). board-3d.ts adds
-		// board and boardProbe, and its own animation, once loaded.
-		animation: {whenComplete: (done: () => void) => done()}, dontanimate: false, canvas: null,
-		init2DBoard, removeBoardMessageHandler, ...settingsGlobals
-	});
+	const {setBoardMode, uploadPieceTexture, deleteCustomPiece, uploadCustomPieces, removeCustomPieces, uploadOverlay, removeCustomOverlay} = settingsGlobals;
+	connectBoard({setBoardMode: (mode) => void setBoardMode(mode), uploadPieceTexture, deleteCustomPiece,
+		uploadCustomPieces: (color, input) => void uploadCustomPieces(color, input), removeCustomPieces: (color) => void removeCustomPieces(color),
+		uploadOverlay, removeCustomOverlay});
+	// what the e2e tests call
+	Object.assign(window, {setBoardMode, removeCustomPieces});
 
 	// ---- start-up: the chat, the connection and a board ----
 
 	return async function start(){
 		boardMode.is2D = !wants3D();
-		window.chathandler.init();
+		useChatStore(pinia).createRoom('global-');
+		useChatStore(pinia).selectRoom('global-');
 		// iOS: no pinch zoom of the whole page
 		if(/iphone|ipod|ipad/.test(navigator.userAgent.toLowerCase())){
 			const body = document.body as HTMLElement & Record<string, unknown>;

@@ -1,7 +1,6 @@
 // Whether the narrow-screen header menu is open.
 import {nextTick, ref}from 'vue';
-
-declare function generateCamera(): void;
+import {board3D}from '../board/board-3d-api.ts';
 
 export const menuOpen = ref(false);
 
@@ -10,5 +9,5 @@ export async function closeMenu(){
 	if(!menuOpen.value){return;}
 	menuOpen.value = false;
 	await nextTick();
-	generateCamera();
+	board3D.generateCamera();
 }

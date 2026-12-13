@@ -116,20 +116,20 @@ test('logged in from another window: no reconnecting, even when kept logged in',
 	await page.evaluate(() => server.connect());
 	await page.waitForTimeout(500);
 	expect(sockets.length).toBe(1);
-	await page.evaluate(() => (window.playtakSession ? playtakSession.guestLogIn() : server.guestlogin()));
+	await page.evaluate(() => sessionStore.guestLogIn());
 	await expect.poll(() => sockets.length).toBe(2);
 });
 
 test('a guest\'s token is kept for four hours, then made anew', async({page}) => {
 	const later = Date.now() + 3600 * 1000;
 	await load(page, {storage: {guesttoken: 'oldtoken', guesttokendecay: String(later)}});
-	await page.evaluate(() => (window.playtakSession ? playtakSession.guestLogIn() : server.guestlogin()));
+	await page.evaluate(() => sessionStore.guestLogIn());
 	await expect.poll(() => lines('Login')).toEqual(['Login Guest oldtoken']);
 	const decay = Number(await page.evaluate(() => localStorage.guesttokendecay));
 	expect(Math.abs(decay - (Date.now() + 4 * 3600 * 1000))).toBeLessThan(60000);
 
 	await page.evaluate(() => {localStorage.guesttokendecay = String(Date.now() - 1000);});
-	await page.evaluate(() => (window.playtakSession ? playtakSession.guestLogIn() : server.guestlogin()));
+	await page.evaluate(() => sessionStore.guestLogIn());
 	await expect.poll(() => lines('Login').length).toBe(2);
 	const fresh = lines('Login')[1].split(' ')[2];
 	expect(fresh).toMatch(/^\w{20}$/);
@@ -156,7 +156,7 @@ test('changing your password: mismatched, then sent, then done', async({page}) =
 	await load(page);
 	reply('Login or Register', 'Welcome bob!');
 	await expect.poll(() => page.evaluate(() => server.myname)).toBe('bob');
-	await page.evaluate(() => playtakSession.hideLanding());
+	await page.evaluate(() => sessionStore.landing = false);
 	await page.evaluate(() => toggleSettingsDrawer());
 	await page.locator('#settings-drawer .nav-link[href="#account"]').click();
 	await page.locator('#cur-pwd').fill('old');

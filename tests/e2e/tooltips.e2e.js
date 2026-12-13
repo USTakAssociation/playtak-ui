@@ -19,7 +19,7 @@ test.beforeEach(async({page}) => {
 	await page.goto('/');
 	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	await expect.poll(() => socket).toBeTruthy();
-	await page.evaluate(() => playtakSession.hideLanding());
+	await page.evaluate(() => sessionStore.landing = false);
 	// moved away first, so that nothing starts out hovered
 	await page.mouse.move(640, 700);
 });
@@ -98,7 +98,7 @@ test.describe('narrow', () => {
 	test.use({viewport: {width: 800, height: 700}});
 
 	test('a seek\'s details, on the left, and its rules, with markup', async({page}) => {
-		await page.evaluate(() => playtakSession.guestLogIn());
+		await page.evaluate(() => sessionStore.guestLogIn());
 		await expect.poll(() => page.evaluate(() => server.myname)).toBe('Guest1');
 		reply('Seek new 2 bob 5 600 10 0 W 4 21 1 0 0 20 300 0 0 0');
 		await page.evaluate(() => showDialog('joingame-modal'));

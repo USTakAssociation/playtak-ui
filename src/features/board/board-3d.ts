@@ -1,37 +1,32 @@
-// The 3D board: three.js, the ECS world and its systems, as the globals the game calls (board, animation,
-// boardProbe). A module of its own, so a player on the 2D board never downloads it; board-bridge.ts loads it.
-import {ptnText}from '../features/create-game/form.ts';
+// The 3D board: three.js, the ECS world and its systems, behind board-3d-api.ts, plus window.boardProbe for
+// the tests. A module of its own, so a player on the 2D board never downloads it; boards.ts loads it.
+import {useGameStore}from '../game/store.ts';
+import {useSessionStore}from '../session/store.ts';
+import {ptnText}from '../create-game/form.ts';
 import {watch}from 'vue';
 import * as THREE from 'three';
-import {IllegalMove, TakGame, type Opening}from '../features/game/tak-game.ts';
-import type {GameData}from '../features/game/store.ts';
-import type {useSettingsStore}from '../features/settings/store.ts';
-import type {SettingName, Settings}from '../features/settings/schema.ts';
-import type {Color}from '../features/settings/drawer.ts';
-import {themeBackground}from '../features/settings/styles.ts';
-import {notify}from '../shared/notify.ts';
-import {fromPTN, matchPTNMovement, matchPTNPlacement, parseTPS, toPTN}from '../shared/ptn/ptn.ts';
-import {closeMenu}from '../features/header/menu.ts';
-import {playMoveSound}from '../features/settings/page.ts';
-import {BoardWorld}from '../features/board/board-world.ts';
-import {AnimationSystem}from '../features/board/animation-system.ts';
-import {InputSystem, type Pick}from '../features/board/input-system.ts';
-import {layoutSystem}from '../features/board/layout-system.ts';
-import {DIMENSIONS, capHeight, type Dimensions}from '../features/board/resources.ts';
-import {squareName, type Square}from '../features/board/components.ts';
-import type {Entity}from '../features/board/world.ts';
-import {BoardScene, LIGHT}from '../features/board/render/board-scene.ts';
+import {IllegalMove, TakGame, type Opening}from '../game/tak-game.ts';
+import type {useSettingsStore}from '../settings/store.ts';
+import type {SettingName, Settings}from '../settings/schema.ts';
+import type {Color}from '../settings/drawer.ts';
+import {themeBackground}from '../settings/styles.ts';
+import {notify}from '../../shared/notify.ts';
+import {fromPTN, matchPTNMovement, matchPTNPlacement, parseTPS, toPTN}from '../../shared/ptn/ptn.ts';
+import {closeMenu}from '../header/menu.ts';
+import {playMoveSound}from '../settings/page.ts';
+import {BoardWorld}from './board-world.ts';
+import {AnimationSystem}from './animation-system.ts';
+import {InputSystem, type Pick}from './input-system.ts';
+import {layoutSystem}from './layout-system.ts';
+import {DIMENSIONS, capHeight, type Dimensions}from './resources.ts';
+import {squareName, type Square}from './components.ts';
+import type {Entity}from './world.ts';
+import {BoardScene, LIGHT}from './render/board-scene.ts';
 import {checkIfMyMove, lastMove, gameOver, getLeftPadding, getRightPadding, incrementMoveCounter, initBoard, initCounters,
-	isWhitePieceToMove, load, notate, onKeyUp, sendMove, setShownMove, storeNotation}from '../features/game/play.ts';
-import {boardMode}from '../features/board/mode.ts';
+	isWhitePieceToMove, load, notate, onKeyUp, sendMove, setShownMove, storeNotation}from '../game/play.ts';
+import {boardMode}from './mode.ts';
+import {board3D}from './board-3d-api.ts';
 
-// window properties the board calls
-interface Legacy {
-	playtakGame: {data: GameData; myMove: boolean};
-	dontanimate?: boolean;
-	playtakSession: {hideLanding(): void};
-}
-const legacy = window as unknown as Legacy;
 const is2D = (): boolean => boardMode.is2D;
 
 const BOARD_PADDING = 10;
@@ -42,7 +37,7 @@ export type Board3D = ReturnType<typeof install3D>;
 
 export function install3D(store: ReturnType<typeof useSettingsStore>){
 	const settings = (): Settings => store.values;
-	const gameData = () => legacy.playtakGame.data;
+	const gameData = () => useGameStore().data;
 	const dark = () => document.body.classList.contains('dark-theme');
 
 	let scene: BoardScene | null = null;
@@ -416,12 +411,10 @@ export function install3D(store: ReturnType<typeof useSettingsStore>){
 		}
 	};
 
-	const animationGlobal = {
-		whenComplete(callback: () => void){
-			if(animation && settings().animations){animation.whenIdle(callback);}
-			else{callback();}
-		}
-	};
+	function whenAnimated(callback: () => void){
+		if(animation && settings().animations){animation.whenIdle(callback);}
+		else{callback();}
+	}
 
 	// ---- the page's events ----
 
@@ -468,6 +461,16 @@ export function install3D(store: ReturnType<typeof useSettingsStore>){
 		setTimeout(generateCamera, 100);
 	}
 	const noMenu = (e: Event) => e.preventDefault();
+	// before the other board starts
+	function removeListeners(){
+		const canvas = scene?.canvas;
+		if(canvas){
+			canvas.removeEventListener('mousedown', onDocumentMouseDown, false);
+			canvas.removeEventListener('mouseup', onDocumentMouseUp, false);
+			canvas.removeEventListener('mousemove', onDocumentMouseMove, false);
+		}
+		window.removeEventListener('resize', onWindowResize, false);
+	}
 
 	function generateCamera(){
 		if(scene && world && !is2D()){scene.frame();}
@@ -476,7 +479,7 @@ export function install3D(store: ReturnType<typeof useSettingsStore>){
 	// once a frame, as long as the 3D board is shown
 	function loop(now: number){
 		if(is2D() || !scene){return;}
-		if(!legacy.dontanimate){
+		if(!board3D.dontanimate){
 			animation!.update(now);
 			scene.renderSystem();
 			scene.draw(now);
@@ -502,7 +505,6 @@ export function install3D(store: ReturnType<typeof useSettingsStore>){
 		const canvas = document.getElementById('gamecanvas') as HTMLCanvasElement;
 		scene ??= new BoardScene(canvas, page);
 		scene.resize();
-		Object.assign(window, {canvas});
 		window.addEventListener('resize', onWindowResize, false);
 		window.addEventListener('keyup', onKeyUp, false);
 		canvas.addEventListener('mousedown', onDocumentMouseDown, false);
@@ -518,7 +520,7 @@ export function install3D(store: ReturnType<typeof useSettingsStore>){
 		if(location.search.startsWith('?load=')){
 			ptnText.value = decodeURIComponent(location.search.split('?load=')[1]);
 			document.title = 'Tak Review';
-			legacy.playtakSession.hideLanding();
+			useSessionStore().landing = false;
 			load();
 		}
 	}
@@ -633,11 +635,12 @@ export function install3D(store: ReturnType<typeof useSettingsStore>){
 			scene!.placeShadowLight();
 			scene!.updateContactShadows();
 		},
-		whenIdle: () => new Promise<void>((done) => animationGlobal.whenComplete(done))
+		whenIdle: () => new Promise<void>((done) => whenAnimated(done))
 	};
 
-	Object.assign(window, {board, animation: animationGlobal, boardProbe, generateCamera, init3DBoard,
-		onWindowResize, onDocumentMouseDown, onDocumentMouseUp, onDocumentMouseMove});
+	Object.assign(board3D, {moves: board, whenAnimated, generateCamera, removeListeners});
+	// what the e2e tests read
+	Object.assign(window, {boardProbe});
 
 	// what the bridge reaches: start-up, the background, the uploads
 	return {

@@ -36,14 +36,14 @@ async function open(role: string): Promise<Page>{
 	});
 	await page.goto(URL);
 	await page.waitForFunction('typeof server === "object" && typeof boardProbe === "object"');
-	await page.evaluate("playtakSession.hideLanding()");
+	await page.evaluate("sessionStore.landing = false");
 	return page;
 }
 const run = (page: Page, js: string) => page.evaluate(js);
 const until = (page: Page, js: string, timeout = 10000) => page.waitForFunction(js, null, {timeout});
 
 async function login(page: Page, name: string, password = 'password'){
-	await run(page, `playtakSession.logIn(${JSON.stringify(name)}, ${JSON.stringify(password)}, true)`);
+	await run(page, `sessionStore.logIn(${JSON.stringify(name)}, ${JSON.stringify(password)}, true)`);
 }
 // a move as the player makes it: sent to the server, and played on their own board
 async function play(page: Page, move: string){
@@ -68,7 +68,7 @@ try{
 	// a game left over from an earlier run would be resumed on login, and blocks a new seek
 	for(const p of [a, b]){await run(p, 'if(gameData.id && !gameData.is_scratch){server.resign()}');}
 	await sleep(1500);
-	await run(c, 'playtakSession.guestLogIn()');
+	await run(c, 'sessionStore.guestLogIn()');
 	await until(c, 'server.loggedin');
 
 	await run(a, `server.chat('global', '', 'hello everyone')`);
@@ -78,14 +78,14 @@ try{
 	// bob's own seek is withdrawn when the game starts
 	await run(b, `server.send(TakProtocol.commands.seek({size: 6, time: 900, increment: 20, incrementScales: false, color: 'A', komi: 0, pieces: 30, capstones: 1, unrated: false, tournament: false, triggerMove: 0, timeAmount: 0, opening: 'swap', opponent: ''}))`);
 	await run(a, `server.send(TakProtocol.commands.seek({size: 5, time: 600, increment: 10, incrementScales: false, color: 'W', komi: 4, pieces: 21, capstones: 1, unrated: false, tournament: false, triggerMove: 20, timeAmount: 300, opening: 'swap', opponent: ''}))`);
-	const seek = await until(b, `playtakLobby.seeks.find((s) => s.player === 'uitest1')?.id`).then((h) => h.jsonValue());
+	const seek = await until(b, `lobbyStore.seeks.find((s) => s.player === 'uitest1')?.id`).then((h) => h.jsonValue());
 	await sleep(500);
 	await run(b, `server.acceptseek(${seek}, true)`);
 	await until(a, 'gameData.id > 0 && !gameData.is_scratch'); await until(b, 'gameData.id > 0 && !gameData.is_scratch');
 	const game = await run(a, 'gameData.id') as number;
 
-	await until(c, `playtakLobby.games.some((g) => g.id === ${game})`);
-	await run(c, `server.observegame(playtakLobby.games.find((g) => g.id === ${game}))`);
+	await until(c, `lobbyStore.games.some((g) => g.id === ${game})`);
+	await run(c, `server.observegame(lobbyStore.games.find((g) => g.id === ${game}))`);
 	await until(c, 'gameData.observing');
 	await run(c, `server.chat('room', 'uitest1-uitest2', 'good luck both')`);
 
@@ -115,7 +115,7 @@ try{
 
 	// a rematch: alice asks, bob takes the seek aimed at him
 	await run(a, 'server.rematch()');
-	await until(b, `playtakLobby.seeks.some((s) => s.player === 'uitest1' && s.opponent === 'uitest2')`);
+	await until(b, `lobbyStore.seeks.some((s) => s.player === 'uitest1' && s.opponent === 'uitest2')`);
 	await run(b, 'server.rematch()');
 	await until(a, `gameData.id > ${game} && !gameData.is_scratch`); await until(b, `gameData.id > ${game} && !gameData.is_scratch`);
 	await sleep(500);

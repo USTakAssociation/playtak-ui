@@ -2,26 +2,43 @@ import {createApp}from 'vue';
 import {createPinia}from 'pinia';
 import App from './App.vue';
 import {makeRouter}from './router/index.ts';
-import {installChatBridge}from './legacy/chat-bridge.ts';
-import {installSettingsBridge}from './legacy/settings-bridge.ts';
-import {installLobbyBridge}from './legacy/lobby-bridge.ts';
-import {installGameBridge}from './legacy/game-bridge.ts';
-import {installSessionBridge}from './legacy/session-bridge.ts';
 import {installTooltips}from './shared/ui/tooltips.ts';
 import {installPageSettings}from './features/settings/page.ts';
-import {installBoardBridge}from './legacy/board-bridge.ts';
-import {installServer}from './features/game/server.ts';
+import {installBoards}from './features/board/boards.ts';
+import {installServer, server}from './features/game/server.ts';
+import {useChatStore}from './features/chat/store.ts';
+import {useLobbyStore}from './features/lobby/store.ts';
+import {useSessionStore}from './features/session/store.ts';
+import {challenge}from './features/create-game/form.ts';
+import {connection}from './shared/connection/connection.ts';
+import {fetchRating}from './shared/ratings.ts';
 
 const pinia = createPinia();
 createApp(App).use(pinia).use(makeRouter()).mount('#app');
-installSettingsBridge(pinia);
 installPageSettings(pinia);
-installChatBridge(pinia);
-installLobbyBridge(pinia);
-installGameBridge(pinia);
-installSessionBridge(pinia);
+
+// the stores' links to the server; they listen before the server's own handler, so they hear each line first
+useChatStore(pinia).connect({send: (line) => server.send(line), challenge, myName: () => server.myname ?? ''});
+const session = useSessionStore(pinia);
+const lobby = useLobbyStore(pinia);
+lobby.connect({
+	rating: async(player) => {
+		const rating = await fetchRating(player);
+		// your own, from your seek, shows in the header too
+		if(rating && player === session.name){session.rating = rating;}
+		return rating;
+	},
+	acceptSeek: (id) => server.acceptseek(id),
+	removeSeek: () => server.removeseek(),
+	observe: (game) => server.observegame(game),
+	challenge,
+	message: (player) => server.messagePlayer(player)
+});
+lobby.listen(connection);
+session.start();
+
 installTooltips();
-const startBoards = installBoardBridge(pinia);
+const startBoards = installBoards(pinia);
 // last, so the stores have heard each line from the server first
 installServer();
 // once every script on the page has run, as jQuery's ready did

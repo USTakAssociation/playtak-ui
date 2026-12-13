@@ -20,13 +20,12 @@ export interface BoardActions{
 	removeCustomPieces(color: Color): void;
 	uploadOverlay(input: HTMLInputElement): void;
 	removeCustomOverlay(): void;
-	changePassword(current: string, next: string, retyped: string): void;
 }
 
 const nothing = () => undefined;
 export let board: BoardActions = {
 	setBoardMode: nothing, uploadPieceTexture: nothing, deleteCustomPiece: nothing, uploadCustomPieces: nothing,
-	removeCustomPieces: nothing, uploadOverlay: nothing, removeCustomOverlay: nothing, changePassword: nothing
+	removeCustomPieces: nothing, uploadOverlay: nothing, removeCustomOverlay: nothing
 };
 
 export function connectBoard(actions: BoardActions){
