@@ -1,6 +1,7 @@
 /**
  * The New Game dialog: the seek its form sends, presets locking the form, the board size
- * choosing the piece counts, settings kept for next time, a scratch board, and closing.
+ * choosing the piece counts, settings kept for next time, a scratch board, closing, and a seek
+ * lost with the connection.
  */
 
 import {test, expect}from '@playwright/test';
@@ -37,6 +38,24 @@ async function open(page){
 }
 
 const seeks = () => sent.filter((l) => l.startsWith('Seek '));
+
+test('a lost connection takes your seek with it: Create works again once back', async({page}) => {
+	await open(page);
+	await page.locator('#createSeek').click();
+	await expect(page.locator('#createSeek')).toBeDisabled();
+	const first = socket;
+	first.close();
+	await open(page);
+	await expect(page.locator('#createSeek')).toBeEnabled();
+	await expect(page.locator('#removeSeek')).toBeHidden();
+	// logged back in by itself, then a new seek goes out
+	await expect.poll(() => socket, {timeout: 8000}).not.toBe(first);
+	reply('Login or Register');
+	await expect.poll(() => page.evaluate(() => server.myname)).toBe('Guest1');
+	await open(page);
+	await page.locator('#createSeek').click();
+	await expect.poll(seeks).toHaveLength(2);
+});
 
 test('the form as it opens sends a 5x5 seek of 10 minutes and 20 seconds', async({page}) => {
 	await open(page);

@@ -101,4 +101,22 @@ describe('the connection', () => {
 		expect(closed).toHaveBeenCalledOnce();
 		expect(connection.state).toBe(FakeSocket.CLOSED);
 	});
+
+	it('drops a socket that stopped answering: close listeners now, nothing more from it, and a new one may open', () => {
+		const events = vi.fn();
+		const closed = vi.fn();
+		connection.onEvent(events);
+		connection.onClose(closed);
+		connection.connect();
+		const dead = FakeSocket.last;
+		dead.open();
+		connection.drop();
+		expect(closed).toHaveBeenCalledOnce();
+		expect(closed.mock.calls[0][0].code).toBe(4000);
+		dead.receive('Welcome bob!');
+		expect(events).not.toHaveBeenCalled();
+		expect(connection.state).toBe(FakeSocket.CLOSED);
+		connection.connect();
+		expect(FakeSocket.last).not.toBe(dead);
+	});
 });

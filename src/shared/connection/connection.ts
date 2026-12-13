@@ -74,6 +74,19 @@ export class Connection{
 		this.socket?.close();
 	}
 
+	// Gives up on a socket that has stopped answering: a dead one can take minutes to report closed, so
+	// its handlers go first and the close listeners run now
+	drop(){
+		const socket = this.socket;
+		if(!socket){return;}
+		socket.onopen = socket.onerror = socket.onmessage = socket.onclose = null;
+		socket.close();
+		this.socket = null;
+		this.pending = null;
+		const event = {code: 4000, reason: 'no reply', wasClean: false} as CloseEvent;
+		for(const listener of this.closeListeners){listener(event);}
+	}
+
 	// Calls listener with every event from the server; returns how to stop
 	onEvent(listener: EventListener){
 		this.listeners.add(listener);

@@ -14,7 +14,10 @@ export type Panel = 'actions' | 'signUp' | 'logIn' | 'sendToken' | 'resetPasswor
 const CLIENT = 'TakWeb-22.04.12';
 // a guest keeps the same name for four hours, by its token
 const GUEST_MS = 4 * 3600 * 1000;
+// the first reconnect try, doubling to the most; each wait is cut by up to half at random so clients
+// don't all return at once after an outage
 const RETRY_MS = 5000;
+const RETRY_MAX_MS = 30000;
 // what staying logged in keeps between visits
 const KEPT = ['keeploggedin', 'usr', 'token'];
 
@@ -39,9 +42,13 @@ export const useSessionStore = defineStore('session', () => {
 
 	// logged in elsewhere: don't reconnect until asked
 	let anotherWindow = false;
-	// times a kept log-in was sent since the last welcome
+	// times a log-in was sent again since the last welcome
 	let tries = 0;
 	let retry: ReturnType<typeof setTimeout> | null = null;
+	// the last log-in sent, and the one the server welcomed: sent again after a dropped connection.
+	// In memory only; logging out or a refused password forgets it.
+	let sent: (() => void) | null = null;
+	let again: (() => void) | null = null;
 	// the log-in form's details, kept if asked once the server accepts them
 	let asked: {name: string; password: string; keep: boolean} | null = null;
 
@@ -81,13 +88,14 @@ export const useSessionStore = defineStore('session', () => {
 	function logIn(user: string, password: string, keep: boolean){
 		const you = user.replace(/\s/g, '');
 		asked = {name: you, password, keep};
-		whenConnected(() => {
+		sent = () => {
 			hello();
 			connection.send(commands.login(you, password));
-		});
+		};
+		whenConnected(sent);
 	}
 	function guestLogIn(){
-		whenConnected(() => {
+		sent = () => {
 			const now = Date.now();
 			const expires = Number(localStorage.getItem('guesttokendecay'));
 			let token = localStorage.getItem('guesttoken');
@@ -98,7 +106,8 @@ export const useSessionStore = defineStore('session', () => {
 			localStorage.setItem('guesttokendecay', String(now + GUEST_MS));
 			hello();
 			connection.send(commands.guestLogin(token));
-		});
+		};
+		whenConnected(sent);
 	}
 	function register(user: string, email: string, retyped: string){
 		whenConnected(() => {
@@ -130,6 +139,7 @@ export const useSessionStore = defineStore('session', () => {
 		});
 	}
 	function logOut(){
+		again = null;
 		for(const key of [...KEPT, 'isLoggedIn', 'guesttoken', 'guesttokendecay']){localStorage.removeItem(key);}
 		name.value = null;
 		rating.value = 0;
@@ -140,17 +150,22 @@ export const useSessionStore = defineStore('session', () => {
 		}
 	}
 
-	// tries to connect every five seconds until the server asks for a log-in
+	// tries to connect, waiting longer each time, until the server asks for a log-in
 	function retryLater(){
 		if(retry !== null){return;}
-		retry = setTimeout(function again(){
-			if(anotherWindow){
-				retry = null;
-				return;
-			}
-			connect();
-			retry = setTimeout(again, RETRY_MS);
-		}, RETRY_MS);
+		let wait = RETRY_MS;
+		const next = () => {
+			retry = setTimeout(() => {
+				if(anotherWindow){
+					retry = null;
+					return;
+				}
+				connect();
+				wait = Math.min(wait * 2, RETRY_MAX_MS);
+				next();
+			}, wait * (0.5 + Math.random() / 2));
+		};
+		next();
 	}
 	function stopRetrying(){
 		if(retry !== null){clearTimeout(retry);}
@@ -159,6 +174,8 @@ export const useSessionStore = defineStore('session', () => {
 
 	async function welcome(you: string){
 		tries = 0;
+		again = sent ?? again;
+		sent = null;
 		loggedIn();
 		// returning players stay on the landing page; guests and new visitors go to the board
 		const returningGuest = localStorage.getItem('guesttoken') && !localStorage.getItem('usr');
@@ -197,12 +214,17 @@ export const useSessionStore = defineStore('session', () => {
 		connection.onEvent((ev) => {
 			if(ev.type === 'loginPrompt'){
 				stopRetrying();
-				if(localStorage.getItem('keeploggedin') === 'true' && tries < 3){
-					hello();
-					connection.send(commands.login(localStorage.getItem('usr') ?? '', localStorage.getItem('token') ?? ''));
+				const kept = localStorage.getItem('keeploggedin') === 'true';
+				if((again || kept) && tries < 3){
+					if(again){again();}
+					else{
+						hello();
+						connection.send(commands.login(localStorage.getItem('usr') ?? '', localStorage.getItem('token') ?? ''));
+					}
 					tries++;
 				}
 				else{
+					again = null;
 					for(const key of [...KEPT, 'isLoggedIn']){localStorage.removeItem(key);}
 					loggedOut();
 				}
@@ -222,6 +244,7 @@ export const useSessionStore = defineStore('session', () => {
 				show('sendToken');
 			}
 			else if(ev.type === 'authenticationFailure'){
+				again = null;
 				for(const key of KEPT){localStorage.removeItem(key);}
 				loginError.value = true;
 				notify('danger', 'Authentication failure');
@@ -247,8 +270,9 @@ export const useSessionStore = defineStore('session', () => {
 			loggedOut();
 			playersListed.value = false;
 			name.value = null;
-			if(localStorage.getItem('keeploggedin') === 'true' && !anotherWindow){
-				notify('info', 'Connection lost. Trying to reconnect...');
+			if((again || localStorage.getItem('keeploggedin') === 'true') && !anotherWindow){
+				// once per drop, not again for each try that fails to connect
+				if(retry === null){notify('info', 'Connection lost. Trying to reconnect...');}
 				retryLater();
 			}
 			else{

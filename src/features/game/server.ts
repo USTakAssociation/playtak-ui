@@ -26,10 +26,23 @@ const session = () => useSessionStore();
 const data = (): GameData => game().data;
 const byId = (id: string) => document.getElementById(id)!;
 
-// "Server unresponsive" when a command goes 4 seconds without a reply
+// The keepalive PING keeps a reply due while the connection is quiet. "Server unresponsive" every
+// 4 seconds a command goes unanswered; after three PINGs' worth of silence the connection is dropped and
+// a fresh one logs back in. Longer than a deploy or a load spike usually stalls the server.
+const PING_MS = 10000;
+const UNRESPONSIVE_MS = 4000;
+const DEAD_MS = 3 * PING_MS;
 let waiting: ReturnType<typeof setInterval> | null = null;
 function waitForReply(){
-	waiting ??= setInterval(() => notify('danger', 'Server unresponsive'), 4000);
+	if(waiting !== null){return;}
+	const since = Date.now();
+	waiting = setInterval(() => {
+		if(Date.now() - since < DEAD_MS){notify('danger', 'Server unresponsive');}
+		else{
+			gotReply();
+			connection.drop();
+		}
+	}, UNRESPONSIVE_MS);
 }
 function gotReply(){
 	if(waiting !== null){
@@ -293,7 +306,7 @@ export const server = {
 			}
 			case 'loginPrompt':
 				clearInterval(server.timeoutvar);
-				server.timeoutvar = setInterval(server.keepalive, 10000);
+				server.timeoutvar = setInterval(server.keepalive, PING_MS);
 				break;
 			case 'welcome':
 				// the server replays your own game on login; a watched one must be asked for
@@ -517,6 +530,9 @@ export function installServer(): void{
 		document.title = 'Play Tak';
 		game().stopClock();
 		if(is2D()){set2DTimerLive(false);}
+		// the server drops your seek with the connection
+		server.newSeek = false;
+		game().seekOut = false;
 		game().removeSeekDisabled = false;
 		game().createDisabled = false;
 	});

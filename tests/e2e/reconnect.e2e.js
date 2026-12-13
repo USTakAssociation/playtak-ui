@@ -3,7 +3,7 @@
  * while the connection is down: no stone can be placed until the server has the
  * game again. After logging back in, a watched game is observed again and your
  * own game comes back through the server's replay. If the game ended meanwhile,
- * the board is freed and the player is told.
+ * the board is freed and the player is told. A dropped connection logs back in by itself.
  *
  * The test plays the server's part, in the Go and Java servers' order: a
  * returning player's game is replayed before the Online count.
@@ -111,6 +111,31 @@ test('your own game stays locked while disconnected, and comes back with the ser
 	await page.evaluate(() => sessionStore.guestLogIn());
 	await expect.poll(() => page.evaluate(() => server.myname)).toBe('me');
 	// the board is rebuilt from the replay; a click before that is done is lost, so try until it takes
+	await expect(async() => {
+		await clickSquare(page, 2, 2);
+		expect(await game(page)).toMatchObject({id: 7, scratch: false, moves: 1});
+	}).toPass();
+	expect(sent).toContain('Game#7 P C3');
+});
+
+test('your own game comes back by itself after the connection drops: logged back in, and the replay', async({page}) => {
+	respond = (line) => {
+		if(line.startsWith('Login Guest')){reply('Welcome me!', 'Online 2');}
+	};
+	await page.evaluate(() => sessionStore.guestLogIn());
+	await expect.poll(() => page.evaluate(() => server.myname)).toBe('me');
+	reply(GAME_START, 'Game#7 Timems 600000 600000');
+	await expect.poll(() => game(page)).toMatchObject({id: 7, scratch: false, moves: 0});
+
+	const first = socket;
+	respond = (line) => {
+		if(line.startsWith('Login Guest')){reply(GAME_START, 'Game#7 Timems 600000 600000', 'Message Your game is resumed', 'Welcome me!', 'Online 2');}
+	};
+	first.close();
+	await expect.poll(() => socket, {timeout: 8000}).not.toBe(first);
+	reply('Login or Register');
+	await expect.poll(() => sent.filter((l) => l.startsWith('Login Guest')).length).toBe(2);
+	await expect.poll(() => page.evaluate(() => server.myname)).toBe('me');
 	await expect(async() => {
 		await clickSquare(page, 2, 2);
 		expect(await game(page)).toMatchObject({id: 7, scratch: false, moves: 1});
