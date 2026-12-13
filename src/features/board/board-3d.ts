@@ -23,7 +23,7 @@ import {parseSquare, squareName, type Square}from './components.ts';
 import type {Entity}from './world.ts';
 import {BoardScene, LIGHT}from './render/board-scene.ts';
 import {checkIfMyMove, lastMove, gameOver, getLeftPadding, getRightPadding, incrementMoveCounter, initBoard, initCounters,
-	isWhitePieceToMove, load, notate, onKeyUp, sendMove, setShownMove, storeNotation}from '../game/play.ts';
+	isWhitePieceToMove, load, notate, onKeyUp, sendMove, setShownMove}from '../game/play.ts';
 import {boardMode}from './mode.ts';
 import {board3D}from './board-3d-api.ts';
 
@@ -95,7 +95,6 @@ export function install3D(store: ReturnType<typeof useSettingsStore>){
 			startGame({position: positionFromPieces(), ply: game.ply + 1});
 			notate(toPTN(move));
 		}
-		storeNotation();
 	};
 
 	// online the server says when a game is over
@@ -642,7 +641,7 @@ export function install3D(store: ReturnType<typeof useSettingsStore>){
 	// e2e builds only (tests/e2e/page-hooks.ts has the rest)
 	if(import.meta.env.MODE === 'e2e'){Object.assign(window, {boardProbe});}
 
-	// what the bridge reaches: start-up, the background, the uploads
+	// what boards.ts reaches: start-up, the background, the uploads
 	return {
 		init3DBoard,
 		applyRenderer: () => scene?.applyRenderer(),

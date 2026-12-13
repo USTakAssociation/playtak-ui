@@ -14,10 +14,11 @@ import {notify}from '../../shared/notify.ts';
 import {fromPTN}from '../../shared/ptn/ptn.ts';
 import {playMoveSound}from '../settings/page.ts';
 import type {Board3D}from './board-3d.ts';
-import {boardSwitch, checkIfMyMove, clearStoredNotation, forward2DGameTime, gameOver, handleGameOverState, incrementMoveCounter, initBoard, load, loadCurrentGameState,
-	notate, onKeyUp, processPendingServerMoves, PTN_NINJA_ANIMATION_DURATION, removeEventListeners, setShownMove, SOUND_OFFSET_BEFORE_ANIMATION_END, storeNotation}from '../game/play.ts';
+import {boardSwitch, checkIfMyMove, forward2DGameTime, gameOver, handleGameOverState, incrementMoveCounter, initBoard, load, restoreGame,
+	notate, onKeyUp, PTN_NINJA_ANIMATION_DURATION, removeEventListeners, rulesTags, setShownMove, SOUND_OFFSET_BEFORE_ANIMATION_END, adjustBoardWidth}from '../game/play.ts';
 import {getNotation}from '../game/notation.ts';
-import {server}from '../game/server.ts';
+import {processPendingServerMoves, server}from '../game/server.ts';
+import {usePanelsStore}from '../layout/panels.ts';
 import {commands}from '../../shared/protocol/protocol.ts';
 import {boardMode, prefers2DBoard}from './mode.ts';
 import {onNinjaMessage, send2DAction, set2DBoard, set2DBoardPadding, set2DPlayer, set2DUI, setDisable2DBoard}from './ninja.ts';
@@ -89,7 +90,6 @@ function onNinja(action: string, value: any){
 			const ply = g.opening === 'double black stack' && g.move_count === 0 && !value.startsWith('2') ? '2' + value : value;
 			notate(ply);
 			incrementMoveCounter();
-			storeNotation();
 			// with its animations on, the sound lands as PTN Ninja's move does
 			if(settings().ninjaAnimations === true){setTimeout(playMoveSound, PTN_NINJA_ANIMATION_DURATION - SOUND_OFFSET_BEFORE_ANIMATION_END);}
 			else{playMoveSound();}
@@ -216,6 +216,8 @@ export async function setBoardMode(mode: '2d' | '3d'){
 	const want2D = mode === '2d';
 	// clicking the board already in use must not tear it down and rebuild it
 	if(want2D === is2D()){return;}
+	// the game as it stands, for the new board to show
+	const ptn = getNotation();
 	boardSwitch.switching = true;
 	removeBoardMessageHandler();
 	removeEventListeners();
@@ -226,26 +228,23 @@ export async function setBoardMode(mode: '2d' | '3d'){
 	if(want2D){
 		load2DSettings();
 		init2DBoard();
-		set2DBoard(`[Size "${g.size}"][Komi "${g.komi}"][Flats "${g.pieces}"][Caps "${g.capstones}"]`);
+		set2DBoard(rulesTags(g));
 	}
 	else{
 		loadCustomPieceStyles();
 		(await load3D()).init3DBoard();
 	}
-	if(localStorage.getItem('currentGame') && want2D){
-		const restore = () => {
-			loadCurrentGameState();
-			processPendingServerMoves();
-		};
-		// a PTN Ninja loaded earlier needs a moment; one loading now takes the game once it reports in
+	const restore = () => {
+		restoreGame(ptn);
+		processPendingServerMoves();
+	};
+	// a PTN Ninja loaded earlier needs a moment; one loading now takes the game once it reports in
+	if(want2D){
 		if(ninjaHasLoaded){setTimeout(restore, 400);}
 		else{whenNinjaLoads = restore;}
 	}
-	else{
-		// now, so init3DBoard's empty board is never drawn
-		if(localStorage.getItem('currentGame')){loadCurrentGameState();}
-		processPendingServerMoves();
-	}
+	// now, so init3DBoard's empty board is never drawn
+	else{restore();}
 }
 
 // a piece texture, offered in both colors' piece menus under its file name
@@ -325,6 +324,9 @@ export function installBoards(): () => Promise<void>{
 	for(const [name, effect] of Object.entries(effects)){
 		watch(() => settings()[name as SettingName], effect as (v: unknown, o: unknown) => void, {deep: true, flush: 'sync'});
 	}
+	// the board makes room for a side panel once the DOM shows the change
+	const panels = usePanelsStore();
+	watch(() => [panels.notation, panels.chat, panels.settingsOpen, settings().chatWidth], () => adjustBoardWidth(), {flush: 'post'});
 
 	return async function start(){
 		boardMode.is2D = !wants3D();
@@ -335,7 +337,6 @@ export function installBoards(): () => Promise<void>{
 			const body = document.body as HTMLElement & Record<string, unknown>;
 			body.ongesturestart = body.ongesturechange = body.ongestureend = (ev: Event) => ev.preventDefault();
 		}
-		clearStoredNotation();
 		if(boardMode.is2D){
 			// connects once PTN Ninja is ready
 			init2DBoard();
@@ -347,6 +348,5 @@ export function installBoards(): () => Promise<void>{
 			board.init3DBoard();
 		}
 		updateBoardModeButtons();
-		storeNotation();
 	};
 }

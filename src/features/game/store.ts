@@ -1,11 +1,13 @@
-// The game on the board, as the panel shows it. `data` is window.gameData, which the bridges still write.
+// The game on the board, as the panel shows it.
 import {defineStore}from 'pinia';
 import {computed, ref}from 'vue';
 import type {Color, Opening}from './tak-game.ts';
-import type {Ply}from './format.ts';
 
 // an undo or draw: none yet, open, asked by you, or by them
 export type Request = '' | 'open' | 'mine' | 'theirs';
+
+// a ply as written; `ply` counts from 0
+export interface Ply{ply: number; text: string}
 
 export interface GameData{
 	id: number;
@@ -70,6 +72,10 @@ let hurried = false;
 
 export const useGameStore = defineStore('game', () => {
 	const data = ref(defaultGameData());
+	// your last online game's rules and players, as it started: for its rematch
+	const lastGame = ref<GameData | null>(null);
+	// from game start to its first clock, while the server replays the moves so far
+	const loadingHistory = ref(false);
 	const names = ref<Record<Color, string>>({white: 'You', black: 'You'});
 	// yours in your own game, black otherwise
 	const bottom = ref<Color>('black');
@@ -88,15 +94,15 @@ export const useGameStore = defineStore('game', () => {
 	// its Request Rematch: shown after a game against a person, off once asked
 	const rematchShown = ref(false);
 	const rematchDisabled = ref(false);
-	// the New Game dialog: Create is off while a seek is out or a game starts; Remove Seek shows while a seek is out
-	const createDisabled = ref(false);
+	// your seek is out: the New Game dialog shows Remove Seek
 	const seekOut = ref(false);
-	const removeSeekDisabled = ref(false);
 	const undo = ref<Request>('');
 	const draw = ref<Request>('');
 
 	const toMove = computed<Color>(() => data.value.move_count % 2 === 0 ? 'white' : 'black');
 	const top = computed<Color>(() => bottom.value === 'white' ? 'black' : 'white');
+	// one seek (or rematch) at a time, and none while you play
+	const createDisabled = computed(() => seekOut.value || (!data.value.is_scratch && !data.value.observing && !data.value.is_game_end));
 	// always on a scratch board, never while watching or reconnecting
 	const myMove = computed(() => {
 		if(data.value.is_scratch){return true;}
@@ -104,10 +110,8 @@ export const useGameStore = defineStore('game', () => {
 		return toMove.value === data.value.my_color;
 	});
 
-	// resets every field; returns the object window.gameData is
 	function resetData(){
 		data.value = defaultGameData();
-		return data.value;
 	}
 	// a name left out stays as it is
 	function setNames(white?: string, black?: string){
@@ -178,9 +182,9 @@ export const useGameStore = defineStore('game', () => {
 	}
 
 	return {
-		data, names, bottom, clocks, serverClock, hurry, plies, ended, gameOverButton, gameOverResult, gameOverText,
-		rematchShown, rematchDisabled, createDisabled, seekOut, removeSeekDisabled, undo, draw,
-		toMove, top, myMove,
+		data, lastGame, loadingHistory, names, bottom, clocks, serverClock, hurry, plies, ended, gameOverButton, gameOverResult, gameOverText,
+		rematchShown, rematchDisabled, seekOut, undo, draw,
+		toMove, top, myMove, createDisabled,
 		resetData, setNames, notate, unnotate, clearNotation, setClocks, clockFromServer, clocksNow, runClock, stopClock
 	};
 });

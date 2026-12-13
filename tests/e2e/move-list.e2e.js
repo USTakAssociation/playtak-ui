@@ -69,7 +69,7 @@ test('undo takes moves off the list', async({page}) => {
 	await load(page, ROAD);
 	const steps = [];
 	for(let i = 0; i < 3; i++){
-		await page.evaluate(() => undoButton());
+		await page.evaluate(() => server.undo());
 		await page.evaluate(() => boardProbe.whenIdle());
 		steps.push([await shown(page), (await rows(page)).join(' / '), await ptnMoves(page)]);
 	}
@@ -83,7 +83,7 @@ test('undo takes moves off the list', async({page}) => {
 test('undo while looking back keeps that move on the board', async({page}) => {
 	await load(page, '[Size "5"]\n\n1. e5 a1\n2. b1 e4\n3. c1');
 	await page.evaluate(() => {previousMove(); previousMove();});
-	await page.evaluate(() => undoButton());
+	await page.evaluate(() => server.undo());
 	expect(await shown(page)).toBe(3);
 	expect(await rows(page)).toEqual(['1. | e5 | a1', '2. | b1* | e4']);
 });

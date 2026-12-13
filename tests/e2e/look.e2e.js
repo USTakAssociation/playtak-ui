@@ -135,7 +135,7 @@ for(const theme of ['light', 'dark']){
 		test('your undo request and their draw offer', async({page}) => {
 			reply('Game Start 8 Guest1 vs bob white 5 600 20 0 0 21 1 0 0 0 0 0 0', 'Game#8 Time 600 600', 'Game#8 P A1');
 			await expect(page.locator('#undo')).toHaveClass('game-panel__request');
-			await page.evaluate(() => undoButton());
+			await page.evaluate(() => server.undo());
 			reply('Game#8 OfferDraw');
 			await expect(page.locator('#undo')).toHaveClass('game-panel__request game-panel__request--mine');
 			await expect(page.locator('#draw')).toHaveClass('game-panel__request game-panel__request--theirs');
@@ -242,7 +242,7 @@ for(const theme of ['light', 'dark']){
 		test('dialog gameoveralert', async({page}) => {
 			await page.evaluate(() => {
 				// a game you won as black, against a person: so with a rematch
-				localStorage.setItem('current-game-data', '{"bot": 0}');
+				gameStore.lastGame = {bot: 0};
 				Object.assign(gameData, {result: '0-1', my_color: 'black', observing: false});
 				handleGameOverState();
 			});

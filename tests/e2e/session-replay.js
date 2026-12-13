@@ -17,7 +17,6 @@ const SNAPSHOT = `(() => {
 		loggedin: server.loggedin,
 		plies: boardProbe.positions().length,
 		position: boardProbe.positions().at(-1) ?? null,
-		notation: localStorage.getItem('currentGame'),
 		title: document.title,
 		alert: document.getElementById('alert-text')?.textContent ?? null,
 		names: [document.querySelector('.player__name--white')?.textContent ?? '', document.querySelector('.player__name--black')?.textContent ?? ''],

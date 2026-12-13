@@ -4,7 +4,7 @@ import {alertBar, dismiss}from '../notify.ts';
 
 let sliding: Animation | null = null;
 
-// up and away, as jQuery's slideUp took it
+// slides up out of view
 function slide(el: Element, done: () => void){
 	if(!alertBar.slide){
 		done();

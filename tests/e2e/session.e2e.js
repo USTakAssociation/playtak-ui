@@ -268,7 +268,7 @@ test('logging out forgets everything kept, closes the connection, and frees the 
 	reply('Login or Register', 'Welcome bob!');
 	// the welcome done, rating and all
 	await expect.poll(() => page.evaluate(() => localStorage.isLoggedIn)).toBe('true');
-	await page.evaluate(() => {Object.assign(gameStore, {createDisabled: true, removeSeekDisabled: true});});
+	await page.evaluate(() => {gameStore.seekOut = true;});
 	await page.evaluate(() => server.logout());
 	expect(await page.evaluate(() => Object.fromEntries(['keeploggedin', 'usr', 'token', 'isLoggedIn', 'guesttoken', 'guesttokendecay'].map((k) => [k, localStorage.getItem(k)])))).toEqual({keeploggedin: null, usr: null, token: null, isLoggedIn: null, guesttoken: null, guesttokendecay: null});
 	await expect.poll(() => page.evaluate(() => takConnection.state)).toBe(3);
@@ -276,6 +276,27 @@ test('logging out forgets everything kept, closes the connection, and frees the 
 	expect(await page.evaluate(() => ['createSeek', 'removeSeek'].map((id) => document.getElementById(id)?.hasAttribute('disabled') ?? null))).not.toContain(true);
 	await page.waitForTimeout(6000);
 	expect(sockets.length).toBe(1);
+});
+
+test('a rematch is a seek: Remove Seek withdraws it and frees Create', async({page}) => {
+	await load(page);
+	reply('Login or Register', 'Welcome bob!');
+	await expect.poll(() => page.evaluate(() => server.myname)).toBe('bob');
+	await page.evaluate(() => {
+		gameStore.lastGame = {...gameData, id: 7, opponent: 'alice', my_color: 'white', time: 600, increment: 10};
+		server.rematch();
+		showDialog('creategamemodal');
+	});
+	await expect.poll(() => lines('Rematch 7').length).toBe(1);
+	await expect(page.locator('#removeSeek')).toBeVisible();
+	await expect(page.locator('#removeSeek')).toBeEnabled();
+	await expect(page.locator('#createSeek')).toBeDisabled();
+	await page.locator('#removeSeek').click();
+	// the protocol withdraws your seek, a rematch included, with a size-0 seek
+	await expect.poll(() => lines('Seek 0 ').length).toBe(1);
+	await page.evaluate(() => showDialog('creategamemodal'));
+	await expect(page.locator('#createSeek')).toBeEnabled();
+	await expect(page.locator('#removeSeek')).toBeHidden();
 });
 
 test('changing your password: mismatched, then sent, then done', async({page}) => {

@@ -1,11 +1,10 @@
 // Playing a game on either board: starting it, loading PTN or TPS, the move list, stepping, undo and game over.
-import {useGameStore}from './store.ts';
+import {useGameStore, type GameData}from './store.ts';
 import {useSettingsStore}from '../settings/store.ts';
 import {notify}from '../../shared/notify.ts';
 import {hideDialog, showDialog}from '../../shared/ui/dialogs.ts';
 import {commands, type ServerEvent}from '../../shared/protocol/protocol.ts';
-import {loadingGameHistory, server}from './server.ts';
-import {getNotation}from './notation.ts';
+import {send}from './send.ts';
 import {boardMode}from '../board/mode.ts';
 import {board3D}from '../board/board-3d-api.ts';
 import {ptnText}from '../create-game/form.ts';
@@ -38,12 +37,11 @@ export function resetGameDataToDefault(): void{
 // a scratch board from the New Game form (src/features/create-game)
 export function playScratch(options: {size: string | number; pieces: string | number; capstones: string | number; opening: string}): void{
 	resetGameDataToDefault();
-	clearStoredNotation();
 	clearNotationMenu();
 	game().gameOverButton = false;
 	const g = data();
 	if(g.observing){
-		server.send(commands.unobserve(g.id));
+		send(commands.unobserve(g.id));
 		g.observing = false;
 	}
 	if(g.is_scratch){
@@ -55,13 +53,16 @@ export function playScratch(options: {size: string | number; pieces: string | nu
 		g.id = 0;
 		initBoard();
 		if(is2D()){set2DPlayer(null);}
-		storeNotation();
 	}
 	else{
 		notify('warning', 'You can`t play a scratch game while playing an online game');
 	}
 	hideDialog('creategamemodal');
 }
+
+// the game's rules as PTN tags; komi is kept doubled, as the server sends it
+export const rulesTags = (g: GameData): string =>
+	`[Size "${g.size}"][Komi "${g.komi / 2}"][Flats "${g.pieces}"][Caps "${g.capstones}"]${g.opening !== 'swap' ? `[Opening "${g.opening}"]` : ''}`;
 
 export function initBoard(): void{
 	const g = data();
@@ -71,9 +72,15 @@ export function initBoard(): void{
 		board3D.moves.initEmpty();
 		return;
 	}
-	set2DBoard(`[Size "${g.size}"][Komi "${g.komi / 2}"][Flats "${g.pieces}"][Caps "${g.capstones}"]${g.opening !== 'swap' ? `[Opening "${g.opening}"]` : ''}`);
+	set2DBoard(rulesTags(g));
 	setDisable2DBoard(g.my_color === 'black');
 	if(!g.is_scratch){set2DPlayer(g.my_color === 'white' ? 1 : 2);}
+}
+
+// stops watching the game on the board, if any
+export function unobserve(): void{
+	const id = data().id;
+	if(id !== 0 && id !== null){send(commands.unobserve(id));}
 }
 
 export function initCounters(startMove: number): void{
@@ -91,7 +98,7 @@ export function incrementMoveCounter(): void{
 	if(g.is_scratch){g.my_color = g.my_color === 'white' ? 'black' : 'white';}
 	game().undo = 'open';
 	// PTN Ninja's clock follows the turn, except while replaying history
-	if(is2D() && !loadingGameHistory){set2DGameTimerTurn(g.move_count % 2 === 0 ? 1 : 2);}
+	if(is2D() && !game().loadingHistory){set2DGameTimerTurn(g.move_count % 2 === 0 ? 1 : 2);}
 }
 
 // the plies of a PTN onto the move list, as PTN Ninja is given them
@@ -116,12 +123,11 @@ export function load(text = ptnText.value): void{
 		notify('warning', "TPS/PTN won't be displayed in the middle of an online game");
 		return;
 	}
-	clearStoredNotation();
 	resetGameDataToDefault();
 	clearNotationMenu();
 	game().gameOverButton = false;
 	hideDialog('creategamemodal');
-	server.unobserve();
+	unobserve();
 
 	const isTPS = /([,x12345678SC/]+)\s+(\d+)\s+(\d+|-)/.test(text);
 	const parsed = parsePTN(text);
@@ -169,21 +175,16 @@ export function load(text = ptnText.value): void{
 	ptnText.value = '';
 }
 
-// the game as stored after each move, onto the board now in use
-export function loadCurrentGameState(): void{
-	const currentGame = localStorage.getItem('currentGame');
-	if(!currentGame){
-		notify('warning', 'No current game found in local storage');
-		return;
-	}
-	const parsed = parsePTN(currentGame);
+// the game's PTN, taken from the other board as it switched, onto the board now in use
+export function restoreGame(ptn: string): void{
+	const parsed = parsePTN(ptn);
 	const g = data();
 	// only if tagged, so a live game's opening is kept
 	if(parsed.tags.Opening){g.opening = parsed.tags.Opening.trim().toLowerCase();}
 	clearNotationMenu();
 	initCounters(0);
 	if(is2D()){
-		set2DBoard(currentGame);
+		set2DBoard(ptn);
 		send2DAction('LAST');
 		notatePlies(parsed.moves);
 		if(g.is_scratch || checkIfMyMove()){setDisable2DBoard(false);}
@@ -195,11 +196,6 @@ export function loadCurrentGameState(): void{
 	// clearNotationMenu zeroed the clocks: restore the server's last time
 	game().runClock();
 	forward2DGameTime();
-}
-
-export function processPendingServerMoves(): void{
-	boardSwitch.switching = false;
-	while(boardSwitch.pending.length > 0){server.processGameMove(boardSwitch.pending.shift()!);}
 }
 
 export function adjustBoardWidth(): void{
@@ -229,14 +225,6 @@ export function clearNotationMenu(): void{
 	game().setNames('You', 'You');
 	game().setClocks(0, 0, true);
 	hideDialog('gameoveralert');
-}
-
-export function clearStoredNotation(): void{
-	localStorage.removeItem('currentGame');
-}
-
-export function storeNotation(txt?: string): void{
-	localStorage.setItem('currentGame', txt || getNotation());
 }
 
 // onto the move list (src/features/game/MoveList.vue)
@@ -327,12 +315,6 @@ export function showMove(moveId: number): void{
 	}
 }
 
-// scratch: undo now; online: ask the opponent
-export function undoButton(): void{
-	if(data().is_scratch){undoMove();}
-	else{server.undo();}
-}
-
 export function undoMove(): void{
 	const g = data();
 	// not before the place the game started from
@@ -358,7 +340,6 @@ export function undoMove(): void{
 	if(g.is_scratch){g.my_color = g.my_color === 'white' ? 'black' : 'white';}
 	// the ply off the list, and the result before it: the game goes on
 	if(game().unnotate()){g.is_game_end = false;}
-	storeNotation();
 	if(is2D()){
 		// the server's next time update corrects the times
 		set2DGameTimerTurn(g.move_count % 2 === 0 ? 1 : 2);
@@ -381,7 +362,7 @@ export function isWhitePieceToMove(): boolean{
 
 export function sendMove(move: string): void{
 	if(data().is_scratch){return;}
-	server.send(commands.move(data().id, move));
+	send(commands.move(data().id, move));
 }
 
 // the 3D board's room beside the notation or the settings drawer
@@ -401,7 +382,6 @@ export function gameOver(preMessage?: string): void{
 	g.is_game_end = true;
 	if(is2D()){setDisable2DBoard(true);}
 	notate(g.result);
-	storeNotation();
 }
 
 // the game over dialog: who won and how
@@ -439,8 +419,8 @@ export function handleGameOverState(): void{
 		msg += ((g.my_color === 'white') === whiteWon ? 'You win by ' : 'Your opponent wins by ') + type;
 	}
 	// a rematch, but not with a bot
-	const stored = JSON.parse(localStorage.getItem('current-game-data') as string);
-	if(!g.observing && stored && !stored.bot){
+	const last = game().lastGame;
+	if(!g.observing && last && !last.bot){
 		game().rematchShown = true;
 	}
 	game().gameOverResult = g.result;

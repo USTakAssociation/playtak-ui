@@ -58,3 +58,21 @@ describe('the clocks', () => {
 		expect(game.myMove).toBe(true);
 	});
 });
+
+describe('the Create button', () => {
+	it('is off while your seek is out or while you play; on once the game ends', () => {
+		// beforeEach left an online game going
+		expect(game.createDisabled).toBe(true);
+		game.data.is_game_end = true;
+		expect(game.createDisabled).toBe(false);
+		game.seekOut = true;
+		expect(game.createDisabled).toBe(true);
+		game.seekOut = false;
+		game.resetData();
+		expect(game.createDisabled).toBe(false);
+		// watching a game is not playing one
+		game.data.is_scratch = false;
+		game.data.observing = true;
+		expect(game.createDisabled).toBe(false);
+	});
+});

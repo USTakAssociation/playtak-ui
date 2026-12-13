@@ -1,5 +1,5 @@
 // How the game panel writes clocks and rules.
-import type {GameData}from './store.ts';
+import type {GameData, Ply}from './store.ts';
 
 // "m:ss" from a minute up, else seconds and small tenths
 export function clockText(ms: number): {main: string; tenths?: string}{
@@ -35,7 +35,6 @@ export function extraTimeText({triggerMove, timeAmount}: Pick<GameData, 'trigger
 	return `${triggerMove}/+${timeAmount % 60 ? Math.round(timeAmount) + 's' : timeAmount / 60}`;
 }
 
-export interface Ply{ply: number; text: string}
 export interface MoveRow{number: number; white?: Ply; black?: Ply}
 
 // a row per move, white's ply on the left and black's on the right

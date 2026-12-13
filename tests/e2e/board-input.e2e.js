@@ -333,7 +333,7 @@ test('a page that starts on the 2D board, as phones do, switches to 3D', async({
 
 test('switching back to 3D shows the game straight away, with one render loop', async({page}) => {
 	await page.evaluate(() => {
-		localStorage.setItem('currentGame', '[Size "5"]\n1. a1 e5 2. c3 c2');
+		load('[Size "5"]\n1. a1 e5 2. c3 c2');
 		setBoardMode('2d');
 	});
 	await page.waitForTimeout(500);

@@ -8,7 +8,7 @@ import {useGameStore}from './store.ts';
 import {usePanelsStore}from '../layout/panels.ts';
 import type {Request}from './store.ts';
 
-import {firstMove, lastMove, nextMove, previousMove, undoButton}from './play.ts';
+import {firstMove, lastMove, nextMove, previousMove}from './play.ts';
 import {downloadNotation, copyNotationLink}from './notation.ts';
 import {server}from './server.ts';
 import {watch, useTemplateRef}from 'vue';
@@ -38,7 +38,7 @@ const looks = (request: Request) => request ? {class: ['game-panel__request', {o
 			<div class="game-panel__actions text-align--center">
 				<button
 					class="bare-button"
-					@click="undoButton()"
+					@click="server.undo()"
 					data-toggle="tooltip" data-placement="auto" title="Undo move - Only works if your opponent undoes as well"
 				>
 					<!-- PD Icon https://www.svgrepo.com/svg/499658/undo -->

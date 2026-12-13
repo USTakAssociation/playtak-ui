@@ -20,7 +20,7 @@ const formElement = useTemplateRef<HTMLFormElement>('formElement');
 const locked = () => form.preset !== 'none';
 
 function create(){
-	if(server.newSeek){return;}
+	if(game.seekOut){return;}
 	if(!formElement.value!.reportValidity()){
 		notify('danger', 'Please fill in all required fields before creating a seek.');
 		return;
@@ -266,7 +266,7 @@ const advanced = ref(false);
 						<Button pill type="button" @click="hideDialog('creategamemodal')">Cancel</Button>
 					</div>
 					<div>
-						<Button pill id="removeSeek" type="button" :hidden="!game.seekOut" :disabled="game.removeSeekDisabled" @click="removeSeek()">Remove Seek</Button>
+						<Button pill id="removeSeek" type="button" :hidden="!game.seekOut"@click="removeSeek()">Remove Seek</Button>
 					</div>
 				</div>
 			</div>

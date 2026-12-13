@@ -14,11 +14,9 @@ import {useLobbyStore}from '../lobby/store.ts';
 import {usePanelsStore}from '../layout/panels.ts';
 import {board3D}from '../board/board-3d-api.ts';
 import {appendPly, set2DBoard, set2DGameTime, set2DTimerLive, setDisable2DBoard}from '../board/ninja.ts';
-import {boardSwitch, checkIfMyMove, clearNotationMenu, clearStoredNotation, forward2DGameTime, gameOver, handleGameOverState, incrementMoveCounter,
-	initBoard, is2D, notate, PTN_NINJA_ANIMATION_DURATION, resetGameDataToDefault, SOUND_OFFSET_BEFORE_ANIMATION_END, storeNotation, undoMove}from './play.ts';
-
-// from game start to its first clock, while the server replays the moves so far
-export let loadingGameHistory = false;
+import {boardSwitch, checkIfMyMove, clearNotationMenu, forward2DGameTime, gameOver, handleGameOverState, incrementMoveCounter,
+	initBoard, is2D, notate, rulesTags, PTN_NINJA_ANIMATION_DURATION, resetGameDataToDefault, SOUND_OFFSET_BEFORE_ANIMATION_END, undoMove, unobserve}from './play.ts';
+import {gotReply, PING_MS, send}from './send.ts';
 
 const game = () => useGameStore();
 const chat = () => useChatStore();
@@ -26,34 +24,8 @@ const session = () => useSessionStore();
 const data = (): GameData => game().data;
 const byId = (id: string) => document.getElementById(id)!;
 
-// The keepalive PING keeps a reply due while the connection is quiet. "Server unresponsive" every
-// 4 seconds a command goes unanswered; after three PINGs' worth of silence the connection is dropped and
-// a fresh one logs back in. Longer than a deploy or a load spike usually stalls the server.
-const PING_MS = 10000;
-const UNRESPONSIVE_MS = 4000;
-const DEAD_MS = 3 * PING_MS;
-let waiting: ReturnType<typeof setInterval> | null = null;
-function waitForReply(){
-	if(waiting !== null){return;}
-	const since = Date.now();
-	waiting = setInterval(() => {
-		if(Date.now() - since < DEAD_MS){notify('danger', 'Server unresponsive');}
-		else{
-			gotReply();
-			connection.drop();
-		}
-	}, UNRESPONSIVE_MS);
-}
-function gotReply(){
-	if(waiting !== null){
-		clearInterval(waiting);
-		waiting = null;
-	}
-}
-
 // the game's rules as PTN tags, with the players
-const header = (g: GameData, white: string, black: string) =>
-	`[Size "${g.size}"][Komi "${g.komi / 2}"][Flats "${g.pieces}"][Caps "${g.capstones}"]${g.opening !== 'swap' ? `[Opening "${g.opening}"]` : ''}[Player1 "${white}"][Player2 "${black}"]`;
+const header = (g: GameData, white: string, black: string) => `${rulesTags(g)}[Player1 "${white}"][Player2 "${black}"]`;
 
 function setRules(g: GameData, info: GameInfo){
 	Object.assign(g, {id: info.id, size: info.size, time: info.time, increment: info.increment, incrementScales: info.incrementScales,
@@ -97,7 +69,6 @@ export const server = {
 	// who you are, from the session store (src/features/session)
 	get myname(){return session().name;},
 	get loggedin(){return session().status === 'in';},
-	newSeek: false,
 
 	// a place or spread event
 	processGameMove(move: Extract<ServerEvent, {type: 'place' | 'spread'}>){
@@ -117,21 +88,20 @@ export const server = {
 			}
 			notate(ply);
 			incrementMoveCounter();
-			storeNotation();
-			if(!loadingGameHistory){
+			if(!game().loadingHistory){
 				if(useSettingsStore().values.ninjaAnimations === true){setTimeout(playMoveSound, PTN_NINJA_ANIMATION_DURATION - SOUND_OFFSET_BEFORE_ANIMATION_END);}
 				else{playMoveSound();}
 			}
 			setDisable2DBoard(!checkIfMyMove() || g.move_shown !== g.move_count);
 		}
 		else if(move.type === 'place'){
-			board3D.moves.serverPmove(move.square, move.stone, loadingGameHistory);
+			board3D.moves.serverPmove(move.square, move.stone, game().loadingHistory);
 		}
 		else{
-			board3D.moves.serverMmove(move.from, move.to, move.drops, loadingGameHistory);
+			board3D.moves.serverMmove(move.from, move.to, move.drops, game().loadingHistory);
 		}
 		// The time arrives just before the move, with the clock stopped, so restart it here. Not during a replay.
-		if(!loadingGameHistory && game().serverClock && !data().is_game_end){
+		if(!game().loadingHistory && game().serverClock && !data().is_game_end){
 			game().runClock();
 			forward2DGameTime();
 		}
@@ -142,8 +112,6 @@ export const server = {
 	},
 	logout(){
 		session().logOut();
-		game().removeSeekDisabled = false;
-		game().createDisabled = false;
 	},
 	loginbutton(){
 		server.logout();
@@ -174,9 +142,7 @@ export const server = {
 				break;
 			case 'gameStart': {
 				resetGameDataToDefault();
-				clearStoredNotation();
 				clearNotationMenu();
-				localStorage.removeItem('current-game-data');
 				console.log('Game Start: ' + e);
 				game().rematchDisabled = false;
 				game().gameOverButton = false;
@@ -187,11 +153,9 @@ export const server = {
 				const d = data();
 				setRules(d, ev.game);
 				Object.assign(d, {opponent: white === server.myname ? black : white, my_color: ev.myColor, bot: +ev.bot, is_scratch: false, observing: false});
-				// switching board rebuilds the game from this
-				storeNotation(header(d, white, black));
 				initBoard();
-				loadingGameHistory = true;
-				localStorage.setItem('current-game-data', JSON.stringify(d));
+				game().loadingHistory = true;
+				game().lastGame = {...d};
 				console.log('Game ID ' + d.id);
 				game().bottom = ev.myColor;
 				game().setNames(white, black);
@@ -205,22 +169,18 @@ export const server = {
 				const chime = byId('chime-sound') as HTMLAudioElement;
 				chime.currentTime = 0;
 				void chime.play();
-				game().createDisabled = true;
-				game().removeSeekDisabled = true;
 				break;
 			}
 			case 'observe': {
 				resetGameDataToDefault();
-				clearStoredNotation();
 				clearNotationMenu();
 				const {white, black} = ev.game;
 				const d = data();
 				setRules(d, ev.game);
 				Object.assign(d, {opponent: '', my_color: 'white', bot: 1, observing: true, is_scratch: false, chatRoom: 'room-' + [white, black].sort().join('-')});
 				chat().insertGameSeparator(d.chatRoom!, d.id);
-				storeNotation(header(d, white, black));
 				initBoard();
-				loadingGameHistory = true;
+				game().loadingHistory = true;
 				if(is2D()){setDisable2DBoard(true);}
 				game().setNames(white, black);
 				document.title = 'Tak: ' + white + ' vs ' + black;
@@ -234,7 +194,7 @@ export const server = {
 				else{server.processGameMove(ev);}
 				break;
 			case 'clock':
-				loadingGameHistory = false;
+				game().loadingHistory = false;
 				game().clockFromServer(ev.white, ev.black);
 				forward2DGameTime();
 				break;
@@ -282,8 +242,6 @@ export const server = {
 						if(game().draw !== 'open'){game().draw = '';}
 					});
 				}
-				server.newSeek = false;
-				game().createDisabled = false;
 				game().seekOut = false;
 				break;
 			case 'abandoned': {
@@ -381,30 +339,20 @@ export const server = {
 	leaveroom(room: string){
 		server.send(commands.leaveRoom(room));
 	},
-	send(line: string){
-		if(connection.send(line)){waitForReply();}
-		else{server.error('You are not logged on to the server');}
-	},
-	error(e: string){
-		notify('danger', e);
-	},
+	send,
 	// a seek from the New Game form (src/features/create-game)
 	seek(request: SeekRequest){
 		// one at a time
-		if(server.newSeek){return;}
+		if(game().seekOut){return;}
 		server.send(commands.seek(request));
 		hideDialog('creategamemodal');
-		server.newSeek = true;
-		game().createDisabled = true;
 		game().seekOut = true;
 	},
 	removeseek(){
 		server.send(commands.removeSeek());
 		hideDialog('creategamemodal');
-		game().createDisabled = false;
 		game().rematchDisabled = false;
 		game().seekOut = false;
-		server.newSeek = false;
 	},
 	draw(){
 		const g = data();
@@ -423,8 +371,13 @@ export const server = {
 			server.send(commands.offerDraw(g.id));
 		}
 	},
+	// scratch: undo now; online: ask the opponent, take the ask back, or accept theirs
 	undo(){
 		const g = data();
+		if(g.is_scratch){
+			undoMove();
+			return;
+		}
 		if(g.observing){return;}
 		if(game().undo === 'open'){
 			server.send(commands.requestUndo(g.id));
@@ -457,13 +410,8 @@ export const server = {
 		if(!skipDebounce && useLobbyStore().seeksChangedAt + 800 > Date.now()){return;}
 		server.send(commands.accept(id));
 		hideDialog('joingame-modal');
-		game().createDisabled = false;
 		game().seekOut = false;
 		game().gameOverButton = false;
-	},
-	unobserve(){
-		const id = data().id;
-		if(id !== 0 && id !== null){server.send(commands.unobserve(id));}
 	},
 	observegame(watch: {id: number; white: string; black: string}){
 		const g = data();
@@ -479,17 +427,16 @@ export const server = {
 			notify('danger', 'You are already observing this game.');
 			return;
 		}
-		server.unobserve();
+		unobserve();
 		server.send(commands.observe(watch.id));
 		server.send(commands.joinRoom([watch.white, watch.black].sort().join('-')));
 	},
 	rematch(){
-		const stored = localStorage.getItem('current-game-data');
-		if(!stored){
+		const last = game().lastGame;
+		if(!last){
 			notify('danger', 'No previous game found for rematch.');
 			return;
 		}
-		const last = JSON.parse(stored) as GameData;
 		const me = server.myname!.toLowerCase();
 		// the opponent's own rematch seek, aimed at you, is accepted instead
 		const seek = useLobbyStore().seeks.find((s) => s.player.toLowerCase() === last.opponent!.toLowerCase() && s.opponent?.toLowerCase() === me && s.size === Number(last.size));
@@ -504,10 +451,16 @@ export const server = {
 			triggerMove: last.triggerMove, timeAmount: last.timeAmount, opening: last.opening, opponent: last.opponent
 		} as Parameters<typeof commands.rematch>[1]));
 		game().rematchDisabled = true;
-		game().createDisabled = true;
-		game().seekOut = false;
+		// a rematch is a seek like any other: Remove Seek withdraws it
+		game().seekOut = true;
 	}
 };
+
+// the server moves that waited while the board switched
+export function processPendingServerMoves(): void{
+	boardSwitch.switching = false;
+	while(boardSwitch.pending.length > 0){server.processGameMove(boardSwitch.pending.shift()!);}
+}
 
 // after the stores' listeners, as before
 export function installServer(): void{
@@ -531,9 +484,6 @@ export function installServer(): void{
 		game().stopClock();
 		if(is2D()){set2DTimerLive(false);}
 		// the server drops your seek with the connection
-		server.newSeek = false;
 		game().seekOut = false;
-		game().removeSeekDisabled = false;
-		game().createDisabled = false;
 	});
 }
