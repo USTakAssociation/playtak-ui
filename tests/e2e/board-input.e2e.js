@@ -17,6 +17,7 @@ test.beforeEach(async({page}) => {
 	await page.routeWebSocket(/.*/, () => {});
 	await page.goto('/');
 	await page.waitForLoadState('networkidle');
+	await page.waitForFunction(() => typeof boardProbe === 'object');
 	// the default page is a scratch board behind the landing panel
 	await page.evaluate(() => sessionStore.landing = false);
 });
@@ -200,6 +201,7 @@ test('the lighting sliders set the lights and are kept across reloads', async({p
 	expect(await lights()).toEqual(expected);
 	await page.reload();
 	await page.waitForLoadState('networkidle');
+	await page.waitForFunction(() => typeof boardProbe === 'object');
 	await expect.poll(lights).toEqual(expected);
 	await expect(page.locator('#light-shadow-value')).toHaveText('300%');
 	await expect(page.locator('#light-angle-value')).toHaveText('60°');
@@ -212,6 +214,7 @@ test('the top light sliders are kept across reloads, and the shadow light settin
 	});
 	await page.reload();
 	await page.waitForLoadState('networkidle');
+	await page.waitForFunction(() => typeof boardProbe === 'object');
 	const top = () => page.evaluate(() => [boardProbe.three.top.position.y, boardProbe.lighting().point]);
 	await expect.poll(top).toEqual([400, 5]);
 	await expect(page.locator('#light-point-value')).toHaveText('5×');
@@ -221,6 +224,7 @@ test('the top light sliders are kept across reloads, and the shadow light settin
 	expect(await hidden()).toBe(true);
 	await page.reload();
 	await page.waitForLoadState('networkidle');
+	await page.waitForFunction(() => typeof boardProbe === 'object');
 	expect(await hidden()).toBe(true);
 });
 
@@ -267,6 +271,7 @@ test('warmth, softness, fill, table, tone mapping and shadow quality reach the s
 	});
 	await page.reload();
 	await page.waitForLoadState('networkidle');
+	await page.waitForFunction(() => typeof boardProbe === 'object');
 	const changed = [0.65, 12, 2, 0.5, 4, 1.5, 4096];
 	await expect.poll(state).toEqual(changed);
 	await expect(page.locator('#tone-mapping-select')).toHaveValue('ACESFilmicToneMapping');
@@ -309,6 +314,7 @@ test('settings export to a file and import back, but an import never touches the
 		})
 	]);
 	await page.waitForLoadState('networkidle');
+	await page.waitForFunction(() => typeof boardProbe === 'object');
 	expect(await page.evaluate(() => [playtakSettings.get('lighting').angle, playtakSettings.get('lighting').direction, localStorage.getItem('usr'), localStorage.getItem('token')]))
 		.toEqual([0, 90, 'someone', null]);
 	expect(await page.evaluate(() => boardProbe.lighting().direction)).toBe(90);
@@ -371,6 +377,7 @@ test('Reset all settings forgets every setting but keeps the login, the game and
 		page.waitForEvent('load'),
 		page.locator('button', {hasText: 'Reset all settings'}).evaluate((b) => b.click())
 	]);
+	await page.waitForFunction(() => typeof boardProbe === 'object');
 	expect(await page.evaluate(() => [localStorage.getItem('playtak.settings'), ...['usr', 'customPieces', 'piece-texture:my pieces'].map((k) => localStorage.getItem(k))]))
 		.toEqual(['{"version":1,"values":{}}', 'someone', '["my pieces"]', 'data:image/png;base64,']);
 	expect(await page.evaluate(() => boardProbe.lighting().angle)).toBe(0);
@@ -398,6 +405,7 @@ test('with Light Follows Camera on, the light turns with the view and the settin
 	}).toBe(true);
 	await page.reload();
 	await page.waitForLoadState('networkidle');
+	await page.waitForFunction(() => typeof boardProbe === 'object');
 	await expect(page.locator('#light-follows-camera-checkbox')).toBeChecked();
 	expect(await page.evaluate(() => boardProbe.lighting().followsCamera)).toBe(true);
 });

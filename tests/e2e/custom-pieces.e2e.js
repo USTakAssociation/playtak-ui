@@ -23,6 +23,7 @@ test.afterEach(() => {
 async function open(page){
 	await page.goto('/');
 	await page.waitForLoadState('networkidle');
+	await page.waitForFunction(() => typeof boardProbe === 'object');
 	await page.evaluate(() => sessionStore.landing = false);
 }
 

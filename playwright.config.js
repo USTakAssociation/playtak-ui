@@ -7,6 +7,8 @@ export default defineConfig({
 	// references are recorded on macOS: WebGL renders differently on other platforms
 	snapshotPathTemplate: '{testDir}/__screenshots__/{testFilePath}/{arg}{ext}',
 	fullyParallel: true,
+	// CI's runners are slower, with software WebGL: a test that passes only on its retry is reported as flaky
+	retries: process.env.CI ? 1 : 0,
 	reporter: [['list'], ['html', {open: 'never'}]],
 	use: {
 		baseURL: 'http://localhost:3100',

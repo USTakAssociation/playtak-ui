@@ -9,6 +9,7 @@ test.beforeEach(async({page}) => {
 	await page.routeWebSocket(/.*/, () => {});
 	await page.goto('/');
 	await page.waitForLoadState('networkidle');
+	await page.waitForFunction(() => typeof boardProbe === 'object');
 	await page.evaluate(() => {
 		sessionStore.landing = false;
 		toggleSettingsDrawer();
@@ -45,6 +46,7 @@ test('an open group stays open after a reload', async({page}) => {
 	await expect.poll(() => page.evaluate(() => playtakSettings.get('settingsGroups').performance)).toBe(true);
 	await page.reload();
 	await page.waitForLoadState('networkidle');
+	await page.waitForFunction(() => typeof boardProbe === 'object');
 	expect(await page.evaluate(() => [...document.querySelectorAll('.settings-group')].map((g) => g.open)))
 		.toEqual([true, false, false, false, false, true]);
 });

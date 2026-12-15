@@ -8,6 +8,7 @@ import {test, expect}from '@playwright/test';
 async function open(page){
 	await page.goto('/');
 	await page.waitForLoadState('networkidle');
+	await page.waitForFunction(() => typeof boardProbe === 'object');
 	// border text is built after its font loads
 	await page.waitForTimeout(1000);
 }
@@ -62,6 +63,7 @@ async function setColorsAndReload(page){
 
 	await page.reload();
 	await page.waitForLoadState('networkidle');
+	await page.waitForFunction(() => typeof boardProbe === 'object');
 	await page.waitForTimeout(1000);
 	expect(await readColors(page)).toEqual(expected);
 }
