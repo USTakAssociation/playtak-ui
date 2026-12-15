@@ -9,6 +9,7 @@ import LandingEvents from './LandingEvents.vue';
 import {reactive}from 'vue';
 import {useRoute}from 'vue-router';
 import {useSessionStore}from '../session/store.ts';
+import DiscordIcon from '../../shared/icons/DiscordIcon.vue';
 
 const session = useSessionStore();
 // over the board only, and not there under another page (whose events would share its ids)
@@ -76,14 +77,7 @@ const form = reactive({
 							<Button v-show="session.status === 'out'" id="signup-button" variant="primary" pill class="margin-bottom--8 display--flex justify-content--center align-items--center" @click="session.show('signUp')">Sign Up</Button>
 							<Button v-show="session.status === 'out'" id="landing-login-button" pill class="margin-bottom--8 display--flex justify-content--center align-items--center" @click="session.show('logIn')">Log In</Button>
 							<Button variant="primary" pill class="margin-bottom--8 display--flex justify-content--center align-items--center" :href="discordUrl" target="_blank" rel="noopener noreferrer">
-								<!-- Apache Icon https://www.svgrepo.com/svg/504277/discord -->
-								<svg viewBox="0 0 192 192" fill="none">
-									<g fill="none" stroke="white">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="12" d="m68 138-8 16c-10.19-4.246-20.742-8.492-31.96-15.8-3.912-2.549-6.284-6.88-6.378-11.548-.488-23.964 5.134-48.056 19.369-73.528 1.863-3.334 4.967-5.778 8.567-7.056C58.186 43.02 64.016 40.664 74 39l6 11s6-2 16-2 16 2 16 2l6-11c9.984 1.664 15.814 4.02 24.402 7.068 3.6 1.278 6.704 3.722 8.567 7.056 14.235 25.472 19.857 49.564 19.37 73.528-.095 4.668-2.467 8.999-6.379 11.548-11.218 7.308-21.769 11.554-31.96 15.8l-8-16m-68-8s20 10 40 10 40-10 40-10"/>
-										<ellipse cx="71" cy="101" rx="13" ry="15" fill="white" />
-										<ellipse cx="121" cy="101" rx="13" ry="15" fill="white" />
-									</g>
-								</svg>
+								<DiscordIcon />
 								Find Players
 							</Button>
 							<div v-show="session.status === 'out'" id="action-links" class="display--flex justify-content--space-between">
