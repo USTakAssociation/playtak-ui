@@ -1,26 +1,16 @@
+// @vitest-environment happy-dom
 /**
  * Custom .glb pieces must land in the same box as the built-in piece they replace,
  * whatever size, position or nesting they were modelled at, so stacking and walls keep working.
  */
 
 import {describe, it, expect}from 'vitest';
-import {readFileSync}from 'fs';
-import {fileURLToPath}from 'url';
-import path from 'path';
-import *as THREE_CORE from 'three';
-import {GLTFLoader}from 'three/addons/loaders/GLTFLoader.js';
-import *as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import *as THREE from 'three';
 import {makeGLB}from '../helpers/glb.js';
+import {ENV_LIGHT_LINE as customPieceEnvLightLine, fitModel, parse as parseCustomPieces, slot}from '../../src/features/board/render/custom-pieces.ts';
 
-const THREE = {...THREE_CORE, GLTFLoader, SkeletonUtils};
-const here = path.dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(path.join(here, '..', '..', 'src', 'js', 'custom-pieces.js'), 'utf8');
-// custom-pieces.js is a plain script reading board.js's piece sizes as globals
-const {fitModel, customPieceSlot, parseCustomPieces, customPieceEnvLightLine} = new Function('THREE', `
-	const piece_size = 60, piece_height = 15, capstone_radius = 24, capstone_height = 66;
-	${source}
-	return {fitModel, customPieceSlot, parseCustomPieces, customPieceEnvLightLine};
-`)(THREE);
+// the built-in pieces at the default piece size
+const customPieceSlot = (name) => slot(name, {pieceSize: 60, pieceHeight: 15, capRadius: 24, capHeight: 66});
 
 it('three.js still has the shader line that custom models turn their environment light down in', () => {
 	expect(THREE.ShaderChunk.lights_fragment_maps).toContain(customPieceEnvLightLine);
@@ -87,10 +77,10 @@ describe('parseCustomPieces', () => {
 		expect(boxOf(pieces.cap)).toEqual({min: [19, -2.5, -1], max: [21, 2.5, 1]});
 	});
 
-	it('leaves missing pieces null, so a capstone-only file only replaces the cap', async() => {
+	it('leaves missing pieces out, so a capstone-only file only replaces the cap', async() => {
 		const pieces = await parseCustomPieces(makeGLB([{name: 'cap', size: [2, 5, 2]}]));
-		expect([pieces.flat, pieces.wall]).toEqual([null, null]);
-		expect(pieces.cap).not.toBe(null);
+		expect([pieces.flat, pieces.wall]).toEqual([undefined, undefined]);
+		expect(pieces.cap).toBeDefined();
 	});
 
 	it('keeps the transforms of parent objects in the file', async() => {

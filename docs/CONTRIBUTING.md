@@ -27,7 +27,9 @@ Pull requests are the best way to propose changes to the codebase (we use [Githu
 
 ## Use a Consistent Coding Style
 
-* You can try running `npm ci && npm run lint` for style unification
+* Run `pnpm i && pnpm lint` for style unification
+* Run `pnpm test` and `pnpm test:e2e` before opening a pull request; CI runs the unit tests and the build on every pull request
+* New code goes in `src/` as TypeScript; see the README for the project layout
 
 ## Any contributions you make will be under the MIT Software License
 In short, when you submit code changes, your submissions are understood to be under the same [MIT License](http://choosealicense.com/licenses/mit/) that covers the project. Feel free to contact the maintainers if that's a concern.

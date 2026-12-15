@@ -1,0 +1,122 @@
+<script setup lang="ts">
+// A modal on the native <dialog> (Escape, focus, backdrop), with Bootstrap's modal markup inside.
+import {onBeforeUnmount, ref, watch, useTemplateRef}from 'vue';
+import {hideDialog, openDialogs}from './dialogs.ts';
+import CloseIcon from '../icons/CloseIcon.vue';
+
+const props = defineProps<{
+	id: string;
+	// the width: Bootstrap's modal-md or modal-lg; none for its default
+	size?: 'md' | 'lg';
+	bodyClass?: string;
+}>();
+
+const dialog = useTemplateRef<HTMLDialogElement>('dialog');
+// the "show" class, which runs the fade and slide in, and back out
+const shown = ref(false);
+// Bootstrap's fade out takes .15s
+const FADE_MS = 150;
+let closing: ReturnType<typeof setTimeout> | undefined;
+
+watch(() => openDialogs.has(props.id), (open) => {
+	const el = dialog.value!;
+	clearTimeout(closing);
+	if(open){
+		if(!el.open){
+			el.showModal();
+			// focus the dialog, not its first button, to avoid a focus ring
+			el.focus();
+		}
+		// from the hidden look, so the change to "show" is animated
+		void el.offsetWidth;
+		shown.value = true;
+	}
+	else if(el.open){
+		shown.value = false;
+		closing = setTimeout(() => el.close(), FADE_MS);
+	}
+	document.body.classList.toggle('modal-open', openDialogs.size > 0);
+}, {flush: 'post'});
+
+// Escape: close with the fade, rather than at once
+function onCancel(event: Event){
+	event.preventDefault();
+	hideDialog(props.id);
+}
+
+// a click outside the content is a backdrop click
+let pressedOutside = false;
+function onMouseDown(event: MouseEvent){
+	pressedOutside = event.target === dialog.value;
+}
+function onClick(event: MouseEvent){
+	if(pressedOutside && event.target === dialog.value){hideDialog(props.id);}
+}
+
+// closed another way (a second Escape); the event lags close(), so it may be open again by now
+function onClose(){
+	if(dialog.value!.open){return;}
+	hideDialog(props.id);
+	shown.value = false;
+}
+
+onBeforeUnmount(() => {
+	clearTimeout(closing);
+	hideDialog(props.id);
+});
+</script>
+
+<template>
+	<dialog :id="id" ref="dialog" class="modal fade app-dialog" :class="{show: shown}" tabindex="-1" @cancel="onCancel" @close="onClose" @mousedown="onMouseDown" @click="onClick">
+		<div class="modal-dialog modal-dialog-centered" :class="size && `modal-${size}`">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h4 class="modal-title"><slot name="title" /></h4>
+					<button type="button" class="close" aria-label="Close" @click="hideDialog(id)">
+						<CloseIcon aria-hidden="true" focusable="false" />
+					</button>
+				</div>
+				<div class="modal-body" :class="bodyClass">
+					<slot />
+				</div>
+			</div>
+		</div>
+	</dialog>
+</template>
+
+<style>
+/* the browser's own dialog box, undone: Bootstrap's .modal covers the screen and scrolls */
+dialog.app-dialog {
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+dialog.app-dialog[open] {
+	display: block;
+}
+dialog.app-dialog:focus {
+	outline: 0;
+}
+/* Bootstrap's backdrop: black at half opacity, fading as the dialog does */
+dialog.app-dialog::backdrop {
+	background-color: rgb(0 0 0 / 0);
+	transition: background-color .15s linear;
+}
+dialog.app-dialog.show::backdrop {
+	background-color: rgb(0 0 0 / .5);
+}
+@media (prefers-reduced-motion: reduce) {
+	dialog.app-dialog::backdrop {
+		transition: none;
+	}
+}
+</style>
