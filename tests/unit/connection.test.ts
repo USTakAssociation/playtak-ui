@@ -102,6 +102,32 @@ describe('the connection', () => {
 		expect(connection.state).toBe(FakeSocket.CLOSED);
 	});
 
+	it('ignores a socket still closing once a new one opens: its close, its lines, and the login waiting', () => {
+		const closed = vi.fn();
+		const heard = vi.fn();
+		connection.onClose(closed);
+		connection.onEvent(heard);
+		connection.connect();
+		const old = FakeSocket.last;
+		old.open();
+		// logged out, and back in before the old socket has finished closing
+		old.readyState = FakeSocket.CLOSING;
+		connection.connect();
+		const fresh = FakeSocket.last;
+		expect(fresh).not.toBe(old);
+		const login = vi.fn();
+		connection.whenOpen(login);
+		old.receive('Welcome old!\n');
+		old.readyState = FakeSocket.CLOSED;
+		old.onclose?.({code: 1000, reason: '', wasClean: true});
+		old.onopen?.();
+		expect(closed).not.toHaveBeenCalled();
+		expect(heard).not.toHaveBeenCalled();
+		expect(login).not.toHaveBeenCalled();
+		fresh.open();
+		expect(login).toHaveBeenCalledOnce();
+	});
+
 	it('drops a socket that stopped answering: close listeners now, nothing more from it, and a new one may open', () => {
 		const events = vi.fn();
 		const closed = vi.fn();

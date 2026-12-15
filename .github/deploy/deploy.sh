@@ -3,7 +3,7 @@
 #   deploy.sh deploy   <site dir> <gz script> <run id> <site.tar.gz>
 #   deploy.sh rollback <site dir> <gz script> <run id>
 # The site dir becomes exactly the build, apart from the files other jobs put there (KEEP), which are never
-# backed up, replaced or removed.
+# backed up, replaced or removed, and earlier builds' assets, kept a while for pages opened before the deploy.
 set -euo pipefail
 
 cmd=$1 dir=${2%/} gz=$3 run=$4
@@ -21,9 +21,20 @@ for f in "${KEEP[@]}"; do
 	tar_keep+=(--exclude "./$f")
 done
 
+# Earlier builds' files in assets/ stay this many days: a page opened before a deploy still loads its own
+# build's chunks (a page, the 3D board). Their names are hashed, so no two builds share one by mistake.
+assets_kept_days=7
+
 # the site dir made the same as <from>; -I copies every file, even one whose size and time match the live one
 replace(){
-	sudo rsync -a -I --delete "${rsync_keep[@]}" "$1/" "$dir/"
+	sudo rsync -a -I --delete --filter 'P /assets/**' "${rsync_keep[@]}" "$1/" "$dir/"
+	# a file keeps its build's time, so an earlier build's go once old enough, never one of the build just put
+	# live (an old one, on a rollback); then .gz copies left without theirs
+	if [ -d "$dir/assets" ]; then
+		sudo find "$dir/assets" -type f ! -name '*.gz' -mtime +"$assets_kept_days" \
+			-exec sh -c '[ -e "$2/${1#"$3"/}" ] || rm -f "$1"' _ {} "$1" "$dir" \;
+		sudo find "$dir/assets" -type f -name '*.gz' -exec sh -c '[ -e "${1%.gz}" ] || rm -f "$1"' _ {} \;
+	fi
 	bash "$gz"
 	sudo chown -R ubuntu:ubuntu "$dir"
 	echo "$dir is at version $(cat "$dir/version.txt" 2>/dev/null || echo 'before versions')"

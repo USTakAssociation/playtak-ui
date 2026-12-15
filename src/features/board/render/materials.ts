@@ -1,7 +1,7 @@
 // The board's materials. New textures load before replacing the old, so nothing shows untextured.
 import {Color as ThreeColor, MeshBasicMaterial, MeshLambertMaterial, SRGBColorSpace, TextureLoader, type Texture}from 'three';
 import type {Settings}from '../../settings/schema.ts';
-import {boardDefaults, piecesMap, squaresMap}from '../../settings/styles.ts';
+import {boardDefaults, piecesMap, squaresMap, textureKey}from '../../settings/styles.ts';
 
 export type Side = 'white' | 'black';
 
@@ -51,7 +51,7 @@ export class Materials{
 	// an uploaded texture in use, else the style's image
 	private pieceTexture(side: Side, cap: boolean): string{
 		const custom = this.settings()[side === 'white' ? 'customPieceWhite' : 'customPieceBlack'];
-		if(custom){return localStorage[custom];}
+		if(custom){return localStorage.getItem(textureKey(custom)) ?? '';}
 		const style = piecesMap[cap ? this.capStyle(side) : this.pieceStyle(side)];
 		if(style.image){return style.image;}
 		const file = style.file ?? '';

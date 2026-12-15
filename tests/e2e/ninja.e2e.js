@@ -119,6 +119,24 @@ test('a Double Black Stack game writes white\'s first ply as the stack it is', a
 	expect(sent).toEqual([]);
 });
 
+test('a 3D board that fails to load leaves the game on the 2D board, still updating, and loads when tried again', async({page}) => {
+	await loaded(page);
+	await page.evaluate(() => sessionStore.guestLogIn());
+	await expect.poll(() => page.evaluate(() => server.myname)).toBe('Guest1');
+	reply('Game Start 8 Guest1 vs bob white 5 600 20 0 0 21 1 0 0 0 0 0 0');
+	await expect.poll(() => page.evaluate(() => gameStore.data.id)).toBe(8);
+	// as for a page opened before a deploy removed the chunk
+	await page.route(/\/assets\/board-3d-[^/]+\.js$/, (r) => r.fulfill({status: 404}));
+	await page.evaluate(() => setBoardMode('3d'));
+	await expect(page.locator('#alert-text')).toHaveText(/3D board could not load/);
+	expect(await page.evaluate(() => is2DBoard)).toBe(true);
+	reply('Game#8 P A1');
+	await expect.poll(() => page.evaluate(() => gameStore.data.move_count)).toBe(1);
+	await page.unroute(/\/assets\/board-3d-[^/]+\.js$/);
+	await page.evaluate(() => setBoardMode('3d'));
+	await expect.poll(() => page.evaluate(() => is2DBoard)).toBe(false);
+});
+
 test('a PTN Ninja that reloads itself gets the game back', async({page}) => {
 	await loaded(page);
 	await post(page, 'READY');

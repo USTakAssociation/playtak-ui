@@ -364,14 +364,14 @@ test('Reset all settings forgets every setting but keeps the login, the game and
 		playtakSettings.set('pieceSize', 70);
 		localStorage.setItem('usr', 'someone');
 		localStorage.setItem('customPieces', '["my pieces"]');
-		localStorage.setItem('my pieces', 'data:image/png;base64,');
+		localStorage.setItem('piece-texture:my pieces', 'data:image/png;base64,');
 	});
 	page.once('dialog', (d) => d.accept());
 	await Promise.all([
 		page.waitForEvent('load'),
 		page.locator('button', {hasText: 'Reset all settings'}).evaluate((b) => b.click())
 	]);
-	expect(await page.evaluate(() => [localStorage.getItem('playtak.settings'), ...['usr', 'customPieces', 'my pieces'].map((k) => localStorage.getItem(k))]))
+	expect(await page.evaluate(() => [localStorage.getItem('playtak.settings'), ...['usr', 'customPieces', 'piece-texture:my pieces'].map((k) => localStorage.getItem(k))]))
 		.toEqual(['{"version":1,"values":{}}', 'someone', '["my pieces"]', 'data:image/png;base64,']);
 	expect(await page.evaluate(() => boardProbe.lighting().angle)).toBe(0);
 });

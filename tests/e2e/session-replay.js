@@ -106,7 +106,8 @@ export async function replaySession(page, url, lines){
 		ws.onMessage((m) => sent.push(String(m).trim()));
 	});
 	await page.goto(url);
-	await page.waitForFunction('typeof server === "object" && typeof boardProbe === "object"');
+	// a function, not a string: the CSP forbids eval, which a string predicate needs once it polls
+	await page.waitForFunction(() => typeof server === 'object' && typeof boardProbe === 'object');
 	for(let i = 0; !socket; i++){
 		if(i > 100){throw new Error('the client never opened a socket');}
 		await page.waitForTimeout(50);

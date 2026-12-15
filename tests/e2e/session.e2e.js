@@ -278,6 +278,27 @@ test('logging out forgets everything kept, closes the connection, and frees the 
 	expect(sockets.length).toBe(1);
 });
 
+test('"keep me logged in" is saved as the server welcomes you, not once the ratings API answers', async({page}) => {
+	await load(page);
+	// a ratings API that never answers
+	await page.route(/\/v1\/ratings\//, () => {});
+	reply('Login or Register');
+	await page.evaluate(() => sessionStore.logIn('bob', 'pw', true));
+	await expect.poll(() => lines('Login bob')).toEqual(['Login bob pw']);
+	reply('Welcome bob!');
+	await expect.poll(() => stored(page)).toEqual({keeploggedin: 'true', usr: 'bob', token: 'pw', isLoggedIn: 'true', guesttoken: null});
+});
+
+test('logging out while a reconnect waits: no more connections', async({page}) => {
+	await load(page, {clock: true});
+	await guestIn(page);
+	socket().close();
+	await expect.poll(() => alertText(page)).toBe('Connection lost. Trying to reconnect...');
+	await page.evaluate(() => server.logout());
+	await page.clock.runFor(60000);
+	expect(sockets.length).toBe(1);
+});
+
 test('a rematch is a seek: Remove Seek withdraws it and frees Create', async({page}) => {
 	await load(page);
 	reply('Login or Register', 'Welcome bob!');

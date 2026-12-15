@@ -51,6 +51,9 @@ export const squaresMap: Record<string, SquareStyle> = {
 	none: {id: 'none', name: 'None', file: 'white_none', transparent: true, order: 10}
 };
 
+// where an uploaded piece texture is kept: its own prefix, so a file named token.png can't overwrite the login
+export const textureKey = (name: string) => `piece-texture:${name}`;
+
 // reactive: an uploaded texture added here shows in the drawer's menus
 export const piecesMap: Record<string, PieceStyle> = reactive({
 	white_regal: {id: 'white_regal', name: 'Regal by Gruppler', multi_file: false, fix_position: true, file: 'white_regal', order: 1},

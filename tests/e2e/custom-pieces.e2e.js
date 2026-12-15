@@ -186,6 +186,21 @@ test('a .glb chosen in the texture upload is refused with a pointer to Custom 3D
 	expect(await page.evaluate(() => localStorage.customPieces ?? null)).toBe(null);
 });
 
+test('a texture named like a saved setting is kept apart from it, and an older upload moves to its own key', async({page}) => {
+	// a 1x1 PNG
+	const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+	await page.evaluate(() => {
+		localStorage.token = 'the kept login';
+		localStorage.customPieces = '["older"]';
+		localStorage.older = 'data:image/png;base64,iVBORw0KGgo=';
+	});
+	await open(page);
+	expect(await page.evaluate(() => [localStorage.older ?? null, localStorage['piece-texture:older']])).toEqual([null, 'data:image/png;base64,iVBORw0KGgo=']);
+	await page.locator('#piecetexture').setInputFiles({name: 'token.png', mimeType: 'image/png', buffer: png});
+	await expect.poll(() => page.evaluate(() => localStorage['piece-texture:token'] ?? '')).toMatch(/^data:image\/png/);
+	expect(await page.evaluate(() => [localStorage.token, JSON.parse(localStorage.customPieces)])).toEqual(['the kept login', ['older', 'token']]);
+});
+
 test('a piece texture that fails to load does not stop the others from applying', async({page}) => {
 	// a texture style saved before uploads were checked, holding a file that is not an image
 	await page.evaluate(() => {

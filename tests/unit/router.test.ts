@@ -1,10 +1,15 @@
 // @vitest-environment happy-dom
-import {describe, expect, it}from 'vitest';
+import {beforeEach, describe, expect, it, vi}from 'vitest';
 import {createMemoryHistory}from 'vue-router';
 import {createPinia}from 'pinia';
 import {mount}from '@vue/test-utils';
 import App from '../../src/App.vue';
 import {makeRouter}from '../../src/router/index.ts';
+
+// the pages ask the API for their lists; these tests are about the routes, so no request ever goes out or answers
+beforeEach(() => {
+	vi.stubGlobal('fetch', () => new Promise(() => {}));
+});
 
 async function open(url: string){
 	const router = makeRouter(createMemoryHistory());

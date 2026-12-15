@@ -4,8 +4,11 @@ import {useSettingsStore}from '../settings/store.ts';
 
 const frame = () => document.getElementById('ninja') as HTMLIFrameElement;
 
+// to PTN Ninja's origin only, so the game never reaches whatever else the frame might be showing
 export function send2DAction(action: string, value?: unknown): void{
-	frame().contentWindow!.postMessage({action, value}, '*');
+	const {src, contentWindow} = frame();
+	if(!src || !contentWindow){return;}
+	contentWindow.postMessage({action, value}, new URL(src).origin);
 }
 
 // PTN Ninja's messages, and nothing from any other window

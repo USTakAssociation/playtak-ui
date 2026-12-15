@@ -14,6 +14,9 @@ const read = (name) => JSON.parse(readFileSync(new URL(`../fixtures/${name}`, im
 const sessions = read('sessions.json');
 const expected = read('sessions-expected.json');
 
+// each replays a whole recorded session, which takes 20 to 30 s while the other specs share the machine
+test.describe.configure({timeout: 60_000});
+
 for(const [name, lines] of Object.entries(sessions)){
 	test(`session: ${name}`, async({page, baseURL}) => {
 		expect(await replaySession(page, baseURL + '/', lines)).toEqual(expected[name]);

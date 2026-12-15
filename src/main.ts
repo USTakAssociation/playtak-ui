@@ -12,12 +12,19 @@ import {useSessionStore}from './features/session/store.ts';
 import {challenge}from './features/create-game/form.ts';
 import {connection}from './shared/connection/connection.ts';
 import {fetchRating}from './shared/ratings.ts';
+import {installStaleBuildReload}from './shared/stale-build.ts';
+import {useGameStore}from './features/game/store.ts';
 
 const pinia = createPinia();
 const router = makeRouter();
 createApp(App).use(pinia).use(router).mount('#app');
 installPageSettings(pinia);
 installTooltips();
+installStaleBuildReload(router, () => {
+	// an online game in play, not one watched or a scratch board
+	const game = useGameStore(pinia).data;
+	return !game.is_scratch && !game.observing && !game.is_game_end;
+});
 startGame();
 
 // the connection and the boards, whatever page the app opens on

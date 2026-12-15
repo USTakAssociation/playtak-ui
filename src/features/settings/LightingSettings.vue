@@ -5,30 +5,31 @@ import Button from '../../shared/ui/Button.vue';
 import Checkbox from '../../shared/ui/Checkbox.vue';
 import SettingsGroup from './SettingsGroup.vue';
 import {useSettingsStore}from './store.ts';
-import {defaults, type LightName}from './schema.ts';
+import {defaults, lightRanges, type LightName}from './schema.ts';
 
 const values = useSettingsStore().values;
 
 // lighting sliders, in order; the shadow light's only matter with shadows on
 interface Light{name: LightName; label: string; tip: string; min: number; max: number; step: number; unit: string}
-const light = (name: LightName, label: string, tip: string, min: number, max: number, step: number, unit: string): Light =>
-	({name, label, tip, min, max, step, unit});
+// the limits are the schema's, which a settings file is held to as well
+const light = (name: LightName, label: string, tip: string, step: number, unit: string): Light =>
+	({name, label, tip, ...lightRanges[name], step, unit});
 const lights = [
-	light('brightness', 'Brightness', 'How bright the whole scene is. With shadows off this sets the even, all-round light.', 20, 200, 5, '%'),
-	light('warmth', 'Light warmth', 'The color of the light, from cool blue on the left to warm orange on the right.', -100, 100, 5, ''),
-	light('table', 'Table brightness', 'How bright the table\'s wood is. Lower it if the table looks washed out.', 10, 150, 5, '%')
+	light('brightness', 'Brightness', 'How bright the whole scene is. With shadows off this sets the even, all-round light.', 5, '%'),
+	light('warmth', 'Light warmth', 'The color of the light, from cool blue on the left to warm orange on the right.', 5, ''),
+	light('table', 'Table brightness', 'How bright the table\'s wood is. Lower it if the table looks washed out.', 5, '%')
 ];
-const exposure = light('exposure', 'Exposure', 'Overall exposure, like a camera\'s. Shown when tone mapping is on.', 20, 200, 5, '%');
+const exposure = light('exposure', 'Exposure', 'Overall exposure, like a camera\'s. Shown when tone mapping is on.', 5, '%');
 const shadowLights = [
-	light('shadow', 'Shadow strength', 'How dark shadows are compared with the lit areas.', 50, 300, 5, '%'),
-	light('softness', 'Shadow softness', 'How blurred the edges of shadows are, from crisp to soft.', 1, 15, 1, ''),
-	light('fill', 'Fill light', 'The soft all-round light that reaches piece sides and shadows. Raise it to lift dark sides without brightening the tops.', 0, 300, 5, '%'),
-	light('angle', 'Light angle', 'How far the main light leans from straight overhead. A bigger angle gives longer shadows.', 0, 60, 5, '°'),
-	light('direction', 'Light direction', 'Which side of the board the main light shines from. Only noticeable when the light angle is above 0°.', 0, 355, 5, '°')
+	light('shadow', 'Shadow strength', 'How dark shadows are compared with the lit areas.', 5, '%'),
+	light('softness', 'Shadow softness', 'How blurred the edges of shadows are, from crisp to soft.', 1, ''),
+	light('fill', 'Fill light', 'The soft all-round light that reaches piece sides and shadows. Raise it to lift dark sides without brightening the tops.', 5, '%'),
+	light('angle', 'Light angle', 'How far the main light leans from straight overhead. A bigger angle gives longer shadows.', 5, '°'),
+	light('direction', 'Light direction', 'Which side of the board the main light shines from. Only noticeable when the light angle is above 0°.', 5, '°')
 ];
 const topLights = [
-	light('point', 'Top light', 'A soft extra light above the board that brightens piece tops and the board. 0 turns it off.', 0, 40, 1, '×'),
-	light('height', 'Top light height', 'How high the top light sits above the board.', 100, 1500, 5, '')
+	light('point', 'Top light', 'A soft extra light above the board that brightens piece tops and the board. 0 turns it off.', 1, '×'),
+	light('height', 'Top light height', 'How high the top light sits above the board.', 5, '')
 ];
 
 function resetLighting(){

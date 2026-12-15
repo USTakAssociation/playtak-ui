@@ -142,6 +142,8 @@ export const useSessionStore = defineStore('session', () => {
 	}
 	function logOut(){
 		again = null;
+		// a retry still waiting would open one more connection after the log-out
+		stopRetrying();
 		for(const key of [...KEPT, 'isLoggedIn', 'guesttoken', 'guesttokendecay']){localStorage.removeItem(key);}
 		name.value = null;
 		rating.value = 0;
@@ -188,10 +190,7 @@ export const useSessionStore = defineStore('session', () => {
 		name.value = you;
 		notify('success', `You're logged in, ${you}!`);
 		document.title = 'Play Tak';
-		const yours = await fetchRating(you);
-		// logged out, or in as someone else, meanwhile
-		if(name.value !== you){return;}
-		rating.value = yours ?? 0;
+		// saved now, not after the rating: a slow ratings API, or a reload meanwhile, would lose them
 		if(asked?.keep && !you.startsWith('Guest')){
 			localStorage.setItem('keeploggedin', 'true');
 			localStorage.setItem('usr', asked.name);
@@ -203,6 +202,10 @@ export const useSessionStore = defineStore('session', () => {
 			localStorage.removeItem('guesttokendecay');
 		}
 		localStorage.setItem('isLoggedIn', 'true');
+		const yours = await fetchRating(you);
+		// logged out, or in as someone else, meanwhile
+		if(name.value !== you){return;}
+		rating.value = yours ?? 0;
 	}
 
 	// on load: a returning player skips the landing page if they chose to, and sees Play until the server answers

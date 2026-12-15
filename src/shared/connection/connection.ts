@@ -31,7 +31,10 @@ export class Connection{
 		const socket = new WebSocket(this.url(), 'binary');
 		socket.binaryType = 'arraybuffer';
 		this.socket = socket;
+		// a socket replaced while still closing (log out, then straight back in) has no say in the new session
+		const current = () => this.socket === socket;
 		socket.onopen = () => {
+			if(!current()){return;}
 			const pending = this.pending;
 			this.pending = null;
 			pending?.();
@@ -41,6 +44,7 @@ export class Connection{
 			console.error(`Connection error on ${socket.url} (readyState ${socket.readyState})`);
 		};
 		socket.onmessage = (message: MessageEvent<ArrayBuffer | string>) => {
+			if(!current()){return;}
 			const text = typeof message.data === 'string' ? message.data : this.decoder.decode(message.data);
 			const line = text.replace(/[\n\r]+$/, '');
 			const event = parse(line);
@@ -48,6 +52,7 @@ export class Connection{
 		};
 		socket.onclose = (event) => {
 			console.warn(`Connection closed: code=${event.code} reason=${event.reason || '(none)'} wasClean=${event.wasClean}`);
+			if(!current()){return;}
 			this.pending = null;
 			for(const listener of this.closeListeners){listener(event);}
 		};

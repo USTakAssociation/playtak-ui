@@ -55,6 +55,17 @@ describe('settings from a file', () => {
 		})).toEqual({sound: false, theme: null, hoverText: null, lighting: {...defaults().lighting, angle: 30}, settingsGroups: {a: true}});
 		expect(validate([1])).toEqual({});
 	});
+
+	it('holds numbers to their sliders\' limits, menu indexes whole, and drops ones that aren\'t numbers at all', () => {
+		expect(validate({
+			chatWidth: 5000, pieceSize: 1, animationSpeed: 2.5, aniso: 2.6, renderScale: -3, perspective: Infinity,
+			lighting: {brightness: 9999, warmth: -500, height: 300}
+		})).toEqual({
+			chatWidth: 500, pieceSize: 40, animationSpeed: 2.5, aniso: 3, renderScale: 0,
+			lighting: {...defaults().lighting, brightness: 200, warmth: -100, height: 300}
+		});
+		expect(migrate({chat_size: '9', light_softness: '99'})).toEqual({chatWidth: 100, lighting: {...defaults().lighting, softness: 15}});
+	});
 });
 
 describe('settings store', () => {
