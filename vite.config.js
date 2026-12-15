@@ -1,9 +1,54 @@
 import {defineConfig}from 'vite';
 import vue from '@vitejs/plugin-vue';
 import {VitePWA}from 'vite-plugin-pwa';
+import {createHash}from 'node:crypto';
+
+// The Content Security Policy: where the page may load scripts, connect, and embed frames from, so script a
+// message or an API response sneaks in doesn't run. Inline scripts (the analytics snippets) run only by their
+// hash, which the build works out, so a change to one needs nothing here.
+const CSP = {
+	'default-src': ["'self'"],
+	'script-src': ["'self'", 'https://www.googletagmanager.com', 'https://js-agent.newrelic.com'],
+	// Vue writes style attributes, and its static markup carries them
+	'style-src': ["'self'", "'unsafe-inline'"],
+	// custom pieces and textures are data: and blob: URLs
+	'img-src': ["'self'", 'data:', 'blob:', 'https://*.google-analytics.com', 'https://*.googletagmanager.com'],
+	'font-src': ["'self'", 'data:'],
+	'connect-src': ["'self'", 'data:', 'blob:',
+		// the game server and the API (api.playtak.com, api.beta.playtak.com)
+		'https://*.playtak.com', 'wss://playtak.com', 'wss://*.playtak.com',
+		'https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.googletagmanager.com', 'https://bam.nr-data.net',
+		// a local server, as development and the e2e build use (src/shared/api.ts, connection.ts)
+		'http://localhost:9998', 'ws://localhost:9999', 'http://127.0.0.1:9998', 'ws://127.0.0.1:9999'],
+	// the 2D board
+	'frame-src': ['https://ptn.ninja', 'https://next.ptn.ninja'],
+	'media-src': ["'self'"],
+	'worker-src': ["'self'"],
+	'manifest-src': ["'self'"],
+	'object-src': ["'none'"],
+	'base-uri': ["'self'"],
+	'form-action': ["'self'"]
+};
 
 export default defineConfig({
 	plugins: [vue(), {
+		// the CSP as the page's first meta tag, with a hash for each inline script; builds only, as the dev
+		// server's own inline scripts and hot reload would need more let through
+		name: 'content-security-policy',
+		apply: 'build',
+		transformIndexHtml: {
+			order: 'post',
+			handler(html){
+				const hashes = [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)]
+					.map(([, body]) => `'sha256-${createHash('sha256').update(body).digest('base64')}'`);
+				const policy = Object.entries({...CSP, 'script-src': [...CSP['script-src'], ...hashes]})
+					.map(([name, sources]) => `${name} ${sources.join(' ')}`).join('; ');
+				const charset = '<meta charset="utf-8" />';
+				if(!html.includes(charset)){throw new Error(`content-security-policy: ${charset} not found in index.html`);}
+				return html.replace(charset, `${charset}\n\t\t<meta http-equiv="Content-Security-Policy" content="${policy}" />`);
+			}
+		}
+	}, {
 		// Google Analytics and New Relic load in production builds only
 		name: 'no-analytics-in-dev',
 		apply: 'serve',

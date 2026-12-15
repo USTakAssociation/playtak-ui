@@ -33,7 +33,8 @@ export function dates({start_date: start, end_date: end}: TakEvent){
 	return start && end ? `${start} - ${end}` : start || end || 'TBD';
 }
 
+// only web links: the API's text goes into href, where a javascript: one would run when clicked
 export function links(event: TakEvent): [string, string][]{
 	const all: [string, string | undefined][] = [['Details', event.details], ['Registration', event.registration], ['Standings', event.standings]];
-	return all.filter((link): link is [string, string] => !!link[1]);
+	return all.filter((link): link is [string, string] => /^https?:\/\//i.test(link[1] ?? ''));
 }
