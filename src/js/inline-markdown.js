@@ -29,16 +29,14 @@ function inlineMarkdown(text){
 	// ~~strikethrough~~
 	html = html.replace(/~~(.+?)~~/g, "<del>$1</del>");
 
-	// [text](url)
+	// [text](url) and bare URLs, in one pass so a link's markup is never scanned again, and with no whitespace in
+	// a link's URL: otherwise a second URL in a link's URL gets its own <a href=", which ends the first's href
+	// early and lets the rest of the message add attributes (like onmouseover) to the link.
 	html = html.replace(
-		/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,
-		'<a href="$2" target="_blank" rel="noopener">$1</a>'
-	);
-
-	// Bare URLs (not already inside a markdown link)
-	html = html.replace(
-		/(^|[\s(])(https?:\/\/[^\s<)]+)/g,
-		'$1<a href="$2" target="_blank" rel="noopener">$2</a>'
+		/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(^|[\s(])(https?:\/\/[^\s<)]+)/g,
+		(match, text, url, before, bare) => url
+			? '<a href="' + url + '" target="_blank" rel="noopener">' + text + '</a>'
+			: before + '<a href="' + bare + '" target="_blank" rel="noopener">' + bare + '</a>'
 	);
 
 	// Newlines
