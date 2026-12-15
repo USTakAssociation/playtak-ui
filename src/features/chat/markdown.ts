@@ -17,9 +17,12 @@ export function inlineMarkdown(text: string): string{
 		.replace(/\*(.+?)\*/g, '<em>$1</em>')
 		.replace(/__(.+?)__/g, '<u>$1</u>')
 		.replace(/~~(.+?)~~/g, '<del>$1</del>')
-		.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
-		// bare URLs, not those already inside a link
-		.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>')
+		// [text](url) and bare URLs, in one pass so a link's markup is never scanned again, and with no whitespace
+		// in a link's URL: otherwise a second URL in a link's URL gets its own <a href=", which ends the first's
+		// href early and lets the rest of the message add attributes (like onmouseover) to the link
+		.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(^|[\s(])(https?:\/\/[^\s<)]+)/g, (_, text, url, before, bare) => url
+			? `<a href="${url}" target="_blank" rel="noopener">${text}</a>`
+			: `${before}<a href="${bare}" target="_blank" rel="noopener">${bare}</a>`)
 		.replace(/\n/g, '<br>');
 }
 
@@ -31,5 +34,7 @@ export function messageHtml(text: string, myName: string): string{
 	const count = (s: string) => s.split(myName).length - 1;
 	if(count(text) !== count(html) || !html.includes(myName)){return html;}
 	const name = myName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-	return html.replace(new RegExp(`(^|[^\\w\\d])(${name})(?=$|[^\\w\\d])`, 'g'), '$1<span class="chatmyname">$2</span>');
+	const word = new RegExp(`(^|[^\\w\\d])(${name})(?=$|[^\\w\\d])`, 'g');
+	// only in the text between tags, never inside a tag's attributes
+	return html.replace(/(<(?:[^>"]|"[^"]*")*>)|[^<]+/g, (part, tag) => tag ?? part.replace(word, '$1<span class="chatmyname">$2</span>'));
 }
