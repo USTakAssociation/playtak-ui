@@ -21,18 +21,34 @@ for f in "${KEEP[@]}"; do
 	tar_keep+=(--exclude "./$f")
 done
 
-# Earlier builds' files in assets/ stay this many days: a page opened before a deploy still loads its own
-# build's chunks (a page, the 3D board). Their names are hashed, so no two builds share one by mistake.
+# Earlier builds' files in assets/ stay this many days after their build stops being live: a page opened before
+# a deploy still loads its own build's chunks (a page, the 3D board). Their names are hashed, so no two builds
+# share one by mistake. assets/.live lists the live build's own files, so the next deploy knows what it retires.
 assets_kept_days=7
 
 # the site dir made the same as <from>; -I copies every file, even one whose size and time match the live one
 replace(){
-	sudo rsync -a -I --delete --filter 'P /assets/**' "${rsync_keep[@]}" "$1/" "$dir/"
-	# a file keeps its build's time, so an earlier build's go once old enough, never one of the build just put
-	# live (an old one, on a rollback); then .gz copies left without theirs
+	local from=$1
+	# the build going live lists its files; a backup put back on a rollback already has its list from then
+	if [ -d "$from/assets" ] && [ ! -f "$from/assets/.live" ]; then
+		(cd "$from/assets" && find . -type f ! -name '*.gz' | sed 's|^\./||' | sort) | sudo tee "$from/assets/.live" > /dev/null
+	fi
+	# the live build's files the incoming one doesn't have retire now: their days count from today, not from when
+	# their build was made (it may have been live for weeks)
+	if [ -f "$dir/assets/.live" ]; then
+		while IFS= read -r f; do
+			if [ -n "$f" ] && ! grep -qxF -- "$f" "$from/assets/.live" 2> /dev/null; then
+				sudo touch -c "$dir/assets/$f" "$dir/assets/$f.gz"
+			fi
+		done < "$dir/assets/.live"
+	fi
+	sudo rsync -a -I --delete --filter 'P /assets/**' "${rsync_keep[@]}" "$from/" "$dir/"
+	# a site from before .live (a rollback that far) has no list; the outgoing one's would be wrong
+	if [ ! -f "$from/assets/.live" ]; then sudo rm -f "$dir/assets/.live"; fi
+	# retired files go once old enough, never the live build's; then .gz copies left without theirs
 	if [ -d "$dir/assets" ]; then
-		sudo find "$dir/assets" -type f ! -name '*.gz' -mtime +"$assets_kept_days" \
-			-exec sh -c '[ -e "$2/${1#"$3"/}" ] || rm -f "$1"' _ {} "$1" "$dir" \;
+		sudo find "$dir/assets" -type f ! -name '*.gz' ! -name .live -mtime +"$assets_kept_days" \
+			-exec sh -c 'grep -qxF -- "${1#"$2"/assets/}" "$2/assets/.live" 2> /dev/null || rm -f "$1"' _ {} "$dir" \;
 		sudo find "$dir/assets" -type f -name '*.gz' -exec sh -c '[ -e "${1%.gz}" ] || rm -f "$1"' _ {} \;
 	fi
 	bash "$gz"
