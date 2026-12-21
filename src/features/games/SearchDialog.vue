@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The games search: an ID or IDs, the players, result, size, type, the days, and mirror (the players and the
+// The games search: an ID or IDs, the players, result, size, komi, type, the days, and mirror (the players and the
 // result matched from either side).
 // It opens on the search shown and sends a new one; the page puts it in the URL.
 import {computed, ref, watch}from 'vue';
@@ -31,6 +31,9 @@ function find(){
 	emit('find', trimmed as unknown as Search);
 	hideDialog(ID);
 }
+
+// half flats, shown in flats as Create Game does
+const KOMIS = ['0', '½', '1', '1½', '2', '2½', '3', '3½', '4'];
 
 const RESULTS = [
 	{group: 'White wins', options: [['X-0', 'Any win'], ['R-0', 'Road win'], ['F-0', 'Flat win'], ['1-0', 'Win by default']]},
@@ -69,6 +72,12 @@ const RESULTS = [
 					<Select id="games-search-size" v-model="form.size">
 						<option value="">Any</option>
 						<option v-for="n in [3, 4, 5, 6, 7, 8]" :key="n" :value="String(n)">{{ n }}x{{ n }}</option>
+					</Select>
+				</Field>
+				<Field label="Komi" for="games-search-komi">
+					<Select id="games-search-komi" v-model="form.komi">
+						<option value="">Any</option>
+						<option v-for="(label, half) in KOMIS" :key="half" :value="String(half)">{{ label }}</option>
 					</Select>
 				</Field>
 				<Field label="Type" for="games-search-type">

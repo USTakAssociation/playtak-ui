@@ -94,5 +94,8 @@ describe('the games search', () => {
 		expect(searchParams(emptySearch())).toEqual({mirror: 'true'});
 		expect(searchParams({...emptySearch(), player_white: 'bob', size: '6', from: '2024-01-01', mirror: false}))
 			.toEqual({player_white: 'bob', size: '6', date: `>${Date.UTC(2024, 0, 1) - 1}`});
+		// komi in half flats, and 0 is a filter, not "any"
+		expect(searchParams({...emptySearch(), komi: '4'})).toEqual({komi: '4', mirror: 'true'});
+		expect(searchParams({...emptySearch(), komi: '0'})).toEqual({komi: '0', mirror: 'true'});
 	});
 });

@@ -49,14 +49,16 @@ export interface Search{
 	player_black: string;
 	game_result: string;
 	size: string;
+	// half flats, as the API takes it: 4 is a komi of 2
+	komi: string;
 	type: string;
 	from: string;
 	to: string;
 	mirror: boolean;
 }
 
-export const SEARCH_KEYS = ['id', 'player_white', 'player_black', 'game_result', 'size', 'type', 'from', 'to'] as const;
-export const emptySearch = (): Search => ({id: '', player_white: '', player_black: '', game_result: '', size: '', type: '', from: '', to: '', mirror: true});
+export const SEARCH_KEYS = ['id', 'player_white', 'player_black', 'game_result', 'size', 'komi', 'type', 'from', 'to'] as const;
+export const emptySearch = (): Search => ({id: '', player_white: '', player_black: '', game_result: '', size: '', komi: '', type: '', from: '', to: '', mirror: true});
 export const PAGE_SIZES = [25, 50, 100, 250];
 export const DEFAULT_PAGE_SIZE = 50;
 

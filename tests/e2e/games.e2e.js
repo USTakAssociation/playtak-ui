@@ -37,13 +37,13 @@ test.beforeEach(async({page, context}) => {
 		}
 		const q = url.searchParams;
 		asked.push(Object.fromEntries(q));
-		// the filters the tests use: a player (either side with mirror), size, and a ms range
+		// the filters the tests use: a player (either side with mirror), size, komi, and a ms range
 		const mirror = q.get('mirror') === 'true';
 		let list = games.filter((g) => {
 			const white = q.get('player_white'), black = q.get('player_black');
 			const plays = (side, name) => !name || g[`player_${side}`] === name || (mirror && g[`player_${side === 'white' ? 'black' : 'white'}`] === name);
 			const [from, to] = (q.get('date') ?? '').split('-').map(Number);
-			return plays('white', white) && plays('black', black) && (!q.get('size') || g.size === Number(q.get('size')))
+			return plays('white', white) && plays('black', black) && (!q.get('size') || g.size === Number(q.get('size'))) && (!q.get('komi') || g.komi === Number(q.get('komi')))
 				&& (!q.get('date') || (g.date >= from && g.date <= to));
 		});
 		const limit = Number(q.get('limit')), pageNum = Number(q.get('page'));
@@ -84,18 +84,21 @@ test('the search dialog: its fields go to the URL and the API, the dates as a ms
 	await dialog.locator('#games-search-id').fill('');
 	await dialog.locator('#games-search-white').fill(' alice ');
 	await dialog.locator('#games-search-size').selectOption('6');
+	// komi 0 is a filter too, not "any"
+	await dialog.locator('#games-search-komi').selectOption('0');
 	await dialog.locator('#games-search-dates-from').fill('2024-02-01');
 	await dialog.locator('#games-search-dates-to').fill('2024-02-29');
 	await dialog.locator('#games-search-mirror').uncheck();
 	await dialog.locator('button[type="submit"]').click();
 	await expect(dialog).toBeHidden();
-	await expect(page).toHaveURL(/\/games\?player_white=alice&size=6&from=2024-02-01&to=2024-02-29&mirror=false$/);
-	await expect.poll(() => asked.at(-1)).toEqual({player_white: 'alice', size: '6', date: `${Date.UTC(2024, 1, 1)}-${Date.UTC(2024, 2, 1) - 1}`, limit: '50', page: '0'});
+	await expect(page).toHaveURL(/\/games\?player_white=alice&size=6&komi=0&from=2024-02-01&to=2024-02-29&mirror=false$/);
+	await expect.poll(() => asked.at(-1)).toEqual({player_white: 'alice', size: '6', komi: '0', date: `${Date.UTC(2024, 1, 1)}-${Date.UTC(2024, 2, 1) - 1}`, limit: '50', page: '0'});
 	// 6x6 games with alice as white in February: ids 33, 39, 45, 51, 57
 	await expect.poll(() => ids(page)).toEqual([57, 51, 45, 39, 33]);
 	await page.getByRole('button', {name: 'Search', exact: true}).click();
 	await expect(dialog.locator('#games-search-white')).toHaveValue('alice');
 	await expect(dialog.locator('#games-search-dates-to')).toHaveValue('2024-02-29');
+	await expect(dialog.locator('#games-search-komi')).toHaveValue('0');
 	await expect(dialog.locator('#games-search-mirror')).not.toBeChecked();
 	await dialog.getByRole('button', {name: 'Cancel'}).click();
 	await page.getByRole('button', {name: 'Clear search'}).click();
