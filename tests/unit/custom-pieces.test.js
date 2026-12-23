@@ -55,6 +55,15 @@ describe('fitModel', () => {
 	it('rejects a model with no size', () => {
 		expect(() => fitModel(new THREE.Group(), 60, 15, 60)).toThrow('no size');
 	});
+
+	it('rejects a model whose transforms overflow to an infinite size, which would fit at a scale of 0', () => {
+		const inner = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2));
+		inner.scale.setScalar(1e200);
+		const outer = new THREE.Group();
+		outer.scale.setScalar(1e200);
+		outer.add(inner);
+		expect(() => fitModel(outer, 60, 15, 60)).toThrow('no size');
+	});
 });
 
 describe('customPieceSlot', () => {
