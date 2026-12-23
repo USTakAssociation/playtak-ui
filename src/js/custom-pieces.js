@@ -48,6 +48,8 @@ async function parseCustomPieces(buffer){
 			// keep the transforms of any parents it had in the file
 			const copy = THREE.SkeletonUtils.clone(node);
 			node.matrixWorld.decompose(copy.position, copy.quaternion, copy.scale);
+			// fit a trial copy now, so a model that can't be fitted (no size, bones outside the object) is never saved
+			fitModel(THREE.SkeletonUtils.clone(copy), ...customPieceSlot(name));
 			pieces[name] = copy;
 		}
 	}

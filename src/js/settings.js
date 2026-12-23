@@ -215,7 +215,7 @@ function setLighting(name, value, save = true){
 // Uploaded piece images are saved under their own names, which customPieces lists.
 const notSettings = ['usr', 'token', 'keeploggedin', 'isLoggedIn', 'guesttoken', 'guesttokendecay',
 	'currentGame', 'current-game-settings', 'current-game-data', '__nr_flags',
-	'customPieces', 'boardOverlay', 'borderTexture'];
+	'customPieces', 'boardOverlay', 'borderTexture', 'piecetexture0', 'piecetexture1'];
 
 // Whether a saved value is a setting, as opposed to the login, the game or an upload
 function isSetting(key){
@@ -262,8 +262,14 @@ function importSettings(file){
 		let settings;
 		try{settings = JSON.parse(text);}
 		catch(e){settings = null;}
-		if(!settings || typeof settings !== 'object' || Array.isArray(settings)){
-			alert('That file is not a settings file exported from Playtak.');
+		// the settings read back as JSON must parse, or the board fails to start on every load
+		const parses = (key) => {
+			try{JSON.parse(settings[key]); return true;}
+			catch(e){return false;}
+		};
+		if(!settings || typeof settings !== 'object' || Array.isArray(settings)
+			|| !['2d-custom-theme', 'show_last_move_highlight'].every((key) => !(key in settings) || parses(key))){
+			alert('danger', 'That file is not a settings file exported from Playtak.');
 			return;
 		}
 		forgetAllSettings();
@@ -290,6 +296,9 @@ function resetLighting(){
 		localStorage.removeItem(`light_${name}`);
 		setLighting(name, document.getElementById(`light-${name}-slider`).defaultValue, false);
 	}
+	localStorage.removeItem('shadows_enabled');
+	shadowsEnabled = document.getElementById('shadows-checkbox').checked = true;
+	showShadowLightSettings();
 	localStorage.removeItem('light_follows_camera');
 	toggleLightFollowsCamera(false, false);
 	localStorage.removeItem('tone_mapping');

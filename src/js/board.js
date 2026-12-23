@@ -226,7 +226,8 @@ function updateContactShadows(){
 			patch.ispassive = true;
 		}
 		if(patch.parent !== scene){scene.add(patch);}
-		patch.visible = resting && shadowsEnabled;
+		// hidden pieces (outside an inspected stack) take their patch with them
+		patch.visible = resting && shadowsEnabled && piece.visible;
 		if(!patch.visible){continue;}
 		patch.material = contactShadowMaterial(width, depth, piece.iscapstone);
 		patch.material.opacity = opacity;

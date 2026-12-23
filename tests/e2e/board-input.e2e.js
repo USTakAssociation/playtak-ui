@@ -229,7 +229,8 @@ test('Reset lighting puts every lighting setting back to its default and forgets
 	const state = () => page.evaluate(() => [
 		lightBrightness, shadowStrength, lightAngle, lightDirection, pointLightStrength, light_position[1], lightFollowsCamera,
 		document.getElementById('light-angle-value').textContent,
-		Object.keys(localStorage).filter((k) => k.startsWith('light_')).length
+		Object.keys(localStorage).filter((k) => k.startsWith('light_') || k === 'shadows_enabled').length,
+		shadowsEnabled, document.getElementById('shadows-checkbox').checked
 	]);
 	const defaults = await state();
 	await page.evaluate(() => {
@@ -240,11 +241,12 @@ test('Reset lighting puts every lighting setting back to its default and forgets
 		setLighting('point', '5');
 		setLighting('height', '400');
 		toggleLightFollowsCamera(true);
+		document.getElementById('shadows-checkbox').click();
 	});
 	expect(await state()).not.toEqual(defaults);
 	// the settings panel is closed, so click the hidden button from the page
 	await page.locator('[onclick="resetLighting()"]').evaluate((b) => b.click());
-	expect(await state()).toEqual([1, 1, 0, 0, 1, 800, false, '0°', 0]);
+	expect(await state()).toEqual([1, 1, 0, 0, 1, 800, false, '0°', 0, true, true]);
 	expect(await state()).toEqual(defaults);
 });
 
@@ -309,6 +311,14 @@ test('settings export to a file and import back, but an import never touches the
 	expect(await page.evaluate(() => ['light_angle', 'light_direction', 'usr', 'token'].map((k) => localStorage.getItem(k))))
 		.toEqual([null, '90', 'someone', null]);
 	expect(await page.evaluate(() => lightDirection)).toBe(90);
+
+	// a file whose 2D theme does not parse is refused, and the settings stay as they were
+	await page.locator('#import-settings-input').setInputFiles({
+		name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({'2d-custom-theme': '{'}))
+	});
+	await expect(page.locator('#alert-text')).toHaveText('That file is not a settings file exported from Playtak.');
+	expect(await page.evaluate(() => [localStorage.getItem('light_direction'), localStorage.getItem('2d-custom-theme')]))
+		.toEqual(['90', null]);
 });
 
 test('switching to 2D and back before any game clock has arrived throws no error', async({page}) => {
@@ -342,7 +352,8 @@ test('switching back to 3D shows the game straight away, with one render loop', 
 			resolve(frames);
 		}, 1000);
 	}));
-	// one loop runs once a frame; a second loop would double it
+	// one loop runs once a frame; a second loop would double it, and none would leave it at 0
+	expect(framesPerSecond).toBeGreaterThan(0);
 	expect(framesPerSecond).toBeLessThan(90);
 });
 

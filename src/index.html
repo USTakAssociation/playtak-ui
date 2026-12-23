@@ -1045,11 +1045,9 @@
 					</form>
 					<div class="reset-all-settings">
 						<button type="button" class="btn btn-pill btn-secondary" onclick="exportSettings()" data-toggle="tooltip" data-placement="top" title="Save all your settings to a file you can share, or keep as a backup.">Export settings</button>
-						<!-- a label, so clicking it opens the file picker of the hidden input inside it -->
-						<label class="btn btn-pill btn-secondary mb-0 d-inline-flex align-items-center" data-toggle="tooltip" data-placement="top" title="Load settings from an exported file. Replaces all your settings, but keeps your login, the game in progress and anything you uploaded.">
-							Import settings
-							<input type="file" id="import-settings-input" accept=".json,application/json" hidden onchange="importSettings(this.files[0]); this.value = '';" />
-						</label>
+						<!-- a button, not a label, so it can be reached with the keyboard; it opens the hidden input's file picker -->
+						<button type="button" class="btn btn-pill btn-secondary" onclick="document.getElementById('import-settings-input').click()" data-toggle="tooltip" data-placement="top" title="Load settings from an exported file. Replaces all your settings, but keeps your login, the game in progress and anything you uploaded.">Import settings</button>
+						<input type="file" id="import-settings-input" accept=".json,application/json" hidden onchange="importSettings(this.files[0]); this.value = '';" />
 						<button type="button" class="btn btn-pill btn-secondary" onclick="resetAllSettings()" data-toggle="tooltip" data-placement="top" title="Put every setting back to its default and reload. Keeps your login, the game in progress and anything you uploaded.">Reset all settings</button>
 					</div>
 				</div>
