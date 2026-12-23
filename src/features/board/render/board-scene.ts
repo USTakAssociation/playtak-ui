@@ -578,7 +578,8 @@ export class BoardScene{
 				this.contactShadows.set(e, patch);
 			}
 			if(patch.parent !== this.scene){this.scene.add(patch);}
-			patch.visible = resting && shadows;
+			// pieces hidden outside an inspected stack take their patch with them
+			patch.visible = resting && shadows && !w.has(e, 'hidden');
 			if(!patch.visible){continue;}
 			patch.material = this.contactMaterial(width, depth, kind === 'cap');
 			(patch.material as MeshBasicMaterial).opacity = opacity;

@@ -46,6 +46,8 @@ export async function parse(buffer: ArrayBuffer): Promise<Parsed>{
 			// keep the transforms of any parents it had in the file
 			const copy = SkeletonUtils.clone(node);
 			node.matrixWorld.decompose(copy.position, copy.quaternion, copy.scale);
+			// a trial fit (any box: only a size of zero or bones outside the object fail), so a model that can't be fitted is never saved
+			fitModel(SkeletonUtils.clone(copy), 1, 1, 1);
 			pieces[name] = copy;
 		}
 	}

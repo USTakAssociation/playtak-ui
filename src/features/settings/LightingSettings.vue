@@ -36,6 +36,7 @@ function resetLighting(){
 	values.lighting = defaults().lighting;
 	values.lightFollowsCamera = false;
 	values.toneMapping = 'NoToneMapping';
+	values.shadows = true;
 }
 </script>
 

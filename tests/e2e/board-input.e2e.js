@@ -233,7 +233,7 @@ test('Reset lighting puts every lighting setting back to its default', async({pa
 		const l = boardProbe.lighting();
 		return [l.brightness, l.shadow, l.angle, l.direction, l.point, l.height, l.followsCamera,
 			document.getElementById('light-angle-value').textContent,
-			JSON.stringify(playtakSettings.get('lighting'))];
+			JSON.stringify(playtakSettings.get('lighting')), playtakSettings.get('shadows')];
 	});
 	const defaults = await state();
 	await page.evaluate(() => {
@@ -244,11 +244,12 @@ test('Reset lighting puts every lighting setting back to its default', async({pa
 		playtakSettings.setLight('point', Number('5'));
 		playtakSettings.setLight('height', Number('400'));
 		playtakSettings.set('lightFollowsCamera', true);
+		playtakSettings.set('shadows', false);
 	});
 	expect(await state()).not.toEqual(defaults);
 	// the settings panel is closed, so click the hidden button from the page
 	await page.locator('button', {hasText: 'Reset lighting'}).evaluate((b) => b.click());
-	expect(await state()).toEqual([1, 1, 0, 0, 1, 800, false, '0°', defaults[8]]);
+	expect(await state()).toEqual([1, 1, 0, 0, 1, 800, false, '0°', defaults[8], true]);
 	expect(await state()).toEqual(defaults);
 });
 
@@ -361,6 +362,8 @@ test('switching back to 3D shows the game straight away, with one render loop', 
 		}, 1000);
 	}));
 	// one loop runs once a frame; a second loop would double it
+	// none would leave it at 0
+	expect(framesPerSecond).toBeGreaterThan(0);
 	expect(framesPerSecond).toBeLessThan(90);
 });
 

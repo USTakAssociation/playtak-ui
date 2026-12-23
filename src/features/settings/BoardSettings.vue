@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // The drawer's board pane: the 2D/3D switch, the settings of the board in use, and the settings files.
+import {ref}from 'vue';
 import Button from '../../shared/ui/Button.vue';
 import NinjaBoardSettings from './NinjaBoardSettings.vue';
 import Board3DSettings from './Board3DSettings.vue';
@@ -9,6 +10,7 @@ import {setBoardMode}from '../board/boards.ts';
 import {notify}from '../../shared/notify.ts';
 
 const settings = useSettingsStore();
+const importInput = ref<HTMLInputElement | null>(null);
 
 function exportSettings(){
 	const link = document.createElement('a');
@@ -60,11 +62,9 @@ function resetAllSettings(){
 	</form>
 	<div class="board-settings__reset">
 		<Button pill type="button" data-toggle="tooltip" data-placement="top" title="Save all your settings to a file you can share, or keep as a backup." @click="exportSettings">Export settings</Button>
-		<!-- a label, so clicking it opens the file picker of the hidden input inside it -->
-		<Button tag="label" pill class="margin--0 display--inline-flex align-items--center" data-toggle="tooltip" data-placement="top" title="Load settings from an exported file. Replaces all your settings, but keeps your login, the game in progress and anything you uploaded.">
-			Import settings
-			<input id="import-settings-input" type="file" accept=".json,application/json" hidden @change="importSettings">
-		</Button>
+		<!-- a button, not a label, so the keyboard reaches it; it opens the hidden input's file picker -->
+		<Button pill type="button" data-toggle="tooltip" data-placement="top" title="Load settings from an exported file. Replaces all your settings, but keeps your login, the game in progress and anything you uploaded." @click="importInput?.click()">Import settings</Button>
+		<input id="import-settings-input" ref="importInput" type="file" accept=".json,application/json" hidden @change="importSettings">
 		<Button pill type="button" data-toggle="tooltip" data-placement="top" title="Put every setting back to its default and reload. Keeps your login, the game in progress and anything you uploaded." @click="resetAllSettings">Reset all settings</Button>
 	</div>
 </template>
