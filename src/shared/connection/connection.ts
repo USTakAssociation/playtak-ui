@@ -1,6 +1,11 @@
 // The WebSocket to the Tak server: each line in becomes a typed event for listeners; no page access.
 import {parse, type ServerEvent}from '../protocol/protocol.ts';
 
+// a socket still opening after this is replaced by a fresh one: a handshake the network stalls can wait
+// minutes for the browser to fail it. A healthy one takes well under a second, even from far away; on a
+// lossy line a fresh try beats waiting out the old one's resends (1s, then 3s, then 7s).
+export const CONNECT_MS = 5000;
+
 export type EventListener = (event: ServerEvent, line: string) => void;
 export type CloseListener = (event: CloseEvent) => void;
 
@@ -33,6 +38,15 @@ export class Connection{
 		this.socket = socket;
 		// a socket replaced while still closing (log out, then straight back in) has no say in the new session
 		const current = () => this.socket === socket;
+		setTimeout(() => {
+			if(!current() || socket.readyState !== WebSocket.CONNECTING){return;}
+			console.warn(`Connection to ${socket.url} still opening after ${CONNECT_MS / 1000}s; trying again`);
+			// never opened, so nothing listening has a session to lose: no close event, and a log-in waiting goes on the new one
+			socket.onopen = socket.onerror = socket.onmessage = socket.onclose = null;
+			socket.close();
+			this.socket = null;
+			this.connect();
+		}, CONNECT_MS);
 		socket.onopen = () => {
 			if(!current()){return;}
 			const pending = this.pending;

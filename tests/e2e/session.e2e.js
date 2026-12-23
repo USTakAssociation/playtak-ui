@@ -186,7 +186,7 @@ test('"Connection lost" once per drop, not for each try that fails, and each try
 	expect(second - first).toBeLessThanOrEqual(10000);
 });
 
-test('a server that stops answering: "Server unresponsive", then dropped after 30 seconds and reconnected', async({page}) => {
+test('a server that stops answering: "Server unresponsive", then dropped at the check past 10 seconds and reconnected', async({page}) => {
 	await load(page, {clock: true});
 	await guestIn(page);
 	// the keepalive PING at 10 seconds goes unanswered
@@ -194,8 +194,12 @@ test('a server that stops answering: "Server unresponsive", then dropped after 3
 	await expect.poll(() => sent).toContain('PING');
 	await page.clock.runFor(4000);
 	await expect.poll(() => alertText(page)).toBe('Server unresponsive');
+	// still waiting at 8 seconds
+	await page.clock.runFor(4000);
+	expect(await alertText(page)).toBe('Server unresponsive');
 	expect(sockets.length).toBe(1);
-	await page.clock.runFor(28000);
+	// dropped at 12
+	await page.clock.runFor(4000);
 	await expect.poll(() => alertText(page)).toBe('Connection lost. Trying to reconnect...');
 	await page.clock.runFor(6000);
 	await expect.poll(() => sockets.length).toBe(2);

@@ -3,11 +3,12 @@ import {connection}from '../../shared/connection/connection.ts';
 import {notify}from '../../shared/notify.ts';
 
 // The keepalive PING keeps a reply due while the connection is quiet. "Server unresponsive" every
-// 4 seconds a command goes unanswered; after three PINGs' worth of silence the connection is dropped and
-// a fresh one logs back in. Longer than a deploy or a load spike usually stalls the server.
+// 4 seconds a command goes unanswered; at the first check past 10 seconds (12) the connection is dropped
+// and a fresh one logs back in, which gets your game back from the server's replay. A server stall that
+// long reconnects too; that costs a log-in, where waiting on a dead connection costs clock time.
 export const PING_MS = 10000;
 const UNRESPONSIVE_MS = 4000;
-const DEAD_MS = 3 * PING_MS;
+const DEAD_MS = 10000;
 let waiting: ReturnType<typeof setInterval> | null = null;
 
 function waitForReply(){

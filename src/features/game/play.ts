@@ -256,9 +256,28 @@ export function isWhitePieceToMove(): boolean{
 	return count % 2 === 0;
 }
 
+// your last move, and the plies before it: the server doesn't confirm moves, so one sent into a dead
+// connection is only missed once the game is back
+let lastSent: {id: number; ply: number; move: string} | null = null;
+
 export function sendMove(move: string): void{
-	if(data().is_scratch){return;}
-	send(commands.move(data().id, move));
+	const g = data();
+	if(g.is_scratch){return;}
+	lastSent = {id: g.id, ply: g.move_count, move};
+	send(commands.move(g.id, move));
+}
+
+// taking it back, so it must not be sent again
+export function forgetSentMove(): void{
+	lastSent = null;
+}
+
+// your last move, if the game the server just replayed stops short of it
+export function lostMove(): string | null{
+	const g = data();
+	// while the board switches the replay is still waiting, so the count is not the server's
+	if(!lastSent || boardSwitch.switching || lastSent.id !== g.id || lastSent.ply !== g.move_count || !checkIfMyMove()){return null;}
+	return lastSent.move;
 }
 
 // the 3D board's room beside the notation or the settings drawer

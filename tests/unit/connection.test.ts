@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it, vi}from 'vitest';
-import {Connection, serverUrl}from '../../src/shared/connection/connection.ts';
+import {CONNECT_MS, Connection, serverUrl}from '../../src/shared/connection/connection.ts';
 
 // a socket the test opens, feeds and closes by hand
 class FakeSocket{
@@ -144,5 +144,33 @@ describe('the connection', () => {
 		expect(connection.state).toBe(FakeSocket.CLOSED);
 		connection.connect();
 		expect(FakeSocket.last).not.toBe(dead);
+	});
+
+	it('replaces a socket still opening after CONNECT_MS with a fresh one, keeping the log-in waiting; an open one is kept', () => {
+		vi.useFakeTimers();
+		try{
+			const closed = vi.fn();
+			const login = vi.fn();
+			connection.onClose(closed);
+			connection.connect();
+			connection.whenOpen(login);
+			const stuck = FakeSocket.last;
+			vi.advanceTimersByTime(CONNECT_MS - 1);
+			expect(FakeSocket.last).toBe(stuck);
+			vi.advanceTimersByTime(1);
+			const fresh = FakeSocket.last;
+			expect(fresh).not.toBe(stuck);
+			expect(stuck.readyState).toBe(FakeSocket.CLOSED);
+			// it never opened, so no session was lost
+			expect(closed).not.toHaveBeenCalled();
+			fresh.open();
+			expect(login).toHaveBeenCalledOnce();
+			vi.advanceTimersByTime(CONNECT_MS);
+			expect(FakeSocket.last).toBe(fresh);
+			expect(connection.state).toBe(FakeSocket.OPEN);
+		}
+		finally{
+			vi.useRealTimers();
+		}
 	});
 });

@@ -144,3 +144,17 @@ test('a PTN Ninja that reloads itself gets the game back', async({page}) => {
 	await post(page, 'READY');
 	await expect.poll(async() => (await got(page)).map((m) => m.action)).toEqual(expect.arrayContaining(['SET_CURRENT_PTN', 'LAST']));
 });
+
+test('a move lost with the connection is sent again and put back on PTN Ninja\'s board', async({page}) => {
+	const START = 'Game Start 7 me vs bob white 5 600 10 0 0 21 1 0 0 0 0 0 0';
+	await loaded(page);
+	reply(START, 'Game#7 P A1', 'Game#7 P E5', 'Game#7 Timems 600000 600000');
+	await expect.poll(() => page.evaluate(() => gameData.move_count)).toBe(2);
+	await post(page, 'INSERT_PLY', 'c3');
+	await expect.poll(() => sent).toContain('Game#7 P C3');
+	await got(page);
+	reply(START, 'Game#7 P A1', 'Game#7 P E5', 'Game#7 Timems 590000 600000', 'Message Your game is resumed');
+	await expect.poll(() => sent.filter((l) => l === 'Game#7 P C3').length).toBe(2);
+	expect(await page.evaluate(() => gameData.move_count)).toBe(3);
+	expect((await got(page)).filter((m) => m.action === 'APPEND_PLY').map((m) => m.value)).toEqual(['A1', 'E5', 'C3']);
+});

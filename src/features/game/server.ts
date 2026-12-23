@@ -10,7 +10,7 @@ import {useSessionStore}from '../session/store.ts';
 import {useLobbyStore}from '../lobby/store.ts';
 import {usePanelsStore}from '../layout/panels.ts';
 import {board, type ServerMove}from '../board/board-api.ts';
-import {boardSwitch, clearNotationMenu, gameOver, handleGameOverState, initBoard, resetGameDataToDefault, undoMove, unobserve}from './play.ts';
+import {boardSwitch, clearNotationMenu, forgetSentMove, gameOver, handleGameOverState, initBoard, lostMove, resetGameDataToDefault, sendMove, undoMove, unobserve}from './play.ts';
 import {gotReply, PING_MS, send}from './send.ts';
 
 const game = () => useGameStore();
@@ -47,6 +47,23 @@ function chatResult(g: GameData){
 		g.lastShownMoveLabel = g.lastMoveLabel;
 	}
 	chat().insertMoveMarker(g.chatRoom!, g.result);
+}
+
+// a lost move was sent again before the welcome, whose alert would hide the news
+let tellResent = false;
+
+// sends your last move again if the server never got it, and puts it back on the board, as the server
+// doesn't echo your own moves
+function resendLostMove(): boolean{
+	const move = lostMove();
+	if(!move){return false;}
+	sendMove(move);
+	server.processGameMove(parse(commands.move(data().id, move)) as ServerMove);
+	return true;
+}
+
+function notifyResent(){
+	notify('info', 'Your last move hadn\'t reached the server, so it was sent again.');
 }
 
 const SESSION_EVENTS = ['registered', 'registrationError', 'resetTokenError', 'authenticationFailure', 'wrongPassword', 'alreadyLoggedIn',
@@ -228,8 +245,15 @@ export const server = {
 			case 'welcome':
 				// the server replays your own game on login; a watched one must be asked for
 				if(g.awaiting_reconnect && g.observing){server.send(commands.observe(g.id));}
+				if(tellResent){notifyResent();}
+				tellResent = false;
 				break;
 			case 'message':
+				if(ev.text === 'Your game is resumed' && resendLostMove()){
+					if(server.loggedin){notifyResent();}
+					else{tellResent = true;}
+					break;
+				}
 				notify('info', 'Server says: ' + ev.text);
 				break;
 			case 'error':
@@ -337,6 +361,7 @@ export const server = {
 			return;
 		}
 		if(g.observing){return;}
+		forgetSentMove();
 		if(game().undo === 'open'){
 			server.send(commands.requestUndo(g.id));
 			game().undo = 'mine';
@@ -429,6 +454,7 @@ export function installServer(): void{
 	connection.onClose(() => {
 		// no reply can come on a closed socket
 		gotReply();
+		tellResent = false;
 		const g = data();
 		if(g.id && !g.is_scratch && !g.is_game_end){
 			// locked until the server has the game again (see welcome)
