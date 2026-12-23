@@ -11,7 +11,8 @@ function fitModel(model, w, h, d){
 	const box = new THREE.Box3().setFromObject(model);
 	const size = box.getSize(new THREE.Vector3());
 	const scale = Math.min(w / size.x, h / size.y, d / size.z);
-	if(!isFinite(scale)){throw new Error('the model has no size');}
+	// 0 too: an infinite size gives 0, and isFinite(0) is true
+	if(!(scale > 0 && isFinite(scale))){throw new Error('the model has no size');}
 	const center = box.getCenter(new THREE.Vector3());
 	model.position.sub(new THREE.Vector3(center.x, box.min.y, center.z));
 	const fitted = new THREE.Group();
