@@ -3,6 +3,7 @@
 import {defineStore}from 'pinia';
 import {ref}from 'vue';
 import {connection}from '../../shared/connection/connection.ts';
+import {closeReason, link}from '../../shared/connection/status.ts';
 import {commands}from '../../shared/protocol/protocol.ts';
 import {notify}from '../../shared/notify.ts';
 import {fetchRating}from '../../shared/ratings.ts';
@@ -142,6 +143,7 @@ export const useSessionStore = defineStore('session', () => {
 	}
 	function logOut(){
 		again = null;
+		link.state = 'ok';
 		// a retry still waiting would open one more connection after the log-out
 		stopRetrying();
 		for(const key of [...KEPT, 'isLoggedIn', 'guesttoken', 'guesttokendecay']){localStorage.removeItem(key);}
@@ -159,17 +161,27 @@ export const useSessionStore = defineStore('session', () => {
 		if(retry !== null){return;}
 		let wait = RETRY_MS;
 		const next = () => {
+			const delay = wait * (0.5 + Math.random() / 2);
+			link.nextTryAt = Date.now() + delay;
 			retry = setTimeout(() => {
 				if(anotherWindow){
 					retry = null;
 					return;
 				}
+				link.attempt++;
 				connect();
 				wait = Math.min(wait * 2, RETRY_MAX_MS);
 				next();
-			}, wait * (0.5 + Math.random() / 2));
+			}, delay);
 		};
 		next();
+	}
+	// the banner's Try now: a try at once, and the waits start short again
+	function retryNow(){
+		stopRetrying();
+		link.attempt++;
+		connect();
+		retryLater();
 	}
 	function stopRetrying(){
 		if(retry !== null){clearTimeout(retry);}
@@ -178,6 +190,7 @@ export const useSessionStore = defineStore('session', () => {
 
 	async function welcome(you: string){
 		tries = 0;
+		link.state = 'ok';
 		// a log-in made by hand, not one sent again after a reload or a dropped connection
 		const byHand = sent !== null;
 		again = sent ?? again;
@@ -241,6 +254,7 @@ export const useSessionStore = defineStore('session', () => {
 				}
 				else{
 					again = null;
+					link.state = 'ok';
 					for(const key of [...KEPT, 'isLoggedIn']){localStorage.removeItem(key);}
 					loggedOut();
 				}
@@ -282,16 +296,19 @@ export const useSessionStore = defineStore('session', () => {
 			}
 			else if(ev.type === 'onlinePlayers'){playersListed.value = true;}
 		});
-		connection.onClose(() => {
+		connection.onClose((event) => {
 			loggedOut();
 			playersListed.value = false;
 			name.value = null;
 			if((again || localStorage.getItem('keeploggedin') === 'true') && !anotherWindow){
-				// once per drop, not again for each try that fails to connect
-				if(retry === null){notify('info', 'Connection lost. Trying to reconnect...');}
+				// the banner says why once per drop, not again for each try that fails to connect
+				if(link.state !== 'reconnecting'){
+					Object.assign(link, {state: 'reconnecting', reason: closeReason(event.code), code: event.code, attempt: 0});
+				}
 				retryLater();
 			}
 			else{
+				link.state = 'ok';
 				notify('info', 'You\'re disconnected from server');
 			}
 		});
@@ -299,6 +316,6 @@ export const useSessionStore = defineStore('session', () => {
 
 	return {
 		landing, panel, waiting, loginError, status, playersListed, name, rating,
-		show, wait, loggedIn, loggedOut, connect, logIn, guestLogIn, register, sendResetToken, resetPassword, changePassword, logOut, start
+		show, wait, loggedIn, loggedOut, connect, retryNow, logIn, guestLogIn, register, sendResetToken, resetPassword, changePassword, logOut, start
 	};
 });

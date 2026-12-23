@@ -85,7 +85,7 @@ test('a reconnect attempt that never opens is given up and tried again', async({
 	// the connection drops, and the reconnect stalls in the handshake
 	await stall(page, true);
 	await sockets[0].close();
-	await expect(page.locator('#alert-text')).toHaveText('Connection lost. Trying to reconnect...');
+	await expect(page.locator('#connection-banner')).toContainText('Connection lost.');
 	const state = () => page.evaluate(() => takConnection.state);
 	// the reconnect reaches the silent server and waits there: 0 is CONNECTING
 	await expect.poll(() => stalled.size, {timeout: 10000}).toBe(1);
@@ -96,5 +96,7 @@ test('a reconnect attempt that never opens is given up and tried again', async({
 	await expect.poll(() => sockets.length, {timeout: 8000}).toBe(2);
 	sockets[1].send(Buffer.from('Login or Register'));
 	await expect.poll(logins).toBe(2);
+	sockets[1].send(Buffer.from('Welcome Guest3!'));
+	await expect(page.locator('#connection-banner')).toBeHidden();
 	expect(errors).toEqual([]);
 });

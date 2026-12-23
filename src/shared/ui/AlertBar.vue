@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// The alert bar in #alertbox; notify.ts says what it shows.
+// The alert bar in #alertbox: notify.ts says what its passing message shows. The slot holds what stays up
+// above it, such as the connection's state, so no message replaces it.
 import {alertBar, dismiss}from '../notify.ts';
 
 let sliding: Animation | null = null;
@@ -28,6 +29,7 @@ function stay(el: Element){
 
 <template>
 	<div id="alertbox" class="alert-bar">
+		<slot />
 		<div class="alerts">
 			<Transition :css="false" @leave="slide" @leave-cancelled="stay">
 				<div v-show="alertBar.shown" id="alert" class="alert alert-dismissible alert-bar__alert" :class="alertBar.type && `alert-${alertBar.type}`" role="alert">

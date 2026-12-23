@@ -12,6 +12,7 @@ import JoinGameDialog from './features/lobby/JoinGameDialog.vue';
 import WatchGameDialog from './features/lobby/WatchGameDialog.vue';
 import OnlinePlayersDialog from './features/lobby/OnlinePlayersDialog.vue';
 import AlertBar from './shared/ui/AlertBar.vue';
+import ConnectionBanner from './features/session/ConnectionBanner.vue';
 import LandingPage from './features/landing/LandingPage.vue';
 import AppHeader from './features/header/AppHeader.vue';
 import {watch}from 'vue';
@@ -33,7 +34,9 @@ watch(() => game.data.id, (id) => {
 	<GamePanel />
 	<ChatPanel />
 	<SettingsDrawer />
-	<AlertBar />
+	<AlertBar>
+		<ConnectionBanner />
+	</AlertBar>
 	<GameOverDialog />
 	<LandingPage />
 	<!-- the 2D board, PTN Ninja (src/features/board/ninja.ts), shown in place of the 3D one -->

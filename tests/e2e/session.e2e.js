@@ -60,6 +60,7 @@ function reply(...lines){
 	for(const line of lines){socket().send(Buffer.from(line));}
 }
 const lines = (prefix) => sent.filter((l) => l.startsWith(prefix));
+const banner = (page) => page.locator('#connection-banner');
 const alertText = (page) => page.evaluate(() => document.querySelector('#alert-text')?.textContent ?? '');
 const stored = (page) => page.evaluate(() => Object.fromEntries(['keeploggedin', 'usr', 'token', 'isLoggedIn', 'guesttoken'].map((k) => [k, localStorage.getItem(k)])));
 
@@ -97,7 +98,7 @@ test('the connection lost while kept logged in: reconnecting every five seconds'
 	reply('Login or Register', 'Welcome bob!');
 	await expect.poll(() => page.evaluate(() => server.myname)).toBe('bob');
 	socket().close();
-	await expect.poll(() => alertText(page)).toBe('Connection lost. Trying to reconnect...');
+	await expect(banner(page)).toContainText('Connection lost.');
 	expect(await page.evaluate(() => server.myname)).toBeNull();
 	await expect.poll(() => sockets.length, {timeout: 8000}).toBe(2);
 	// and logged in again once the server asks
@@ -109,7 +110,7 @@ test('the connection lost as a guest: reconnecting, the same guest again, and no
 	await load(page, {clock: true});
 	await guestIn(page);
 	socket().close();
-	await expect.poll(() => alertText(page)).toBe('Connection lost. Trying to reconnect...');
+	await expect(banner(page)).toContainText('Connection lost.');
 	await page.clock.runFor(6000);
 	await expect.poll(() => sockets.length).toBe(2);
 	reply('Login or Register');
@@ -154,7 +155,7 @@ test('after a drop the log-in is sent again up to three times, then forgotten', 
 	expect(sockets.length).toBe(2);
 });
 
-test('"Connection lost" once per drop, not for each try that fails, and each try waits longer', async({page}) => {
+test('the banner says why once per drop, counts the tries that fail, and each try waits longer', async({page}) => {
 	await load(page, {clock: true});
 	await guestIn(page);
 	// when each new socket is opened, by the page's clock
@@ -168,14 +169,18 @@ test('"Connection lost" once per drop, not for each try that fails, and each try
 	});
 	const dropped = await page.evaluate(() => Date.now());
 	socket().close();
-	await expect.poll(() => alertText(page)).toBe('Connection lost. Trying to reconnect...');
-	await page.locator('#alert .close').click();
-	// the first try, closed before the server says anything: no second alert
+	await expect(banner(page)).toContainText('Connection lost.');
+	const reason = () => banner(page).locator('strong').locator('..').textContent();
+	const why = await reason();
+	// the first try, closed before the server says anything: the same reason, and the next try counted
 	await page.clock.runFor(5000);
 	await expect.poll(() => sockets.length).toBe(2);
 	socket().close();
 	await expect.poll(() => page.evaluate(() => takConnection.state)).toBe(3);
-	await expect(page.locator('#alert')).toBeHidden();
+	await expect(banner(page)).toContainText('(try 2)');
+	expect(await reason()).toBe(why);
+	// and no alert for it: the banner says it all
+	expect(await alertText(page)).not.toContain('Connection');
 	await page.clock.runFor(10000);
 	await expect.poll(() => sockets.length).toBe(3);
 	// half to all of five seconds, then of ten (a little over for the time the test itself takes)
@@ -186,25 +191,58 @@ test('"Connection lost" once per drop, not for each try that fails, and each try
 	expect(second - first).toBeLessThanOrEqual(10000);
 });
 
-test('a server that stops answering: "Server unresponsive", then dropped at the check past 10 seconds and reconnected', async({page}) => {
+test('a server that stops answering: the banner says so, then why once dropped at the check past 10 seconds, and goes once back', async({page}) => {
 	await load(page, {clock: true});
 	await guestIn(page);
 	// the keepalive PING at 10 seconds goes unanswered
 	await page.clock.runFor(10000);
 	await expect.poll(() => sent).toContain('PING');
 	await page.clock.runFor(4000);
-	await expect.poll(() => alertText(page)).toBe('Server unresponsive');
+	await expect(banner(page)).toContainText('The server isn\'t answering.');
 	// still waiting at 8 seconds
 	await page.clock.runFor(4000);
-	expect(await alertText(page)).toBe('Server unresponsive');
+	await expect(banner(page)).toContainText('The server isn\'t answering.');
 	expect(sockets.length).toBe(1);
 	// dropped at 12
 	await page.clock.runFor(4000);
-	await expect.poll(() => alertText(page)).toBe('Connection lost. Trying to reconnect...');
+	await expect(banner(page)).toContainText('Connection lost. The server stopped answering.');
+	await expect(banner(page)).toContainText('code 4000');
 	await page.clock.runFor(6000);
 	await expect.poll(() => sockets.length).toBe(2);
 	reply('Login or Register');
 	await expect.poll(() => lines('Login Guest').length).toBe(2);
+	reply('Welcome Guest3!');
+	await expect(banner(page)).toBeHidden();
+});
+
+test('a server that answers late: the banner goes again, nothing dropped', async({page}) => {
+	await load(page, {clock: true});
+	await guestIn(page);
+	await page.clock.runFor(14000);
+	await expect(banner(page)).toContainText('The server isn\'t answering.');
+	reply('OK');
+	await expect(banner(page)).toBeHidden();
+	expect(sockets.length).toBe(1);
+});
+
+test('Try now connects at once, without waiting for the next try', async({page}) => {
+	await load(page, {clock: true});
+	await guestIn(page);
+	socket().close();
+	await expect(banner(page)).toContainText('Reconnecting in');
+	await banner(page).getByRole('button', {name: 'Try now'}).click();
+	await expect.poll(() => sockets.length).toBe(2);
+	reply('Login or Register');
+	await expect.poll(() => lines('Login Guest').length).toBe(2);
+});
+
+test('a game in progress: the banner says it is kept, and the clock still runs', async({page}) => {
+	await load(page, {clock: true});
+	await guestIn(page);
+	reply('Game Start 7 Guest3 vs bob white 5 600 10 0 0 21 1 0 0 0 0 0 0');
+	await expect.poll(() => page.evaluate(() => gameData.id)).toBe(7);
+	socket().close();
+	await expect(banner(page)).toContainText('Your game is kept on the server, but your clock is still running.');
 });
 
 test('logged in from another window: no reconnecting, even when kept logged in', async({page}) => {
@@ -297,8 +335,9 @@ test('logging out while a reconnect waits: no more connections', async({page}) =
 	await load(page, {clock: true});
 	await guestIn(page);
 	socket().close();
-	await expect.poll(() => alertText(page)).toBe('Connection lost. Trying to reconnect...');
+	await expect(banner(page)).toContainText('Connection lost.');
 	await page.evaluate(() => server.logout());
+	await expect(banner(page)).toBeHidden();
 	await page.clock.runFor(60000);
 	expect(sockets.length).toBe(1);
 });
