@@ -145,14 +145,189 @@ function updateAnimationSpeed(value){
 }
 
 /*
+ * Lighting sliders: each has a light-<name>-slider and light-<name>-value in the html and is saved as light_<name>
+ */
+const lightingSettings = {
+	brightness: {unit: '%', set: (v) => {lightBrightness = v / 100;}},
+	shadow: {unit: '%', set: (v) => {shadowStrength = v / 100;}},
+	angle: {unit: '°', set: (v) => {lightAngle = v;}},
+	direction: {unit: '°', set: (v) => {lightDirection = v;}},
+	// the point light overhead, as a multiple of its normal strength, and its height above the board
+	point: {unit: '×', set: (v) => {
+		pointLightStrength = v;
+		board.pointLightIntensity = lightIntensity.point * v;
+	}},
+	height: {unit: '', set: (v) => {
+		light_position[1] = v;
+		if(board.pointLight){board.pointLight.position.y = v;}
+	}},
+	fill: {unit: '%', set: (v) => {fillStrength = v / 100;}},
+	warmth: {unit: '', set: (v) => {lightWarmth = v / 100;}},
+	softness: {unit: '', set: (v) => {shadowSoftness = v;}},
+	table: {unit: '%', set: (v) => {tableShade = v / 100;}},
+	exposure: {unit: '%', set: (v) => {
+		toneExposure = v / 100;
+		if(renderer){renderer.toneMappingExposure = toneExposure;}
+	}}
+};
+
+// Tone mapping squeezes bright areas into range instead of letting them clip to white. value is a THREE tone mapping name.
+function setToneMapping(value, save = true){
+	toneMapping = value;
+	if(save){localStorage.setItem('tone_mapping', value);}
+	document.getElementById('tone-mapping-select').value = value;
+	// three.js only applies exposure inside tone mapping
+	document.getElementById('exposure-row').hidden = value === 'NoToneMapping';
+	if(renderer){
+		renderer.toneMapping = THREE[value];
+		// tone mapping is compiled into each material's shader
+		scene.traverse((o) => {if(o.material){o.material.needsUpdate = true;}});
+	}
+	scenehash = NaN;
+}
+
+// The shadow map's size in pixels: bigger is sharper and slower
+function setShadowQuality(value, save = true){
+	shadowMapSize = Number(value);
+	if(save){localStorage.setItem('shadow_map_size', String(value));}
+	document.getElementById('shadow-quality-select').value = value;
+	if(shadowLight){
+		shadowLight.shadow.mapSize.set(shadowMapSize, shadowMapSize);
+		// three.js makes a new map at the new size when the old one is gone
+		if(shadowLight.shadow.map){
+			shadowLight.shadow.map.dispose();
+			shadowLight.shadow.map = null;
+		}
+	}
+	scenehash = NaN;
+}
+function setLighting(name, value, save = true){
+	lightingSettings[name].set(Number(value));
+	if(save){localStorage.setItem(`light_${name}`, String(value));}
+	document.getElementById(`light-${name}-slider`).value = value;
+	document.getElementById(`light-${name}-value`).textContent = `${value}${lightingSettings[name].unit}`;
+	updateShadowsVisibility();
+	// redraw now, not at the next once-a-second refresh: light changes are not in the scene hash
+	scenehash = NaN;
+}
+
+// Saved values that are not settings: the login, the game in progress, analytics, and the files the player uploaded.
+// Uploaded piece images are saved under their own names, which customPieces lists.
+const notSettings = ['usr', 'token', 'keeploggedin', 'isLoggedIn', 'guesttoken', 'guesttokendecay',
+	'currentGame', 'current-game-settings', 'current-game-data', '__nr_flags',
+	'customPieces', 'boardOverlay', 'borderTexture', 'piecetexture0', 'piecetexture1'];
+
+// Whether a saved value is a setting, as opposed to the login, the game or an upload
+function isSetting(key){
+	return !notSettings.includes(key) && !JSON.parse(localStorage.getItem('customPieces') || '[]').includes(key);
+}
+
+function forgetAllSettings(){
+	for(const key of Object.keys(localStorage).filter(isSetting)){localStorage.removeItem(key);}
+}
+
+// Forget every saved setting and reload, so every setting starts from its default
+function resetAllSettings(){
+	if(!confirm('Put every setting back to its default? Your login, the game in progress and your uploads are kept.')){return;}
+	forgetAllSettings();
+	location.reload();
+}
+
+// Save every setting to a JSON file that can be shared and imported
+function exportSettings(){
+	// The look settings go in even on their defaults, which are never saved, so a shared file shows every value to tweak.
+	// The other settings are only in it once changed; importing puts any setting missing from the file on its default.
+	const settings = {
+		shadows_enabled: String(shadowsEnabled),
+		light_follows_camera: String(lightFollowsCamera),
+		tone_mapping: toneMapping,
+		shadow_map_size: String(shadowMapSize)
+	};
+	for(const name in lightingSettings){settings[`light_${name}`] = document.getElementById(`light-${name}-slider`).value;}
+	for(const key of Object.keys(localStorage).filter(isSetting)){settings[key] = localStorage.getItem(key);}
+	// sorted, so the file is easy to read and compare
+	const sorted = Object.fromEntries(Object.entries(settings).sort(([a], [b]) => a.localeCompare(b)));
+	const link = document.createElement('a');
+	link.href = URL.createObjectURL(new Blob([JSON.stringify(sorted, null, 2)], {type: 'application/json'}));
+	link.download = 'playtak-settings.json';
+	link.click();
+	URL.revokeObjectURL(link.href);
+}
+
+// Replace every setting with the ones in an exported file and reload. Only settings are taken from the file:
+// it may come from someone else, so it can't change the login, the game or uploads.
+function importSettings(file){
+	if(!file){return;}
+	file.text().then((text) => {
+		let settings;
+		try{settings = JSON.parse(text);}
+		catch(e){settings = null;}
+		// the settings read back as JSON must parse, or the board fails to start on every load
+		const parses = (key) => {
+			try{JSON.parse(settings[key]); return true;}
+			catch(e){return false;}
+		};
+		if(!settings || typeof settings !== 'object' || Array.isArray(settings)
+			|| !['2d-custom-theme', 'show_last_move_highlight'].every((key) => !(key in settings) || parses(key))){
+			alert('danger', 'That file is not a settings file exported from Playtak.');
+			return;
+		}
+		forgetAllSettings();
+		for(const [key, value]of Object.entries(settings)){
+			if(isSetting(key) && typeof value === 'string'){localStorage.setItem(key, value);}
+		}
+		location.reload();
+	});
+}
+
+// Remember which settings groups are open, saved as settings_group_<name>
+function settingsGroups(){
+	for(const group of document.querySelectorAll('.settings-group')){
+		const saved = localStorage.getItem('settings_group_' + group.dataset.group);
+		if(saved !== null){group.open = saved === 'true';}
+		// ontoggle, not addEventListener: this runs again on each switch back to 3D
+		group.ontoggle = () => localStorage.setItem('settings_group_' + group.dataset.group, String(group.open));
+	}
+}
+
+// Every lighting setting back to its default, which is the slider's value in the html, and forget the saved values
+function resetLighting(){
+	for(const name in lightingSettings){
+		localStorage.removeItem(`light_${name}`);
+		setLighting(name, document.getElementById(`light-${name}-slider`).defaultValue, false);
+	}
+	localStorage.removeItem('shadows_enabled');
+	shadowsEnabled = document.getElementById('shadows-checkbox').checked = true;
+	showShadowLightSettings();
+	localStorage.removeItem('light_follows_camera');
+	toggleLightFollowsCamera(false, false);
+	localStorage.removeItem('tone_mapping');
+	setToneMapping('NoToneMapping', false);
+}
+
+/*
  * Notify checkbox change for checkbox:
  *	 Enable or disable shadows
  */
+function toggleLightFollowsCamera(follow, save = true){
+	lightFollowsCamera = follow;
+	if(save){localStorage.setItem('light_follows_camera', follow ? 'true' : 'false');}
+	document.getElementById('light-follows-camera-checkbox').checked = follow;
+	updateShadowsVisibility();
+	scenehash = NaN;
+}
+
 function toggleShadows(event){
 	const enabled = event.target.checked;
 	localStorage.setItem('shadows_enabled', enabled ? 'true' : 'false');
 	shadowsEnabled = enabled;
+	showShadowLightSettings();
 	updateShadowsVisibility();
+}
+
+// the shadow light's settings do nothing with shadows off
+function showShadowLightSettings(){
+	document.getElementById('shadow-light-settings').hidden = !shadowsEnabled;
 }
 
 /*
@@ -205,6 +380,12 @@ function gotnewtexturefile(){
 		// ensure the filename has no spaces
 		if(regex.test(fileName)){
 			alert('danger', 'File name cannot contain spaces, please rename the file and try again');
+			return;
+		}
+		// a file that is not an image never loads as a texture, which stops every piece texture from updating
+		if(!this.files[0].type.startsWith('image/')){
+			alert('danger', `${fileName} is not an image; 3D models (.glb) go in Custom 3D Pieces`);
+			this.value = '';
 			return;
 		}
 		reader.addEventListener("load",fileLoaded,false);
@@ -470,15 +651,15 @@ function checkboxAutoRotate(){
 			board.boardside = 'black';
 			camera.position.z = -camera.position.z;
 			camera.position.x = -camera.position.x;
-			controls.center.z = -controls.center.z;
-			controls.center.x = -controls.center.x;
+			controls.target.z = -controls.target.z;
+			controls.target.x = -controls.target.x;
 		}
 		else if(!isEnabled && isRotated){
 			board.boardside = 'white';
 			camera.position.z = -camera.position.z;
 			camera.position.x = -camera.position.x;
-			controls.center.z = -controls.center.z;
-			controls.center.x = -controls.center.x;
+			controls.target.z = -controls.target.z;
+			controls.target.x = -controls.target.x;
 		}
 		// Reposition unplayed pieces to reflect new layout
 		board.updatepieces();
@@ -563,18 +744,20 @@ function setBoardMode(mode){
 		document.getElementById("gamecanvas").style.display = "block";
 		makeStyleSelector();
 		load3DSettings();
+		// also starts the render loop
 		init3DBoard();
-		setTimeout(() => {
-			dontanimate = true;
-			animate();
-			dontanimate = false;
-		}, 500);
 	}
-	if(localStorage.getItem("currentGame")){
+	if(localStorage.getItem("currentGame") && want2D){
+		// the PTN Ninja iframe needs a moment to load before it takes the game
 		setTimeout(() => {
 			loadCurrentGameState();
 			processPendingServerMoves();
 		}, 400);
+	}
+	else if(localStorage.getItem("currentGame")){
+		// straight away, so the empty board init3DBoard built is replaced before it is ever drawn
+		loadCurrentGameState();
+		processPendingServerMoves();
 	}
 	else{
 		processPendingServerMoves();
@@ -797,6 +980,7 @@ function load2DSettings(){
  * First the left-hand div, then the right-hand div.
  */
 function load3DSettings(){
+	settingsGroups();
 	if(!is2DBoard){
 		// load animations setting
 		if(localStorage.getItem("animations_enabled") !== null){
@@ -815,6 +999,13 @@ function load3DSettings(){
 			shadowsEnabled = localStorage.getItem("shadows_enabled") === 'true';
 			document.getElementById("shadows-checkbox").checked = shadowsEnabled;
 		}
+		showShadowLightSettings();
+		if(localStorage.getItem("light_follows_camera") === 'true'){toggleLightFollowsCamera(true, false);}
+		for(const name in lightingSettings){
+			if(localStorage.getItem(`light_${name}`) !== null){setLighting(name, localStorage.getItem(`light_${name}`), false);}
+		}
+		setToneMapping(localStorage.getItem('tone_mapping') || 'NoToneMapping', false);
+		setShadowQuality(localStorage.getItem('shadow_map_size') || '2048', false);
 		// load background color setting
 		document.getElementById("clearcolorbox").value = localStorage["clearcolor"] || "#dddddd";
 		clearcolorchange();

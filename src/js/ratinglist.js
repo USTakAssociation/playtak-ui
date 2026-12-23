@@ -35,8 +35,8 @@ function makeratinglist(data){
 				{id: datarow[0].replace(/ [\s\S]*$/,'')},
 				TD({className: 'numbercell'},datarow[4]?IMG({src: 'images/bot.png',className: 'bot'}):(rank++)+"."),
 				TD({className: 'textcell'},formatnames(datarow[0])),
-				TD({className: 'numbercell'},datarow[1]),
-				TD({className: 'fullrating numbercell'},datarow[2]),
+				TD({className: 'numbercell'},Math.floor(datarow[1])),
+				TD({className: 'fullrating numbercell'},Math.floor(datarow[2])),
 				TD({className: 'numbercell'},datarow[3])
 			));
 		}
