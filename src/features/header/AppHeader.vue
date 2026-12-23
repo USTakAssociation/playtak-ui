@@ -11,6 +11,7 @@ import {isMobileUserAgent}from '../settings/styles.ts';
 import {closeMenu, menuOpen}from './menu.ts';
 import {usePanelsStore}from '../layout/panels.ts';
 import {useGameStore}from '../game/store.ts';
+import {lastQuery}from '../games/api.ts';
 
 import {server}from '../game/server.ts';
 import CloseIcon from '../../shared/icons/CloseIcon.vue';
@@ -184,7 +185,7 @@ function logInOrOut(){
 					</button>
 				</li>
 				<li class="app-header__menu-item">
-					<RouterLink class="bare-button bare-button--link app-header__link" to="/games" @click="closeMenu()"
+					<RouterLink class="bare-button bare-button--link app-header__link" :to="{path: '/games', query: lastQuery}" @click="closeMenu()"
 					data-toggle="tooltip" data-placement="auto" title="Find and review old games">
 						<!-- MIT Icon https://www.svgrepo.com/svg/325099/db-search -->
 						<svg class="size--20" viewBox="0 0 24 24" fill="none">

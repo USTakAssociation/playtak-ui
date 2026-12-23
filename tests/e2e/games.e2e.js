@@ -174,6 +174,38 @@ test('a game\'s PTN: shown, copied with an alert, downloaded, and linked to revi
 	expect(await page.locator('.games-ptn__text').textContent()).toBe(copied);
 });
 
+test('Play Tak opens the game on the board in this tab, as the server allows one connection', async({page, context}) => {
+	const players = () => page.evaluate(() => [gameStore.names.white, gameStore.names.black]);
+	await page.goto('/games?player_white=bob&page=2');
+	await expect.poll(() => ids(page)).toContain(70);
+	const scrolled = () => page.locator('.games__scroll').evaluate((el) => el.scrollTop);
+	// game 50, well down the list: bob white
+	const row = page.locator('.games tbody tr').nth(20);
+	await row.scrollIntoViewIfNeeded();
+	const top = await scrolled();
+	expect(top).toBeGreaterThan(0);
+	await row.getByRole('link', {name: 'Play Tak'}).click();
+	await expect(page).toHaveURL(/\/\?load=/);
+	await expect.poll(players).toEqual(['bob', 'alice']);
+	// the header's link goes back to the search and page left, scrolled where it was; then another game from its PTN
+	await page.locator('#main-nav a[href^="/games"]').click();
+	await expect(page).toHaveURL(/\/games\?player_white=bob&page=2$/);
+	await expect.poll(async() => (await ids(page))[0]).toBe(70);
+	await expect.poll(scrolled).toBe(top);
+	// the game reviewed is marked, and only it
+	await expect(page.locator('.games__row--last')).toHaveAttribute('data-id', '50');
+	await expect(page.locator('.games__row--last')).toHaveCount(1);
+	await page.locator('.games tbody tr').nth(1).getByRole('button', {name: 'Show the PTN'}).click();
+	await page.locator('#games-ptn').getByRole('link', {name: 'Review on Play Tak'}).click();
+	await expect.poll(players).toEqual(['alice', 'bob']);
+	await expect(page.locator('#games-ptn')).toBeHidden();
+	// the old site's address for it
+	await page.goto('/games/120/playtakviewer');
+	await expect(page).toHaveURL(/\/\?load=/);
+	await expect.poll(players).toEqual(['bob', 'alice']);
+	expect(context.pages()).toHaveLength(1);
+});
+
 test('an old link to a game shows its PTN over the list', async({page}) => {
 	for(const path of ['/games/7/view', '/games/7']){
 		await page.goto(path);

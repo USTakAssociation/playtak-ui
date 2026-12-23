@@ -1,8 +1,7 @@
 // The 3D board: three.js, the ECS world and its systems, behind board-api.ts, plus window.boardProbe in
 // e2e builds. A module of its own, so a player on the 2D board never downloads it; boards.ts loads it.
 import {useGameStore}from '../game/store.ts';
-import {useSessionStore}from '../session/store.ts';
-import {ptnText}from '../create-game/form.ts';
+import {boardStarted}from '../game/review.ts';
 import {watch}from 'vue';
 import * as THREE from 'three';
 import {IllegalMove, TakGame, type Opening, type Stone}from '../game/tak-game.ts';
@@ -23,7 +22,7 @@ import {parseSquare, squareName, type Square}from './components.ts';
 import type {Entity}from './world.ts';
 import {BoardScene, LIGHT}from './render/board-scene.ts';
 import {checkIfMyMove, lastMove, gameOver, getLeftPadding, getRightPadding, incrementMoveCounter, initBoard, initCounters,
-	isWhitePieceToMove, load, notate, onKeyUp, sendMove, setShownMove}from '../game/play.ts';
+	isWhitePieceToMove, notate, onKeyUp, sendMove, setShownMove}from '../game/play.ts';
 import {boardMode}from './mode.ts';
 import type {Board}from './board-api.ts';
 
@@ -513,12 +512,7 @@ export function install3D(store: ReturnType<typeof useSettingsStore>){
 		scene.applyPieceStyles();
 		void scene.customPieces.load();
 		requestAnimationFrame(loop);
-		if(location.search.startsWith('?load=')){
-			ptnText.value = decodeURIComponent(location.search.split('?load=')[1]);
-			document.title = 'Tak Review';
-			useSessionStore().landing = false;
-			load();
-		}
+		boardStarted();
 	}
 
 	const relayout = () => {

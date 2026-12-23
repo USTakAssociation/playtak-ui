@@ -2,7 +2,7 @@
 // The games history: games a page at a time, newest first, found by the search dialog, with the columns you
 // choose. Each game's PTN can be read, copied, downloaded, or opened to review. The URL holds the search and
 // page, to share them; the old site's links to a game (/games/123/view and the like) still open it.
-import {computed, ref, useTemplateRef, watch}from 'vue';
+import {computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch}from 'vue';
 import {useRoute, useRouter, type LocationQuery}from 'vue-router';
 import PageLayer from '../../shared/ui/PageLayer.vue';
 import Table from '../../shared/ui/Table.vue';
@@ -18,7 +18,7 @@ import {notify}from '../../shared/notify.ts';
 import SearchDialog from './SearchDialog.vue';
 import PtnDialog from './PtnDialog.vue';
 import InfoDialog from './InfoDialog.vue';
-import {DEFAULT_PAGE_SIZE, emptySearch, fetchGame, fetchGames, PAGE_SIZES, SEARCH_KEYS, type GameRow, type GamesList, type Search}from './api.ts';
+import {DEFAULT_PAGE_SIZE, emptySearch, lastGame, lastQuery, lastScroll, fetchGame, fetchGames, PAGE_SIZES, SEARCH_KEYS, type GameRow, type GamesList, type Search}from './api.ts';
 import {clockText, dateText, extraText, gamePTN, ptnFileName, ratingText, rulesLines, typeText}from './format.ts';
 
 // an old link to one game: /games/123, or with /view, /playtakviewer or /ninjaviewer
@@ -43,6 +43,13 @@ const view = computed(() => {
 });
 const searching = computed(() => SEARCH_KEYS.some((key) => view.value.search[key]));
 
+const scroller = () => root.value?.querySelector('.games__scroll');
+// back on the search and page last left (the header's link, or Back): its list where it was scrolled, once
+let returnTo = JSON.stringify(route.query) === JSON.stringify(lastQuery.value) ? lastScroll.value : 0;
+onBeforeUnmount(() => {
+	lastScroll.value = scroller()?.scrollTop ?? 0;
+});
+
 // an answer to an older request is dropped
 let asked = 0;
 async function load(){
@@ -53,7 +60,9 @@ async function load(){
 		const page = await fetchGames(view.value.search, view.value.page, view.value.perPage);
 		if(mine !== asked){return;}
 		list.value = page;
-		root.value?.querySelector('.games__scroll')?.scrollTo(0, 0);
+		await nextTick();
+		scroller()?.scrollTo(0, returnTo);
+		returnTo = 0;
 	}
 	catch(error){
 		if(mine !== asked){return;}
@@ -65,6 +74,10 @@ async function load(){
 	}
 }
 watch(view, load, {immediate: true});
+watch(() => route.query, (query) => {
+	// not an old link's /games/123, nor the page being left
+	if(route.name === 'games'){lastQuery.value = query;}
+}, {immediate: true});
 
 // a view's URL, defaults left out
 function linkTo(search: Search, page = 1, perPage = view.value.perPage){
@@ -115,16 +128,19 @@ function toggleColumn(key: string){
 // a game's PTN: read, copied, downloaded, or opened to review
 const ptnGame = ref<GameRow | null>(null);
 function readPTN(game: GameRow){
+	lastGame.value = game.id;
 	ptnGame.value = game;
 	showDialog('games-ptn');
 }
 function copyPTN(game: GameRow){
+	lastGame.value = game.id;
 	navigator.clipboard.writeText(gamePTN(game)).then(
 		() => notify('success', `Copied game ${game.id}'s PTN to the clipboard`),
 		() => notify('danger', 'Unable to copy the PTN!')
 	);
 }
 function downloadPTN(game: GameRow){
+	lastGame.value = game.id;
 	const link = document.createElement('a');
 	link.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(gamePTN(game));
 	link.download = ptnFileName(game);
@@ -138,7 +154,7 @@ watch(() => id, async(gameId) => {
 	if(!gameId){return;}
 	try{
 		const game = await fetchGame(gameId);
-		if(action === 'playtakviewer'){window.location.replace(reviewUrl(game));}
+		if(action === 'playtakviewer'){void router.replace(reviewUrl(game));}
 		else if(action === 'ninjaviewer'){window.location.replace(ninjaUrl(game));}
 		else{readPTN(game);}
 	}
@@ -183,7 +199,7 @@ watch(() => id, async(gameId) => {
 					<template #head>
 						<th v-for="c in visible" :key="c.key">{{ c.label }}</th>
 					</template>
-					<tr v-for="g in list.items" :key="g.id" :data-id="g.id">
+					<tr v-for="g in list.items" :key="g.id" :data-id="g.id" :class="{'games__row--last': g.id === lastGame}">
 						<td v-if="show('id')">{{ g.id }}</td>
 						<td v-if="show('size')">{{ g.size }}x{{ g.size }}</td>
 						<td v-if="show('rules')"><template v-for="(line, i) in rulesLines(g)" :key="line"><br v-if="i">{{ line }}</template></td>
@@ -208,8 +224,9 @@ watch(() => id, async(gameId) => {
 							<Button variant="transparent" class="games__icon" aria-label="Download the PTN" title="Download the PTN" @click="downloadPTN(g)"><DownloadIcon /></Button>
 						</td>
 						<td v-if="show('review')">
-							<a :href="reviewUrl(g)" target="_blank" rel="noopener">Play Tak</a><br>
-							<a :href="ninjaUrl(g)" target="_blank" rel="noopener noreferrer">PTN Ninja</a>
+							<!-- the same tab: a second tab's connection would drop this one's -->
+							<RouterLink :to="reviewUrl(g)" @click="lastGame = g.id">Play Tak</RouterLink><br>
+							<a :href="ninjaUrl(g)" target="_blank" rel="noopener noreferrer" @click="lastGame = g.id">PTN Ninja</a>
 						</td>
 					</tr>
 				</Table>
@@ -234,6 +251,11 @@ watch(() => id, async(gameId) => {
 	margin: 0 auto;
 	padding: var(--space-3);
 	color: var(--primary-font-color);
+}
+.games__row--last {
+	/* a lighter take on the ratings page's picked row: a reminder, not a selection */
+	background-color: color-mix(in srgb, var(--warning-color) 10%, transparent);
+	box-shadow: inset 2px 0 color-mix(in srgb, var(--warning-color) 70%, transparent);
 }
 .games__scroll {
 	flex: 1;

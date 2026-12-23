@@ -20,7 +20,8 @@ const ptn = computed(() => game ? gamePTN(game) : '');
 			<pre class="games-ptn__text">{{ ptn }}</pre>
 			<div class="display--flex justify-content--space-between align-items--center flex-wrap--wrap gap--8">
 				<span class="display--flex gap--16">
-					<a :href="'/?load=' + encodeURIComponent(ptn)" target="_blank" rel="noopener">Review on Play Tak</a>
+					<!-- the same tab: a second tab's connection would drop this one's -->
+					<RouterLink :to="'/?load=' + encodeURIComponent(ptn)">Review on Play Tak</RouterLink>
 					<a :href="'https://ptn.ninja/' + encodeURIComponent(ptn)" target="_blank" rel="noopener noreferrer">PTN Ninja</a>
 				</span>
 				<span class="display--flex gap--8">

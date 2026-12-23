@@ -1,4 +1,6 @@
 // The games history from the API (GET /v1/games-history), a page at a time, and the search over it.
+import {ref}from 'vue';
+import type {LocationQuery}from 'vue-router';
 import {apiUrl}from '../../shared/api.ts';
 
 // a games row, as the API sends it
@@ -59,6 +61,12 @@ export interface Search{
 
 export const SEARCH_KEYS = ['id', 'player_white', 'player_black', 'game_result', 'size', 'komi', 'type', 'from', 'to'] as const;
 export const emptySearch = (): Search => ({id: '', player_white: '', player_black: '', game_result: '', size: '', komi: '', type: '', from: '', to: '', mirror: true});
+// the list's last search and page, as its URL held them: the header's link goes back to them, after a review
+export const lastQuery = ref<LocationQuery>({});
+// and how far down its list was scrolled
+export const lastScroll = ref(0);
+// and the last game acted on (its PTN, or opened to review), marked on the list for coming back to
+export const lastGame = ref<number | null>(null);
 export const PAGE_SIZES = [25, 50, 100, 250];
 export const DEFAULT_PAGE_SIZE = 50;
 

@@ -2,15 +2,14 @@
 // game code's view of it (board-api.ts). Who may move and its clock follow the game store on their own.
 import {watch}from 'vue';
 import {useGameStore}from '../game/store.ts';
-import {useSessionStore}from '../session/store.ts';
 import {useSettingsStore}from '../settings/store.ts';
 import type {SettingName, Settings}from '../settings/schema.ts';
 import {playMoveSound}from '../settings/page.ts';
-import {ptnText}from '../create-game/form.ts';
+import {boardStarted}from '../game/review.ts';
 import {STANDARD_PIECES}from '../game/tak-game.ts';
 import {getNotation}from '../game/notation.ts';
 import {server}from '../game/server.ts';
-import {checkIfMyMove, gameOver, handleGameOverState, incrementMoveCounter, initBoard, load, notate, notatePlies, onKeyUp, RESULTS, rulesTags,
+import {checkIfMyMove, gameOver, handleGameOverState, incrementMoveCounter, initBoard, notate, notatePlies, onKeyUp, RESULTS, rulesTags,
 	sendMove, setShownMove}from '../game/play.ts';
 import {fromPTN, parseTPS, toPTN}from '../../shared/ptn/ptn.ts';
 import type {Board}from './board-api.ts';
@@ -131,12 +130,7 @@ function onNinja(action: string, value: any){
 		server.connect();
 		whenNinjaLoads?.();
 		whenNinjaLoads = null;
-		if(location.search.startsWith('?load=')){
-			ptnText.value = decodeURIComponent(location.search.split('?load=')[1]);
-			document.title = 'Tak Review';
-			useSessionStore().landing = false;
-			load();
-		}
+		boardStarted();
 	}
 	const g = data();
 	switch(action){

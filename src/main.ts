@@ -13,6 +13,7 @@ import {challenge}from './features/create-game/form.ts';
 import {connection}from './shared/connection/connection.ts';
 import {fetchRating}from './shared/ratings.ts';
 import {installStaleBuildReload}from './shared/stale-build.ts';
+import {installReview}from './features/game/review.ts';
 import {useGameStore}from './features/game/store.ts';
 
 const pinia = createPinia();
@@ -25,6 +26,7 @@ installStaleBuildReload(router, () => {
 	const game = useGameStore(pinia).data;
 	return !game.is_scratch && !game.observing && !game.is_game_end;
 });
+installReview(router);
 startGame();
 
 // the connection and the boards, whatever page the app opens on
