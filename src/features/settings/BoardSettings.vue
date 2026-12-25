@@ -8,16 +8,13 @@ import {useSettingsStore}from './store.ts';
 import {drawer}from './drawer.ts';
 import {setBoardMode}from '../board/boards.ts';
 import {notify}from '../../shared/notify.ts';
+import {saveFile}from '../../shared/download.ts';
 
 const settings = useSettingsStore();
 const importInput = ref<HTMLInputElement | null>(null);
 
 function exportSettings(){
-	const link = document.createElement('a');
-	link.href = URL.createObjectURL(new Blob([settings.exportFile()], {type: 'application/json'}));
-	link.download = 'playtak-settings.json';
-	link.click();
-	URL.revokeObjectURL(link.href);
+	saveFile('playtak-settings.json', settings.exportFile(), 'application/json');
 }
 
 // Replaces every setting from an exported file (any version) and reloads.

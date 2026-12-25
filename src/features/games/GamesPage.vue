@@ -15,6 +15,7 @@ import CopyIcon from '../../shared/icons/CopyIcon.vue';
 import DownloadIcon from '../../shared/icons/DownloadIcon.vue';
 import {showDialog}from '../../shared/ui/dialogs.ts';
 import {notify}from '../../shared/notify.ts';
+import {saveFile}from '../../shared/download.ts';
 import SearchDialog from './SearchDialog.vue';
 import PtnDialog from './PtnDialog.vue';
 import InfoDialog from './InfoDialog.vue';
@@ -141,10 +142,7 @@ function copyPTN(game: GameRow){
 }
 function downloadPTN(game: GameRow){
 	lastGame.value = game.id;
-	const link = document.createElement('a');
-	link.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(gamePTN(game));
-	link.download = ptnFileName(game);
-	link.click();
+	saveFile(ptnFileName(game), gamePTN(game));
 }
 const reviewUrl = (game: GameRow) => '/?load=' + encodeURIComponent(gamePTN(game));
 const ninjaUrl = (game: GameRow) => 'https://ptn.ninja/' + encodeURIComponent(gamePTN(game));

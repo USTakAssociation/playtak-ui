@@ -2,6 +2,7 @@
 import {useGameStore}from './store.ts';
 import {ptnMoves}from './format.ts';
 import {notify}from '../../shared/notify.ts';
+import {saveFile}from '../../shared/download.ts';
 
 const tag = (key: string, value: unknown) => '[' + key + ' "' + value + '"]\r\n';
 const zero = (t: number) => (t < 10 ? '0' : '') + t;
@@ -23,10 +24,7 @@ export function getNotation(): string{
 export function downloadNotation(): void{
 	const {white, black} = useGameStore().names;
 	const date = new Date();
-	const link = document.createElement('a');
-	link.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(getNotation());
-	link.download = `${white} vs ${black} ${date.getFullYear()}.${date.getMonth() + 1}.${date.getDate()} ${date.getHours()}.${zero(date.getMinutes())}.ptn`;
-	link.click();
+	saveFile(`${white} vs ${black} ${date.getFullYear()}.${date.getMonth() + 1}.${date.getDate()} ${date.getHours()}.${zero(date.getMinutes())}.ptn`, getNotation());
 }
 
 function copy(text: string, done: string, failed = 'Unable to copy!'){
