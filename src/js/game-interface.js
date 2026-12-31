@@ -47,6 +47,12 @@ const defaultPiecesAndCaps = {
 };
 let hasPlayedHurry = false;
 
+// The last clock values from the server and when they arrived (server.js sets them on each Time message).
+// Declared here so reading them before the first Time message, e.g. switching between 2D and 3D, doesn't throw.
+let lastTimeUpdate = null;
+let lastWt = 0;
+let lastBt = 0;
+
 // Board mode switching state
 let isSwitchingBoardMode = false;
 let pendingServerMoves = [];
@@ -161,7 +167,7 @@ function renderVariableRules(){
 	if(gameData.triggerMove > 0 && gameData.timeAmount > 0){
 		document.getElementById("extra-time").style.display = 'block';
 		document.getElementById("extra-time-rule").style.display = 'block';
-		document.getElementById("extra-time-rule").innerHTML = `${gameData.triggerMove}/+${gameData.timeAmount/60}`;
+		document.getElementById("extra-time-rule").innerHTML = `${gameData.triggerMove}/+${gameData.timeAmount % 60 ? Math.round(gameData.timeAmount) + "s" : gameData.timeAmount / 60}`;
 	}
 }
 
@@ -863,6 +869,12 @@ function undoMove(){
 	if(is2DBoard){
 		const timerTurn = (gameData.move_count % 2 === 0) ? 1 : 2;
 		set2DGameTimerTurn(timerTurn);
+		// Give the board back when the undo makes it my move. This used to wait
+		// for PTN Ninja to echo the DELETE_PLY sent above, which it no longer
+		// does for a host's own commands.
+		if(!gameData.observing && checkIfMyMove()){
+			setDisable2DBoard(false);
+		}
 	}
 }
 
@@ -897,7 +909,7 @@ function scalingIncrementLabel(increment){
 // increment. With increment scaling the increment is shown as n (the move
 // number it scales by): "10 + n", "5 + 2n".
 function formatTimeControl(timeSeconds, increment, incrementScales){
-	const mins = timeSeconds / 60;
+	const mins = Math.floor(timeSeconds / 60);
 	const inc = Number(increment);
 	if(inc > 0){
 		const incText = incrementScales ? scalingIncrementLabel(inc) : inc;
@@ -908,7 +920,12 @@ function formatTimeControl(timeSeconds, increment, incrementScales){
 // Extra ("byoyomi-style") time display, e.g. "+5 min @35" — 5 minutes added
 // once the game reaches move 35.
 function formatExtraTime(timeAmountMinutes, triggerMove){
-	return "+" + timeAmountMinutes + " min @" + triggerMove;
+	return "+" + extraTimeLabel(timeAmountMinutes * 60) + " @" + triggerMove;
+}
+// Whole minutes as "5 min"; anything not a whole minute (bots/other clients) as seconds, "10s".
+function extraTimeLabel(seconds){
+	const secs = Math.round(seconds);
+	return secs % 60 ? secs + "s" : (secs / 60) + " min";
 }
 
 function isWhitePieceToMove(){

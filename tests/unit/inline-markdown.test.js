@@ -14,7 +14,7 @@ import path from 'path';
 
 // inline-markdown.js is a plain script of globals rather than a module, so evaluate it and pull the function out
 const here = path.dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(path.join(here, '..', 'inline-markdown.js'), 'utf8');
+const source = readFileSync(path.join(here, '..', '..', 'src', 'js', 'inline-markdown.js'), 'utf8');
 const inlineMarkdown = new Function(source + '\nreturn inlineMarkdown;')();
 
 // The output's tags, read the way an HTML parser reads them: every < starts a tag that runs to the next >
