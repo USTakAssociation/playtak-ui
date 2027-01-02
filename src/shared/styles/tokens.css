@@ -1,0 +1,76 @@
+/* Design tokens: colors (light, then the dark theme), type, spacing and shape.
+   Loaded before the old stylesheets, which use them too. */
+:root {
+	--primary-bg-color: #fff;
+	--secondary-bg-color: #f6f6f6;
+	--primary-border-color: #cccccc;
+	--secondary-border-color: #666666;
+	--primary-font-color: #333333;
+	--primary-font-color-50: #ffffff;
+	--secondary-font-color: #ffffff;
+	--primary-fill-color: #000000;
+	--primary-stroke-color: #000000;
+	--secondary-fill-color: #ffffff;
+	--secondary-stroke-color: #666666;
+	--dark-fill-color: #000000;
+	--dark-stroke-color: #000000;
+
+	--success-color: #128618;
+	--warning-color: #ffa500;
+	--warning-light-color: #fbecd1;
+	--alert-color: #ff0000;
+	--primary-color: #5397f4;
+	--secondary-color: #35478C;
+	--secondary-color-300: #3d52a5;
+	--box-shadow-color: #b3b3b3;
+
+	--highlight-bg-color: #cccccc;
+	--hover-font-color: #333333;
+
+	/* Type, spacing and shape: the Bootstrap 4.6 values the page uses today, so
+	   components that replace Bootstrap keep the same look. Colors are above. */
+	--font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+	--font-size: 1rem;
+	--font-size-sm: .875rem;
+	--font-size-lg: 1.25rem;
+	--line-height: 1.5;
+	--space-1: .25rem;
+	--space-2: .5rem;
+	--space-3: 1rem;
+	--space-4: 1.5rem;
+	--space-5: 3rem;
+	--radius: .25rem;
+	--radius-sm: .2rem;
+	--radius-lg: .3rem;
+	/* the site's own pill buttons, from main.css's .btn-pill and .btn-slim */
+	--radius-pill: 30px;
+	--pill-height: 40px;
+	--pill-height-slim: 30px;
+	--pill-padding: 0 16px;
+	--pill-border-width: 2px;
+	--control-padding: .375rem .75rem;
+	--control-height: calc(1.5em + .75rem + 2px);
+	--dialog-width: 500px;
+	--dialog-width-lg: 800px;
+	--dialog-padding: 1rem;
+	--dialog-footer-padding: .75rem;
+	--transition: .15s ease-in-out;
+}
+
+.dark-theme{
+	--primary-bg-color: #191f25;
+	--secondary-bg-color: #2f2e2e;
+	--primary-border-color: #343434;
+	--primary-font-color: #c8c8c8;
+	--primary-font-color-50: #ffffff;
+	--secondary-font-color: #272727;
+	--primary-fill-color: #cccccc;
+	--box-shadow-color: #3f3f3f;
+
+	--dark-stroke-color: #939393;
+	--primary-stroke-color: #cccccc;
+	--secondary-fill-color: #cccccc;
+	--secondary-stroke-color: #666666;
+
+	--highlight-bg-color: #35455e;
+}

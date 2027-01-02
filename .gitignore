@@ -27,3 +27,6 @@ creds.js
 # Playwright output
 test-results/
 playwright-report/
+
+# Vite build output
+dist/

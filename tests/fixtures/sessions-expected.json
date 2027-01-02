@@ -1,0 +1,1916 @@
+{
+	"alice": {
+		"steps": [
+			{
+				"line": "Welcome!"
+			},
+			{
+				"line": "Login or Register"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Welcome uitest1!",
+				"myname": "\"uitest1\"",
+				"loggedin": "true",
+				"alert": "\"You're logged in, uitest1!\""
+			},
+			{
+				"line": "Online 1"
+			},
+			{
+				"line": "OnlinePlayers [\"uitest1\"]",
+				"#onlineplayersbadge": "1"
+			},
+			{
+				"line": "Online 2"
+			},
+			{
+				"line": "OnlinePlayers [\"uitest1\", \"uitest2\"]",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#onlineplayersbadge": "2"
+			},
+			{
+				"line": "Online 3"
+			},
+			{
+				"line": "OnlinePlayers [\"Guest1\", \"uitest1\", \"uitest2\"]",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#onlineplayersbadge": "3"
+			},
+			{
+				"line": "Shout <uitest1> hello everyone",
+				"chat": "{\"rooms\":[{\"name\":\"Global\",\"selected\":true,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]}]}"
+			},
+			{
+				"line": "Tell <uitest2> hi alice, game?",
+				"chat": "{\"rooms\":[{\"name\":\"Global\",\"selected\":true,\"unread\":false,\"closable\":false},{\"name\":\"uitest2\",\"selected\":false,\"unread\":true,\"closable\":true}],\"bodies\":[{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\"]}]}"
+			},
+			{
+				"line": "Seek new 1 uitest2 6 900 20 0 A 0 30 1 0 0 0 0 0 0 0",
+				"lists": "{\"seeklist\":[[\"seek1\",\"Challenge uitest2\",\"Your color will be random\",\"uitest2 | Challenge uitest2\",\"≈ 1703 | This player is approximately your level\",\"6x6\",\"15 + 20 | Time (minutes) and increment (seconds)\",\"\",\"Normal | Normal game\",\"Time Control: 15 + 20Game Type: Normal game | Game details\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#seekcount": "1"
+			},
+			{
+				"line": "Seek new 2 uitest1 5 600 10 0 W 4 21 1 0 0 20 300 0 0 0",
+				"lists": "{\"seeklist\":[[\"seek2\",\"Remove seek\",\"Your color will be white\",\"uitest1 | Remove seek\",\"1703\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"],[\"seek1\",\"Challenge uitest2\",\"Your color will be random\",\"uitest2 | Challenge uitest2\",\"≈ 1703 | This player is approximately your level\",\"6x6\",\"15 + 20 | Time (minutes) and increment (seconds)\",\"\",\"Normal | Normal game\",\"Time Control: 15 + 20Game Type: Normal game | Game details\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#seekcount": "2"
+			},
+			{
+				"line": "Seek remove 2 uitest1 5 600 10 0 W 4 21 1 0 0 20 300 0 0 0",
+				"lists": "{\"seeklist\":[[\"seek1\",\"Challenge uitest2\",\"Your color will be random\",\"uitest2 | Challenge uitest2\",\"≈ 1703 | This player is approximately your level\",\"6x6\",\"15 + 20 | Time (minutes) and increment (seconds)\",\"\",\"Normal | Normal game\",\"Time Control: 15 + 20Game Type: Normal game | Game details\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#seekcount": "1"
+			},
+			{
+				"line": "Seek remove 1 uitest2 6 900 20 0 A 0 30 1 0 0 0 0 0 0 0",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#seekcount": "0"
+			},
+			{
+				"line": "GameList Add 856832 uitest1 uitest2 5 600 10 0 4 21 1 0 0 20 300 0",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[[\"game856832\",\"Watch game\",\"1703 uitest1 vs uitest2 1703 | Watch game | rating | uitest1 | uitest2 | rating\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"]],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#gamecount": "1"
+			},
+			{
+				"line": "Game Start 856832 uitest1 vs uitest2 white 5 600 10 0 4 21 1 0 0 20 300 0 0",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest2\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":0,\"move_start\":0,\"move_shown\":0,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":null,\"lastShownMoveLabel\":null}",
+				"title": "\"Tak: uitest1 vs uitest2\"",
+				"names": "[\"uitest1\",\"uitest2\"]",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"draw": "\"game-panel__request\"",
+				"chat": "{\"rooms\":[{\"name\":\"uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\"]}]}"
+			},
+			{
+				"line": "Game#856832 P A1",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest2\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":1,\"move_start\":0,\"move_shown\":1,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":\"1. a1\",\"lastShownMoveLabel\":null}",
+				"plies": "2",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1* | \"]",
+				"undo": "\"game-panel__request\""
+			},
+			{
+				"line": "Game#856832 Timems 610000 600000"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856832 Timems 610000 609304"
+			},
+			{
+				"line": "Game#856832 P E5",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest2\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":2,\"move_start\":0,\"move_shown\":2,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":\"1... e5\",\"lastShownMoveLabel\":null}",
+				"plies": "3",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5*\"]"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856832 P C3",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest2\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":3,\"move_start\":0,\"move_shown\":3,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":\"2. c3\",\"lastShownMoveLabel\":null}",
+				"plies": "4",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3* | \"]"
+			},
+			{
+				"line": "Game#856832 Timems 619187 609304"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856832 Timems 619187 618650"
+			},
+			{
+				"line": "Game#856832 P D4 W",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest2\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":4,\"move_start\":0,\"move_shown\":4,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":\"2... Sd4\",\"lastShownMoveLabel\":null}",
+				"plies": "5",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[],[\"P\"]]",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4*\"]"
+			},
+			{
+				"line": "Game#856832 P B3 C",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest2\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":5,\"move_start\":0,\"move_shown\":5,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":\"3. Cb3\",\"lastShownMoveLabel\":null}",
+				"plies": "6",
+				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[],[\"P\"]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3* | \"]"
+			},
+			{
+				"line": "Game#856832 Timems 628463 618650"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856832 Timems 628463 627981"
+			},
+			{
+				"line": "Game#856832 P E4",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest2\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":6,\"move_start\":0,\"move_shown\":6,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":\"3... e4\",\"lastShownMoveLabel\":null}",
+				"plies": "7",
+				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4*\"]"
+			},
+			{
+				"line": "Game#856832 M C3 C4 1",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest2\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":7,\"move_start\":0,\"move_shown\":7,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":\"4. c3+\",\"lastShownMoveLabel\":null}",
+				"plies": "8",
+				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[],[\"P\"],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3+* | \"]"
+			},
+			{
+				"line": "Game#856832 Timems 637703 627981"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856832 Timems 628463 627981"
+			},
+			{
+				"line": "Game#856832 Undo",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest2\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":6,\"move_start\":0,\"move_shown\":6,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":\"4. c3+\",\"lastShownMoveLabel\":null}",
+				"plies": "7",
+				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
+				"alert": "\"The last move has been undone\"",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4*\"]",
+				"chat": "{\"rooms\":[{\"name\":\"uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\"]}]}"
+			},
+			{
+				"line": "Game#856832 M C3 C2 1",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest2\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":7,\"move_start\":0,\"move_shown\":7,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":\"4. c3-\",\"lastShownMoveLabel\":null}",
+				"plies": "8",
+				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3-* | \"]"
+			},
+			{
+				"line": "Game#856832 Timems 638364 627981"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856832 Timems 638364 637456"
+			},
+			{
+				"line": "Game#856832 P A5",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest2\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":8,\"move_start\":0,\"move_shown\":8,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":\"4... a5\",\"lastShownMoveLabel\":null}",
+				"plies": "9",
+				"position": "[[\"p\"],[],[],[],[\"p\"],[],[],[\"C\"],[],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5*\"]"
+			},
+			{
+				"line": "Game#856832 M B3 B4 1",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest2\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":9,\"move_start\":0,\"move_shown\":9,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":\"5. b3+\",\"lastShownMoveLabel\":null}",
+				"plies": "10",
+				"position": "[[\"p\"],[],[],[],[\"p\"],[],[],[],[\"C\"],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5\",\"5. | b3+* | \"]"
+			},
+			{
+				"line": "Game#856832 Timems 647748 637456"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856832 GivenTime white 15000",
+				"alert": "\"Your opponent gave you 15 seconds\""
+			},
+			{
+				"line": "Game#856832 Timems 662748 635863"
+			},
+			{
+				"line": "Game#856832 Timems 662748 645359"
+			},
+			{
+				"line": "Game#856832 M E4 E3 1",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest2\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":10,\"move_start\":0,\"move_shown\":10,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":\"5... e4-\",\"lastShownMoveLabel\":null}",
+				"plies": "11",
+				"position": "[[\"p\"],[],[],[],[\"p\"],[],[],[],[\"C\"],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[\"p\"],[],[\"P\"]]",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5\",\"5. | b3+ | e4-*\"]"
+			},
+			{
+				"line": "Game#856832 Over 0-1",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest2\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":true,\"observing\":false,\"move_count\":10,\"move_start\":0,\"move_shown\":10,\"result\":\"0-1\",\"is_game_end\":true,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":\"5... e4-\",\"lastShownMoveLabel\":\"5... e4-\"}",
+				"title": "\"Play Tak\"",
+				"alert": "\"Game over! 0-1\"",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5\",\"5. | b3+ | e4-*\",\" | 0-1\"]",
+				"chat": "{\"rooms\":[{\"name\":\"uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\",\"move 5... e4-\",\"move 0-1\"]}]}",
+				"#gameoveralert-text": "Game over <span class=\"font-weight--bold\">0-1</span><br>Your opponent wins by resignation or time"
+			},
+			{
+				"line": "GameList Remove 856832 uitest1 uitest2 5 600 10 0 4 21 1 0 0 20 300 0",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#gamecount": "0"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Seek new 3 uitest1 5 600 10 0 B 4 21 1 0 0 20 300 uitest2 0 0",
+				"lists": "{\"seeklist\":[[\"seek3 lobby-table__row--private\",\"Remove seek\",\"Your color will be black\",\"uitest1 | Remove seek\",\"1703\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#seekcount": "1"
+			},
+			{
+				"line": "Rematch seek created with ID: 3",
+				"alert": "\"Rematch seek created!\""
+			},
+			{
+				"line": "Seek remove 3 uitest1 5 600 10 0 B 4 21 1 0 0 20 300 uitest2 0 0",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#seekcount": "0"
+			},
+			{
+				"line": "GameList Add 856833 uitest2 uitest1 5 600 10 0 4 21 1 0 0 20 300 0",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[[\"game856833\",\"Watch game\",\"1703 uitest2 vs uitest1 1703 | Watch game | rating | uitest2 | uitest1 | rating\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"]],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#gamecount": "1"
+			},
+			{
+				"line": "Game Start 856833 uitest2 vs uitest1 black 5 600 10 0 4 21 1 0 0 20 300 0 0",
+				"gameData": "{\"id\":856833,\"opponent\":\"uitest2\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":0,\"move_start\":0,\"move_shown\":0,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":null,\"lastShownMoveLabel\":null}",
+				"plies": "1",
+				"position": "[[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]]",
+				"title": "\"Tak: uitest2 vs uitest1\"",
+				"names": "[\"uitest2\",\"uitest1\"]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[]",
+				"chat": "{\"rooms\":[{\"name\":\"uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\",\"move 5... e4-\",\"move 0-1\",\"----\"]}]}"
+			},
+			{
+				"line": "Game#856833 Timems 610000 600000"
+			},
+			{
+				"line": "Game#856833 P A1",
+				"gameData": "{\"id\":856833,\"opponent\":\"uitest2\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":1,\"move_start\":0,\"move_shown\":1,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":\"1. a1\",\"lastShownMoveLabel\":null}",
+				"plies": "2",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]]",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1* | \"]"
+			},
+			{
+				"line": "Game#856833 P E5",
+				"gameData": "{\"id\":856833,\"opponent\":\"uitest2\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":2,\"move_start\":0,\"move_shown\":2,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":\"1... e5\",\"lastShownMoveLabel\":null}",
+				"plies": "3",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5*\"]"
+			},
+			{
+				"line": "Game#856833 Timems 610000 609466"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Message uitest2 has disconnected. They have 120 seconds to reconnect",
+				"alert": "\"Server says: uitest2 has disconnected. They have 120 seconds to reconnect\""
+			},
+			{
+				"line": "Online 2"
+			},
+			{
+				"line": "OnlinePlayers [\"Guest1\", \"uitest1\"]",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[[\"game856833\",\"Watch game\",\"1703 uitest2 vs uitest1 1703 | Watch game | rating | uitest2 | uitest1 | rating\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"]],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"]]}",
+				"#onlineplayersbadge": "2"
+			},
+			{
+				"line": "Message uitest2 has reconnected.",
+				"alert": "\"Server says: uitest2 has reconnected.\""
+			},
+			{
+				"line": "Online 3"
+			},
+			{
+				"line": "OnlinePlayers [\"Guest1\", \"uitest1\", \"uitest2\"]",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[[\"game856833\",\"Watch game\",\"1703 uitest2 vs uitest1 1703 | Watch game | rating | uitest2 | uitest1 | rating\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"]],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#onlineplayersbadge": "3"
+			},
+			{
+				"line": "Game#856833 Timems 612965 609466"
+			},
+			{
+				"line": "Game#856833 P C3",
+				"gameData": "{\"id\":856833,\"opponent\":\"uitest2\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":3,\"move_start\":0,\"move_shown\":3,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":\"2. c3\",\"lastShownMoveLabel\":null}",
+				"plies": "4",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3* | \"]"
+			},
+			{
+				"line": "Game#856833 Over 1-0",
+				"gameData": "{\"id\":856833,\"opponent\":\"uitest2\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":true,\"observing\":false,\"move_count\":3,\"move_start\":0,\"move_shown\":3,\"result\":\"1-0\",\"is_game_end\":true,\"chatRoom\":\"priv-uitest2\",\"lastMoveLabel\":\"2. c3\",\"lastShownMoveLabel\":\"2. c3\"}",
+				"title": "\"Play Tak\"",
+				"alert": "\"Game over! 1-0\"",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3* | \",\" | 1-0\"]",
+				"chat": "{\"rooms\":[{\"name\":\"uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\",\"move 5... e4-\",\"move 0-1\",\"----\",\"move 2. c3\",\"move 1-0\"]}]}",
+				"#gameoveralert-text": "Game over <span class=\"font-weight--bold\">1-0</span><br>Your opponent wins by resignation or time"
+			},
+			{
+				"line": "GameList Remove 856833 uitest2 uitest1 5 600 10 0 4 21 1 0 0 20 300 0",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#gamecount": "0"
+			},
+			{
+				"line": "OK"
+			}
+		],
+		"final": {
+			"gameData": {
+				"id": 856833,
+				"opponent": "uitest2",
+				"my_color": "black",
+				"is_my_move": false,
+				"size": 5,
+				"time": 600,
+				"increment": 10,
+				"incrementScales": false,
+				"komi": 4,
+				"pieces": 21,
+				"capstones": 1,
+				"unrated": 0,
+				"tournament": 0,
+				"opening": "swap",
+				"triggerMove": 20,
+				"timeAmount": 300,
+				"bot": 0,
+				"is_scratch": true,
+				"observing": false,
+				"move_count": 3,
+				"move_start": 0,
+				"move_shown": 3,
+				"result": "1-0",
+				"is_game_end": true,
+				"chatRoom": "priv-uitest2",
+				"lastMoveLabel": "2. c3",
+				"lastShownMoveLabel": "2. c3"
+			},
+			"myname": "uitest1",
+			"loggedin": true,
+			"plies": 4,
+			"position": [
+				[
+					"p"
+				],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[
+					"P"
+				],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[
+					"P"
+				]
+			],
+			"title": "Play Tak",
+			"alert": "Game over! 1-0",
+			"names": [
+				"uitest2",
+				"uitest1"
+			],
+			"panel": {
+				"top": " / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2",
+				"bottom": "to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1",
+				"rules": [
+					"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined",
+					"|",
+					"21/1 | Stone count - The number of stones/capstones that each player has in this game",
+					"|",
+					"+:10 | Time increment - Extra time added each move",
+					"|",
+					"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add"
+				]
+			},
+			"moves": [
+				"1. | a1 | e5",
+				"2. | c3* | ",
+				" | 1-0"
+			],
+			"undo": "game-panel__request",
+			"draw": "game-panel__request",
+			"chat": {
+				"rooms": [
+					{
+						"name": "uitest2",
+						"selected": true,
+						"unread": false,
+						"closable": true
+					},
+					{
+						"name": "Global",
+						"selected": false,
+						"unread": false,
+						"closable": false
+					}
+				],
+				"bodies": [
+					{
+						"selected": false,
+						"lines": [
+							"time 12:00",
+							"uitest1: hello everyone"
+						]
+					},
+					{
+						"selected": true,
+						"lines": [
+							"time 12:00",
+							"uitest2: hi alice, game?",
+							"----",
+							"move Undo 4.",
+							"move 5... e4-",
+							"move 0-1",
+							"----",
+							"move 2. c3",
+							"move 1-0"
+						]
+					}
+				]
+			},
+			"lists": {
+				"seeklist": [
+					[
+						"",
+						"No Player Games Currently Available"
+					]
+				],
+				"seeklistbot": [
+					[
+						"",
+						"No Bot Games Currently Available"
+					]
+				],
+				"gamelist": [],
+				"online-list": [
+					[
+						"",
+						"Guest1 | Click to see Guest1's rating",
+						"",
+						"Challenge Guest1",
+						"Message Guest1"
+					],
+					[
+						"",
+						"uitest2 | Click to see uitest2's rating",
+						"",
+						"Challenge uitest2",
+						"Message uitest2"
+					]
+				]
+			},
+			"html": {
+				"gamecount": "0",
+				"seekcount": "0",
+				"seekcountbot": "0",
+				"onlineplayersbadge": "3",
+				"gameoveralert-text": "Game over <span class=\"font-weight--bold\">1-0</span><br>Your opponent wins by resignation or time"
+			},
+			"sent": [],
+			"errors": []
+		}
+	},
+	"bob": {
+		"steps": [
+			{
+				"line": "Welcome!"
+			},
+			{
+				"line": "Login or Register"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Welcome uitest2!",
+				"myname": "\"uitest2\"",
+				"loggedin": "true",
+				"alert": "\"You're logged in, uitest2!\""
+			},
+			{
+				"line": "Online 2"
+			},
+			{
+				"line": "OnlinePlayers [\"uitest1\", \"uitest2\"]",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"]]}",
+				"#onlineplayersbadge": "2"
+			},
+			{
+				"line": "Online 3"
+			},
+			{
+				"line": "OnlinePlayers [\"Guest1\", \"uitest1\", \"uitest2\"]",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"]]}",
+				"#onlineplayersbadge": "3"
+			},
+			{
+				"line": "Shout <uitest1> hello everyone",
+				"chat": "{\"rooms\":[{\"name\":\"Global\",\"selected\":true,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]}]}"
+			},
+			{
+				"line": "Told <uitest1> hi alice, game?",
+				"chat": "{\"rooms\":[{\"name\":\"Global\",\"selected\":true,\"unread\":false,\"closable\":false},{\"name\":\"uitest1\",\"selected\":false,\"unread\":true,\"closable\":true}],\"bodies\":[{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\"]}]}"
+			},
+			{
+				"line": "Seek new 1 uitest2 6 900 20 0 A 0 30 1 0 0 0 0 0 0 0",
+				"lists": "{\"seeklist\":[[\"seek1\",\"Remove seek\",\"Your color will be random\",\"uitest2 | Remove seek\",\"1703\",\"6x6\",\"15 + 20 | Time (minutes) and increment (seconds)\",\"\",\"Normal | Normal game\",\"Time Control: 15 + 20Game Type: Normal game | Game details\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"]]}",
+				"#seekcount": "1"
+			},
+			{
+				"line": "Seek new 2 uitest1 5 600 10 0 W 4 21 1 0 0 20 300 0 0 0",
+				"lists": "{\"seeklist\":[[\"seek2\",\"Challenge uitest1\",\"Your color will be black\",\"uitest1 | Challenge uitest1\",\"≈ 1703 | This player is approximately your level\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"],[\"seek1\",\"Remove seek\",\"Your color will be random\",\"uitest2 | Remove seek\",\"1703\",\"6x6\",\"15 + 20 | Time (minutes) and increment (seconds)\",\"\",\"Normal | Normal game\",\"Time Control: 15 + 20Game Type: Normal game | Game details\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"]]}",
+				"#seekcount": "2"
+			},
+			{
+				"line": "Seek remove 2 uitest1 5 600 10 0 W 4 21 1 0 0 20 300 0 0 0",
+				"lists": "{\"seeklist\":[[\"seek1\",\"Remove seek\",\"Your color will be random\",\"uitest2 | Remove seek\",\"1703\",\"6x6\",\"15 + 20 | Time (minutes) and increment (seconds)\",\"\",\"Normal | Normal game\",\"Time Control: 15 + 20Game Type: Normal game | Game details\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"]]}",
+				"#seekcount": "1"
+			},
+			{
+				"line": "Seek remove 1 uitest2 6 900 20 0 A 0 30 1 0 0 0 0 0 0 0",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"]]}",
+				"#seekcount": "0"
+			},
+			{
+				"line": "GameList Add 856832 uitest1 uitest2 5 600 10 0 4 21 1 0 0 20 300 0",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[[\"game856832\",\"Watch game\",\"1703 uitest1 vs uitest2 1703 | Watch game | rating | uitest1 | uitest2 | rating\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"]],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"]]}",
+				"#gamecount": "1"
+			},
+			{
+				"line": "Game Start 856832 uitest1 vs uitest2 black 5 600 10 0 4 21 1 0 0 20 300 0 0",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest1\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":0,\"move_start\":0,\"move_shown\":0,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":null,\"lastShownMoveLabel\":null}",
+				"title": "\"Tak: uitest1 vs uitest2\"",
+				"names": "[\"uitest1\",\"uitest2\"]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"draw": "\"game-panel__request\"",
+				"chat": "{\"rooms\":[{\"name\":\"uitest1\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\"]}]}"
+			},
+			{
+				"line": "Game#856832 Timems 610000 600000"
+			},
+			{
+				"line": "Game#856832 P A1",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest1\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":1,\"move_start\":0,\"move_shown\":1,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"1. a1\",\"lastShownMoveLabel\":null}",
+				"plies": "2",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]]",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1* | \"]",
+				"undo": "\"game-panel__request\""
+			},
+			{
+				"line": "Game#856832 P E5",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest1\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":2,\"move_start\":0,\"move_shown\":2,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"1... e5\",\"lastShownMoveLabel\":null}",
+				"plies": "3",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5*\"]"
+			},
+			{
+				"line": "Game#856832 Timems 610000 609304"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856832 Timems 619187 609304"
+			},
+			{
+				"line": "Game#856832 P C3",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest1\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":3,\"move_start\":0,\"move_shown\":3,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"2. c3\",\"lastShownMoveLabel\":null}",
+				"plies": "4",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3* | \"]"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856832 P D4 W",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest1\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":4,\"move_start\":0,\"move_shown\":4,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"2... Sd4\",\"lastShownMoveLabel\":null}",
+				"plies": "5",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[],[\"P\"]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4*\"]"
+			},
+			{
+				"line": "Game#856832 Timems 619187 618650"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856832 Timems 628463 618650"
+			},
+			{
+				"line": "Game#856832 P B3 C",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest1\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":5,\"move_start\":0,\"move_shown\":5,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"3. Cb3\",\"lastShownMoveLabel\":null}",
+				"plies": "6",
+				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[],[\"P\"]]",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3* | \"]"
+			},
+			{
+				"line": "Game#856832 P E4",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest1\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":6,\"move_start\":0,\"move_shown\":6,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"3... e4\",\"lastShownMoveLabel\":null}",
+				"plies": "7",
+				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4*\"]"
+			},
+			{
+				"line": "Game#856832 Timems 628463 627981"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856832 Timems 637703 627981"
+			},
+			{
+				"line": "Game#856832 M C3 C4 1",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest1\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":7,\"move_start\":0,\"move_shown\":7,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"4. c3+\",\"lastShownMoveLabel\":null}",
+				"plies": "8",
+				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[],[\"P\"],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3+* | \"]"
+			},
+			{
+				"line": "Game#856832 RequestUndo",
+				"alert": "\"Your opponent requests to undo the last move\"",
+				"undo": "\"game-panel__request game-panel__request--theirs\""
+			},
+			{
+				"line": "Game#856832 Timems 628463 627981"
+			},
+			{
+				"line": "Game#856832 Undo",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest1\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":6,\"move_start\":0,\"move_shown\":6,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"4. c3+\",\"lastShownMoveLabel\":null}",
+				"plies": "7",
+				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
+				"alert": "\"The last move has been undone\"",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4*\"]",
+				"undo": "\"game-panel__request\"",
+				"chat": "{\"rooms\":[{\"name\":\"uitest1\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\"]}]}"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856832 Timems 638364 627981"
+			},
+			{
+				"line": "Game#856832 M C3 C2 1",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest1\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":7,\"move_start\":0,\"move_shown\":7,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"4. c3-\",\"lastShownMoveLabel\":null}",
+				"plies": "8",
+				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3-* | \"]"
+			},
+			{
+				"line": "Game#856832 P A5",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest1\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":8,\"move_start\":0,\"move_shown\":8,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"4... a5\",\"lastShownMoveLabel\":null}",
+				"plies": "9",
+				"position": "[[\"p\"],[],[],[],[\"p\"],[],[],[\"C\"],[],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5*\"]"
+			},
+			{
+				"line": "Game#856832 Timems 638364 637456"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856832 Timems 647748 637456"
+			},
+			{
+				"line": "Game#856832 M B3 B4 1",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest1\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":9,\"move_start\":0,\"move_shown\":9,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"5. b3+\",\"lastShownMoveLabel\":null}",
+				"plies": "10",
+				"position": "[[\"p\"],[],[],[],[\"p\"],[],[],[],[\"C\"],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5\",\"5. | b3+* | \"]"
+			},
+			{
+				"line": "Game#856832 OfferDraw",
+				"alert": "\"Draw is offered by your opponent\"",
+				"draw": "\"game-panel__request game-panel__request--theirs\""
+			},
+			{
+				"line": "Game#856832 RemoveDraw",
+				"alert": "\"Draw offer is taken back by your opponent\"",
+				"draw": "\"game-panel__request\""
+			},
+			{
+				"line": "Game#856832 GivenTime white 15000",
+				"alert": "\"You gave your opponent 15 seconds\""
+			},
+			{
+				"line": "Game#856832 Timems 662748 635863"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856832 M E4 E3 1",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest1\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":10,\"move_start\":0,\"move_shown\":10,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"5... e4-\",\"lastShownMoveLabel\":null}",
+				"plies": "11",
+				"position": "[[\"p\"],[],[],[],[\"p\"],[],[],[],[\"C\"],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[\"p\"],[],[\"P\"]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5\",\"5. | b3+ | e4-*\"]"
+			},
+			{
+				"line": "Game#856832 Timems 662748 645359"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856832 Over 0-1",
+				"gameData": "{\"id\":856832,\"opponent\":\"uitest1\",\"my_color\":\"black\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":true,\"observing\":false,\"move_count\":10,\"move_start\":0,\"move_shown\":10,\"result\":\"0-1\",\"is_game_end\":true,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"5... e4-\",\"lastShownMoveLabel\":\"5... e4-\"}",
+				"title": "\"Play Tak\"",
+				"alert": "\"Game over! 0-1\"",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5\",\"5. | b3+ | e4-*\",\" | 0-1\"]",
+				"chat": "{\"rooms\":[{\"name\":\"uitest1\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\",\"move 5... e4-\",\"move 0-1\"]}]}",
+				"#gameoveralert-text": "Game over <span class=\"font-weight--bold\">0-1</span><br>You win by resignation or time"
+			},
+			{
+				"line": "GameList Remove 856832 uitest1 uitest2 5 600 10 0 4 21 1 0 0 20 300 0",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"]]}",
+				"#gamecount": "0"
+			},
+			{
+				"line": "Seek new 3 uitest1 5 600 10 0 B 4 21 1 0 0 20 300 uitest2 0 0",
+				"lists": "{\"seeklist\":[[\"seek3 lobby-table__row--private\",\"Challenge uitest1\",\"Your color will be white\",\"uitest1 | Challenge uitest1\",\"≈ 1703 | This player is approximately your level\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"]]}",
+				"#seekcount": "1"
+			},
+			{
+				"line": "Seek remove 3 uitest1 5 600 10 0 B 4 21 1 0 0 20 300 uitest2 0 0",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"]]}",
+				"#seekcount": "0"
+			},
+			{
+				"line": "GameList Add 856833 uitest2 uitest1 5 600 10 0 4 21 1 0 0 20 300 0",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[[\"game856833\",\"Watch game\",\"1703 uitest2 vs uitest1 1703 | Watch game | rating | uitest2 | uitest1 | rating\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"]],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"]]}",
+				"#gamecount": "1"
+			},
+			{
+				"line": "Game Start 856833 uitest2 vs uitest1 white 5 600 10 0 4 21 1 0 0 20 300 0 0",
+				"gameData": "{\"id\":856833,\"opponent\":\"uitest1\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":0,\"move_start\":0,\"move_shown\":0,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":null,\"lastShownMoveLabel\":null}",
+				"plies": "1",
+				"position": "[[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]]",
+				"title": "\"Tak: uitest2 vs uitest1\"",
+				"names": "[\"uitest2\",\"uitest1\"]",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[]",
+				"chat": "{\"rooms\":[{\"name\":\"uitest1\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest2: hi alice, game?\",\"----\",\"move Undo 4.\",\"move 5... e4-\",\"move 0-1\",\"----\"]}]}"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856833 P A1",
+				"gameData": "{\"id\":856833,\"opponent\":\"uitest1\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":1,\"move_start\":0,\"move_shown\":1,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"1. a1\",\"lastShownMoveLabel\":null}",
+				"plies": "2",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"bottom\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1* | \"]"
+			},
+			{
+				"line": "Game#856833 Timems 610000 600000"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856833 Timems 610000 609466"
+			},
+			{
+				"line": "Game#856833 P E5",
+				"gameData": "{\"id\":856833,\"opponent\":\"uitest1\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":2,\"move_start\":0,\"move_shown\":2,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"1... e5\",\"lastShownMoveLabel\":null}",
+				"plies": "3",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5*\"]"
+			}
+		],
+		"final": {
+			"gameData": {
+				"id": 856833,
+				"opponent": "uitest1",
+				"my_color": "white",
+				"is_my_move": false,
+				"size": 5,
+				"time": 600,
+				"increment": 10,
+				"incrementScales": false,
+				"komi": 4,
+				"pieces": 21,
+				"capstones": 1,
+				"unrated": 0,
+				"tournament": 0,
+				"opening": "swap",
+				"triggerMove": 20,
+				"timeAmount": 300,
+				"bot": 0,
+				"is_scratch": false,
+				"observing": false,
+				"move_count": 2,
+				"move_start": 0,
+				"move_shown": 2,
+				"result": "",
+				"is_game_end": false,
+				"chatRoom": "priv-uitest1",
+				"lastMoveLabel": "1... e5",
+				"lastShownMoveLabel": null
+			},
+			"myname": "uitest2",
+			"loggedin": true,
+			"plies": 3,
+			"position": [
+				[
+					"p"
+				],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[
+					"P"
+				]
+			],
+			"title": "Tak: uitest2 vs uitest1",
+			"alert": "Game over! 0-1",
+			"names": [
+				"uitest2",
+				"uitest1"
+			],
+			"panel": {
+				"top": " / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1",
+				"bottom": "to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2",
+				"rules": [
+					"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined",
+					"|",
+					"21/1 | Stone count - The number of stones/capstones that each player has in this game",
+					"|",
+					"+:10 | Time increment - Extra time added each move",
+					"|",
+					"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add"
+				]
+			},
+			"moves": [
+				"1. | a1 | e5*"
+			],
+			"undo": "game-panel__request",
+			"draw": "game-panel__request",
+			"chat": {
+				"rooms": [
+					{
+						"name": "uitest1",
+						"selected": true,
+						"unread": false,
+						"closable": true
+					},
+					{
+						"name": "Global",
+						"selected": false,
+						"unread": false,
+						"closable": false
+					}
+				],
+				"bodies": [
+					{
+						"selected": false,
+						"lines": [
+							"time 12:00",
+							"uitest1: hello everyone"
+						]
+					},
+					{
+						"selected": true,
+						"lines": [
+							"time 12:00",
+							"uitest2: hi alice, game?",
+							"----",
+							"move Undo 4.",
+							"move 5... e4-",
+							"move 0-1",
+							"----"
+						]
+					}
+				]
+			},
+			"lists": {
+				"seeklist": [
+					[
+						"",
+						"No Player Games Currently Available"
+					]
+				],
+				"seeklistbot": [
+					[
+						"",
+						"No Bot Games Currently Available"
+					]
+				],
+				"gamelist": [
+					[
+						"game856833",
+						"Watch game",
+						"1703 uitest2 vs uitest1 1703 | Watch game | rating | uitest2 | uitest1 | rating",
+						"5x5",
+						"10 + 10+5 min @20 | Time (minutes) and increment (seconds)",
+						"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.",
+						"Normal | Normal game",
+						"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details"
+					]
+				],
+				"online-list": [
+					[
+						"",
+						"Guest1 | Click to see Guest1's rating",
+						"",
+						"Challenge Guest1",
+						"Message Guest1"
+					],
+					[
+						"",
+						"uitest1 | Click to see uitest1's rating",
+						"",
+						"Challenge uitest1",
+						"Message uitest1"
+					]
+				]
+			},
+			"html": {
+				"gamecount": "1",
+				"seekcount": "0",
+				"seekcountbot": "0",
+				"onlineplayersbadge": "3",
+				"gameoveralert-text": "Game over <span class=\"font-weight--bold\">0-1</span><br>You win by resignation or time"
+			},
+			"sent": [],
+			"errors": []
+		}
+	},
+	"watcher": {
+		"steps": [
+			{
+				"line": "Welcome!"
+			},
+			{
+				"line": "Login or Register"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Welcome Guest1!",
+				"myname": "\"Guest1\"",
+				"loggedin": "true",
+				"alert": "\"You're logged in, Guest1!\""
+			},
+			{
+				"line": "Online 3"
+			},
+			{
+				"line": "OnlinePlayers [\"Guest1\", \"uitest1\", \"uitest2\"]",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#onlineplayersbadge": "3"
+			},
+			{
+				"line": "Shout <uitest1> hello everyone",
+				"chat": "{\"rooms\":[{\"name\":\"Global\",\"selected\":true,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":true,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]}]}"
+			},
+			{
+				"line": "Seek new 1 uitest2 6 900 20 0 A 0 30 1 0 0 0 0 0 0 0",
+				"lists": "{\"seeklist\":[[\"seek1\",\"Challenge uitest2\",\"Your color will be random\",\"uitest2 | Challenge uitest2\",\"1703\",\"6x6\",\"15 + 20 | Time (minutes) and increment (seconds)\",\"\",\"Normal | Normal game\",\"Time Control: 15 + 20Game Type: Normal game | Game details\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#seekcount": "1"
+			},
+			{
+				"line": "Seek new 2 uitest1 5 600 10 0 W 4 21 1 0 0 20 300 0 0 0",
+				"lists": "{\"seeklist\":[[\"seek2\",\"Challenge uitest1\",\"Your color will be black\",\"uitest1 | Challenge uitest1\",\"1703\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"],[\"seek1\",\"Challenge uitest2\",\"Your color will be random\",\"uitest2 | Challenge uitest2\",\"1703\",\"6x6\",\"15 + 20 | Time (minutes) and increment (seconds)\",\"\",\"Normal | Normal game\",\"Time Control: 15 + 20Game Type: Normal game | Game details\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#seekcount": "2"
+			},
+			{
+				"line": "Seek remove 2 uitest1 5 600 10 0 W 4 21 1 0 0 20 300 0 0 0",
+				"lists": "{\"seeklist\":[[\"seek1\",\"Challenge uitest2\",\"Your color will be random\",\"uitest2 | Challenge uitest2\",\"1703\",\"6x6\",\"15 + 20 | Time (minutes) and increment (seconds)\",\"\",\"Normal | Normal game\",\"Time Control: 15 + 20Game Type: Normal game | Game details\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#seekcount": "1"
+			},
+			{
+				"line": "Seek remove 1 uitest2 6 900 20 0 A 0 30 1 0 0 0 0 0 0 0",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#seekcount": "0"
+			},
+			{
+				"line": "GameList Add 856832 uitest1 uitest2 5 600 10 0 4 21 1 0 0 20 300 0",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[[\"game856832\",\"Watch game\",\"1703 uitest1 vs uitest2 1703 | Watch game | rating | uitest1 | uitest2 | rating\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"]],\"online-list\":[[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#gamecount": "1"
+			},
+			{
+				"line": "Observe 856832 uitest1 uitest2 5 600 10 0 4 21 1 0 0 20 300 0",
+				"gameData": "{\"id\":856832,\"opponent\":\"\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":1,\"is_scratch\":false,\"observing\":true,\"move_count\":0,\"move_start\":0,\"move_shown\":0,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"room-uitest1-uitest2\",\"lastMoveLabel\":null,\"lastShownMoveLabel\":null}",
+				"title": "\"Tak: uitest1 vs uitest2\"",
+				"names": "[\"uitest1\",\"uitest2\"]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"draw": "\"game-panel__request\""
+			},
+			{
+				"line": "Game#856832 Timems 600000 600000"
+			},
+			{
+				"line": "Joined room uitest1-uitest2",
+				"chat": "{\"rooms\":[{\"name\":\"uitest1 vs uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[]}]}"
+			},
+			{
+				"line": "ShoutRoom uitest1-uitest2 <Guest1> good luck both",
+				"chat": "{\"rooms\":[{\"name\":\"uitest1 vs uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"Guest1: good luck both\"]}]}"
+			},
+			{
+				"line": "Game#856832 Timems 610000 600000"
+			},
+			{
+				"line": "Game#856832 P A1",
+				"gameData": "{\"id\":856832,\"opponent\":\"\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":1,\"is_scratch\":false,\"observing\":true,\"move_count\":1,\"move_start\":0,\"move_shown\":1,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"room-uitest1-uitest2\",\"lastMoveLabel\":\"1. a1\",\"lastShownMoveLabel\":null}",
+				"plies": "2",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]]",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1* | \"]",
+				"undo": "\"game-panel__request\""
+			},
+			{
+				"line": "Game#856832 Timems 610000 609304"
+			},
+			{
+				"line": "Game#856832 P E5",
+				"gameData": "{\"id\":856832,\"opponent\":\"\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":1,\"is_scratch\":false,\"observing\":true,\"move_count\":2,\"move_start\":0,\"move_shown\":2,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"room-uitest1-uitest2\",\"lastMoveLabel\":\"1... e5\",\"lastShownMoveLabel\":null}",
+				"plies": "3",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5*\"]"
+			},
+			{
+				"line": "Game#856832 Timems 619187 609304"
+			},
+			{
+				"line": "Game#856832 P C3",
+				"gameData": "{\"id\":856832,\"opponent\":\"\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":1,\"is_scratch\":false,\"observing\":true,\"move_count\":3,\"move_start\":0,\"move_shown\":3,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"room-uitest1-uitest2\",\"lastMoveLabel\":\"2. c3\",\"lastShownMoveLabel\":null}",
+				"plies": "4",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3* | \"]"
+			},
+			{
+				"line": "Game#856832 Timems 619187 618650"
+			},
+			{
+				"line": "Game#856832 P D4 W",
+				"gameData": "{\"id\":856832,\"opponent\":\"\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":1,\"is_scratch\":false,\"observing\":true,\"move_count\":4,\"move_start\":0,\"move_shown\":4,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"room-uitest1-uitest2\",\"lastMoveLabel\":\"2... Sd4\",\"lastShownMoveLabel\":null}",
+				"plies": "5",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[],[\"P\"]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4*\"]"
+			},
+			{
+				"line": "Game#856832 Timems 628463 618650"
+			},
+			{
+				"line": "Game#856832 P B3 C",
+				"gameData": "{\"id\":856832,\"opponent\":\"\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":1,\"is_scratch\":false,\"observing\":true,\"move_count\":5,\"move_start\":0,\"move_shown\":5,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"room-uitest1-uitest2\",\"lastMoveLabel\":\"3. Cb3\",\"lastShownMoveLabel\":null}",
+				"plies": "6",
+				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[],[\"P\"]]",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3* | \"]"
+			},
+			{
+				"line": "Game#856832 Timems 628463 627981"
+			},
+			{
+				"line": "Game#856832 P E4",
+				"gameData": "{\"id\":856832,\"opponent\":\"\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":1,\"is_scratch\":false,\"observing\":true,\"move_count\":6,\"move_start\":0,\"move_shown\":6,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"room-uitest1-uitest2\",\"lastMoveLabel\":\"3... e4\",\"lastShownMoveLabel\":null}",
+				"plies": "7",
+				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4*\"]"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856832 Timems 637703 627981"
+			},
+			{
+				"line": "Game#856832 M C3 C4 1",
+				"gameData": "{\"id\":856832,\"opponent\":\"\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":1,\"is_scratch\":false,\"observing\":true,\"move_count\":7,\"move_start\":0,\"move_shown\":7,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"room-uitest1-uitest2\",\"lastMoveLabel\":\"4. c3+\",\"lastShownMoveLabel\":null}",
+				"plies": "8",
+				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[],[\"P\"],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3+* | \"]"
+			},
+			{
+				"line": "Game#856832 Timems 628463 627981"
+			},
+			{
+				"line": "Game#856832 Undo",
+				"gameData": "{\"id\":856832,\"opponent\":\"\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":1,\"is_scratch\":false,\"observing\":true,\"move_count\":6,\"move_start\":0,\"move_shown\":6,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"room-uitest1-uitest2\",\"lastMoveLabel\":\"4. c3+\",\"lastShownMoveLabel\":null}",
+				"plies": "7",
+				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[],[\"P\"],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
+				"alert": "\"The last move has been undone\"",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4*\"]",
+				"chat": "{\"rooms\":[{\"name\":\"uitest1 vs uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"Guest1: good luck both\",\"move Undo 4.\"]}]}"
+			},
+			{
+				"line": "Game#856832 Timems 638364 627981"
+			},
+			{
+				"line": "Game#856832 M C3 C2 1",
+				"gameData": "{\"id\":856832,\"opponent\":\"\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":1,\"is_scratch\":false,\"observing\":true,\"move_count\":7,\"move_start\":0,\"move_shown\":7,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"room-uitest1-uitest2\",\"lastMoveLabel\":\"4. c3-\",\"lastShownMoveLabel\":null}",
+				"plies": "8",
+				"position": "[[\"p\"],[],[],[],[],[],[],[\"C\"],[],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3-* | \"]"
+			},
+			{
+				"line": "Game#856832 Timems 638364 637456"
+			},
+			{
+				"line": "Game#856832 P A5",
+				"gameData": "{\"id\":856832,\"opponent\":\"\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":1,\"is_scratch\":false,\"observing\":true,\"move_count\":8,\"move_start\":0,\"move_shown\":8,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"room-uitest1-uitest2\",\"lastMoveLabel\":\"4... a5\",\"lastShownMoveLabel\":null}",
+				"plies": "9",
+				"position": "[[\"p\"],[],[],[],[\"p\"],[],[],[\"C\"],[],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5*\"]"
+			},
+			{
+				"line": "Game#856832 Timems 647748 637456"
+			},
+			{
+				"line": "Game#856832 M B3 B4 1",
+				"gameData": "{\"id\":856832,\"opponent\":\"\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":1,\"is_scratch\":false,\"observing\":true,\"move_count\":9,\"move_start\":0,\"move_shown\":9,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"room-uitest1-uitest2\",\"lastMoveLabel\":\"5. b3+\",\"lastShownMoveLabel\":null}",
+				"plies": "10",
+				"position": "[[\"p\"],[],[],[],[\"p\"],[],[],[],[\"C\"],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[],[\"p\"],[\"P\"]]",
+				"panel": "{\"top\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5\",\"5. | b3+* | \"]"
+			},
+			{
+				"line": "Game#856832 GivenTime white 15000",
+				"alert": "\"Your opponent gave you 15 seconds\""
+			},
+			{
+				"line": "Game#856832 Timems 662748 635863"
+			},
+			{
+				"line": "Game#856832 Timems 662748 645359"
+			},
+			{
+				"line": "Game#856832 M E4 E3 1",
+				"gameData": "{\"id\":856832,\"opponent\":\"\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":1,\"is_scratch\":false,\"observing\":true,\"move_count\":10,\"move_start\":0,\"move_shown\":10,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"room-uitest1-uitest2\",\"lastMoveLabel\":\"5... e4-\",\"lastShownMoveLabel\":null}",
+				"plies": "11",
+				"position": "[[\"p\"],[],[],[],[\"p\"],[],[],[],[\"C\"],[],[],[\"P\"],[],[],[],[],[],[],[\"w\"],[],[],[],[\"p\"],[],[\"P\"]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1\",\"bottom\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5\",\"5. | b3+ | e4-*\"]"
+			},
+			{
+				"line": "ShoutRoom uitest1-uitest2 <Guest1> nice spread",
+				"gameData": "{\"id\":856832,\"opponent\":\"\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":1,\"is_scratch\":false,\"observing\":true,\"move_count\":10,\"move_start\":0,\"move_shown\":10,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"room-uitest1-uitest2\",\"lastMoveLabel\":\"5... e4-\",\"lastShownMoveLabel\":\"5... e4-\"}",
+				"chat": "{\"rooms\":[{\"name\":\"uitest1 vs uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"Guest1: good luck both\",\"move Undo 4.\",\"move 5... e4-\",\"Guest1: nice spread\"]}]}"
+			},
+			{
+				"line": "Game#856832 Over 0-1",
+				"gameData": "{\"id\":856832,\"opponent\":\"\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":1,\"is_scratch\":true,\"observing\":true,\"move_count\":10,\"move_start\":0,\"move_shown\":10,\"result\":\"0-1\",\"is_game_end\":true,\"chatRoom\":\"room-uitest1-uitest2\",\"lastMoveLabel\":\"5... e4-\",\"lastShownMoveLabel\":\"5... e4-\"}",
+				"title": "\"Play Tak\"",
+				"alert": "\"Game over! 0-1\"",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3 | Sd4\",\"3. | Cb3 | e4\",\"4. | c3- | a5\",\"5. | b3+ | e4-*\",\" | 0-1\"]",
+				"chat": "{\"rooms\":[{\"name\":\"uitest1 vs uitest2\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[\"time 12:00\",\"uitest1: hello everyone\"]},{\"selected\":true,\"lines\":[\"time 12:00\",\"Guest1: good luck both\",\"move Undo 4.\",\"move 5... e4-\",\"Guest1: nice spread\",\"move 0-1\"]}]}",
+				"#gameoveralert-text": "Game over <span class=\"font-weight--bold\">0-1</span><br>Black wins by resignation or time"
+			},
+			{
+				"line": "GameList Remove 856832 uitest1 uitest2 5 600 10 0 4 21 1 0 0 20 300 0",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#gamecount": "0"
+			},
+			{
+				"line": "Seek new 3 uitest1 5 600 10 0 B 4 21 1 0 0 20 300 uitest2 0 0"
+			},
+			{
+				"line": "Seek remove 3 uitest1 5 600 10 0 B 4 21 1 0 0 20 300 uitest2 0 0"
+			},
+			{
+				"line": "GameList Add 856833 uitest2 uitest1 5 600 10 0 4 21 1 0 0 20 300 0",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[[\"game856833\",\"Watch game\",\"1703 uitest2 vs uitest1 1703 | Watch game | rating | uitest2 | uitest1 | rating\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"]],\"online-list\":[[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#gamecount": "1"
+			},
+			{
+				"line": "Online 2"
+			},
+			{
+				"line": "OnlinePlayers [\"Guest1\", \"uitest1\"]",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[[\"game856833\",\"Watch game\",\"1703 uitest2 vs uitest1 1703 | Watch game | rating | uitest2 | uitest1 | rating\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"]],\"online-list\":[[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"]]}",
+				"#onlineplayersbadge": "2"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Online 3"
+			},
+			{
+				"line": "OnlinePlayers [\"Guest1\", \"uitest1\", \"uitest2\"]",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[[\"game856833\",\"Watch game\",\"1703 uitest2 vs uitest1 1703 | Watch game | rating | uitest2 | uitest1 | rating\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"]],\"online-list\":[[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#onlineplayersbadge": "3"
+			},
+			{
+				"line": "GameList Remove 856833 uitest2 uitest1 5 600 10 0 4 21 1 0 0 20 300 0",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"],[\"\",\"uitest2 | Click to see uitest2's rating\",\"\",\"Challenge uitest2\",\"Message uitest2\"]]}",
+				"#gamecount": "0"
+			}
+		],
+		"final": {
+			"gameData": {
+				"id": 856832,
+				"opponent": "",
+				"my_color": "white",
+				"is_my_move": false,
+				"size": 5,
+				"time": 600,
+				"increment": 10,
+				"incrementScales": false,
+				"komi": 4,
+				"pieces": 21,
+				"capstones": 1,
+				"unrated": 0,
+				"tournament": 0,
+				"opening": "swap",
+				"triggerMove": 20,
+				"timeAmount": 300,
+				"bot": 1,
+				"is_scratch": true,
+				"observing": true,
+				"move_count": 10,
+				"move_start": 0,
+				"move_shown": 10,
+				"result": "0-1",
+				"is_game_end": true,
+				"chatRoom": "room-uitest1-uitest2",
+				"lastMoveLabel": "5... e4-",
+				"lastShownMoveLabel": "5... e4-"
+			},
+			"myname": "Guest1",
+			"loggedin": true,
+			"plies": 11,
+			"position": [
+				[
+					"p"
+				],
+				[],
+				[],
+				[],
+				[
+					"p"
+				],
+				[],
+				[],
+				[],
+				[
+					"C"
+				],
+				[],
+				[],
+				[
+					"P"
+				],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[
+					"w"
+				],
+				[],
+				[],
+				[],
+				[
+					"p"
+				],
+				[],
+				[
+					"P"
+				]
+			],
+			"title": "Play Tak",
+			"alert": "Game over! 0-1",
+			"names": [
+				"uitest1",
+				"uitest2"
+			],
+			"panel": {
+				"top": "to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest1",
+				"bottom": " / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest2",
+				"rules": [
+					"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined",
+					"|",
+					"21/1 | Stone count - The number of stones/capstones that each player has in this game",
+					"|",
+					"+:10 | Time increment - Extra time added each move",
+					"|",
+					"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add"
+				]
+			},
+			"moves": [
+				"1. | a1 | e5",
+				"2. | c3 | Sd4",
+				"3. | Cb3 | e4",
+				"4. | c3- | a5",
+				"5. | b3+ | e4-*",
+				" | 0-1"
+			],
+			"undo": "game-panel__request",
+			"draw": "game-panel__request",
+			"chat": {
+				"rooms": [
+					{
+						"name": "uitest1 vs uitest2",
+						"selected": true,
+						"unread": false,
+						"closable": true
+					},
+					{
+						"name": "Global",
+						"selected": false,
+						"unread": false,
+						"closable": false
+					}
+				],
+				"bodies": [
+					{
+						"selected": false,
+						"lines": [
+							"time 12:00",
+							"uitest1: hello everyone"
+						]
+					},
+					{
+						"selected": true,
+						"lines": [
+							"time 12:00",
+							"Guest1: good luck both",
+							"move Undo 4.",
+							"move 5... e4-",
+							"Guest1: nice spread",
+							"move 0-1"
+						]
+					}
+				]
+			},
+			"lists": {
+				"seeklist": [
+					[
+						"",
+						"No Player Games Currently Available"
+					]
+				],
+				"seeklistbot": [
+					[
+						"",
+						"No Bot Games Currently Available"
+					]
+				],
+				"gamelist": [],
+				"online-list": [
+					[
+						"",
+						"uitest1 | Click to see uitest1's rating",
+						"",
+						"Challenge uitest1",
+						"Message uitest1"
+					],
+					[
+						"",
+						"uitest2 | Click to see uitest2's rating",
+						"",
+						"Challenge uitest2",
+						"Message uitest2"
+					]
+				]
+			},
+			"html": {
+				"gamecount": "0",
+				"seekcount": "0",
+				"seekcountbot": "0",
+				"onlineplayersbadge": "3",
+				"gameoveralert-text": "Game over <span class=\"font-weight--bold\">0-1</span><br>Black wins by resignation or time"
+			},
+			"sent": [],
+			"errors": []
+		}
+	},
+	"typo": {
+		"steps": [
+			{
+				"line": "Welcome!"
+			},
+			{
+				"line": "Login or Register"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Authentication failure",
+				"alert": "\"Authentication failure\""
+			}
+		],
+		"final": {
+			"gameData": {
+				"id": 0,
+				"opponent": null,
+				"my_color": "white",
+				"is_my_move": false,
+				"size": 5,
+				"time": null,
+				"increment": null,
+				"incrementScales": false,
+				"komi": 0,
+				"pieces": 21,
+				"capstones": 1,
+				"unrated": false,
+				"tournament": false,
+				"opening": "swap",
+				"triggerMove": 0,
+				"timeAmount": 0,
+				"bot": 0,
+				"is_scratch": true,
+				"observing": false,
+				"move_count": 0,
+				"move_start": 0,
+				"move_shown": 0,
+				"result": "",
+				"is_game_end": false,
+				"chatRoom": null,
+				"lastMoveLabel": null,
+				"lastShownMoveLabel": null
+			},
+			"myname": null,
+			"loggedin": false,
+			"plies": 1,
+			"position": [
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[]
+			],
+			"title": "Play Tak",
+			"alert": "Authentication failure",
+			"names": [
+				"You",
+				"You"
+			],
+			"panel": {
+				"top": "to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / You",
+				"bottom": " / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / You",
+				"rules": [
+					"21/1 | Stone count - The number of stones/capstones that each player has in this game"
+				]
+			},
+			"moves": [],
+			"chat": {
+				"rooms": [
+					{
+						"name": "Global",
+						"selected": true,
+						"unread": false,
+						"closable": false
+					}
+				],
+				"bodies": [
+					{
+						"selected": true,
+						"lines": []
+					}
+				]
+			},
+			"lists": {
+				"seeklist": [
+					[
+						"",
+						"No Player Games Currently Available"
+					]
+				],
+				"seeklistbot": [
+					[
+						"",
+						"No Bot Games Currently Available"
+					]
+				],
+				"gamelist": [],
+				"online-list": []
+			},
+			"html": {
+				"gamecount": "0",
+				"seekcount": "0",
+				"seekcountbot": "0",
+				"onlineplayersbadge": "0",
+				"gameoveralert-text": ""
+			},
+			"sent": [],
+			"errors": []
+		}
+	},
+	"bob-2": {
+		"steps": [
+			{
+				"line": "Welcome!"
+			},
+			{
+				"line": "Login or Register"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Welcome uitest2!",
+				"myname": "\"uitest2\"",
+				"loggedin": "true",
+				"alert": "\"You're logged in, uitest2!\""
+			},
+			{
+				"line": "Game Start 856833 uitest2 vs uitest1 white 5 600 10 0 4 21 1 0 0 20 300 0 0",
+				"gameData": "{\"id\":856833,\"opponent\":\"uitest1\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":0,\"move_start\":0,\"move_shown\":0,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":null,\"lastShownMoveLabel\":null}",
+				"title": "\"Tak: uitest2 vs uitest1\"",
+				"names": "[\"uitest2\",\"uitest1\"]",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"draw": "\"game-panel__request\"",
+				"chat": "{\"rooms\":[{\"name\":\"uitest1\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[]},{\"selected\":true,\"lines\":[]}]}"
+			},
+			{
+				"line": "Game#856833 P A1",
+				"gameData": "{\"id\":856833,\"opponent\":\"uitest1\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":1,\"move_start\":0,\"move_shown\":1,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"1. a1\",\"lastShownMoveLabel\":null}",
+				"plies": "2",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"bottom\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1* | \"]",
+				"undo": "\"game-panel__request\""
+			},
+			{
+				"line": "Game#856833 P E5",
+				"gameData": "{\"id\":856833,\"opponent\":\"uitest1\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":2,\"move_start\":0,\"move_shown\":2,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"1... e5\",\"lastShownMoveLabel\":null}",
+				"plies": "3",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
+				"panel": "{\"top\":\" / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"bottom\":\"to move / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5*\"]"
+			},
+			{
+				"line": "Game#856833 Timems 604228 609466"
+			},
+			{
+				"line": "Message Your game is resumed",
+				"alert": "\"Server says: Your game is resumed\""
+			},
+			{
+				"line": "GameList Add 856833 uitest2 uitest1 5 600 10 0 4 21 1 0 0 20 300 0",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[[\"game856833\",\"Watch game\",\"1703 uitest2 vs uitest1 1703 | Watch game | rating | uitest2 | uitest1 | rating\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"]],\"online-list\":[]}",
+				"#gamecount": "1"
+			},
+			{
+				"line": "Online 3"
+			},
+			{
+				"line": "OnlinePlayers [\"Guest1\", \"uitest1\", \"uitest2\"]",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[[\"game856833\",\"Watch game\",\"1703 uitest2 vs uitest1 1703 | Watch game | rating | uitest2 | uitest1 | rating\",\"5x5\",\"10 + 10+5 min @20 | Time (minutes) and increment (seconds)\",\"Komi: 2 | Komi: if the game ends without a road, Black adds this to their flat count.\",\"Normal | Normal game\",\"Time Control: 10 + 10Extra Time: +5 min @20Komi: 2Game Type: Normal game | Game details\"]],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"]]}",
+				"#onlineplayersbadge": "3"
+			},
+			{
+				"line": "Game#856833 P C3",
+				"gameData": "{\"id\":856833,\"opponent\":\"uitest1\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":false,\"observing\":false,\"move_count\":3,\"move_start\":0,\"move_shown\":3,\"result\":\"\",\"is_game_end\":false,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"2. c3\",\"lastShownMoveLabel\":null}",
+				"plies": "4",
+				"position": "[[\"p\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"],[],[],[],[],[],[],[],[],[],[],[],[\"P\"]]",
+				"panel": "{\"top\":\"to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1\",\"bottom\":\" / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2\",\"rules\":[\"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined\",\"|\",\"21/1 | Stone count - The number of stones/capstones that each player has in this game\",\"|\",\"+:10 | Time increment - Extra time added each move\",\"|\",\"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add\"]}",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3* | \"]"
+			},
+			{
+				"line": "Game#856833 Timems 612965 609466"
+			},
+			{
+				"line": "OK"
+			},
+			{
+				"line": "Game#856833 Over 1-0",
+				"gameData": "{\"id\":856833,\"opponent\":\"uitest1\",\"my_color\":\"white\",\"is_my_move\":false,\"size\":5,\"time\":600,\"increment\":10,\"incrementScales\":false,\"komi\":4,\"pieces\":21,\"capstones\":1,\"unrated\":0,\"tournament\":0,\"opening\":\"swap\",\"triggerMove\":20,\"timeAmount\":300,\"bot\":0,\"is_scratch\":true,\"observing\":false,\"move_count\":3,\"move_start\":0,\"move_shown\":3,\"result\":\"1-0\",\"is_game_end\":true,\"chatRoom\":\"priv-uitest1\",\"lastMoveLabel\":\"2. c3\",\"lastShownMoveLabel\":\"2. c3\"}",
+				"title": "\"Play Tak\"",
+				"alert": "\"Game over! 1-0\"",
+				"moves": "[\"1. | a1 | e5\",\"2. | c3* | \",\" | 1-0\"]",
+				"chat": "{\"rooms\":[{\"name\":\"uitest1\",\"selected\":true,\"unread\":false,\"closable\":true},{\"name\":\"Global\",\"selected\":false,\"unread\":false,\"closable\":false}],\"bodies\":[{\"selected\":false,\"lines\":[]},{\"selected\":true,\"lines\":[\"time 12:00\",\"move 2. c3\",\"move 1-0\"]}]}",
+				"#gameoveralert-text": "Game over <span class=\"font-weight--bold\">1-0</span><br>You win by resignation or time"
+			},
+			{
+				"line": "GameList Remove 856833 uitest2 uitest1 5 600 10 0 4 21 1 0 0 20 300 0",
+				"lists": "{\"seeklist\":[[\"\",\"No Player Games Currently Available\"]],\"seeklistbot\":[[\"\",\"No Bot Games Currently Available\"]],\"gamelist\":[],\"online-list\":[[\"\",\"Guest1 | Click to see Guest1's rating\",\"\",\"Challenge Guest1\",\"Message Guest1\"],[\"\",\"uitest1 | Click to see uitest1's rating\",\"\",\"Challenge uitest1\",\"Message uitest1\"]]}",
+				"#gamecount": "0"
+			}
+		],
+		"final": {
+			"gameData": {
+				"id": 856833,
+				"opponent": "uitest1",
+				"my_color": "white",
+				"is_my_move": false,
+				"size": 5,
+				"time": 600,
+				"increment": 10,
+				"incrementScales": false,
+				"komi": 4,
+				"pieces": 21,
+				"capstones": 1,
+				"unrated": 0,
+				"tournament": 0,
+				"opening": "swap",
+				"triggerMove": 20,
+				"timeAmount": 300,
+				"bot": 0,
+				"is_scratch": true,
+				"observing": false,
+				"move_count": 3,
+				"move_start": 0,
+				"move_shown": 3,
+				"result": "1-0",
+				"is_game_end": true,
+				"chatRoom": "priv-uitest1",
+				"lastMoveLabel": "2. c3",
+				"lastShownMoveLabel": "2. c3"
+			},
+			"myname": "uitest2",
+			"loggedin": true,
+			"plies": 4,
+			"position": [
+				[
+					"p"
+				],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[
+					"P"
+				],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[
+					"P"
+				]
+			],
+			"title": "Play Tak",
+			"alert": "Game over! 1-0",
+			"names": [
+				"uitest2",
+				"uitest1"
+			],
+			"panel": {
+				"top": "to move / player__icon player__icon--black / player__name player__name--black / player__clock player__clock--black / uitest1",
+				"bottom": " / player__icon player__icon--white / player__name player__name--white / player__clock player__clock--white / uitest2",
+				"rules": [
+					"+2 | Komi - If the game ends without a road, black will get this number on top of their flat count when the winner is determined",
+					"|",
+					"21/1 | Stone count - The number of stones/capstones that each player has in this game",
+					"|",
+					"+:10 | Time increment - Extra time added each move",
+					"|",
+					"20/+5 | Extra Time - The trigger move the player must reach and the amount of extra time to add"
+				]
+			},
+			"moves": [
+				"1. | a1 | e5",
+				"2. | c3* | ",
+				" | 1-0"
+			],
+			"undo": "game-panel__request",
+			"draw": "game-panel__request",
+			"chat": {
+				"rooms": [
+					{
+						"name": "uitest1",
+						"selected": true,
+						"unread": false,
+						"closable": true
+					},
+					{
+						"name": "Global",
+						"selected": false,
+						"unread": false,
+						"closable": false
+					}
+				],
+				"bodies": [
+					{
+						"selected": false,
+						"lines": []
+					},
+					{
+						"selected": true,
+						"lines": [
+							"time 12:00",
+							"move 2. c3",
+							"move 1-0"
+						]
+					}
+				]
+			},
+			"lists": {
+				"seeklist": [
+					[
+						"",
+						"No Player Games Currently Available"
+					]
+				],
+				"seeklistbot": [
+					[
+						"",
+						"No Bot Games Currently Available"
+					]
+				],
+				"gamelist": [],
+				"online-list": [
+					[
+						"",
+						"Guest1 | Click to see Guest1's rating",
+						"",
+						"Challenge Guest1",
+						"Message Guest1"
+					],
+					[
+						"",
+						"uitest1 | Click to see uitest1's rating",
+						"",
+						"Challenge uitest1",
+						"Message uitest1"
+					]
+				]
+			},
+			"html": {
+				"gamecount": "0",
+				"seekcount": "0",
+				"seekcountbot": "0",
+				"onlineplayersbadge": "3",
+				"gameoveralert-text": "Game over <span class=\"font-weight--bold\">1-0</span><br>You win by resignation or time"
+			},
+			"sent": [],
+			"errors": []
+		}
+	}
+}

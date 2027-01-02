@@ -1,0 +1,113 @@
+name: Deploy
+
+# Shared by deploy-dev.yml and deploy-prod.yml:
+#   build     the site, with the commit in version.txt
+#   deploy    back up what's live, ship the build (removing the files it no longer has), check it's served
+#   approve   waits in the verify environment for someone to check the site by hand: approve to keep it,
+#             reject to roll it back
+#   rollback  puts the backup back when the deploy or its check fails, or the approval is rejected
+on:
+    workflow_call:
+        inputs:
+            name:
+                description: beta or prod, naming the server's temporary and backup folders
+                type: string
+                required: true
+            site_dir:
+                type: string
+                required: true
+            gz_script:
+                type: string
+                required: true
+            url:
+                type: string
+                required: true
+            verify_environment:
+                description: the environment whose required reviewers approve the deploy
+                type: string
+                required: true
+
+env:
+    REMOTE_DIR: playtak-ui-${{ inputs.name }}-${{ github.run_id }}
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+              with:
+                  version: 11
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm build
+            - run: echo "$GITHUB_SHA" > dist/version.txt
+            - run: tar -czf site.tar.gz -C dist .
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: site
+                  path: site.tar.gz
+                  retention-days: 7
+
+    deploy:
+        needs: build
+        runs-on: ubuntu-latest
+        env:
+            PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
+            HOSTNAME: ${{ secrets.HOSTNAME }}
+            USER_NAME: ${{ secrets.USER_NAME }}
+            SSH_PORT: ${{ secrets.SSH_PORT }}
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/download-artifact@v4
+              with:
+                  name: site
+            - name: Back up and deploy
+              run: |
+                  echo "$PRIVATE_KEY" > private_key.pem && chmod 0400 private_key.pem
+                  opts="-o StrictHostKeyChecking=no -i private_key.pem"
+                  ssh -p "$SSH_PORT" $opts "$USER_NAME@$HOSTNAME" "mkdir -p ~/$REMOTE_DIR"
+                  scp -P "$SSH_PORT" $opts site.tar.gz .github/deploy/deploy.sh "$USER_NAME@$HOSTNAME:~/$REMOTE_DIR/"
+                  ssh -p "$SSH_PORT" $opts "$USER_NAME@$HOSTNAME" "
+                    bash ~/$REMOTE_DIR/deploy.sh deploy '${{ inputs.site_dir }}' '${{ inputs.gz_script }}' '${{ github.run_id }}' ~/$REMOTE_DIR/site.tar.gz
+                    status=\$?; rm -rf ~/$REMOTE_DIR; exit \$status
+                  "
+            - name: Verify the deploy
+              run: bash .github/deploy/verify.sh '${{ inputs.url }}' "$GITHUB_SHA"
+
+    approve:
+        needs: deploy
+        runs-on: ubuntu-latest
+        environment:
+            name: ${{ inputs.verify_environment }}
+            url: ${{ inputs.url }}
+        steps:
+            - run: echo "${{ inputs.url }} at ${{ github.sha }} was checked by hand and kept"
+
+    rollback:
+        needs: [deploy, approve]
+        # not when cancelled: a cancelled run leaves the site as it is
+        if: ${{ !cancelled() && (needs.deploy.result == 'failure' || needs.approve.result == 'failure') }}
+        runs-on: ubuntu-latest
+        env:
+            PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
+            HOSTNAME: ${{ secrets.HOSTNAME }}
+            USER_NAME: ${{ secrets.USER_NAME }}
+            SSH_PORT: ${{ secrets.SSH_PORT }}
+        steps:
+            - uses: actions/checkout@v4
+            - name: Roll back
+              run: |
+                  echo "$PRIVATE_KEY" > private_key.pem && chmod 0400 private_key.pem
+                  opts="-o StrictHostKeyChecking=no -i private_key.pem"
+                  ssh -p "$SSH_PORT" $opts "$USER_NAME@$HOSTNAME" "mkdir -p ~/$REMOTE_DIR"
+                  scp -P "$SSH_PORT" $opts .github/deploy/deploy.sh "$USER_NAME@$HOSTNAME:~/$REMOTE_DIR/"
+                  ssh -p "$SSH_PORT" $opts "$USER_NAME@$HOSTNAME" "
+                    bash ~/$REMOTE_DIR/deploy.sh rollback '${{ inputs.site_dir }}' '${{ inputs.gz_script }}' '${{ github.run_id }}'
+                    status=\$?; rm -rf ~/$REMOTE_DIR; exit \$status
+                  "
+            - name: Verify the rollback
+              run: bash .github/deploy/verify.sh '${{ inputs.url }}'

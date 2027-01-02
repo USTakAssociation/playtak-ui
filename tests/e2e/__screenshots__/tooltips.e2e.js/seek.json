@@ -1,0 +1,34 @@
+{
+	"details": {
+		"side": "bs-tooltip-left",
+		"in": "joingame-modal",
+		"title": "",
+		"at": [
+			-113,
+			17,
+			113,
+			29
+		],
+		"arrow": [
+			107,
+			8
+		],
+		"html": "Game details"
+	},
+	"rules": {
+		"side": "bs-tooltip-top",
+		"in": "joingame-modal",
+		"title": "",
+		"at": [
+			-48,
+			-84,
+			200,
+			84
+		],
+		"arrow": [
+			94,
+			77
+		],
+		"html": "Komi: if the game ends without a road, Black adds this to their flat count."
+	}
+}

@@ -1,64 +1,22 @@
-# This is a basic workflow that is manually triggered
-
 name: Build and deploy Playtak-UI beta
 
-# Controls when the action will run. Workflow runs when manually triggered using the UI
-# or API.
 on:
     push:
         branches: [dev]
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
-jobs:
-    # This workflow contains a single job called "build"
-    build:
-        runs-on: ubuntu-latest
-        
-        strategy:
-            matrix:
-                node-version: [14.x]
+# One deploy at a time: a newer push waits until this one is approved or rolled back, so a rollback never
+# restores a backup that a later deploy has replaced.
+concurrency:
+    group: deploy-beta
+    cancel-in-progress: false
 
-        # Steps represent a sequence of tasks that will be executed as part of the job
-        steps:
-            # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-            - uses: actions/checkout@v2
-            # Caches NPM and the node_modules folder for faster builds
-            - name: Cache node modules
-              uses: actions/cache@v4
-              with:
-                  path: ~/.npm
-                  key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
-                  restore-keys: |
-                      ${{ runner.os }}-node-
-            - name: Node ${{ matrix.node-version }}
-              uses: actions/setup-node@v1
-              with:
-                  node-version: ${{ matrix.node-version }}
-            # - name: Lint code
-            #   run: npm run lint
-            # - name: Run Unit tests
-            #   run: npm run test
-            # - name: Build
-            #   run: npm run build
-            - name: Prep Artifact
-              run : |
-                tar -czf artifact-beta.tar.gz ./src 
-            - name: Deploy
-              env: 
-                  PRIVATE_KEY: ${{ secrets.PRIVATE_KEY  }}
-                  HOSTNAME : ${{ secrets.HOSTNAME }}
-                  USER_NAME : ${{ secrets.USER_NAME }}
-                  SSH_PORT: ${{ secrets.SSH_PORT }}
-              run: |
-                echo "$PRIVATE_KEY" > private_key.pem && chmod 0400 private_key.pem
-                scp -P ${SSH_PORT} -o StrictHostKeyChecking=no -i private_key.pem artifact-beta.tar.gz ${USER_NAME}@${HOSTNAME}:~
-                ssh -p ${SSH_PORT} -o StrictHostKeyChecking=no -i private_key.pem  ${USER_NAME}@${HOSTNAME} '
-                  cd
-                  mkdir playtak-ui-beta-tmp
-                  tar -xzf artifact-beta.tar.gz -C ./playtak-ui-beta-tmp
-                  sudo rsync -a playtak-ui-beta-tmp/src/ /var/www/beta
-                  bash /gz-beta.sh
-                  sudo chown -R ubuntu:ubuntu /var/www/beta
-                  rm -rf playtak-ui-beta-tmp
-                  rm artifact-beta.tar.gz
-                '
+jobs:
+    deploy:
+        uses: ./.github/workflows/deploy.yml
+        with:
+            name: beta
+            site_dir: /var/www/beta
+            gz_script: /gz-beta.sh
+            url: https://beta.playtak.com
+            verify_environment: dev-verify
+        secrets: inherit

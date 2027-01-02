@@ -1,0 +1,517 @@
+/* The site's global styles: elements, blocks shared by several components, Bootstrap overrides and
+   utilities. A component's own styles live in its <style scoped>. Classes follow BEM
+   (block__element--modifier); utilities are {property}--{value}, and come last so they win ties. */
+
+/* || Elements */
+body {
+	margin: 0px;
+	padding: 0px;
+	width: 100%;
+	overflow: hidden;
+	height: 100%;
+	color: var(--primary-font-color);
+	background-color: var(--primary-bg-color);
+	user-select: none;
+}
+
+a {
+	color: var(--primary-color);
+}
+svg {
+	fill: var(--primary-fill-color);
+	width: 24px;
+	height: 24px;
+	vertical-align: center;
+}
+
+h4 {
+	font-size: 18px;
+}
+.h4, .h5, .h6, h4, h5, h6 {
+	margin-top: 10px;
+	margin-bottom: 10px;
+}
+
+/* the mount point; the settings drawer's height passes down from body */
+.app {
+	height: inherit;
+}
+
+/* || Bare button: no border or background, the header's height. Header, menu and game panel. */
+.bare-button {
+	border: none;
+	padding: 0 1px;
+	margin: 0 5px;
+	background-color: transparent;
+	height: 36px;
+	vertical-align: middle;
+}
+/* a link or text shown as one */
+.bare-button--link,
+.bare-button--link:hover {
+	line-height: 36px;
+	text-decoration: none;
+	color: var(--primary-font-color);
+}
+
+/* || Data table: the lobby lists and online players */
+.data-table {
+	width: 100%;
+}
+.data-table tr {
+	border-top: 1px solid var(--primary-border-color);
+	border-bottom: 1px solid var(--primary-border-color);
+}
+.data-table .data-table__head-row {
+	border-top: 2px solid var(--primary-border-color);
+	border-bottom: 2px solid var(--primary-border-color);
+}
+/* every column left-aligned, as on the games database; beats .text-align--right */
+.data-table td,
+.data-table th {
+	padding: 8px 4px;
+	text-align: left;
+}
+
+/* || Lobby: the Join Game and Watch Games dialogs and their rows */
+/* beats AppDialog's dialog.app-dialog */
+.app-dialog.lobby-dialog {
+	overflow-x: auto;
+}
+.lobby-table__row--private {
+	background-color: var(--highlight-bg-color);
+}
+.lobby-table__color circle {
+	stroke: var(--primary-stroke-color);
+}
+.lobby-table__seek-button {
+	padding: 6px 0px;
+}
+.lobby-table__name {
+	font-weight: bold;
+}
+.lobby-table__rating--equal {
+	color: var(--primary-fill-color);
+}
+.lobby-table__rating--up {
+	color: var(--alert-color);
+}
+.lobby-table__rating--down {
+	color: var(--success-color);
+}
+.lobby-table__player {
+	white-space: nowrap;
+}
+.lobby-table__player-name {
+	font-weight: bold;
+	word-wrap: break-word;
+	max-width: 100px;
+}
+/* "Double Black Stack" wraps rather than widening the column */
+.lobby-table__rules {
+	white-space: normal;
+}
+
+/* below Bootstrap's large breakpoint the dialogs are capped at 500px; use the screen width instead, keeping the 1.75rem side margin */
+@media (min-width: 576px) and (max-width: 991px) {
+	.lobby-dialog .modal-dialog {
+		max-width: calc(100% - 3.5rem);
+	}
+}
+/* phones and tablets: the player column takes the space left over and long names end in "…" (a tooltip has the full name) */
+@media (max-width: 991px) {
+	.lobby-table__seeker, .lobby-table__players {
+		width: 100%;
+		max-width: 0;
+	}
+	/* the player column would otherwise squeeze these to a word per line */
+	.lobby-table__time {
+		white-space: nowrap;
+	}
+	.lobby-table__rules {
+		min-width: 6.5em;
+	}
+	.lobby-table__seek-button {
+		display: block;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.lobby-table__watch-button {
+		display: block;
+		width: 100%;
+	}
+	/* each player on their own line; only the name shrinks, so the rating stays visible */
+	.lobby-table__player {
+		display: flex;
+		justify-content: center;
+		gap: 0.3em;
+	}
+	.lobby-table__player-name {
+		min-width: 0;
+		max-width: none;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+}
+@media (max-width: 400px) {
+	.lobby-dialog .modal-body {
+		padding: 0.5rem;
+	}
+	.lobby-dialog .data-table td, .lobby-dialog .data-table th {
+		padding: 6px 2px;
+	}
+	/* the join list's action column has a fixed 56px set inline */
+	.lobby-dialog--join .data-table td:first-child {
+		width: auto !important;
+	}
+	.lobby-dialog .data-table .btn:not(.lobby-table__seek-button) {
+		padding: 4px;
+	}
+}
+/* max width 700: the Rules column folds into the details menu; wider and it leaves player names no room */
+@media (max-width: 700px) {
+	.lobby-table__rules {
+		display: none;
+	}
+	.lobby-table__rules-menu {
+		display: block !important;
+	}
+}
+/* max width 430: so does the Time column */
+@media (max-width: 430px) {
+	.lobby-table__time {
+		display: none;
+	}
+	.lobby-table__time-menu {
+		display: block !important;
+	}
+}
+
+/* || Bootstrap overrides: its own class names, and the site's btn-pill, btn-slim and btn-transparent */
+.badge {
+	color: var(--light);
+	background-color: var(--secondary);
+	border-radius: 16px;
+	padding: 0px 7px;
+	font-size: 1em;
+	min-width: 24px;
+	font-weight: bold;
+	line-height: inherit;
+	overflow: hidden;
+}
+
+.modal {
+	text-align: center;
+}
+.modal-dialog {
+	text-align: left;
+}
+.modal-content {
+	background-color: var(--primary-bg-color);
+}
+.close {
+	text-shadow: none;
+	opacity: 1;
+	color: var(--primary-font-color);
+}
+.close:hover {
+	color: var(--primary-font-color);
+}
+@media (min-width: 576px) {
+	.modal-dialog-centered {
+		min-height: calc(100vh - 3.5rem);
+	}
+}
+
+.form-control {
+	background-color: var(--primary-bg-color);
+	color: var(--primary-font-color);
+	border: 1px solid var(--secondary-border-color);
+}
+.form-control:focus {
+	color: var(--primary-font-color);
+	background-color: var(--primary-bg-color);
+}
+.form-control:disabled, .form-control[readonly] {
+	background-color: var(--primary-bg-color);
+	opacity: .4;
+	cursor: not-allowed;
+}
+input[type=range] {
+	vertical-align: middle;
+	margin: 0px;
+	display: inline-block;
+	background: transparent;
+	width: 50%;
+}
+input:invalid {
+	border: 1px solid var(--alert-color);
+}
+select, .select.dropdown-toggle {
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	appearance: none;
+	background: url("data:image/svg+xml;utf8,<svg width='100px' height='100px' viewBox='0 0 24 24' fill='%23000000' xmlns='http://www.w3.org/2000/svg'><path fill-rule='evenodd' clip-rule='evenodd' d='M5.29289 8.29289C5.68342 7.90237 6.31658 7.90237 6.70711 8.29289L12 13.5858L17.2929 8.29289C17.6834 7.90237 18.3166 7.90237 18.7071 8.29289C19.0976 8.68342 19.0976 9.31658 18.7071 9.70711L12.8839 15.5303C12.3957 16.0185 11.6043 16.0185 11.1161 15.5303L5.29289 9.70711C4.90237 9.31658 4.90237 8.68342 5.29289 8.29289Z'/></svg>") no-repeat;
+	background-size: 20px;
+	background-position: calc(100% - 10px) center;
+	background-repeat: no-repeat;
+}
+.dark-theme select, .dark-theme .select.dropdown-toggle {
+	background: url("data:image/svg+xml;utf8,<svg width='100px' height='100px' viewBox='0 0 24 24' fill='%23FFFFFF' xmlns='http://www.w3.org/2000/svg'><path fill-rule='evenodd' clip-rule='evenodd' d='M5.29289 8.29289C5.68342 7.90237 6.31658 7.90237 6.70711 8.29289L12 13.5858L17.2929 8.29289C17.6834 7.90237 18.3166 7.90237 18.7071 8.29289C19.0976 8.68342 19.0976 9.31658 18.7071 9.70711L12.8839 15.5303C12.3957 16.0185 11.6043 16.0185 11.1161 15.5303L5.29289 9.70711C4.90237 9.31658 4.90237 8.68342 5.29289 8.29289Z'/></svg>") no-repeat;
+	background-size: 20px;
+	background-position: calc(100% - 10px) center;
+	background-repeat: no-repeat;
+}
+
+.btn.focus,
+.btn:focus,
+.btn:hover {
+	color: inherit;
+	text-decoration: none;
+	cursor: pointer;
+}
+.btn-pill {
+	background: transparent;
+	border: 2px solid var(--secondary-color);
+	border-radius: 30px;
+	height: 40px;
+	padding: 0 16px;
+}
+.btn {
+	color: var(--primary-font-color);
+}
+a.btn {
+	color: var(--primary-font-color);
+}
+a.btn.btn-primary {
+	color: var(--primary-font-color-50);
+}
+.btn-primary {
+	background-color: var(--secondary-color);
+	color: var(--primary-font-color-50);
+	border-color: transparent;
+}
+.btn svg {
+	fill: var(--primary-fill-color);
+}
+.btn.btn-primary svg {
+	fill: var(--secondary-fill-color);
+}
+.btn-primary:hover, .btn-primary:focus {
+	color: var(--primary-font-color-50);
+	background-color: var(--secondary-color-300);
+	cursor: pointer;
+}
+.btn-secondary {
+	border-color: var(--secondary-border-color);
+}
+.btn-secondary:hover {
+	color: var(--primary-font-color);
+	background-color: var(--secondary-bg-color);
+}
+.btn-transparent {
+	background-color: transparent;
+	border: none;
+}
+.btn-slim {
+	height: 30px;
+}
+.btn.disabled, .btn[disabled], fieldset[disabled] .btn {
+	cursor: not-allowed !important;
+	opacity: 0.45;
+}
+
+.dropdown {
+	position: inherit;
+}
+.select.dropdown-toggle {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 200px;
+	padding-right: 33px;
+}
+.dropdown-toggle::after {
+	display: none !important;
+}
+.dropdown-menu {
+	background-color: var(--primary-bg-color);
+	border-color: var(--primary-border-color);
+	filter: drop-shadow(2px 2px 9px #000);
+	overflow-y: scroll;
+	max-height: 60vh;
+}
+.dropdown-item {
+	color: var(--primary-font-color);
+	white-space: break-spaces;
+	word-break: break-word;
+}
+.dropdown-item:focus, .dropdown-item:hover {
+	color: var(--primary-font-color);
+	text-decoration: none;
+	background-color: transparent;
+}
+.dropdown-item.active, .dropdown-item:active {
+	color: var(--primary-font-color);
+	text-decoration: none;
+	background-color: transparent;
+}
+
+.card {
+	background-color: var(--primary-bg-color);
+	border-color: var(--primary-border-color);
+}
+.nav-link, .nav-link:hover {
+	color: var(--primary-font-color);
+}
+@media (max-width: 768px) {
+	.nav-tabs {
+		display: flex;
+		gap: 8px;
+	}
+}
+
+/* || Utilities: {property}--{value} */
+.display--flex {
+	display: flex;
+}
+.display--inline-flex {
+	display: inline-flex;
+}
+.display--inline-block {
+	display: inline-block;
+}
+.flex-wrap--wrap {
+	flex-wrap: wrap;
+}
+.flex-direction--column {
+	flex-direction: column;
+}
+.flex-direction--row-reverse {
+	flex-direction: row-reverse;
+}
+.justify-content--space-between {
+	justify-content: space-between;
+}
+.justify-content--center {
+	justify-content: center;
+}
+.justify-content--end {
+	justify-content: end;
+}
+.align-items--center {
+	align-items: center;
+}
+.align-items--start {
+	align-items: start;
+}
+.flex--1 {
+	flex: 1;
+}
+.flex--20 {
+	flex: 20%;
+}
+.gap--8 {
+	gap: 8px;
+}
+.gap--16 {
+	gap: 16px;
+}
+.gap--32 {
+	gap: 32px;
+}
+
+.vertical-align--middle {
+	vertical-align: middle;
+}
+.vertical-align--bottom {
+	vertical-align: bottom;
+}
+.text-align--center {
+	text-align: center;
+}
+.text-align--left {
+	text-align: left;
+}
+.text-align--right {
+	text-align: right;
+}
+.font-weight--bold {
+	font-weight: bold;
+}
+.color--error {
+	color: var(--alert-color);
+}
+.width--100 {
+	width: 100%;
+}
+.width--100vw {
+	width: 100vw;
+}
+.font-size--small {
+	font-size: .9em;
+}
+
+.margin--0 {
+	margin: 0px;
+}
+.margin-top--8 {
+	margin-top: 8px;
+}
+.margin-top--16 {
+	margin-top: 16px;
+}
+.margin-right--8 {
+	margin-right: 8px;
+}
+.margin-bottom--8 {
+	margin-bottom: 8px;
+}
+.padding--0 {
+	padding: 0px;
+}
+.padding--8 {
+	padding: 8px;
+}
+.padding-top--32 {
+	padding-top: 32px;
+}
+.padding-left--8 {
+	padding-left: 8px;
+}
+
+/* icons: size--N sets the width and height */
+.fill--primary {
+	fill: var(--primary-fill-color);
+}
+.stroke--primary {
+	stroke: var(--primary-fill-color);
+}
+.size--15 {
+	width: 15px;
+	height: 15px;
+}
+.size--20 {
+	width: 20px;
+	height: 20px;
+}
+.size--24 {
+	width: 24px;
+	height: 24px;
+}
+.size--40 {
+	width: 40px;
+	height: 40px;
+}
+
+@media (max-width: 990px) {
+	.hide--sm {
+		display: none !important;
+	}
+}
+@media (min-width: 991px) {
+	.hide--md {
+		display: none !important;
+	}
+}
